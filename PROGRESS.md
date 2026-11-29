@@ -45,3 +45,7 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 |---|---|---|---|
 | Kamera pengintai dengan rekaman petunjuk | ⬜ | — | GDD §6 Should |
 | Alert meter & baterai kamera | ⬜ | — | GDD §6 Should |
+
+### TODO — bersihkan data/levels.json
+- Hapus id `lvl_test_a` dan `lvl_test_b` setelah Level 1 & Level 2 dibuat (Prompt 10 & 12)
+- Isi id `null` untuk level 1–3 dengan path scene yang benar

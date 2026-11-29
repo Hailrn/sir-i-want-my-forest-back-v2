@@ -1,0 +1,38 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(28, 18)
+
+[node name="Player" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_player")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+visible = false
+
+[node name="Placeholder" type="Node2D" parent="."]
+
+[node name="Body" type="ColorRect" parent="Placeholder"]
+offset_left = -14.0
+offset_top = -40.0
+offset_right = 14.0
+offset_bottom = -4.0
+color = Color(0.909804, 0.760784, 0.611765, 1)
+
+[node name="NameLabel" type="Label" parent="Placeholder"]
+offset_left = -28.0
+offset_top = -58.0
+offset_right = 28.0
+offset_bottom = -38.0
+text = "DISA"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0

@@ -10,7 +10,7 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 ## Sprint 1 — Fondasi (GDD §8)
 | Fitur | Status | Prompt | Catatan |
 |---|---|---|---|
-| Player + gerak 8 arah isometrik + kamera follow | ⬜ | 01 | |
+| Player + gerak 8 arah isometrik + kamera follow | ✅ | 01 | 2026-11-29 · branch `feat/core` · 2 mode (jalan/jongkok), Y*0.5, input WASD+panah/Ctrl+Shift/E, `lvl_test_iso` (tile 64×32) · log `docs/logs/01_player_movement.txt` |
 | Interaction base + prompt UI | ⬜ | 02 | |
 | Dialog system + data prolog | ⬜ | 03 | |
 | SceneManager + transisi level | ⬜ | 04 | |

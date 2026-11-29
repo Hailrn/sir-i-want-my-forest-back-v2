@@ -35,3 +35,6 @@ Keputusan berstatus 🔒 **tidak boleh diubah agent**. Agent hanya boleh menamba
 | AS-009 | Setelah menambah `class_name` baru, perlu satu kali `godot --headless --import` agar cache global class ter-refresh | 02 | Menunggu review |
 | AS-010 | Balon dialog (`ui_dialogue_balloon`) memakai komponen bawaan DialogueLabel + DialogueResponsesMenu; BBCode dimatikan pada node teks agar `[PLACEHOLDER — Game Research]` tampil literal | 03 | Menunggu review |
 | AS-011 | Saat dialog aktif, NPC yang memulai di-`enabled = false` (cegah trigger ganda) dan diaktifkan lagi pada `SignalBus.dialog_ended`; hanya berlaku untuk satu NPC aktif | 03 | Menunggu review |
+| AS-012 | Player ditangani **per-scene** (di-instantiate di tiap scene), bukan dipindah antar-scene saat transisi; SceneManager mencari node bernama `Player` di scene baru lalu memindahkannya ke spawn | 04 | Menunggu review |
+| AS-013 | `data/levels.json` memuat 6 id kanonik bernilai `null` (level asli belum ada) **plus** dua id uji `lvl_test_a`/`lvl_test_b` agar pintu uji dapat diuji; id uji akan dihapus saat level asli dibuat | 04 | Menunggu review |
+| AS-014 | LevelExit mem-override `interact()` (tanpa `super`) agar tidak memakai handler contoh `Interactable._on_interacted`; `enabled=false` dipasang sebelum transisi untuk mencegah pemicu ganda | 04 | Menunggu review |

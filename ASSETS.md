@@ -39,3 +39,8 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **Potret Ibu**: slot `@export var portrait: Texture2D` pada `scripts/ui_dialogue_balloon.gd`; saat kosong tampil placeholder `ColorRect` + `Label` "IBU" (tanpa berkas gambar, AGENTS.md §2). Target final `assets/final/npc/ibu.png` (baris "NPC Ibu" di atas).
 - **Placeholder NPC Ibu** (`ColorRect` rose + `Label` "IBU") berada **inline** di `scenes/npc_ibu.tscn`; sprite final menyusul sesuai baris "NPC Ibu".
 - Teks dialog di `data/dialog/prolog.dialogue` masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
+
+## Catatan Prompt 04
+- **Pintu level** `scenes/env_level_exit.tscn` (Area2D + ColorRect biru + Label "PINTU"); prompt memakai teks `[PLACEHOLDER — Game Research]`. Target final gate/pintu di `assets/final/env/` menyusul.
+- **Overlay fade** dibuat runtime (`ColorRect`) di dalam `CanvasLayer` autoload `SceneManager` — tanpa berkas gambar; melengkapi baris "UI: HUD, dialog, shop, menu".
+- **Scene uji** `scenes/lvl_test_a.tscn`/`lvl_test_b.tscn` (ColorRect latar + Label "LEVEL A/B") hanya untuk uji transisi A↔B, bukan aset final (sama seperti `lvl_hello`/`lvl_test_iso`).

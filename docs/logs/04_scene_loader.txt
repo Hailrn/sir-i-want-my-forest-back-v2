@@ -1,0 +1,59 @@
+=== Prompt 04 — Scene Loader (SceneManager + transisi level) — LOG ===
+Tanggal: 29 November 2026
+Branch: feat/core
+Prerequisite: 03 ✅
+Engine: Godot 4.7.2 stable (Flatpak, Fedora 44)
+
+--- File dibuat/diubah ---
+Baru:
+  data/levels.json               (peta id level -> path; level asli belum ada = null)
+  scripts/env_level_exit.gd      (extends Interactable; target_level_id + spawn_id)
+  scenes/env_level_exit.tscn     (Area2D + ColorRect biru + Label "PINTU")
+  scenes/lvl_test_a.tscn         (Level A + Player + spawn default/from_b + pintu ke B)
+  scenes/lvl_test_b.tscn         (Level B + Player + spawn default/from_a + pintu ke A)
+  docs/logs/04_scene_*.png       (4 screenshot hasil uji)
+Diubah:
+  autoload/scene_manager.gd      (dari stub -> implementasi change_scene(path, spawn_id))
+Tidak diubah: scene lain, player.tscn, addon. project.godot hanya ditambah/dihapus
+              autoload harness sementara (netto: tidak berubah).
+
+--- Temuan/desain penting ---
+1. Player ditangani PER-SCENE (di-instantiate di tiap scene), bukan dipindah antar-scene.
+   Paling sederhana dan tidak perlu mengubah player.tscn. Dicatat sebagai AS-012.
+2. levels.json: 6 id kanonik (prolog/village/lvl_1/lvl_2/lvl_3/epilog) bernilai null karena
+   level asli belum dibuat. Dua id uji (lvl_test_a, lvl_test_b) ditambahkan agar pintu uji
+   bisa diuji. Dicatat sebagai AS-013.
+3. Fade memakai ColorRect di CanvasLayer milik autoload SceneManager (layer 100), alpha awal 0,
+   mouse_filter IGNORE. Durasi tiap fase 0.35 dtk (@export fade_duration).
+4. change_scene menu "fire-and-forget": guard _is_transitioning mencegah transisi ganda.
+
+--- Hasil uji (harness sementara, SUDAH DIHAPUS) ---
+Dijalankan via stdio Godot (`--headless` DAN non-headless 1280x720) dengan scene lvl_test_a.tscn.
+Harness men-set GameState.currency = 4242 sekali, lalu memanggil pintu (LevelExit.interact) 3x.
+
+[AUTOTEST] start scene=LvlTestA currency=4242 player=(0.0, 0.0) players=1
+[AUTOTEST] interact door di LvlTestA (pos (140.0, 0.0)) -> target=lvl_test_b spawn=from_a
+[AUTOTEST] step1 scene=LvlTestB currency=4242 player=(0.0, 240.0) players=1
+[AUTOTEST] interact door di LvlTestB (pos (0.0, 140.0)) -> target=lvl_test_a spawn=from_b
+[AUTOTEST] step2 scene=LvlTestA currency=4242 player=(240.0, 0.0) players=1
+[AUTOTEST] interact door di LvlTestA (pos (140.0, 0.0)) -> target=lvl_test_b spawn=from_a
+[AUTOTEST] step3 scene=LvlTestB currency=4242 player=(0.0, 240.0) players=1
+
+Verifikasi DoD:
+  ✅ A↔B bolak-balik dengan fade
+  ✅ player muncul di spawn yang benar (A: default (0,0) & from_b (240,0); B: default (0,0) & from_a (0,240))
+  ✅ GameState.currency = 4242 bertahan di semua transisi
+  ✅ players=1 tiap scene (tidak ada node ganda)
+  ✅ tidak ada parse error / runtime error (stdio bersih)
+  ℹ️ Header Vulkan hanya tampil pada mode non-headless; di headless tidak ada.
+
+--- Catatan MCP ---
+`run_project` (scene="res://scenes/lvl_test_a.tscn") berhasil meluncurkan project dalam
+debug mode. Karena harness uji auto-quit, get_debug_output kehilangan buffer setelah proses
+keluar ("No active Godot process"). Output otoritatif diambil via stdio Godot (CLI).
+
+--- Screenshot (docs/logs/) ---
+  04_scene_a_start.png : Level A, Disa di spawn default
+  04_scene_step1.png   : Level B, Disa di spawn from_a (di bawah pintu)
+  04_scene_step2.png   : Level A, Disa di spawn from_b (di kanan pintu)
+  04_scene_step3.png   : Level B, Disa di spawn from_a

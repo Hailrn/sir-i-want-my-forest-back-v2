@@ -30,3 +30,6 @@ Keputusan berstatus 🔒 **tidak boleh diubah agent**. Agent hanya boleh menamba
 | AS-004 | Addon GLoot terlihat dipindahkan user dari `gloot/` ke `addons/gloot/` (belum di-commit); agent tidak menyentuh perubahan ini | 00 | Diterima user (commit `chore(addons)`) |
 | AS-005 | TileMapLayer tanah harus `z_index = -1` agar tidak menutupi objek ber-Y negatif saat root di-Y-sort | 01 | Menunggu review |
 | AS-006 | Sinyal/input diuji dengan skrip sementara (dihapus sebelum commit); tidak ada berkas uji yang ikut di-commit | 01 | Menunggu review |
+| AS-007 | Handler contoh `Interactable._on_interacted()` hanya dihubungkan scene uji; dummy tidak punya skrip sendiri karena daftar file Prompt 02 terbatas | 02 | Menunggu review |
+| AS-008 | Deteksi "tekan sekali" memakai tepi-naik (`is_action_pressed` + state) alih-alih `is_action_just_pressed` agar tidak bergantung urutan frame | 02 | Menunggu review |
+| AS-009 | Setelah menambah `class_name` baru, perlu satu kali `godot --headless --import` agar cache global class ter-refresh | 02 | Menunggu review |

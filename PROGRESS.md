@@ -11,7 +11,7 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 | Fitur | Status | Prompt | Catatan |
 |---|---|---|---|
 | Player + gerak 8 arah isometrik + kamera follow | ✅ | 01 | 2026-11-29 · branch `feat/core` · 2 mode (jalan/jongkok), Y*0.5, input WASD+panah/Ctrl+Shift/E, `lvl_test_iso` (tile 64×32) · log `docs/logs/01_player_movement.txt` |
-| Interaction base + prompt UI | ⬜ | 02 | |
+| Interaction base + prompt UI | ✅ | 02 | 2026-11-29 · branch `feat/core` · `Interactable`/`InteractionArea`/`ui_interact_prompt`/`env_interact_dummy`; pilih target terdekat, tekan/hold · log `docs/logs/02_interaction_base.txt` |
 | Dialog system + data prolog | ⬜ | 03 | |
 | SceneManager + transisi level | ⬜ | 04 | |
 | Day phase (siang/malam/pagi) | ⬜ | 05 | |

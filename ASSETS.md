@@ -29,3 +29,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **Tile placeholder** `assets/placeholders/tile_iso_64x32.png` sudah dibuat (atlas 128×32 berisi 2 tile isometrik 64×32: tanah + rumput) dan dipakai di `scenes/lvl_test_iso.tscn` → melengkapi baris "Tileset hutan/tanah" di atas.
 - **Placeholder Player Disa** (ColorRect + Label "DISA") berada **inline** di `scenes/player.tscn`, ditambah slot `@export var texture: Texture2D` pada `scripts/player.gd`. Sengaja tanpa berkas gambar (AGENTS.md §2), jadi belum butuh baris aset baru.
 - **Pohon uji** (`Tree1`–`Tree3` di `scenes/lvl_test_iso.tscn`) hanya ColorRect untuk menguji Y-sort, bukan aset final.
+
+## Catatan Prompt 02
+- **Dummy interaksi** `scenes/env_interact_dummy.tscn` (ColorRect kuning + Area2D) hanya untuk uji sistem interaksi, bukan aset final.
+- **Prompt UI** `scenes/ui_interact_prompt.tscn` (CanvasLayer + Label) memakai teks placeholder `[PLACEHOLDER — Game Research]` sampai Game Research menulis isi final; format tampil `[E] <prompt_text>`.

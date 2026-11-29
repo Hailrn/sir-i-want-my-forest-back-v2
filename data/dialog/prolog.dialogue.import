@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bf44lbup50jd"
+path="res://.godot/imported/prolog.dialogue-90f062f7d7c3f704b3bece5a21037ef7.tres"
+
+[deps]
+
+source_file="res://data/dialog/prolog.dialogue"
+dest_files=["res://.godot/imported/prolog.dialogue-90f062f7d7c3f704b3bece5a21037ef7.tres"]
+
+[params]
+
+defaults=true

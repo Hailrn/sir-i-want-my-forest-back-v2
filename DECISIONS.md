@@ -8,7 +8,7 @@ Keputusan berstatus 🔒 **tidak boleh diubah agent**. Agent hanya boleh menamba
 | D-002 | MCP: Coding-Solo/godot-mcp via opencode | Dikunci user | 🔒 | |
 | D-003 | Isometrik: TileMapLayer bawaan + Y-sort; Iso & Orbit hanya referensi | Tanpa dependensi berat | 🔒 | |
 | D-004 | Ukuran tile isometrik 64×32 (rasio 2:1), `tile_shape = isometric` | Standar; ubah hanya setelah tanya user | 🔒 Dikonfirmasi user (OPEN_QUESTIONS #7) | 2026-11-29 |
-| D-005 | Dialog: Dialogue Manager; sumber dialog berupa `data/dialog/*.dialogue` | Format native addon; tetap data-driven | 🟡 Perlu konfirmasi (user menyebut JSON) | |
+| D-005 | Dialog: Dialogue Manager; sumber dialog berupa `data/dialog/*.dialogue` | Format native addon; tetap data-driven | 🔒 Dikonfirmasi user via instruksi Prompt 03 | 2026-11-29 |
 | D-006 | Inventory: GLoot; prototypes JSON di `data/items/` | Dikunci user | 🔒 | |
 | D-007 | Stealth manual: Area2D + RayCast2D | Tidak ada addon dominan | 🔒 | |
 | D-008 | Placeholder via `@export var texture: Texture2D`, default ColorRect/Label/icon.svg | Mudah di-swap | 🔒 | |
@@ -33,3 +33,5 @@ Keputusan berstatus 🔒 **tidak boleh diubah agent**. Agent hanya boleh menamba
 | AS-007 | Handler contoh `Interactable._on_interacted()` hanya dihubungkan scene uji; dummy tidak punya skrip sendiri karena daftar file Prompt 02 terbatas | 02 | Menunggu review |
 | AS-008 | Deteksi "tekan sekali" memakai tepi-naik (`is_action_pressed` + state) alih-alih `is_action_just_pressed` agar tidak bergantung urutan frame | 02 | Menunggu review |
 | AS-009 | Setelah menambah `class_name` baru, perlu satu kali `godot --headless --import` agar cache global class ter-refresh | 02 | Menunggu review |
+| AS-010 | Balon dialog (`ui_dialogue_balloon`) memakai komponen bawaan DialogueLabel + DialogueResponsesMenu; BBCode dimatikan pada node teks agar `[PLACEHOLDER — Game Research]` tampil literal | 03 | Menunggu review |
+| AS-011 | Saat dialog aktif, NPC yang memulai di-`enabled = false` (cegah trigger ganda) dan diaktifkan lagi pada `SignalBus.dialog_ended`; hanya berlaku untuk satu NPC aktif | 03 | Menunggu review |

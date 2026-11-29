@@ -12,7 +12,7 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 |---|---|---|---|
 | Player + gerak 8 arah isometrik + kamera follow | ✅ | 01 | 2026-11-29 · branch `feat/core` · 2 mode (jalan/jongkok), Y*0.5, input WASD+panah/Ctrl+Shift/E, `lvl_test_iso` (tile 64×32) · log `docs/logs/01_player_movement.txt` |
 | Interaction base + prompt UI | ✅ | 02 | 2026-11-29 · branch `feat/core` · `Interactable`/`InteractionArea`/`ui_interact_prompt`/`env_interact_dummy`; pilih target terdekat, tekan/hold · log `docs/logs/02_interaction_base.txt` |
-| Dialog system + data prolog | ⬜ | 03 | |
+| Dialog system + data prolog | ✅ | 03 | 2026-11-29 · branch `feat/core` · Dialogue Manager 4.2.0 aktif di 4.7.2; `prolog.dialogue` (9 baris + cabang) → `ui_dialogue_balloon`/`npc_ibu`/`npc_dialog`; `SignalBus.dialog_started/ended` + beku player · log `docs/logs/03_dialog_system.txt` |
 | SceneManager + transisi level | ⬜ | 04 | |
 | Day phase (siang/malam/pagi) | ⬜ | 05 | |
 | QA & integrasi Sprint 1 (review manusia) | ⬜ | 15 | |

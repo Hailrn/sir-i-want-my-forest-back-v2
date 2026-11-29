@@ -33,3 +33,9 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 ## Catatan Prompt 02
 - **Dummy interaksi** `scenes/env_interact_dummy.tscn` (ColorRect kuning + Area2D) hanya untuk uji sistem interaksi, bukan aset final.
 - **Prompt UI** `scenes/ui_interact_prompt.tscn` (CanvasLayer + Label) memakai teks placeholder `[PLACEHOLDER — Game Research]` sampai Game Research menulis isi final; format tampil `[E] <prompt_text>`.
+
+## Catatan Prompt 03
+- **Balon dialog** `scenes/ui_dialogue_balloon.tscn` (panel + potret + nama + teks + tombol "Lanjut ▸" + menu pilihan) memakai gaya placeholder di dalam scene; melengkapi baris "UI: HUD, dialog, shop, menu" di atas (target final `assets/final/ui/`).
+- **Potret Ibu**: slot `@export var portrait: Texture2D` pada `scripts/ui_dialogue_balloon.gd`; saat kosong tampil placeholder `ColorRect` + `Label` "IBU" (tanpa berkas gambar, AGENTS.md §2). Target final `assets/final/npc/ibu.png` (baris "NPC Ibu" di atas).
+- **Placeholder NPC Ibu** (`ColorRect` rose + `Label` "IBU") berada **inline** di `scenes/npc_ibu.tscn`; sprite final menyusul sesuai baris "NPC Ibu".
+- Teks dialog di `data/dialog/prolog.dialogue` masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.

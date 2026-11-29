@@ -42,6 +42,8 @@ extends CharacterBody2D
 var is_crouching: bool = false
 ## Radius suara aktif; mengikuti mode jalan/jongkok.
 var noise_radius: float = 0.0
+## True saat dialog terbuka; input gerak dibekukan (Prompt 03).
+var _dialog_active: bool = false
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var placeholder: Node2D = $Placeholder
@@ -52,11 +54,14 @@ func _ready() -> void:
 	_update_visual()
 	_apply_camera_settings()
 	noise_radius = noise_radius_walk
+	SignalBus.dialog_started.connect(_on_dialog_active_changed.bind(true))
+	SignalBus.dialog_ended.connect(_on_dialog_active_changed.bind(false))
 
 
 func _physics_process(delta: float) -> void:
 	# Input 8 arah: get_vector sudah menormalisasi diagonal (panjang <= 1).
-	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	# Saat dialog terbuka, input gerak dikosongkan agar Disa berhenti (Prompt 03).
+	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down") if not _dialog_active else Vector2.ZERO
 	is_crouching = Input.is_action_pressed("crouch")
 	noise_radius = noise_radius_crouch if is_crouching else noise_radius_walk
 
@@ -90,3 +95,10 @@ func _apply_camera_settings() -> void:
 	camera.limit_top = camera_limit_top
 	camera.limit_right = camera_limit_right
 	camera.limit_bottom = camera_limit_bottom
+
+
+## Membekukan/melanjutkan input gerak saat dialog dibuka/ditutup (Prompt 03).
+func _on_dialog_active_changed(active: bool) -> void:
+	_dialog_active = active
+	if active:
+		velocity = Vector2.ZERO

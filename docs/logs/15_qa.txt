@@ -1,0 +1,89 @@
+Prompt 15 — QA & Integrasi Sprint 1
+Tanggal: 2026-11-29 · Branch: feat/core · Godot 4.7.2.stable.flathub (Forward+, Vulkan)
+Scene integrasi: scenes/lvl_sprint1_demo.tscn
+
+== Lingkup ==
+1. scenes/lvl_sprint1_demo.tscn : Player + TileMapLayer isometrik kecil + NPC Ibu (dialog
+   prolog) + pintu (LevelExit) + 2 trigger fase + PhaseOverlay, dalam root Node2D ber-Y-sort.
+   Tileset & tile_map_data diambil dari scenes/lvl_test_iso.tscn (placeholder 64×32).
+2. docs/QA_SPRINT1.md : checklist manual + hasil + daftar review manusia.
+3. docs/logs/15_qa.txt : log ini.
+
+== Verifikasi MCP: run_project driver integrasi (skrip driver sementara, dihapus sebelum commit) ==
+Driver menempuh alur nyata: muat demo scene, simulasikan input 8 arah & jongkok (§01), interaksi
+lewat InteractionArea (§02), buka/lanjut/tutup dialog + pilih respons (§03), transisi pintu &
+5x bolak-balik demo<->lvl_test_a (§04), pindah fase lewat trigger + konfirmasi (§05).
+
+[QA] ===== Sprint 1 QA driver start =====
+[QA] PASS  demo scene termuat
+[QA] PASS  root y_sort_enabled
+[QA] PASS  Ground = TileMapLayer
+[QA] PASS  Ground z_index = -1
+[QA] PASS  Player ada
+[QA] PASS  NPC Ibu ada
+[QA] PASS  Pintu (LevelExit) ada
+[QA] PASS  Trigger fase malam & pagi ada
+[QA] PASS  PhaseOverlay ada
+[QA] PASS  gerak 8-arah: kanan | dx=55.8 dy=0.0
+[QA] PASS  gerak 8-arah: kiri | dx=-55.8 dy=0.0
+[QA] PASS  gerak 8-arah: atas | dx=0.0 dy=-29.2
+[QA] PASS  gerak 8-arah: bawah | dx=0.0 dy=29.2
+[QA] PASS  gerak 8-arah: kanan+atas | dx=40.2 dy=-20.1
+[QA] PASS  gerak 8-arah: kanan+bawah | dx=40.2 dy=20.1
+[QA] PASS  gerak 8-arah: kiri+atas | dx=-40.2 dy=-20.1
+[QA] PASS  gerak 8-arah: kiri+bawah | dx=-40.2 dy=20.1
+[QA] PASS  jongkok: is_crouching
+[QA] PASS  jongkok: noise_radius menyusut | noise=16.0
+[QA] PASS  jongkok: lebih lambat dari berdiri | jongkok=29.2 berdiri=55.8
+[QA] PASS  berdiri: is_crouching false
+[QA] PASS  interaksi: target terdekat = Ibu | target=Ibu
+[QA] PASS  interaksi: prompt terlihat
+[QA] PASS  interaksi: prompt berformat [E] | [E] [PLACEHOLDER — Game Research] Bicara dengan Ibu
+[QA] PASS  dialog: terbuka (SignalBus.dialog_started) | started=1
+[QA] PASS  dialog: balon muncul
+[QA] PASS  dialog: menampilkan 2 pilihan prolog
+[QA] PASS  dialog: tertutup (SignalBus.dialog_ended)
+[QA] PASS  dialog: NPC aktif kembali setelah selesai
+[QA] PASS  fase: awal SIANG
+[QA] PASS  fase: overlay label SIANG
+[QA] PASS  fase: target = TriggerToNight
+[GameState] set_phase -> MALAM
+[PhaseOverlay] phase_changed -> MALAM
+[QA] PASS  fase: dialog konfirmasi punya 2 pilihan
+[QA] PASS  fase: SIANG -> MALAM | phase=MALAM
+[QA] PASS  fase: overlay label MALAM
+[QA] PASS  fase: target = TriggerToMorning
+[GameState] set_phase -> PAGI
+[PhaseOverlay] phase_changed -> PAGI
+[QA] PASS  fase: MALAM -> PAGI | phase=PAGI
+[QA] PASS  fase: overlay label PAGI
+[QA] PASS  transisi: target = Door
+[QA] PASS  transisi: pintu demo -> lvl_test_a
+[QA] PASS  transisi: 5x bolak-balik (10 perpindahan)
+[QA] PASS  transisi: jumlah node stabil | base=49 after=49
+[QA] PASS  transisi: tanpa node orphan | orphans=0
+[QA] PASS  transisi: player di spawn point
+[QA] FPS=59.0 nodes=49 orphans=0
+[QA] ===== RINGKASAN: 44 PASS / 0 FAIL =====
+[QA] QA DONE
+
+Screenshot: docs/logs/15_qa_demo_siang.png (tanpa tint, label SIANG, prompt interaksi),
+            docs/logs/15_qa_demo_malam.png (tint gelap #0a1430cc, label MALAM, prompt trigger),
+            docs/logs/15_qa_demo_pagi.png (tint hangat #ffd9a84d).
+
+== Verifikasi MCP: run_project scenes/lvl_sprint1_demo.tscn 3x berturut-turut ==
+Run 1, 2, 3 — output konsol identik, tidak ada parse/runtime error:
+  Godot Engine v4.7.2.stable.flathub.ed1daf0bf
+  Vulkan 1.4.354 - Forward+ - Using Device #0: Intel - Intel(R) UHD Graphics (TGL GT2)
+  (tidak ada output lain, tidak ada error)
+
+== Error & warning ==
+ERROR  : 0 parse error, 0 runtime error (semua run).
+WARNING (pra-ada, sejak Sprint 0/05 — bukan regresi Prompt 15):
+  "The signal X is declared but never explicitly used in the class" untuk dialog_started /
+  dialog_ended / phase_changed / noise_emitted / player_spotted di autoload/signal_bus.gd —
+  wajar untuk signal bus yang dipakai lintas skrip (sudah dicatat pada log Prompt 05).
+Tidak ada warning baru dari scene integrasi.
+
+== Bug ditemukan / diperbaiki ==
+Tidak ada. Semua butir checklist lulus. Tidak ada perubahan pada file Prompt 01–05.

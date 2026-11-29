@@ -1,0 +1,81 @@
+=== Prompt 02 — Interaction Base — LOG ===
+Tanggal: 29 November 2026
+Branch: feat/core
+Prerequisite: 01 ✅
+
+--- File dibuat/diubah ---
+Baru:
+  scripts/interactable.gd            (class_name Interactable, extends Area2D)
+  scripts/interaction_area.gd        (InteractionArea, child Player)
+  scenes/ui_interact_prompt.tscn     (CanvasLayer "InteractPrompt" + Label "PromptLabel")
+  scenes/env_interact_dummy.tscn     (Interactable uji)
+Diubah:
+  scenes/player.tscn       -> MENAMBAH child InteractionArea + CollisionShape2D (radius 34);
+                              properti `prompt_ui_scene` diisi ui_interact_prompt.tscn
+  scenes/lvl_test_iso.tscn -> menaruh Dummy1 (-22,-10) dan Dummy2 (26,10)
+Tidak diubah: project.godot, scripts/player.gd (gerak player), autoload, addon.
+
+--- API ---
+interactable.gd
+  signal interacted(player: Node)
+  @export prompt_text: String   (default "[PLACEHOLDER — Game Research]")
+  @export hold_duration: float  (0 = tekan sekali; >0 = tahan, Prompt 06)
+  @export enabled: bool
+  func interact(player: Node)   -> emit interacted
+interaction_area.gd
+  @export prompt_ui_scene: PackedScene   (diisi lewat Inspector player.tscn)
+  var current_target: Interactable
+  memilih Interactable terdekat dari get_overlapping_areas() (yang enabled),
+  menampilkan/menyembunyikan prompt, memicu interaksi sekali tekan atau tahan.
+
+--- Temuan & perbaikan selama pengerjaan ---
+1. `class_name Interactable` TIDAK dikenali saat skrip pertama dijalankan
+   ("Could not find type \"Interactable\" in the current scope"). Penyebab: cache
+   global class (.godot/global_script_class_cache.cfg) belum di-refresh. Solusi:
+   jalankan `godot --headless --import` sekali setelah menambah class_name baru.
+   -> Catatan untuk prompt berikutnya yang membuat class_name baru.
+2. Deteksi "tekan sekali" semula memakai Input.is_action_just_pressed(). Pada uji
+   otomatis, 3 tekan menghasilkan 0 interaksi karena just_pressed hanya benar pada
+   frame kejadian, sehingga bergantung urutan _process antar-node. Diganti dengan
+   deteksi tepi naik (is_action_pressed + state _interact_pressed) -> 1 tekan = 1
+   interaksi, dan tidak berulang saat ditahan.
+
+--- Hasil uji otomatis (scene sementara tmp_test_interact, sudah dihapus) ---
+Dijalankan lewat MCP run_project + get_debug_output (output di bawah), dummy
+meng-koneksi sinyal `interacted` untuk menghitung emisi.
+
+  TEST start dummy1=(-22.0, -10.0) dummy2=(26.0, 10.0)
+  STATE [spawn(0,0)]                 target=Dummy1 ui_visible=true  text=[[E] [PLACEHOLDER — Game Research] Periksa]
+  STATE [pindah(40,0)]               target=Dummy2 ui_visible=true
+  STATE [jauh(300,300)]              target=-      ui_visible=false
+  STATE [dekat Dummy2 lagi]          target=Dummy2 ui_visible=true
+  EVENT interacted tag=Dummy2 count=1
+  STATE [tekan 1x]                   count=1
+  EVENT interacted tag=Dummy2 count=2 / count=3
+  STATE [tekan 3x]                   target=Dummy2
+  TEST hold_duration Dummy2 = 0.3
+  EVENT interacted tag=Dummy2 count=4
+  STATE [tahan 0.6s]                 count tetap 4
+  STATE [tahan 1.2s masih ditahan]   count tetap 4
+  TEST counts Dummy1=0 Dummy2=4
+
+Kesimpulan DoD:
+  (a) Dekat dummy -> prompt muncul            -> OK (ui_visible=true, teks benar)
+  (b) Menjauh -> prompt tersembunyi           -> OK (ui_visible=false, target=null)
+  (c) Tekan interact -> sinyal tepat sekali    -> OK (3 tekan = 3 emisi; Dummy1 = 0)
+  (d) Dua dummy -> yang terdekat dipilih       -> OK (Dummy1 di (0,0); Dummy2 di (40,0))
+  (e) Tidak ada error                          -> OK (hanya warning lama SignalBus)
+
+--- Screenshot ---
+docs/logs/02_interact_prompt.png (1280x720) + docs/logs/02_prompt_zoom.png
+Memperlihatkan prompt "[E] [PLACEHOLDER — Game Research] Periksa" di bawah-tengah layar
+dan dua dummy kuning di sekitar Player.
+
+--- Catatan desain ---
+- Teks prompt memakai placeholder "[PLACEHOLDER — Game Research]" (AGENTS.md §4.7);
+  isi final ditulis tim Game Research.
+- `Interactable._on_interacted()` adalah handler contoh yang HANYA dihubungkan
+  scene uji env_interact_dummy.tscn (agar konsol mencetak "interacted"), karena
+  daftar file Prompt 02 tidak mengizinkan skrip khusus untuk dummy.
+- Godot tetap menulis ulang .import milik addon bila project dibuka versi berbeda;
+  kali ini tidak ada churn karena commit chore sebelumnya.

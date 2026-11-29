@@ -1,0 +1,34 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/npc_dialog.gd" id="1_npc"]
+[ext_resource type="DialogueResource" path="res://data/dialog/prolog.dialogue" id="2_prolog"]
+[ext_resource type="PackedScene" path="res://scenes/ui_dialogue_balloon.tscn" id="3_balloon"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ibu"]
+radius = 40.0
+
+[node name="Ibu" type="Area2D"]
+script = ExtResource("1_npc")
+prompt_text = "[PLACEHOLDER — Game Research] Bicara dengan Ibu"
+dialogue_resource = ExtResource("2_prolog")
+dialogue_cue = "start"
+balloon_scene = ExtResource("3_balloon")
+
+[node name="Body" type="ColorRect" parent="."]
+offset_left = -16.0
+offset_top = -36.0
+offset_right = 16.0
+offset_bottom = 0.0
+color = Color(0.639216, 0.427451, 0.443137, 1)
+
+[node name="NameLabel" type="Label" parent="."]
+offset_left = -32.0
+offset_top = -58.0
+offset_right = 32.0
+offset_bottom = -36.0
+text = "IBU"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -16)
+shape = SubResource("CircleShape2D_ibu")

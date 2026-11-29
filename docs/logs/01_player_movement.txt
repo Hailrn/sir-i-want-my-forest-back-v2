@@ -1,0 +1,97 @@
+=== Prompt 01 — Player Movement — LOG ===
+Tanggal: 29 November 2026
+Branch: feat/core (cabang dari feat/setup)
+Prerequisite: 00 ✅
+
+--- File yang dibuat/diubah ---
+Baru:
+  scenes/player.tscn           (CharacterBody2D + Sprite2D + Placeholder + CollisionShape2D + Camera2D)
+  scripts/player.gd            (gerak isometrik 8 arah, 2 mode)
+  scenes/lvl_test_iso.tscn     (TileMapLayer isometrik + 3 pohon + Player)
+  assets/placeholders/tile_iso_64x32.png  (atlas 128x32: 2 tile isometrik 64x32)
+Diubah:
+  project.godot  -> hanya bagian [input] (6 aksi)
+Catatan: tidak ada autoload, addon, atau scene lain yang disentuh.
+
+--- player.tscn ---
+Player (CharacterBody2D), motion_mode = FLOATING (top-down, tanpa logika lantai)
+ ├─ Sprite (Sprite2D, visible=false)          <- slot `@export var texture: Texture2D`
+ ├─ Placeholder (Node2D)
+ │   ├─ Body (ColorRect 28x36, kaki di titik origin)   <- placeholder DISA
+ │   └─ NameLabel (Label "DISA")
+ ├─ CollisionShape2D (RectangleShape2D 28x18 di (0,-9))
+ └─ Camera2D (position_smoothing_enabled=true, speed 6)
+Semua angka lewat @export: walk_speed=120, crouch_speed_multiplier=0.5,
+iso_y_scale=0.5, acceleration=1400, friction=1600, noise_radius_walk=64,
+noise_radius_crouch=16, dan 4 camera_limit_* + smoothing.
+Properti publik: `is_crouching: bool`, `noise_radius: float`.
+
+--- Input map (project.godot [input], deadzone 0.2) ---
+move_up    : W (physical) + Up
+move_down  : S (physical) + Down
+move_left  : A (physical) + Left
+move_right : D (physical) + Right
+crouch     : Ctrl + Shift
+interact   : E
+Temuan: tombol panah dan Ctrl/Shift TIDAK boleh memakai `physical_keycode`
+(pencocokan gagal -> aksi tidak pernah aktif). Diperbaiki memakai `keycode`.
+Verifikasi per aksi (InputMap.event_is_action) dengan event realistis:
+
+  action=move_up    phys=87      key=87      -> match=true
+  action=move_up    phys=4194320 key=4194320 -> match=true
+  action=move_left  phys=65      key=65      -> match=true
+  action=move_down  phys=83      key=83      -> match=true
+  action=move_right phys=68      key=68      -> match=true
+  action=interact   phys=69      key=69      -> match=true
+  action=crouch     key=4194326 ctrl=true    -> match=true
+  action=crouch     key=4194326 ctrl=false   -> match=true
+  action=crouch     key=4194325 shift=true   -> match=true
+
+--- Uji gerak terukur (scene sementara, 60 FPS, sudah dihapus) ---
+0.5 detik per fase, walk_speed=120, crouch_mult=0.5, iso_y_scale=0.5
+  PHASE 0 jalan ke kanan      d=(55.8, 0.0)     velocity=(120.0, 0.0)
+  PHASE 1 jalan kanan-atas    d=(44.3, -21.4)   velocity=(84.9, -42.4)
+  PHASE 2 jongkok ke kanan    d=(31.2, -0.4)    velocity=(60.0, 0.0)   is_crouching=true  noise=16
+  PHASE 3 diam                d=(0.7, 0.0)      velocity=(0.0, 0.0)    noise=64
+Analisis:
+  - 8 arah ternormalisasi lalu Y diskalakan 0.5 (D-013): target (84.85, -42.43),
+    terukur (84.9, -42.4) -> tepat.
+  - Jongkok: kecepatan 60 = 120 x 0.5 -> tepat; is_crouching & noise_radius benar.
+  - Diam: velocity turun ke 0 (friction) -> tidak ada drift/jitter.
+  - camera.position_smoothing_enabled = true terbaca dari skrip.
+Catatan: jarak 55.8 < 59.5 teoretis karena akselerasi (ramp ~0.09 dtk).
+
+--- Y-sort (bukti piksel, frame 29) ---
+Layout uji: Tree1 di (0,-20), Tree2 di (0,30), Player di (0,0), ground z_index=-1.
+Sampling warna pada x=630 (dari atas ke bawah):
+  y=292/300 -> srgb(46,107,51)  = warna Tree1        (pohon atas)
+  y=320/326 -> srgb(232,194,156)= warna badan Player -> Player MENIMPA Tree1 (di depan)
+  y=336..365 -> srgb(36,87,41)  = warna Tree2        -> Tree2 MENIMPA Player (di belakang)
+  y=380     -> srgb(90,75,48)   = tile tanah
+Jadi urutan depth benar: Player di depan pohon ber-Y lebih kecil, di belakang pohon
+ber-Y lebih besar.
+Screenshot: docs/logs/01_lvl_test_iso.png (1280x720) dan docs/logs/01_ysort_zoom.png (zoom 4x).
+
+--- Temuan teknis (dicatat untuk prompt berikutnya) ---
+TileMapLayer tanah ikut "di-Y-sort" memakai origin node-nya (0,0), sehingga pada
+percobaan pertama tanah menutupi pohon ber-Y negatif. Solusi: `z_index = -1` pada
+TileMapLayer tanah. Wajib diingat saat menyusun level asli (Prompt 10/12).
+
+--- Verifikasi MCP ---
+run_project(scene="res://scenes/lvl_test_iso.tscn") -> jalan
+get_debug_output -> TIDAK ada parse/runtime error baru.
+stop_project -> berhenti normal.
+WARNING yang tersisa hanya dari Prompt 00: 5 sinyal SignalBus belum dipakai.
+
+--- Temuan lain (bukan bug) ---
+Godot 4.7 menulis ulang 10 file `addons/gloot/images/*.svg.import` (opsi impor baru:
+compress/uastc_level, compress/rdo_quality_loss, process/channel_remap/*). Saya
+kembalikan ke kondisi commit agar tidak menyentuh addons/. Ini akan terulang setiap
+kali Godot meng-import; perlu keputusan user (commit sekali sebagai chore, atau abaikan).
+
+--- Hasil DoD ---
+(a) Gerak 8 arah tanpa jitter        -> OK (velocity stabil, target tepat)
+(b) Kamera mengikuti                 -> OK (Camera2D child Player, smoothing aktif)
+(c) Jongkok memperlambat             -> OK (60 vs 120 px/dtk, is_crouching, noise 16)
+(d) Y-sort benar (depan/belakang)    -> OK (bukti piksel di atas)
+(e) Tidak ada error                  -> OK (hanya warning lama SignalBus)

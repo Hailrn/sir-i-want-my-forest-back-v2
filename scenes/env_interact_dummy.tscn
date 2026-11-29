@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="1_interactable"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dummy"]
+size = Vector2(28, 28)
+
+[node name="InteractDummy" type="Area2D"]
+script = ExtResource("1_interactable")
+prompt_text = "[PLACEHOLDER — Game Research] Periksa"
+
+[node name="Body" type="ColorRect" parent="."]
+offset_left = -14.0
+offset_top = -28.0
+offset_right = 14.0
+offset_bottom = 0.0
+color = Color(0.847059, 0.717647, 0.25098, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -14)
+shape = SubResource("RectangleShape2D_dummy")
+
+[connection signal="interacted" from="." to="." method="_on_interacted"]

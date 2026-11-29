@@ -1,0 +1,49 @@
+Prompt 05 — Day Phase (Siang/Malam/Pagi)
+Tanggal: 2026-11-29 · Branch: feat/core · Godot 4.7.2 (Flatpak, Forward+)
+
+== Lingkup ==
+1. autoload/game_state.gd : enum Phase { SIANG, MALAM, PAGI } + set_phase() (pancarkan
+   SignalBus.phase_changed tepat sekali per perpindahan).
+2. autoload/signal_bus.gd : phase_changed(phase: int).
+3. scenes/env_phase_trigger.tscn + scripts/env_phase_trigger.gd : Interactable dengan
+   @export target_phase + konfirmasi ya/tidak lewat Dialogue Manager.
+4. data/dialog/phase_choice.dialogue : balon konfirmasi (teks placeholder).
+5. scenes/ui_phase_overlay.tscn + scripts/ui_phase_overlay.gd : CanvasLayer + ColorRect tint
+   per fase + Label nama fase; warna dari data/balance.json bagian phase_tint.
+6. data/balance.json : dibuat (bagian phase_tint).
+7. scenes/lvl_test_a.tscn : 3 trigger fase (MALAM/PAGI/SIANG) + overlay.
+
+== Verifikasi headless (harness sementara, sudah dihapus) ==
+TEST start phase=SIANG
+TEST phase_changed #1 -> MALAM        (count=1, benar sekali pancar)
+TEST same-phase count=1               (set_phase fase sama -> tanpa sinyal)
+TEST phase_changed #2 -> PAGI         (count=2)
+TEST dialogue responses=2             (pilihan Ya / Tidak)
+TEST after yes confirmed=true         (baris `set confirmed = true` bekerja)
+TEST after no  confirmed=false        (pilihan Tidak -> tidak berubah)
+TEST overlay PAGI  tint=(1.0, 0.851, 0.6588, 0.302)   (#ffd9a84d)
+TEST overlay SIANG tint=(1.0, 1.0, 1.0, 0.0)           (transparan)
+TEST trigger confirmed -> phase=MALAM  emissions_delta=1
+TEST trigger cancelled -> phase=SIANG  emissions_delta=0
+TEST trigger.interact opened_balloon=true
+
+== Verifikasi MCP: run_project res://scenes/lvl_test_a.tscn ==
+Driver sementara (dihapus sesudahnya) menempuh alur nyata: teleport ke TriggerToNight,
+tekan aksi `interact`, pilih respons "Ya" pada balon. Debug output:
+
+[DRIVE] start phase=SIANG
+[DRIVE] ia target=TriggerToNight:<Area2D#...>     (InteractionArea memilih trigger)
+[DRIVE] balloon=DialogueBalloon:<CanvasLayer#...>
+[DRIVE] responses=2
+[GameState] set_phase -> MALAM
+[PhaseOverlay] phase_changed -> MALAM             (log phase_changed pada run nyata)
+[DRIVE] end phase=MALAM (expect MALAM)
+[DRIVE] screenshots saved
+
+ERROR: tidak ada (0 parse error, 0 runtime error).
+WARNING (diketahui, pra-ada): "signal X is declared but never explicitly used in the class"
+  untuk dialog_started / dialog_ended / phase_changed / noise_emitted / player_spotted di
+  autoload/signal_bus.gd — wajar untuk signal bus yang dipakai lintas skrip.
+
+Screenshot: docs/logs/05_phase_siang.png (label SIANG, tanpa tint),
+            docs/logs/05_phase_malam.png (label MALAM, tint gelap #0a1430cc).

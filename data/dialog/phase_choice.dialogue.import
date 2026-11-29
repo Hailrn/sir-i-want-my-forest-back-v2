@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dsln40efrtyrp"
+path="res://.godot/imported/phase_choice.dialogue-8bad3064338bce1bdccad69078976503.tres"
+
+[deps]
+
+source_file="res://data/dialog/phase_choice.dialogue"
+dest_files=["res://.godot/imported/phase_choice.dialogue-8bad3064338bce1bdccad69078976503.tres"]
+
+[params]
+
+defaults=true

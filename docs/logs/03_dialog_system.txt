@@ -1,0 +1,78 @@
+=== Prompt 03 — Dialog System (Dialogue Manager) — LOG ===
+Tanggal: 29 November 2026
+Branch: feat/core
+Prerequisite: 02 ✅
+Addon: nathanhoad/godot_dialogue_manager v4.2.0 (sudah ada di addons/dialogue_manager)
+
+--- File dibuat/diubah ---
+Baru:
+  data/dialog/prolog.dialogue        (9 baris dialog Disa–Ibu + 1 percabangan 2 pilihan)
+  data/dialog/prolog.dialogue.import (metadata impor, ikut di-commit)
+  scenes/ui_dialogue_balloon.tscn    (CanvasLayer + panel, potret, nama, teks, tombol lanjut, menu pilihan)
+  scripts/ui_dialogue_balloon.gd     (balon dialog; memancarkan SignalBus.dialog_started/ended)
+  scenes/npc_ibu.tscn                (Interactable + placeholder, memulai dialog `prolog`)
+  scripts/npc_dialog.gd              (extends Interactable; memulai dialog via DialogueManager)
+Diubah:
+  scripts/player.gd          -> menambah listener SignalBus.dialog_started/ended (maks 8 baris
+                                logika): var _dialog_active, 2 koneksi sinyal, gerbang input_dir,
+                                dan func _on_dialog_active_changed().
+  project.godot              -> HANYA mengaktifkan plugin: [editor_plugins] enabled=...DialogueManager,
+                                plus autoload `DialogueManager` (dibuat plugin saat diaktifkan).
+  scenes/lvl_test_iso.tscn   -> HANYA menaruh instance npc_ibu di (-90, -10).
+Tidak diubah: autoload lain, SignalBus (sinyal dialog_* sudah ada sejak Sprint 0),
+              scripts/interactable.gd & interaction_area.gd, addon.
+
+--- Keputusan format dialog ---
+Format `.dialogue` (native Dialogue Manager) dipakai sesuai DECISIONS.md D-005; kompilasi
+impor mengonversi ke DialogueResource (.godot/imported/*.tres), tetap data-driven.
+
+--- Kompatibilitas Dialogue Manager vs Godot 4.7.2 ---
+Plugin dimuat tanpa error di editor headless 4.7.2 (`--headless --import`).
+Import file `.dialogue` berjalan (importer="dialogue_manager", version 18). OK.
+
+--- Hasil uji otomatis (scene sementara, SUDAH DIHAPUS) ---
+Dijalankan via stdio Godot (--headless) DAN via MCP run_project; output di bawah.
+Alur nyata: spawn Player + Ibu, deteksi target, tekan aksi `interact`, lalu majukan dialog.
+
+  TEST target sebelum = Ibu:<Area2D#...>          (InteractionArea memilih Ibu)
+  TEST balloon ada = true
+  TEST player._dialog_active = true              (input player dibekukan)
+  TEST signal started=1 ended=0                  (SignalBus.dialog_started)
+  TEST ibu.enabled saat dialog = false           (cegah trigger ganda)
+  TEST velocity saat dialog = (0.0, 0.0)         (tahan move_right, Disa tetap diam)
+  TEST baris[1..5] char=Ibu/Disa resp=0          (5 baris pra-cabang, maju via _unhandled_input & tombol)
+  TEST baris[5] resp=2                            (percabangan muncul, 2 pilihan)
+  TEST   pilihan=2 -> pilih pertama               (respons dipilih lewat gui_input)
+  TEST baris[6..7] char=Disa/Ibu resp=0           (isi cabang terpilih)
+  TEST selesai: ended=1 balloon_masih_ada=false   (SignalBus.dialog_ended, balon dibebaskan)
+  TEST player._dialog_active akhir = false        (player bisa bergerak lagi)
+  TEST ibu.enabled akhir = true
+
+Kesimpulan DoD:
+  (a) Tekan E dekat Ibu membuka dialog            -> OK (target=Ibu, balloon ada)
+  (b) Teks tampil & bisa dilanjutkan              -> OK (7 baris maju sampai habis)
+  (c) Pilihan bekerja                             -> OK (2 opsi, memilih 1 melanjutkan ke cabang)
+  (d) Player beku saat dialog, kembali setelahnya -> OK (velocity 0 saat dialog; flag false sesudah)
+  (e) Tidak ada error/warning                     -> OK (log bersih; hanya banner versi)
+
+--- Verifikasi MCP ---
+- run_project: dijalankan pada scene uji; interaksi dipicu via Input.action_press("interact").
+- get_debug_output: tidak ada parse/runtime error.
+- Screenshot (bisa): docs/logs/03_dialog_balloon.png, docs/logs/03_dialog_choices.png (1280x720).
+
+--- Catatan desain ---
+- Balon memakai komponen bawaan DialogueLabel + DialogueResponsesMenu (bukan sistem dialog
+  sendiri, larangan prompt dipatuhi). Teks dialog dari data/dialog/prolog.dialogue.
+- `@export var portrait: Texture2D` pada balon; placeholder ColorRect+Label "IBU" tampil bila
+  kosong (AGENTS.md §2). Nama pembicara diambil dari `dialogue_line.character`.
+- BBCode dimatikan pada node DialogueLabel di balon ini agar teks ber-tanda kurung
+  "[PLACEHOLDER — Game Research]" tampil apa adanya (bukan dibaca sebagai tag BBCode).
+- Interaksi NPC di-nonaktifkan (enabled=false) selama dialog dan dipulihkan saat dialog_ended.
+- Teks dialog masih placeholder; isi final ditulis tim Game Research (AGENTS.md §4.7).
+
+--- Catatan project.godot ---
+- Menjalankan editor/impor membuat Godot menulis ulang project.godot: ia menambahkan
+  `[internationalization] locale/translations_pot_files` (efek samping plugin Dialogue Manager
+  untuk pembuatan POT) dan MENGHAPUS `[rendering] rendering_method` karena nilainya sama dengan
+  default Godot. `[rendering] renderer/rendering_method="forward_plus"` DIPULIHKAN manual agar
+  diff tetap minimal; isi autoload `DialogueManager` diperlukan agar dialog berjalan saat runtime.

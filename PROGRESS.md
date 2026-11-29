@@ -10,12 +10,13 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 ## Sprint 1 — Fondasi (GDD §8)
 | Fitur | Status | Prompt | Catatan |
 |---|---|---|---|
-| Player + gerak 8 arah isometrik + kamera follow | ⬜ | 01 | |
-| Interaction base + prompt UI | ⬜ | 02 | |
-| Dialog system + data prolog | ⬜ | 03 | |
-| SceneManager + transisi level | ⬜ | 04 | |
-| Day phase (siang/malam/pagi) | ⬜ | 05 | |
-| QA & integrasi Sprint 1 (review manusia) | ⬜ | 15 | |
+| Player + gerak 8 arah isometrik + kamera follow | ✅ | 01 | 2026-11-29 · branch `feat/core` · 2 mode (jalan/jongkok), Y*0.5, input WASD+panah/Ctrl+Shift/E, `lvl_test_iso` (tile 64×32) · log `docs/logs/01_player_movement.txt` |
+| Interaction base + prompt UI | ✅ | 02 | 2026-11-29 · branch `feat/core` · `Interactable`/`InteractionArea`/`ui_interact_prompt`/`env_interact_dummy`; pilih target terdekat, tekan/hold · log `docs/logs/02_interaction_base.txt` |
+| Dialog system + data prolog | ✅ | 03 | 2026-11-29 · branch `feat/core` · Dialogue Manager 4.2.0 aktif di 4.7.2; `prolog.dialogue` (9 baris + cabang) → `ui_dialogue_balloon`/`npc_ibu`/`npc_dialog`; `SignalBus.dialog_started/ended` + beku player · log `docs/logs/03_dialog_system.txt` |
+| SceneManager + transisi level | ✅ | 04 | 2026-11-29 · branch `feat/core` · `change_scene(path, spawn_id)` + fade (ColorRect di CanvasLayer autoload); `data/levels.json`; `env_level_exit` (`Interactable`); uji A↔B `lvl_test_a`/`lvl_test_b`; `GameState` persisten · log `docs/logs/04_scene_loader.txt` |
+| Day phase (siang/malam/pagi) | ✅ | 05 | 2026-11-29 · branch `feat/core` · `GameState.Phase` + `set_phase()` (sinyal tepat sekali); `env_phase_trigger` (konfirmasi ya/tidak) + `ui_phase_overlay` (tint dari `data/balance.json`); 3 trigger di `lvl_test_a` · log `docs/logs/05_day_phase.txt` |
+| QA & integrasi Sprint 1 (review manusia) | ✅ | 15 | 2026-11-29 · branch feat/core · manual smoke test lulus oleh user; asumsi diratifikasi; warning signal_bus.gd dibersihkan · siap merge ke main (oleh manusia) |
+| Housekeeping pre-merge (ratifikasi + warning cleanup) | ✅ | 15b | 2026-11-29 · branch feat/core · tanpa perubahan gameplay |
 
 ## Sprint 2 — Gameplay Inti / Level 1 (GDD §8)
 | Fitur | Status | Prompt | Catatan |
@@ -45,3 +46,7 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 |---|---|---|---|
 | Kamera pengintai dengan rekaman petunjuk | ⬜ | — | GDD §6 Should |
 | Alert meter & baterai kamera | ⬜ | — | GDD §6 Should |
+
+### TODO — bersihkan data/levels.json
+- Hapus id `lvl_test_a` dan `lvl_test_b` setelah Level 1 & Level 2 dibuat (Prompt 10 & 12)
+- Isi id `null` untuk level 1–3 dengan path scene yang benar

@@ -24,3 +24,29 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | Musik (menu, eksplorasi malam, boss) | 3 trek | `assets/placeholders/audio/` → `assets/final/audio/music/` | ⬜ |
 
 > Agent: tambah baris baru di sini setiap membuat placeholder baru.
+
+## Catatan Prompt 01
+- **Tile placeholder** `assets/placeholders/tile_iso_64x32.png` sudah dibuat (atlas 128×32 berisi 2 tile isometrik 64×32: tanah + rumput) dan dipakai di `scenes/lvl_test_iso.tscn` → melengkapi baris "Tileset hutan/tanah" di atas.
+- **Placeholder Player Disa** (ColorRect + Label "DISA") berada **inline** di `scenes/player.tscn`, ditambah slot `@export var texture: Texture2D` pada `scripts/player.gd`. Sengaja tanpa berkas gambar (AGENTS.md §2), jadi belum butuh baris aset baru.
+- **Pohon uji** (`Tree1`–`Tree3` di `scenes/lvl_test_iso.tscn`) hanya ColorRect untuk menguji Y-sort, bukan aset final.
+
+## Catatan Prompt 02
+- **Dummy interaksi** `scenes/env_interact_dummy.tscn` (ColorRect kuning + Area2D) hanya untuk uji sistem interaksi, bukan aset final.
+- **Prompt UI** `scenes/ui_interact_prompt.tscn` (CanvasLayer + Label) memakai teks placeholder `[PLACEHOLDER — Game Research]` sampai Game Research menulis isi final; format tampil `[E] <prompt_text>`.
+
+## Catatan Prompt 03
+- **Balon dialog** `scenes/ui_dialogue_balloon.tscn` (panel + potret + nama + teks + tombol "Lanjut ▸" + menu pilihan) memakai gaya placeholder di dalam scene; melengkapi baris "UI: HUD, dialog, shop, menu" di atas (target final `assets/final/ui/`).
+- **Potret Ibu**: slot `@export var portrait: Texture2D` pada `scripts/ui_dialogue_balloon.gd`; saat kosong tampil placeholder `ColorRect` + `Label` "IBU" (tanpa berkas gambar, AGENTS.md §2). Target final `assets/final/npc/ibu.png` (baris "NPC Ibu" di atas).
+- **Placeholder NPC Ibu** (`ColorRect` rose + `Label` "IBU") berada **inline** di `scenes/npc_ibu.tscn`; sprite final menyusul sesuai baris "NPC Ibu".
+- Teks dialog di `data/dialog/prolog.dialogue` masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
+
+## Catatan Prompt 04
+- **Pintu level** `scenes/env_level_exit.tscn` (Area2D + ColorRect biru + Label "PINTU"); prompt memakai teks `[PLACEHOLDER — Game Research]`. Target final gate/pintu di `assets/final/env/` menyusul.
+- **Overlay fade** dibuat runtime (`ColorRect`) di dalam `CanvasLayer` autoload `SceneManager` — tanpa berkas gambar; melengkapi baris "UI: HUD, dialog, shop, menu".
+- **Scene uji** `scenes/lvl_test_a.tscn`/`lvl_test_b.tscn` (ColorRect latar + Label "LEVEL A/B") hanya untuk uji transisi A↔B, bukan aset final (sama seperti `lvl_hello`/`lvl_test_iso`).
+
+## Catatan Prompt 05
+- **Trigger fase** `scenes/env_phase_trigger.tscn` (Area2D + ColorRect cokelat + Label "FASE") hanya untuk uji perpindahan fase, bukan aset final. Target final: objek interaksi (gerbang/pondok) di `assets/final/env/` menyusul.
+- **Overlay fase** `scenes/ui_phase_overlay.tscn` (`CanvasLayer` + `ColorRect` tint + `Label` nama fase) memakai warna dari `data/balance.json` bagian `phase_tint`; tanpa berkas gambar. Melengkapi baris "UI: HUD, dialog, shop, menu".
+- Teks pada `data/dialog/phase_choice.dialogue` masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
+- Label fase ("SIANG/MALAM/PAGI") memakai font default; skin UI final menyusul.

@@ -4,6 +4,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 
 | Placeholder | Target Final | Path | Status |
 |---|---|---|---|
+| Label hello (ColorRect latar + Label teks) di `scenes/lvl_hello.tscn` | — (scene uji Sprint 0, tak perlu aset final) | inline di `scenes/lvl_hello.tscn` | ⬜ |
 | Player Disa (ColorRect + Label "DISA") | Sprite Disa idle/jalan/jongkok | `assets/placeholders/player_disa.svg` → `assets/final/characters/disa.png` | ⬜ |
 | NPC Ibu | Sprite + potret dialog Ibu | `assets/placeholders/npc_ibu.svg` → `assets/final/npc/ibu.png` | ⬜ |
 | NPC Penyedia/Shop (Pak/Bu Rasman) | Sprite + potret | `assets/placeholders/npc_shop.svg` → `assets/final/npc/rasman.png` | ⬜ |

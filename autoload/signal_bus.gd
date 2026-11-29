@@ -41,3 +41,7 @@ signal player_spotted
 ## menyegarkan bar; fail_handler memicunya alur gagal bila salah satu mencapai 0.
 @warning_ignore("unused_signal")
 signal stats_changed(sanity: int, hp: int)
+## Dipancarkan `level_objectives` (Prompt 10) saat semua objektif Level 1 selesai.
+## Tanpa parameter (AS-001); konsumen mengaktifkan pintu keluar / memperbarui UI.
+@warning_ignore("unused_signal")
+signal level_objectives_complete

@@ -49,3 +49,14 @@ _(belum ada)_
 > dibandingkan sebagai koordinat absolut terhadap `position` (musuh keluar jalur); kini
 > diperlakukan sebagai offset lokal (`target = position + waypoints[i]`) dan diuji ulang.
 > Error parse pada probe hanya milik harness sementara (sudah dihapus), bukan kode game.
+
+> Prompt 10 (Sprint 2, `docs/logs/10_level_1.txt`) — **tidak ada bug baru yang tersisa**.
+> `run_project` `lvl_village.tscn` dan `lvl_1.tscn` tanpa error (`errors=[]`); probe logika
+> membuktikan 4 objektif terhitung, pintu keluar aktif saat selesai, keluar -> PAGI, dan
+> NPC desa memberi upah sekali (+30, tidak dobel). Satu bug **ditemukan dan diperbaiki
+> sebelum commit**: handler objektif memakai `.bind(id, node)` dan salah mengasumsikan
+> argumen ikatan berada di depan; di Godot argumen `bind()` ditambahkan **setelah** argumen
+> sinyal, sehingga tanda tangan diperbaiki menjadi `(_player, objective_id, node)`.
+> "resources still in use at exit" hanya artefak harness `quit()` dari cache statis GLoot
+> (bukan regresi). Butir DoD berbasis input (tahan E, Tab, klik beli) diuji via harness
+> sintetis; verifikasi input manual disarankan saat review.

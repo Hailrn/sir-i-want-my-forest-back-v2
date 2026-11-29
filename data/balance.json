@@ -30,5 +30,13 @@
 		"spot_sanity_damage": 15,
 		"spot_cooldown": 4.0,
 		"noise_look_duration": 1.5
+	},
+	"level_1": {
+		"cameras_required": 2,
+		"evidence_required": 2,
+		"palm_required": 5,
+		"saplings_required": 5,
+		"start_bibit": 5,
+		"start_currency": 20
 	}
 }

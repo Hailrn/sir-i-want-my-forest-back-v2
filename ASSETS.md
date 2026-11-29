@@ -26,6 +26,13 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | Ambient hutan malam | Audio loop | `assets/placeholders/audio/` → `assets/final/audio/ambient/` | ⬜ |
 | Musik (menu, eksplorasi malam, boss) | 3 trek | `assets/placeholders/audio/` → `assets/final/audio/music/` | ⬜ |
 
+| Titik pasang kamera (ColorRect + Label "KAMERA") | Sprite kamera pengintai | inline `scenes/env_camera_spot.tscn` → `assets/final/env/camera_spot.png` | ⬜ |
+| Titik bukti (ColorRect + Label "BUKTI") | Sprite barang bukti | inline `scenes/env_evidence.tscn` → `assets/final/env/evidence.png` | ⬜ |
+| Panel UI objektif (`ui_objectives.tscn`) | Skin HUD objektif final | inline `scenes/ui_objectives.tscn` → `assets/final/ui/objectives_panel.png` | ⬜ |
+| NPC desa Level 1 (Misi/Upah, ColorRect + Label "WARGA") | Sprite + potret NPC warga | inline di `scenes/lvl_village.tscn` → `assets/final/npc/warga.png` | ⬜ |
+| Pintu Level 2 (ColorRect + Label "PINTU L2") | Sprite gerbang/pintu | inline di `scenes/lvl_village.tscn` → `assets/final/env/level2_gate.png` | ⬜ |
+| Zona Level 1 (Label teks: jalan/hutan/sawit/semak) | Environment art + penanda zona | inline di `scenes/lvl_1.tscn` → `assets/final/env/lvl1_zones.png` | ⬜ |
+
 > Agent: tambah baris baru di sini setiap membuat placeholder baru.
 
 ## Catatan Prompt 01

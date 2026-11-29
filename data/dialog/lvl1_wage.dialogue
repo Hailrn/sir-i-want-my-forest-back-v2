@@ -1,0 +1,21 @@
+~ start
+
+if GameState.has_meta("l1_completed")
+	=> wage_grant
+
+Warga: [PLACEHOLDER — Game Research] Belum ada yang bisa kulaporkan. Pergilah ke hutan dulu saat malam tiba.
+=> END
+
+
+~ wage_grant
+
+if GameState.has_meta("l1_wage_paid")
+	Warga: [PLACEHOLDER — Game Research] Upahmu sudah kau terima. Istirahatlah.
+	=> END
+
+do GameState.set_meta("l1_wage_paid", true)
+do GameState.grant_wage()
+Warga: [PLACEHOLDER — Game Research] Kau berhasil! Ini upah untuk malammu.
+Disa: [PLACEHOLDER — Game Research] Hutan itu masih jauh dari pulih, tapi kita sudah mulai.
+Warga: [PLACEHOLDER — Game Research] Istirahatlah. Nanti kita lanjut ke tempat lain.
+=> END

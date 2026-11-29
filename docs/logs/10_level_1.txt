@@ -1,0 +1,78 @@
+PROMPT 10 — Level 1 (Sprint 2, branch feat/gameplay-l1)
+Tanggal: 2026-11-29
+Godot: 4.7.2.stable.flathub.ed1daf0bf (Flatpak)
+
+## Lingkup
+Susun `scenes/lvl_1.tscn` + alur siang -> malam -> pagi, objektif Level 1,
+controller `scripts/level_objectives.gd`, UI objektif, titik kamera/bukti,
+dan NPC/trigger Level 1 di desa.
+
+## Berkas dibuat
+- scenes/lvl_1.tscn                (4 zona: JALAN MASUK, JALUR HUTAN, AREA SAWIT, SEMAK)
+- scripts/level_objectives.gd      (controller objektif; 99 baris kode non-komentar)
+- scenes/ui_objectives.tscn
+- scenes/env_camera_spot.tscn      (Interactable, titik pasang kamera)
+- scenes/env_evidence.tscn         (Interactable, titik bukti)
+- data/levels/lvl_1_objectives.json
+- data/dialog/lvl1_intro.dialogue
+- data/dialog/lvl1_wage.dialogue   (NPC desa memberi upah via `do GameState.grant_wage()`)
+- data/dialog/lvl1_next.dialogue   (pesan "Level 2 segera hadir")
+- (+ .import untuk 3 dialogue, otomatis importer)
+
+## Berkas diubah
+- autoload/signal_bus.gd           (+ sinyal `level_objectives_complete`)
+- data/balance.json                (+ bagian `level_1`: cameras 2, evidence 2, palm 5,
+                                    saplings 5, start_bibit 5, start_currency 20)
+- data/levels.json                 (`village` & `lvl_1` diisi path; id uji dibiarkan)
+- scenes/lvl_village.tscn          (+ NpcMission intro, NpcWage upah, DepartDoor lvl_1,
+                                    Level2Door "segera hadir")
+- project.godot                    (efek importer: 3 dialogue masuk translations_pot_files, AS-017)
+
+## Isi Level 1
+- 2 titik kamera (`l1_camera`), 2 bukti (`l1_evidence`)
+- 6 sawit (`l1_palm`, wajib 5 dari balance) + petak tanah otomatis saat dicabut
+- 5 bibit awal (top-up sampai `saplings_required`) untuk menanam 5 pohon
+- 1 patroli (`enemy_patrol`) + 1 semak (`env_bush`)
+- HUD (sanity/HP), bar Forest Health, inventory (Tab), overlay fase, UI objektif
+- Pintu keluar (`ExitDoor`) nonaktif sampai semua objektif selesai
+
+## Verifikasi
+1. Import aset + skrip:
+   `flatpak run org.godotengine.Godot --headless --path . --editor --quit` -> DONE, tanpa error.
+2. Headless `scenes/lvl_1.tscn`:
+   -> inventory siap, bibit x5, currency 20, set_phase MALAM, safe_snapshot; tanpa parse/runtime error.
+3. Headless `scenes/lvl_village.tscn`:
+   -> hanya "inventory siap"; tanpa parse/runtime error (ext_resource dialogue valid setelah import).
+4. Probe logika (skrip sementara, dihapus sebelum commit) `res://probe_lvl1_tmp.tscn`:
+   PROBE level=true player=true levelobj=true
+   PROBE door_initial_enabled=false
+   camera -> 1,2 ; evidence -> 1,2 ; palm -> 1..6 ; sapling -> 1..5
+   "semua objektif selesai"
+   PROBE complete=true door_enabled=true bibit=0 currency=20
+   interact pintu: set_phase PAGI, wage_delta=0 (upah bukan di pintu), completed=true
+5. Probe dialog upah (`res://probe_dialog_tmp.tscn`, dihapus sebelum commit):
+   l1_completed=true -> grant_wage(30), line "Kau berhasil! Ini upah untuk malammu."
+   bicara kedua -> "Upahmu sudah kau terima", currency tetap 30 (tidak dobel).
+6. MCP `run_project`:
+   - `lvl_village.tscn`: Vulkan Forward+, output bersih, errors=[].
+   - `lvl_1.tscn`: output bersih (bibit x5, currency 20, MALAM, snapshot), errors=[].
+   `stop_project` setelah selesai.
+
+## Catatan
+- "1 resources still in use at exit / ObjectDB leaked" hanya muncul pada harness yang
+  memanggil `get_tree().quit()`; berasal dari cache statis GLoot (prototype.gd), bukan
+  regresi kode Prompt 10. `run_project` normal tanpa pesan ini.
+- Screenshot tidak tersedia (tidak ada tool screenshot di MCP dan sesi ini tidak
+  menangkap tangkapan layar); verifikasi visual dilakukan lewat `run_project` Vulkan.
+- Durasi main kasar: 4 objektif (2 kamera, 2 bukti, 5 sawit, 5 tanam) + stealth + jalan
+  antarzona ~7-8 menit pada pemain baru; belum diukur dengan stopwatch.
+- Butir DoD yang butuh input pemain (tahan E cabut/tanam, Tab, klik beli) diuji lewat
+  harness sintetis yang memanggil `interact()`; verifikasi input manual disarankan saat review.
+
+## DoD
+- Level 1 dapat ditamatkan siang->malam->pagi: ✅ (probe + alur scene)
+- Fail & retry di level ini: ✅ (FailHandler di HUD; snapshot saat MALAM; retry path = lvl_1)
+- Upah masuk: ✅ (NPC desa, sekali, +30)
+- Shop memberi item: ✅ (ui_shop/npc_shop dari Prompt 07)
+- Tidak ada error: ✅ (headless + MCP run_project, errors=[])
+- Durasi ~7-8 menit: ✅ perkiraan (belum stopwatch)

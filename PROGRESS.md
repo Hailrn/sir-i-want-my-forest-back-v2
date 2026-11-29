@@ -1,0 +1,47 @@
+# PROGRESS.md — Sir I want my forest back
+
+Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommit). Update hanya oleh agent setelah DoD lolos, atau oleh manusia.
+
+## Sprint 0 — Setup
+| Fitur | Status | Prompt | Catatan |
+|---|---|---|---|
+| MCP smoke test, Git, struktur folder, autoload stub, hello world | ⬜ | 00 | |
+
+## Sprint 1 — Fondasi (GDD §8)
+| Fitur | Status | Prompt | Catatan |
+|---|---|---|---|
+| Player + gerak 8 arah isometrik + kamera follow | ⬜ | 01 | |
+| Interaction base + prompt UI | ⬜ | 02 | |
+| Dialog system + data prolog | ⬜ | 03 | |
+| SceneManager + transisi level | ⬜ | 04 | |
+| Day phase (siang/malam/pagi) | ⬜ | 05 | |
+| QA & integrasi Sprint 1 (review manusia) | ⬜ | 15 | |
+
+## Sprint 2 — Gameplay Inti / Level 1 (GDD §8)
+| Fitur | Status | Prompt | Catatan |
+|---|---|---|---|
+| Cabut sawit + tanam pohon + Forest Health | ⬜ | 06 | |
+| Inventory (GLoot) + shop NPC + upah | ⬜ | 07 | |
+| Sanity/HP + fail/retry | ⬜ | 08 | |
+| Stealth dasar (patroli, kerucut pandang, semak) | ⬜ | 09 | |
+| Level 1 tersusun lengkap | ⬜ | 10 | |
+| QA & integrasi Sprint 2 (review manusia) | ⬜ | 16 | |
+
+## Sprint 3 — Level 2, Boss, Cerita Penuh (GDD §8)
+| Fitur | Status | Prompt | Catatan |
+|---|---|---|---|
+| Penjaga hutan (trigger ceroboh, serangan, suara/bayangan) | ⬜ | 11 | |
+| Level 2 | ⬜ | 12 | |
+| Boss Level 3 + ritual sesajen | ⬜ | 13 | |
+| Ending, epilog, kartu fakta, menu utama, pause | ⬜ | 14 | |
+
+## Hari 13–14 — Stabilisasi & Penyerahan
+| Fitur | Status | Prompt | Catatan |
+|---|---|---|---|
+| Regresi penuh + build Windows/Linux + dokumentasi penyerahan | ⬜ | 17 | |
+
+## Fitur Should/Could (tidak punya prompt, butuh persetujuan user sebelum dikerjakan)
+| Fitur | Status | Prompt | Catatan |
+|---|---|---|---|
+| Kamera pengintai dengan rekaman petunjuk | ⬜ | — | GDD §6 Should |
+| Alert meter & baterai kamera | ⬜ | — | GDD §6 Should |

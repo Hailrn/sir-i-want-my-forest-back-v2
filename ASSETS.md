@@ -1,0 +1,25 @@
+# ASSETS.md — Placeholder → Aset Final
+
+Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara swap: AGENTS.md §7. Referensi daftar aset: GDD §11.
+
+| Placeholder | Target Final | Path | Status |
+|---|---|---|---|
+| Player Disa (ColorRect + Label "DISA") | Sprite Disa idle/jalan/jongkok | `assets/placeholders/player_disa.svg` → `assets/final/characters/disa.png` | ⬜ |
+| NPC Ibu | Sprite + potret dialog Ibu | `assets/placeholders/npc_ibu.svg` → `assets/final/npc/ibu.png` | ⬜ |
+| NPC Penyedia/Shop (Pak/Bu Rasman) | Sprite + potret | `assets/placeholders/npc_shop.svg` → `assets/final/npc/rasman.png` | ⬜ |
+| Musuh patroli | Sprite anak buah | `assets/placeholders/enemy_patrol.svg` → `assets/final/enemies/patrol.png` | ⬜ |
+| Penjaga hutan (varian hantu) | Sprite hantu terpilih | `assets/placeholders/enemy_guardian.svg` → `assets/final/enemies/guardian_*.png` | ⬜ |
+| Boss makelar | Sprite boss | `assets/placeholders/boss_makelar.svg` → `assets/final/enemies/boss_makelar.png` | ⬜ |
+| Tileset hutan/tanah | Tileset isometrik | `assets/placeholders/tile_iso_64x32.png` → `assets/final/tiles/forest_tileset.png` | ⬜ |
+| Tileset sawit | Tileset/objek sawit | `assets/placeholders/env_palm_oil.svg` → `assets/final/env/palm_oil.png` | ⬜ |
+| Pohon asli (3 jenis) | Sprite pohon | `assets/placeholders/env_tree_*.svg` → `assets/final/env/tree_*.png` | ⬜ |
+| Semak | Sprite semak | `assets/placeholders/env_bush.svg` → `assets/final/env/bush.png` | ⬜ |
+| Altar sesajen | Sprite altar | `assets/placeholders/env_altar.svg` → `assets/final/env/altar.png` | ⬜ |
+| Ikon item (bibit, obat, perbekalan, baterai, sesajen) | Ikon final | `assets/placeholders/item_*.svg` → `assets/final/items/*.png` | ⬜ |
+| UI: HUD, dialog, shop, menu | Skin UI final | `assets/placeholders/ui_*` → `assets/final/ui/*` | ⬜ |
+| Ilustrasi cerita (2–3) & scene kalah boss | Ilustrasi | `assets/placeholders/story_*.svg` → `assets/final/ui/story_*.png` | ⬜ |
+| SFX langkah, cabut/tanam, UI, hantu, jumpscare | SFX final | `assets/placeholders/audio/` → `assets/final/audio/sfx/` | ⬜ |
+| Ambient hutan malam | Audio loop | `assets/placeholders/audio/` → `assets/final/audio/ambient/` | ⬜ |
+| Musik (menu, eksplorasi malam, boss) | 3 trek | `assets/placeholders/audio/` → `assets/final/audio/music/` | ⬜ |
+
+> Agent: tambah baris baru di sini setiap membuat placeholder baru.

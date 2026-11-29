@@ -1,0 +1,94 @@
+Prompt 08 — Sanity/HP & Fail/Retry
+Tanggal: 2026-11-29 · Branch: feat/gameplay-l1 · Godot 4.7.2 (Flatpak, Forward+)
+
+== Lingkup ==
+1. data/balance.json — bagian "stats" baru (D-011):
+   sanity_max=100, hp_max=100, medicine_restore=30, debug_sanity_damage=25.
+2. autoload/game_state.gd —
+   - sanity/hp + sanity_max/hp_max/medicine_restore/debug_sanity_damage;
+     nilai awal = maksimum (dibaca dari balance.json).
+   - API apply_sanity_damage(amount, source), apply_hp_damage(amount, source),
+     heal(amount) (memulihkan sanity & HP), restore_stats_full(),
+     use_medicine() (pakai 1 "obat"), reset_level_progress() (Forest Health 0),
+     set/get_retry_level_path().
+   - Memancarkan SignalBus.stats_changed saat sanity/hp berubah.
+3. autoload/signal_bus.gd — sinyal stats_changed(sanity: int, hp: int).
+4. scenes/ui_hud.tscn + scripts/ui_hud.gd — bar Sanity & HP (maks dari
+   GameState/balance), tombol use_medicine (Q), tombol debug debug_sanity (F9,
+   hanya OS.is_debug_build()), plus node FailHandler.
+5. scripts/fail_handler.gd (class_name FailHandler) — alur gagal di level
+   (restore_snapshot -> reset Forest Health -> fase SIANG -> SceneManager ke
+   desa) dan ulang stage di desa setelah dialog fail.dialogue selesai.
+6. scenes/lvl_village.tscn — desa minimal: spawn `default` + Player, npc_shop,
+   env_phase_trigger, npc_ibu (dialog fail.dialogue), node FailHandler.
+7. data/dialog/fail.dialogue — dialog placeholder dengan Ibu setelah gagal.
+8. project.godot — input `use_medicine` (Q) dan `debug_sanity` (F9) ditambah;
+   importer Dialogue Manager otomatis menambahkan fail.dialogue ke
+   locale/translations_pot_files (pola AS-017).
+9. scenes/lvl_test_a.tscn — menaruh HUD (ui_hud.tscn).
+
+== Verifikasi headless (harness sementara, sudah dihapus) ==
+31 PASS / 0 FAIL:
+  PASS: aksi input use_medicine ada
+  PASS: aksi input debug_sanity ada
+  PASS: build debug terdeteksi (F9 aktif)
+  PASS: sanity awal = max (100)
+  PASS: hp awal = max (100)
+  PASS: apply_sanity_damage(40) menurunkan 40
+  PASS: apply_hp_damage(30) menurunkan HP 30
+  PASS: heal(15) menaikkan sanity & hp
+  PASS: obat ditambah 2
+  PASS: use_medicine berhasil
+  PASS: obat menambah sanity medicine_restore
+  PASS: obat berkurang 1 setelah dipakai
+  PASS: snapshot aman dibuat saat MALAM
+  PASS: masuk lvl_test_a
+  PASS: HUD (ui_hud) ada di lvl_test_a
+  PASS: FailHandler ada di HUD
+  PASS: bar sanity pakai maks dari GameState
+  PASS: F9 debug mengurangi sanity 25
+  PASS: bar sanity ikut turun setelah F9
+  PASS: tombol use_medicine memakai satu obat
+  PASS: bar sanity naik setelah obat
+  PASS: alur gagal -> pindah ke desa
+  PASS: sanity & hp pulih penuh setelah gagal
+  PASS: currency tidak berkurang (snapshot) = 50
+  PASS: item terakhir dibeli tetap ada (bibit 3)
+  PASS: forest_health direset ke 0
+  PASS: fase kembali SIANG
+  PASS: stage gagal tercatat untuk diulang
+  PASS: FailHandler ada di desa
+  PASS: ulang stage -> kembali ke lvl_test_a
+  PASS: sanity tetap penuh saat mengulang stage
+
+Catatan: "ObjectDB instances leaked / resources still in use at exit" hanya
+muncul karena harness memanggil get_tree().quit() langsung (pola sama dengan
+Prompt 07); tidak muncul saat scene normal dijalankan.
+
+== Verifikasi MCP: run_project ==
+1) res://scenes/lvl_test_a.tscn
+   Godot Engine v4.7.2 · Vulkan Forward+
+   get_debug_output: errors=[] ; output:
+     [GameState] inventory siap (kapasitas 8)
+   stop_project: tanpa error.
+2) res://scenes/lvl_village.tscn
+   Godot Engine v4.7.2 · Vulkan Forward+
+   get_debug_output: errors=[] ; output:
+     [GameState] inventory siap (kapasitas 8)
+   stop_project: tanpa error.
+=> Tidak ada parse error / runtime error / warning.
+
+== Uji interaktif (perlu input pemain, manual) ==
+1. Jalankan scenes/lvl_test_a.tscn.
+2. Tekan F9 beberapa kali -> bar Sanity turun 25 tiap tekan.
+3. Beli Obat di toko RASMAN (upah -> Beli), tekan Q -> Sanity naik dan jumlah
+   obat berkurang.
+4. F9 hingga Sanity 0 -> fade ke DESA; cek currency & inventory tetap.
+5. Dekati IBU, tekan E -> dialog gagal; setelah selesai otomatis kembali ke
+   lvl_test_a (stage diulang) dengan sanity/HP penuh dan Forest Health 0.
+6. Di desa, RASMAN masih bisa dipakai untuk belanja dan trigger fase bisa
+   memindahkan fase (regresi Prompt 05/07).
+
+== Screenshot ==
+Tidak tersedia (tool screenshot lingkungan ini tidak berfungsi, sama seperti
+Prompt 06/07). Disertakan log teks.

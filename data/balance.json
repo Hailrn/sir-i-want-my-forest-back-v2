@@ -14,5 +14,11 @@
 	},
 	"wage": {
 		"amount": 30
+	},
+	"stats": {
+		"sanity_max": 100,
+		"hp_max": 100,
+		"medicine_restore": 30,
+		"debug_sanity_damage": 25
 	}
 }

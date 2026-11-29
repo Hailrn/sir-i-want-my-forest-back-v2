@@ -1,6 +1,7 @@
 extends Node
 ## GameState — autoload (Sprint 0 stub; Sprint 1 Prompt 05: fase hari;
-## Sprint 2 Prompt 07: inventory GLoot + currency/shop + safe snapshot).
+## Sprint 2 Prompt 07: inventory GLoot + currency/shop + safe snapshot;
+## Sprint 2 Prompt 08: sanity/HP + aturan gagal & ulang stage).
 ##
 ## Menyimpan variabel global lintas scene. Nilai default/parameter
 ## keseimbangan dibaca dari data/balance.json pada prompt terkait.
@@ -25,6 +26,13 @@ const ITEM_BIBIT: String = "bibit"
 ## Nilai cadangan bila `data/balance.json` tidak lengkap.
 const DEFAULT_INVENTORY_CAPACITY: int = 8
 const DEFAULT_WAGE: int = 30
+## Nilai cadangan stat bila `data/balance.json` tidak lengkap (Prompt 08).
+const DEFAULT_SANITY_MAX: int = 100
+const DEFAULT_HP_MAX: int = 100
+const DEFAULT_MEDICINE_RESTORE: int = 30
+const DEFAULT_DEBUG_SANITY_DAMAGE: int = 25
+## Id prototipe obat (dipakai tombol `use_medicine`, GDD §4.2).
+const ITEM_MEDICINE: String = "obat"
 
 ## Dipancarkan saat isi inventory berubah (item ditambah/dikurangi). UI
 ## (ui_inventory, ui_shop) mendengarkan sinyal ini untuk menyegarkan tampilan.
@@ -37,6 +45,16 @@ var forest_health: int = 0
 var currency: int = 0
 var sanity: int = 0
 var hp: int = 0
+## Batas atas sanity/HP; dari `data/balance.json` bagian `stats` (Prompt 08).
+var sanity_max: int = DEFAULT_SANITY_MAX
+var hp_max: int = DEFAULT_HP_MAX
+## Pemulihan sanity/HP saat memakai satu obat; dari `stats.medicine_restore`.
+var medicine_restore: int = DEFAULT_MEDICINE_RESTORE
+## Besarnya sanity yang dikurangi tombol debug F9; dari `stats.debug_sanity_damage`.
+var debug_sanity_damage: int = DEFAULT_DEBUG_SANITY_DAMAGE
+## Path scene level yang harus diulang setelah gagal (Prompt 08). Diisi
+## `fail_handler` saat pemain gagal, dibaca lagi saat pemain bicara di desa.
+var retry_level_path: String = ""
 ## Fase hari aktif. Default SIANG sesuai GDD §4.1 (bicara dengan NPC dulu).
 var phase: Phase = Phase.SIANG
 var current_level: int = 0
@@ -57,6 +75,8 @@ var _safe_snapshot: Dictionary = {}
 
 func _ready() -> void:
 	_load_balance()
+	sanity = sanity_max
+	hp = hp_max
 	_setup_inventory()
 
 
@@ -221,6 +241,82 @@ func grant_wage(amount: int = -1) -> void:
 
 
 # ---------------------------------------------------------------------------
+# Sanity & HP (GDD §4.2, Prompt 08)
+# ---------------------------------------------------------------------------
+
+## Mengurangi sanity `amount` (mis. terlihat musuh, terkena serangan; Prompt 09)
+## dan menjepitnya ke 0..`sanity_max`. `source` hanya untuk log/debug.
+func apply_sanity_damage(amount: int, source: String = "") -> void:
+	if amount <= 0:
+		return
+	sanity = clampi(sanity - amount, 0, sanity_max)
+	print("[GameState] apply_sanity_damage(%d) dari '%s' -> sanity %d/%d" % [amount, source, sanity, sanity_max])
+	_emit_stats_changed()
+
+
+## Mengurangi HP `amount` dan menjepitnya ke 0..`hp_max`. `source` untuk log.
+func apply_hp_damage(amount: int, source: String = "") -> void:
+	if amount <= 0:
+		return
+	hp = clampi(hp - amount, 0, hp_max)
+	print("[GameState] apply_hp_damage(%d) dari '%s' -> hp %d/%d" % [amount, source, hp, hp_max])
+	_emit_stats_changed()
+
+
+## Memulihkan sanity **dan** HP sebesar `amount` (dipakai obat, GDD §4.2).
+func heal(amount: int) -> void:
+	if amount <= 0:
+		return
+	sanity = clampi(sanity + amount, 0, sanity_max)
+	hp = clampi(hp + amount, 0, hp_max)
+	print("[GameState] heal(%d) -> sanity %d/%d, hp %d/%d" % [amount, sanity, sanity_max, hp, hp_max])
+	_emit_stats_changed()
+
+
+## Mengembalikan sanity & HP ke nilai maksimum (dipakai saat gagal/istirahat).
+func restore_stats_full() -> void:
+	sanity = sanity_max
+	hp = hp_max
+	print("[GameState] restore_stats_full -> sanity %d, hp %d" % [sanity, hp])
+	_emit_stats_changed()
+
+
+## Memakai satu item `obat` dari inventory untuk memulihkan sanity (tombol
+## `use_medicine`). Mengembalikan false bila tidak ada obat.
+func use_medicine() -> bool:
+	if get_item_count(ITEM_MEDICINE) <= 0:
+		print("[GameState] use_medicine: tidak ada obat")
+		return false
+	if not remove_item(ITEM_MEDICINE, 1):
+		return false
+	print("[GameState] use_medicine: obat dipakai")
+	heal(medicine_restore)
+	return true
+
+
+## Mengosongkan Forest Health untuk pengulangan level setelah gagal (Prompt 08).
+## Progres di dalam level sendiri ter-reset karena scene dimuat ulang.
+func reset_level_progress() -> void:
+	forest_health = 0
+	print("[GameState] reset_level_progress -> forest_health 0")
+	SignalBus.forest_health_changed.emit(forest_health)
+
+
+## Menyimpan path scene level yang harus diulang setelah gagal (fail_handler).
+func set_retry_level_path(path: String) -> void:
+	retry_level_path = path
+
+
+## Path scene level yang harus diulang; "" bila tidak ada.
+func get_retry_level_path() -> String:
+	return retry_level_path
+
+
+func _emit_stats_changed() -> void:
+	SignalBus.stats_changed.emit(sanity, hp)
+
+
+# ---------------------------------------------------------------------------
 # Snapshot aman (aturan fail, D-012)
 # ---------------------------------------------------------------------------
 
@@ -266,6 +362,10 @@ func has_safe_snapshot() -> bool:
 func _load_balance() -> void:
 	inventory_capacity = DEFAULT_INVENTORY_CAPACITY
 	wage_amount = DEFAULT_WAGE
+	sanity_max = DEFAULT_SANITY_MAX
+	hp_max = DEFAULT_HP_MAX
+	medicine_restore = DEFAULT_MEDICINE_RESTORE
+	debug_sanity_damage = DEFAULT_DEBUG_SANITY_DAMAGE
 	if not FileAccess.file_exists(BALANCE_PATH):
 		push_warning("[GameState] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
 		return
@@ -281,3 +381,13 @@ func _load_balance() -> void:
 	var wage: Variant = data.get("wage")
 	if wage is Dictionary and wage.has("amount"):
 		wage_amount = int(wage["amount"])
+	var stats: Variant = data.get("stats")
+	if stats is Dictionary:
+		if stats.has("sanity_max"):
+			sanity_max = maxi(1, int(stats["sanity_max"]))
+		if stats.has("hp_max"):
+			hp_max = maxi(1, int(stats["hp_max"]))
+		if stats.has("medicine_restore"):
+			medicine_restore = maxi(1, int(stats["medicine_restore"]))
+		if stats.has("debug_sanity_damage"):
+			debug_sanity_damage = maxi(1, int(stats["debug_sanity_damage"]))

@@ -34,3 +34,10 @@ _(belum ada)_
 > di `ui_shop.gd` ditemukan lewat `get_debug_output` dan **diperbaiki sebelum commit** (prefix `_`),
 > jadi tidak dicatat sebagai bug. Butir DoD yang butuh input pemain (Tab inventory, klik beli,
 > tahan E menanam) diverifikasi manual oleh user.
+
+> Prompt 08 (Sprint 2, `docs/logs/08_sanity_hp.txt`) — **tidak ada bug baru yang tersisa**.
+> Uji logika headless 31/31 PASS (stats, obat, F9, alur gagal, snapshot aman, ulang stage);
+> `run_project` `lvl_test_a.tscn` dan `lvl_village.tscn` tanpa error (`errors=[]`). Butir DoD yang
+> butuh input pemain (F9, Q obat, dialog Ibu di desa) diverifikasi lewat harness sintetis + manual.
+> Catatan: "ObjectDB instances leaked / resources still in use at exit" hanya artefak harness
+> yang memanggil `get_tree().quit()`, bukan error game.

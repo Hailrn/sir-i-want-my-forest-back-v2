@@ -35,3 +35,8 @@ signal sapling_trampled(position: Vector2)
 ## NOT YET USED — dipakai di Prompt 09 (enemy_patrol melihat player) dan Prompt 11 (guardian).
 @warning_ignore("unused_signal")
 signal player_spotted
+## Dipancarkan GameState saat `sanity` atau `hp` berubah (Prompt 08).
+## `sanity`/`hp` = nilai terbaru (0..maks dari `data/balance.json`). ui_hud
+## menyegarkan bar; fail_handler memicunya alur gagal bila salah satu mencapai 0.
+@warning_ignore("unused_signal")
+signal stats_changed(sanity: int, hp: int)

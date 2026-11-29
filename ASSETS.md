@@ -17,6 +17,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | Semak | Sprite semak | `assets/placeholders/env_bush.svg` → `assets/final/env/bush.png` | ⬜ |
 | Petak tanah bekas sawit (soil patch) | Sprite tanah gundul/bekas tebang | `assets/placeholders/env_soil_patch.svg` → `assets/final/env/soil_patch.png` | ⬜ |
 | Bar Forest Health (HUD) | Skin HUD final | `assets/placeholders/ui_*` → `assets/final/ui/hud_forest_health.png` | ⬜ |
+| Bar Sanity & HP (HUD) | Skin HUD final | `assets/placeholders/ui_*` → `assets/final/ui/hud_stats.png` | ⬜ |
 | Altar sesajen | Sprite altar | `assets/placeholders/env_altar.svg` → `assets/final/env/altar.png` | ⬜ |
 | Ikon item (bibit, obat, perbekalan, baterai, sesajen) | Ikon final | `assets/placeholders/item_*.svg` → `assets/final/items/*.png` | ⬜ |
 | UI: HUD, dialog, shop, menu | Skin UI final | `assets/placeholders/ui_*` → `assets/final/ui/*` | ⬜ |
@@ -67,3 +68,9 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **NPC Shop** `scenes/npc_shop.tscn` (`Area2D` + `ColorRect` biru-abu + `Label` "RASMAN") placeholder inline; melengkapi baris "NPC Penyedia/Shop (Pak/Bu Rasman)" (target final `assets/final/npc/rasman.png`).
 - **Sawit uji** di `scenes/lvl_test_a.tscn` hanya instans `env_palm_oil.tscn` untuk uji alur tanam; bukan aset baru.
 - Nama item, harga, dan teks toko masih `[PLACEHOLDER — Game Research]`; isi/harga final ditulis tim Game Research dan disetel lewat data.
+
+## Catatan Prompt 08
+- **HUD Sanity & HP** `scenes/ui_hud.tscn` (`CanvasLayer` + `Panel` + dua `ProgressBar` + label + hint obat) memakai kontrol bawaan; baris aset baru "Bar Sanity & HP (HUD)" di atas. Melengkapi baris "UI: HUD, dialog, shop, menu" (target final `assets/final/ui/`). Label "Sanity"/"HP" dan hint "[PLACEHOLDER — Game Research] Q: pakai obat" menunggu skin/teks final.
+- **Desa** `scenes/lvl_village.tscn` (ColorRect latar + Label "DESA" + `npc_ibu`/`npc_shop`/`env_phase_trigger`) adalah scene uji alur gagal, bukan desa final; tidak butuh aset baru.
+- **Dialog gagal** `data/dialog/fail.dialogue` masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
+- Tidak ada berkas gambar baru (AGENTS.md §2); semua visual memakai kontrol/placeholder bawaan.

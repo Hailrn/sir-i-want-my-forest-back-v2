@@ -2,8 +2,7 @@ extends Interactable
 ## env_soil_patch — petak tanah bekas sawit (Sprint 2, Prompt 06; GDD §4.2).
 ##
 ## Menanam pohon asli di sini:
-##   1. memakai satu bibit (`GameState.consume_seed()` — stub sementara,
-##      digantikan inventory pada Prompt 07),
+##   1. memakai satu bibit dari inventory GLoot (`GameState.consume_seed()`),
 ##   2. menaikkan `GameState.forest_health` sebesar nilai dari
 ##      `data/balance.json` bagian `harvest.plant_forest_health`,
 ##   3. mengganti diri dengan bibit/pohon muda (env_tree_sapling.tscn).

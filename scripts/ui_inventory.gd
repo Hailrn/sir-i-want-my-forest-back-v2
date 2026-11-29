@@ -1,0 +1,93 @@
+extends CanvasLayer
+## ui_inventory — UI inventory sederhana (Sprint 2, Prompt 07; GDD §4.2).
+##
+## Menampilkan isi `GameState.inventory` (GLoot): satu baris per item stack
+## (ikon + nama + jumlah). Di-toggle dengan aksi input `inventory` (Tab).
+## Menyegarkan tampilan saat `GameState.inventory_changed`/`currency_changed`.
+##
+## Placeholder (AGENTS.md §2, D-008): ikon memakai `item_icon_placeholder`
+## (@export Texture2D) atau ColorRect kecil bila kosong. Item final diisi tim
+## Game Research; tanpa berkas gambar di sini.
+
+## Ikon placeholder untuk semua item (di-swap ilustrator, ASSETS.md).
+@export var item_icon_placeholder: Texture2D
+
+@onready var title_label: Label = $Panel/Title
+@onready var summary_label: Label = $Panel/Summary
+@onready var items_list: VBoxContainer = $Panel/Items
+@onready var empty_label: Label = $Panel/Items/EmptyLabel
+@onready var hint_label: Label = $Panel/Hint
+
+
+func _ready() -> void:
+	visible = false
+	title_label.text = "[PLACEHOLDER — Game Research] Inventory"
+	hint_label.text = "[PLACEHOLDER — Game Research] Tekan Tab untuk menutup"
+	GameState.inventory_changed.connect(refresh)
+	GameState.currency_changed.connect(_on_currency_changed)
+	refresh()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("inventory"):
+		visible = not visible
+		get_viewport().set_input_as_handled()
+
+
+func refresh() -> void:
+	if items_list == null:
+		return
+	# Bersihkan baris lama (sisakan label "kosong").
+	for child: Node in items_list.get_children():
+		if child != empty_label:
+			child.queue_free()
+
+	var items: Array[InventoryItem] = []
+	if GameState.inventory != null:
+		items = GameState.inventory.get_items()
+
+	if summary_label != null:
+		summary_label.text = "[PLACEHOLDER — Game Research] Slot: %d / %d · Uang: %d" % [
+			items.size(), GameState.inventory_capacity, GameState.currency
+		]
+	if empty_label != null:
+		empty_label.visible = items.is_empty()
+
+	for item: InventoryItem in items:
+		items_list.add_child(_build_row(item))
+
+
+func _build_row(item: InventoryItem) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+
+	row.add_child(_build_icon(item))
+
+	var label: Label = Label.new()
+	label.text = "%s x%d" % [item.get_title(), item.get_stack_size()]
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+
+	return row
+
+
+## Ikon item: tekstur dari `image` prototipe, lalu `item_icon_placeholder`,
+## akhirnya ColorRect kecil sebagai placeholder terakhir.
+func _build_icon(item: InventoryItem) -> Control:
+	var texture: Texture2D = item.get_texture()
+	if texture == null:
+		texture = item_icon_placeholder
+	if texture != null:
+		var icon: TextureRect = TextureRect.new()
+		icon.texture = texture
+		icon.custom_minimum_size = Vector2(28, 28)
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		return icon
+	var placeholder: ColorRect = ColorRect.new()
+	placeholder.color = Color(0.29, 0.36, 0.3, 1.0)
+	placeholder.custom_minimum_size = Vector2(28, 28)
+	return placeholder
+
+
+func _on_currency_changed(_value: int) -> void:
+	refresh()

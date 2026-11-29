@@ -1,0 +1,58 @@
+Prompt 15b — Housekeeping Pre-Merge: Ratifikasi Asumsi & Bersihkan Warning SignalBus
+Tanggal: 2026-11-29 · Branch: feat/core · Godot 4.7.2.stable.flathub.ed1daf0bf (Forward+)
+Verifikasi MCP: run_project × 2 (sebelum & sesudah edit) pada res://scenes/lvl_sprint1_demo.tscn + get_debug_output × 2 + stop_project.
+
+== Lingkup ==
+A. DECISIONS.md : kunci D-009 & D-014 (🟡 -> 🔒 Dikonfirmasi user (Prompt 15b)); ratifikasi AS-005..AS-018
+   menjadi "Diterima user 2026-11-29" (AS-001 & AS-003 tetap "Menunggu review"; AS-002 & AS-004 tidak diubah).
+B. autoload/signal_bus.gd : hilangkan warning "signal ... declared but never explicitly used in the class"
+   (dibungkam dengan @warning_ignore("unused_signal"); nama/parameter/sifat aktif sinyal tidak diubah).
+C. PROGRESS.md : QA Sprint 1 -> ✅; tambah baris 15b -> ✅.
+
+== Rujukan sinyal (grep seluruh repo non-addon) ==
+- dialog_started  : emit scripts/ui_dialogue_balloon.gd:66 ; connect scripts/player.gd:57. Sudah dipakai (Prompt 03).
+- dialog_ended    : emit scripts/ui_dialogue_balloon.gd:104 ; connect scripts/player.gd:58, scripts/npc_dialog.gd:15. Sudah dipakai (Prompt 03).
+- phase_changed   : emit autoload/game_state.gd:27 ; connect scripts/ui_phase_overlay.gd:24. Sudah dipakai (Prompt 05).
+- noise_emitted   : belum dirujuk kode; dipakai prompt mendatang 06/09/11 (lihat prompts/06, 09, 11).
+- player_spotted  : belum dirujuk kode; dipakai prompt mendatang 09/11 (lihat prompts/09, 11).
+Sinyal yang di-comment-out (dibuang): TIDAK ADA (kelimanya tetap aktif).
+
+== SEBELUM (run_project res://scenes/lvl_sprint1_demo.tscn, signal_bus.gd versi asli) ==
+stdout:
+  Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+  Vulkan 1.4.354 - Forward+ - Using Device #0: Intel - Intel(R) UHD Graphics (TGL GT2)
+  (tidak ada output lain)
+stderr:
+  WARNING: The signal "dialog_started" is declared but never explicitly used in the class.
+       at: GDScript::reload (res://autoload/signal_bus.gd:5)
+  WARNING: The signal "dialog_ended" is declared but never explicitly used in the class.
+       at: GDScript::reload (res://autoload/signal_bus.gd:6)
+  WARNING: The signal "phase_changed" is declared but never explicitly used in the class.
+       at: GDScript::reload (res://autoload/signal_bus.gd:9)
+  WARNING: The signal "noise_emitted" is declared but never explicitly used in the class.
+       at: GDScript::reload (res://autoload/signal_bus.gd:10)
+  WARNING: The signal "player_spotted" is declared but never explicitly used in the class.
+       at: GDScript::reload (res://autoload/signal_bus.gd:11)
+
+== SESUDAH (run_project res://scenes/lvl_sprint1_demo.tscn, signal_bus.gd setelah diedit) ==
+stdout:
+  Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+  Vulkan 1.4.354 - Forward+ - Using Device #0: Intel - Intel(R) UHD Graphics (TGL GT2)
+  (tidak ada output lain)
+stderr:
+  (kosong — tidak ada warning, tidak ada error)
+
+== Hasil ==
+- Warning "signal ... declared but never explicitly used in the class": HILANG (0 dari 5).
+- Warning lain: TIDAK ADA.
+- Error: TIDAK ADA.
+
+== Catatan / anomali ==
+- Uji pembuktian mekanisme (di luar MCP, cepat): menambahkan komentar `## NOT YET USED` saja TIDAK
+  menghilangkan warning; hanya @warning_ignore("unused_signal") yang menghilangkannya. Karena itu
+  kelima deklarasi diberi anotasi tersebut (disetujui user). Diff signal_bus.gd berisi komentar +
+  anotasi @warning_ignore; tidak ada perubahan nama/parameter/sifat aktif sinyal.
+- Anomali kecil (headless-only): menjalankan dengan `--headless -d` memunculkan
+  `ERROR: Capture not registered: 'dm'.` dari integrasi debugger addon Dialogue Manager. Ini TIDAK
+  muncul pada run_project MCP berjendela (Forward+), bukan regresi Prompt 15b, dan tidak berkaitan
+  dengan SignalBus. Bukan bug proyek; tidak diangkat ke BUGS.md.

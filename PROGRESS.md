@@ -15,7 +15,8 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 | Dialog system + data prolog | ✅ | 03 | 2026-11-29 · branch `feat/core` · Dialogue Manager 4.2.0 aktif di 4.7.2; `prolog.dialogue` (9 baris + cabang) → `ui_dialogue_balloon`/`npc_ibu`/`npc_dialog`; `SignalBus.dialog_started/ended` + beku player · log `docs/logs/03_dialog_system.txt` |
 | SceneManager + transisi level | ✅ | 04 | 2026-11-29 · branch `feat/core` · `change_scene(path, spawn_id)` + fade (ColorRect di CanvasLayer autoload); `data/levels.json`; `env_level_exit` (`Interactable`); uji A↔B `lvl_test_a`/`lvl_test_b`; `GameState` persisten · log `docs/logs/04_scene_loader.txt` |
 | Day phase (siang/malam/pagi) | ✅ | 05 | 2026-11-29 · branch `feat/core` · `GameState.Phase` + `set_phase()` (sinyal tepat sekali); `env_phase_trigger` (konfirmasi ya/tidak) + `ui_phase_overlay` (tint dari `data/balance.json`); 3 trigger di `lvl_test_a` · log `docs/logs/05_day_phase.txt` |
-| QA & integrasi Sprint 1 (review manusia) | 🚧 | 15 | 2026-11-29 · branch `feat/core` · scene demo `lvl_sprint1_demo` + `docs/QA_SPRINT1.md`; driver uji 44 PASS/0 FAIL, 3× run tanpa error; **menunggu ✅ manusia** (manusia yang menandai ✅) · log `docs/logs/15_qa.txt` |
+| QA & integrasi Sprint 1 (review manusia) | ✅ | 15 | 2026-11-29 · branch feat/core · manual smoke test lulus oleh user; asumsi diratifikasi; warning signal_bus.gd dibersihkan · siap merge ke main (oleh manusia) |
+| Housekeeping pre-merge (ratifikasi + warning cleanup) | ✅ | 15b | 2026-11-29 · branch feat/core · tanpa perubahan gameplay |
 
 ## Sprint 2 — Gameplay Inti / Level 1 (GDD §8)
 | Fitur | Status | Prompt | Catatan |

@@ -12,12 +12,12 @@ Keputusan berstatus 🔒 **tidak boleh diubah agent**. Agent hanya boleh menamba
 | D-006 | Inventory: GLoot; prototypes JSON di `data/items/` | Dikunci user | 🔒 | |
 | D-007 | Stealth manual: Area2D + RayCast2D | Tidak ada addon dominan | 🔒 | |
 | D-008 | Placeholder via `@export var texture: Texture2D`, default ColorRect/Label/icon.svg | Mudah di-swap | 🔒 | |
-| D-009 | Prefix: `ui_`, `lvl_`, `npc_`, `env_` (+ `enemy_`, `boss_` untuk musuh) | Konvensi user + perluasan minimal | 🟡 Perlu konfirmasi prefix tambahan | |
+| D-009 | Prefix: `ui_`, `lvl_`, `npc_`, `env_` (+ `enemy_`, `boss_` untuk musuh) | Konvensi user + perluasan minimal | 🔒 Dikonfirmasi user (Prompt 15b) | 2026-11-29 |
 | D-010 | Autoload wajib: `GameState`, `SignalBus`, `SceneManager`, `SaveManager` (stub) | Dikunci user | 🔒 | |
 | D-011 | Parameter keseimbangan di satu file `data/balance.json` | GDD §10 (mitigasi risiko playtest) | 🔒 | |
 | D-012 | Aturan fail: currency tidak berkurang; item terakhir dibeli tetap; progres level direset (GDD §4.2) | GDD | 🔒 | |
 | D-013 | Pergerakan isometrik: input 8 arah dinormalisasi lalu sumbu Y diskalakan 0.5 | Tampak isometrik 2:1 | 🔒 Dikonfirmasi user (OPEN_QUESTIONS #7) | 2026-11-29 |
-| D-014 | Penjaga hutan: 1 skrip + `data/guardians.json` berisi varian (Kuntilanak/Genderuwo/Pocong + 1 boss placeholder) | Hantu final belum diputuskan Game Research (GDD §13.2) | 🟡 Perlu konfirmasi | |
+| D-014 | Penjaga hutan: 1 skrip + `data/guardians.json` berisi varian (Kuntilanak/Genderuwo/Pocong + 1 boss placeholder) | Hantu final belum diputuskan Game Research (GDD §13.2) | 🔒 Dikonfirmasi user (Prompt 15b) | 2026-11-29 |
 | D-015 | Judul game: "Sir I want my forest back" (menggantikan "Penjaga Rimba") | Revisi user | 🔒 | |
 | D-016 | Renderer Forward+; resolusi dasar 1280×720, stretch `canvas_items` | Jawaban user OPEN_QUESTIONS #11 + spesifikasi Prompt 00 | 🔒 | 2026-11-29 |
 
@@ -28,17 +28,19 @@ Keputusan berstatus 🔒 **tidak boleh diubah agent**. Agent hanya boleh menamba
 | AS-002 | `docs/GDD.md` dibuat agent sebagai ekstraksi setia dari PDF yang sudah ada (izin user), tanpa mengubah isi | 00 | Diterima user |
 | AS-003 | Addon Dialogue Manager 4.2.0 & GLoot 3.0.2 belum diaktifkan di Project Settings (baru dimuat); aktivasi saat dipakai (Prompt 03/07) | 00 | Menunggu review |
 | AS-004 | Addon GLoot terlihat dipindahkan user dari `gloot/` ke `addons/gloot/` (belum di-commit); agent tidak menyentuh perubahan ini | 00 | Diterima user (commit `chore(addons)`) |
-| AS-005 | TileMapLayer tanah harus `z_index = -1` agar tidak menutupi objek ber-Y negatif saat root di-Y-sort | 01 | Menunggu review |
-| AS-006 | Sinyal/input diuji dengan skrip sementara (dihapus sebelum commit); tidak ada berkas uji yang ikut di-commit | 01 | Menunggu review |
-| AS-007 | Handler contoh `Interactable._on_interacted()` hanya dihubungkan scene uji; dummy tidak punya skrip sendiri karena daftar file Prompt 02 terbatas | 02 | Menunggu review |
-| AS-008 | Deteksi "tekan sekali" memakai tepi-naik (`is_action_pressed` + state) alih-alih `is_action_just_pressed` agar tidak bergantung urutan frame | 02 | Menunggu review |
-| AS-009 | Setelah menambah `class_name` baru, perlu satu kali `godot --headless --import` agar cache global class ter-refresh | 02 | Menunggu review |
-| AS-010 | Balon dialog (`ui_dialogue_balloon`) memakai komponen bawaan DialogueLabel + DialogueResponsesMenu; BBCode dimatikan pada node teks agar `[PLACEHOLDER — Game Research]` tampil literal | 03 | Menunggu review |
-| AS-011 | Saat dialog aktif, NPC yang memulai di-`enabled = false` (cegah trigger ganda) dan diaktifkan lagi pada `SignalBus.dialog_ended`; hanya berlaku untuk satu NPC aktif | 03 | Menunggu review |
-| AS-012 | Player ditangani **per-scene** (di-instantiate di tiap scene), bukan dipindah antar-scene saat transisi; SceneManager mencari node bernama `Player` di scene baru lalu memindahkannya ke spawn | 04 | Menunggu review |
-| AS-013 | `data/levels.json` memuat 6 id kanonik bernilai `null` (level asli belum ada) **plus** dua id uji `lvl_test_a`/`lvl_test_b` agar pintu uji dapat diuji; id uji akan dihapus saat level asli dibuat | 04 | Menunggu review |
-| AS-014 | LevelExit mem-override `interact()` (tanpa `super`) agar tidak memakai handler contoh `Interactable._on_interacted`; `enabled=false` dipasang sebelum transisi untuk mencegah pemicu ganda | 04 | Menunggu review |
-| AS-015 | `env_phase_trigger.target_phase` memakai `@export_enum("SIANG","MALAM","PAGI")` (nilai 0/1/2) yang dipetakan langsung ke indeks `GameState.Phase`; urutan enum tidak boleh diubah tanpa memperbarui scene trigger | 05 | Menunggu review |
-| AS-016 | Pilihan ya/tidak dialog dibaca dengan mengirim `Dictionary` sebagai `extra_game_state` ke Dialogue Manager; baris `set confirmed = true` di `data/dialog/phase_choice.dialogue` mengubahnya | 05 | Menunggu review |
-| AS-017 | `project.godot` bertambah entri `res://data/dialog/phase_choice.dialogue` di `locale/translations_pot_files` — efek samping otomatis importer Dialogue Manager (sama seperti `prolog.dialogue` pada Prompt 03), bukan perubahan manual. `GameState.phase` belum dipersist ke SaveManager (stub). | 05 | Menunggu review |
-| AS-018 | Scene demo QA `lvl_sprint1_demo` **tidak** didaftarkan ke `data/levels.json` (Prompt 15 hanya boleh mengubah scene demo + dokumen QA di luar perbaikan bug Prompt 01–05). Pintunya menunjuk ke id uji `lvl_test_a` yang sudah ada; uji "5× bolak-balik" memakai `SceneManager.change_scene(path)` langsung antara `lvl_test_a` dan scene demo. | 15 | Menunggu review |
+| AS-005 | TileMapLayer tanah harus `z_index = -1` agar tidak menutupi objek ber-Y negatif saat root di-Y-sort | 01 | Diterima user 2026-11-29 |
+| AS-006 | Sinyal/input diuji dengan skrip sementara (dihapus sebelum commit); tidak ada berkas uji yang ikut di-commit | 01 | Diterima user 2026-11-29 |
+| AS-007 | Handler contoh `Interactable._on_interacted()` hanya dihubungkan scene uji; dummy tidak punya skrip sendiri karena daftar file Prompt 02 terbatas | 02 | Diterima user 2026-11-29 |
+| AS-008 | Deteksi "tekan sekali" memakai tepi-naik (`is_action_pressed` + state) alih-alih `is_action_just_pressed` agar tidak bergantung urutan frame | 02 | Diterima user 2026-11-29 |
+| AS-009 | Setelah menambah `class_name` baru, perlu satu kali `godot --headless --import` agar cache global class ter-refresh | 02 | Diterima user 2026-11-29 |
+| AS-010 | Balon dialog (`ui_dialogue_balloon`) memakai komponen bawaan DialogueLabel + DialogueResponsesMenu; BBCode dimatikan pada node teks agar `[PLACEHOLDER — Game Research]` tampil literal | 03 | Diterima user 2026-11-29 |
+| AS-011 | Saat dialog aktif, NPC yang memulai di-`enabled = false` (cegah trigger ganda) dan diaktifkan lagi pada `SignalBus.dialog_ended`; hanya berlaku untuk satu NPC aktif | 03 | Diterima user 2026-11-29 |
+| AS-012 | Player ditangani **per-scene** (di-instantiate di tiap scene), bukan dipindah antar-scene saat transisi; SceneManager mencari node bernama `Player` di scene baru lalu memindahkannya ke spawn | 04 | Diterima user 2026-11-29 |
+| AS-013 | `data/levels.json` memuat 6 id kanonik bernilai `null` (level asli belum ada) **plus** dua id uji `lvl_test_a`/`lvl_test_b` agar pintu uji dapat diuji; id uji akan dihapus saat level asli dibuat | 04 | Diterima user 2026-11-29 |
+| AS-014 | LevelExit mem-override `interact()` (tanpa `super`) agar tidak memakai handler contoh `Interactable._on_interacted`; `enabled=false` dipasang sebelum transisi untuk mencegah pemicu ganda | 04 | Diterima user 2026-11-29 |
+| AS-015 | `env_phase_trigger.target_phase` memakai `@export_enum("SIANG","MALAM","PAGI")` (nilai 0/1/2) yang dipetakan langsung ke indeks `GameState.Phase`; urutan enum tidak boleh diubah tanpa memperbarui scene trigger | 05 | Diterima user 2026-11-29 |
+| AS-016 | Pilihan ya/tidak dialog dibaca dengan mengirim `Dictionary` sebagai `extra_game_state` ke Dialogue Manager; baris `set confirmed = true` di `data/dialog/phase_choice.dialogue` mengubahnya | 05 | Diterima user 2026-11-29 |
+| AS-017 | `project.godot` bertambah entri `res://data/dialog/phase_choice.dialogue` di `locale/translations_pot_files` — efek samping otomatis importer Dialogue Manager (sama seperti `prolog.dialogue` pada Prompt 03), bukan perubahan manual. `GameState.phase` belum dipersist ke SaveManager (stub). | 05 | Diterima user 2026-11-29 |
+| AS-018 | Scene demo QA `lvl_sprint1_demo` **tidak** didaftarkan ke `data/levels.json` (Prompt 15 hanya boleh mengubah scene demo + dokumen QA di luar perbaikan bug Prompt 01–05). Pintunya menunjuk ke id uji `lvl_test_a` yang sudah ada; uji "5× bolak-balik" memakai `SceneManager.change_scene(path)` langsung antara `lvl_test_a` dan scene demo. | 15 | Diterima user 2026-11-29 |
+
+_Ratifikasi massal dilakukan di Prompt 15b atas persetujuan user setelah manual smoke test lvl_sprint1_demo (2026-11-29)._

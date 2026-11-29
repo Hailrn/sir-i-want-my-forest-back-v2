@@ -19,9 +19,19 @@ signal dialog_ended
 ## `phase` memakai nilai enum GameState.Phase (SIANG=0, MALAM=1, PAGI=2).
 @warning_ignore("unused_signal")
 signal phase_changed(phase: int)
-## NOT YET USED — dipakai di Prompt 06 (radius suara dari balance.json saat cabut/rawat sawit) dan Prompt 09/11 (enemy_patrol/guardian mendengar suara).
+## Dipancarkan saat objek menimbulkan suara (Prompt 06: cabut sawit).
+## `position` = lokasi suara (global), `radius` = jangkauan suara (px) dari
+## `data/balance.json`. Dipakai Prompt 09/11 (enemy_patrol/guardian mendengar suara).
 @warning_ignore("unused_signal")
-signal noise_emitted
+signal noise_emitted(position: Vector2, radius: float)
+## Dipancarkan GameState saat `forest_health` berubah (Prompt 06).
+## `value` = nilai Forest Health terbaru (0–100).
+@warning_ignore("unused_signal")
+signal forest_health_changed(value: int)
+## Dipancarkan saat pemain menginjak bibit/pohon muda (Prompt 06).
+## `position` = lokasi bibit yang terinjak. Konsumen (penjaga hutan) menyusul di Prompt 11.
+@warning_ignore("unused_signal")
+signal sapling_trampled(position: Vector2)
 ## NOT YET USED — dipakai di Prompt 09 (enemy_patrol melihat player) dan Prompt 11 (guardian).
 @warning_ignore("unused_signal")
 signal player_spotted

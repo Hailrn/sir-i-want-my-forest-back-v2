@@ -21,7 +21,7 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 ## Sprint 2 — Gameplay Inti / Level 1 (GDD §8)
 | Fitur | Status | Prompt | Catatan |
 |---|---|---|---|
-| Cabut sawit + tanam pohon + Forest Health | ⬜ | 06 | |
+| Cabut sawit + tanam pohon + Forest Health | ✅ | 06 | 2026-11-29 · branch `feat/gameplay-l1` · `env_palm_oil`/`env_soil_patch`/`env_tree_sapling` + `ui_forest_health_bar`; parameter di `data/balance.json` (§`harvest`); `GameState.seed_count` stub; sinyal `noise_emitted`/`forest_health_changed`/`sapling_trampled`; uji logika 14/14 PASS · log `docs/logs/06_harvest_plant.txt` |
 | Inventory (GLoot) + shop NPC + upah | ⬜ | 07 | |
 | Sanity/HP + fail/retry | ⬜ | 08 | |
 | Stealth dasar (patroli, kerucut pandang, semak) | ⬜ | 09 | |

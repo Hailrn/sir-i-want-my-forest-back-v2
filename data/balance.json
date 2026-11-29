@@ -3,5 +3,10 @@
 		"SIANG": "#ffffff00",
 		"MALAM": "#0a1430cc",
 		"PAGI": "#ffd9a84d"
+	},
+	"harvest": {
+		"palm_hold_duration": 1.5,
+		"palm_noise_radius": 140.0,
+		"plant_forest_health": 10
 	}
 }

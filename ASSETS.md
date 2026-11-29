@@ -15,6 +15,8 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | Tileset sawit | Tileset/objek sawit | `assets/placeholders/env_palm_oil.svg` → `assets/final/env/palm_oil.png` | ⬜ |
 | Pohon asli (3 jenis) | Sprite pohon | `assets/placeholders/env_tree_*.svg` → `assets/final/env/tree_*.png` | ⬜ |
 | Semak | Sprite semak | `assets/placeholders/env_bush.svg` → `assets/final/env/bush.png` | ⬜ |
+| Petak tanah bekas sawit (soil patch) | Sprite tanah gundul/bekas tebang | `assets/placeholders/env_soil_patch.svg` → `assets/final/env/soil_patch.png` | ⬜ |
+| Bar Forest Health (HUD) | Skin HUD final | `assets/placeholders/ui_*` → `assets/final/ui/hud_forest_health.png` | ⬜ |
 | Altar sesajen | Sprite altar | `assets/placeholders/env_altar.svg` → `assets/final/env/altar.png` | ⬜ |
 | Ikon item (bibit, obat, perbekalan, baterai, sesajen) | Ikon final | `assets/placeholders/item_*.svg` → `assets/final/items/*.png` | ⬜ |
 | UI: HUD, dialog, shop, menu | Skin UI final | `assets/placeholders/ui_*` → `assets/final/ui/*` | ⬜ |
@@ -50,3 +52,10 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **Overlay fase** `scenes/ui_phase_overlay.tscn` (`CanvasLayer` + `ColorRect` tint + `Label` nama fase) memakai warna dari `data/balance.json` bagian `phase_tint`; tanpa berkas gambar. Melengkapi baris "UI: HUD, dialog, shop, menu".
 - Teks pada `data/dialog/phase_choice.dialogue` masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
 - Label fase ("SIANG/MALAM/PAGI") memakai font default; skin UI final menyusul.
+
+## Catatan Prompt 06
+- **Sawit** `scenes/env_palm_oil.tscn` (Area2D + `ColorRect` cokelat + `Label` "SAWIT" + `ProgressBar` kecil) memakai placeholder inline; target final melengkapi baris "Tileset sawit" (`assets/final/env/palm_oil.png`). `Label` "SAWIT"/`prompt_text` masih `[PLACEHOLDER — Game Research]`.
+- **Petak tanah** `scenes/env_soil_patch.tscn` (Area2D + `ColorRect` cokelat tua + `Label` "TANAH" + `Label` pesan tolak) placeholder inline; baris aset baru "Petak tanah bekas sawit" di atas. Target final `assets/final/env/soil_patch.png`.
+- **Bibit/pohon muda** `scenes/env_tree_sapling.tscn` (Area2D + `ColorRect` hijau + `Label` "BIBIT") placeholder inline; target final melengkapi baris "Pohon asli (3 jenis)" (`assets/final/env/tree_*.png`).
+- **Bar Forest Health** `scenes/ui_forest_health_bar.tscn` (`CanvasLayer` + `Panel` + `Label` + `ProgressBar`) memakai `Panel`/`ProgressBar` bawaan; baris aset baru "Bar Forest Health (HUD)" di atas. Melengkapi baris "UI: HUD, dialog, shop, menu".
+- Semua teks placeholder (`prompt_text`, pesan "Tidak ada bibit", label objek) menunggu isi final tim Game Research.

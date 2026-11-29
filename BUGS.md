@@ -19,6 +19,10 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 ## Daftar Bug
 _(belum ada)_
 
+> Prompt 06 (Sprint 2, `docs/logs/06_harvest_plant.txt`) — **tidak ada bug baru**. Uji logika headless
+> 14/14 PASS; `run_project` `lvl_test_iso.tscn` tanpa parse/runtime error (errors=[]). Butir DoD yang
+> butuh input pemain (menahan E melihat progress) diuji manual oleh user.
+
 > QA Prompt 15 (Sprint 1, `docs/QA_SPRINT1.md`) — **tidak ada bug baru**. Semua butir checklist QA
 > lulus (driver 44 PASS / 0 FAIL; 3× run demo scene tanpa error), dan tidak ada perubahan pada berkas
 > Prompt 01–05. Warning `signal_bus.gd` (`signal ... declared but never explicitly used`) bersifat

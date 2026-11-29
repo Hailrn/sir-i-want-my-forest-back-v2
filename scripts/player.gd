@@ -44,6 +44,8 @@ var is_crouching: bool = false
 var noise_radius: float = 0.0
 ## True saat dialog terbuka; input gerak dibekukan (Prompt 03).
 var _dialog_active: bool = false
+## True saat pemain berada di dalam semak tempat bersembunyi (stealth, Prompt 09).
+var is_hidden: bool = false
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var placeholder: Node2D = $Placeholder

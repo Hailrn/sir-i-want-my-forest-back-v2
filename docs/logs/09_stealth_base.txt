@@ -1,0 +1,84 @@
+Prompt 09 — Stealth Base (patroli, kerucut pandang, semak)
+Tanggal: 2026-11-29 · Branch: feat/gameplay-l1 · Godot 4.7.2 (Flatpak, Forward+)
+
+== Lingkup ==
+1. data/balance.json — bagian "stealth" baru (D-011):
+   vision_angle_deg=70.0, vision_distance=220.0, detection_rate=0.6,
+   detection_crouch_multiplier=0.4, detection_decay=0.5, spot_sanity_damage=15,
+   spot_cooldown=4.0, noise_look_duration=1.5.
+2. scripts/enemy_patrol.gd + scenes/enemy_patrol.tscn
+   - CharacterBody2D (motion_mode floating), placeholder @export texture ->
+     Sprite2D, default ColorRect + Label "MUSUH".
+   - Patroli: `waypoints` = offset lokal dari posisi node, dengan jeda
+     `waypoint_pause` di tiap titik (state PATROL/PAUSE).
+   - Kerucut pandang: Area2D + CollisionPolygon2D (polygon dibangun runtime dari
+     sudut & jarak balance) + RayCast2D untuk garis pandang + Polygon2D
+     semi-transparan (kuning -> merah saat deteksi naik).
+   - Deteksi: meter 0–1 naik bila pemain di kerucut, LOS tidak terhalang, dan
+     tidak bersembunyi; jongkok mengalikan laju dengan 0.4. Meter penuh ->
+     SignalBus.player_spotted, GameState.apply_sanity_damage(15),
+     state COOLDOWN (diam, tanpa kejaran) lalu kembali PATROL.
+   - Suara: SignalBus.noise_emitted dalam radius -> menghadap sumber suara
+     (state LOOK) selama noise_look_duration, tanpa mengejar.
+3. scripts/env_bush.gd + scenes/env_bush.tscn
+   - Area2D; body_entered/body_exited pemain -> player.is_hidden true/false.
+4. scripts/player.gd — hanya menambah `var is_hidden: bool = false` (2 baris).
+5. autoload/signal_bus.gd — komentar `player_spotted` diperbarui (sinyal sudah ada).
+6. scenes/lvl_test_iso.tscn — instance EnemyPatrol1 (posisi 40,200; waypoint
+   offset [160,0] <-> [0,0]), Bush1 (80,-20), Bush2 (-80,60), dan Wall1
+   (StaticBody2D 120x16 di 40,150) untuk uji penghalang garis pandang.
+
+== Verifikasi headless (probe sementara, sudah dihapus) ==
+22 PASS / 0 FAIL:
+  PASS: vision_angle_deg dibaca dari balance (70)
+  PASS: vision_distance dibaca dari balance (220)
+  PASS: detection_rate dibaca dari balance (0.6)
+  PASS: detection_crouch_multiplier (0.4)
+  PASS: spot_sanity_damage dibaca dari balance (15)
+  PASS: CollisionPolygon2D kerucut terbentuk (18 titik)
+  PASS: Polygon2D visual kerucut terbentuk (18 titik)
+  PASS: pemain di kerucut -> meter deteksi naik
+  PASS: meter penuh -> SignalBus.player_spotted dipancarkan
+  PASS: meter penuh -> sanity berkurang 15
+  PASS: setelah tertangkap -> cooldown (tanpa kejaran)
+  PASS: setelah tertangkap -> meter deteksi reset
+  PASS: jongkok memperlambat deteksi (0.090 < 0.200)
+  PASS: pemain bersembunyi (is_hidden) -> tidak terdeteksi
+  PASS: tembok/penghalang memblokir pandangan
+  PASS: suara dalam radius -> state LOOK
+  PASS: suara -> menghadap ke arah suara
+  PASS: suara di luar radius -> diabaikan
+  PASS: masuk semak -> is_hidden = true
+  PASS: keluar semak -> is_hidden = false
+  PASS: patroli: bergerak menuju waypoint (offset lokal)
+  PASS: patroli: tetap di jalur horizontal yang benar
+
+Catatan: "ObjectDB instances leaked / resources still in use at exit" hanya
+artefak harness yang memanggil get_tree().quit() (pola Prompt 07/08), bukan
+error game.
+
+== Verifikasi MCP: run_project res://scenes/lvl_test_iso.tscn ==
+Godot Engine v4.7.2 · Vulkan Forward+ (Intel UHD)
+get_debug_output: errors=[] ; output:
+  [GameState] inventory siap (kapasitas 8)
+stop_project: tanpa error (finalErrors=[]).
+
+== Uji integrasi tambahan (headless, 360 frame) ==
+Tidak ada log deteksi tak sengaja saat scene dimuat (pemain di 0,0 berada di
+luar kerucut musuh yang berpatroli di y=200), dan tidak ada parse/runtime error.
+
+== Uji interaktif (perlu input pemain, manual) ==
+1. Jalankan scenes/lvl_test_iso.tscn.
+2. Berjalan ke bawah mendekati MUSUH (merah) yang berpatroli di y=200 -> saat
+   masuk kerucut (kuning) meter deteksi naik; setelah penuh muncul log
+   "[EnemyPatrol] ... TERDETEKSI" dan sanity berkurang 15 (bar HUD bila ada).
+3. Tahan jongkok (Ctrl) saat di kerucut -> meter naik lebih lambat.
+4. Berdiri di SEMAK (hijau) -> log "[Bush] pemain bersembunyi"; musuh tidak
+   mendeteksi walau pemain di kerucut.
+5. Berdiri di balik tembok (Wall1) di antara pemain & musuh -> tidak terdeteksi.
+6. Cabut sawit (tahan E) dalam radius suara musuh -> log "[EnemyPatrol] ...
+   menoleh ke arah suara" dan kerucut berputar ke sumber suara (tanpa mengejar).
+
+== Screenshot ==
+Tidak tersedia (tool screenshot lingkungan ini tidak berfungsi, sama seperti
+Prompt 06/07/08). Disertakan log teks.

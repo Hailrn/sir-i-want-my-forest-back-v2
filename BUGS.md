@@ -41,3 +41,11 @@ _(belum ada)_
 > butuh input pemain (F9, Q obat, dialog Ibu di desa) diverifikasi lewat harness sintetis + manual.
 > Catatan: "ObjectDB instances leaked / resources still in use at exit" hanya artefak harness
 > yang memanggil `get_tree().quit()`, bukan error game.
+
+> Prompt 09 (Sprint 2, `docs/logs/09_stealth_base.txt`) — **tidak ada bug baru yang tersisa**.
+> Uji headless 22/22 PASS (parameter balance, kerucut, deteksi, jongkok, semak, penghalang,
+> suara, patroli); `run_project` `lvl_test_iso.tscn` tanpa error (`errors=[]`).
+> Satu bug semantik **ditemukan dan diperbaiki sebelum commit**: `waypoints` awalnya
+> dibandingkan sebagai koordinat absolut terhadap `position` (musuh keluar jalur); kini
+> diperlakukan sebagai offset lokal (`target = position + waypoints[i]`) dan diuji ulang.
+> Error parse pada probe hanya milik harness sementara (sudah dihapus), bukan kode game.

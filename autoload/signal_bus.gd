@@ -32,7 +32,8 @@ signal forest_health_changed(value: int)
 ## `position` = lokasi bibit yang terinjak. Konsumen (penjaga hutan) menyusul di Prompt 11.
 @warning_ignore("unused_signal")
 signal sapling_trampled(position: Vector2)
-## NOT YET USED — dipakai di Prompt 09 (enemy_patrol melihat player) dan Prompt 11 (guardian).
+## Dipakai Prompt 09: dipancarkan `enemy_patrol` saat meter deteksi penuh (pemain
+## terlihat). Konsumen penjaga hutan menyusul Prompt 11. Tanpa parameter (AS-001).
 @warning_ignore("unused_signal")
 signal player_spotted
 ## Dipancarkan GameState saat `sanity` atau `hp` berubah (Prompt 08).

@@ -74,3 +74,9 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **Desa** `scenes/lvl_village.tscn` (ColorRect latar + Label "DESA" + `npc_ibu`/`npc_shop`/`env_phase_trigger`) adalah scene uji alur gagal, bukan desa final; tidak butuh aset baru.
 - **Dialog gagal** `data/dialog/fail.dialogue` masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
 - Tidak ada berkas gambar baru (AGENTS.md §2); semua visual memakai kontrol/placeholder bawaan.
+
+## Catatan Prompt 09
+- **Musuh patroli** `scenes/enemy_patrol.tscn` (`CharacterBody2D` + `Sprite2D` opsional lewat `@export var texture` + `ColorRect` merah + `Label` "MUSUH" + kerucut `Polygon2D` semi-transparan). Melengkapi baris "Musuh patroli" di atas (target final `assets/final/enemies/patrol.png`). Kerucut pandang hanya visualisasi debug; warna/opasitas mengikuti `detection`.
+- **Semak** `scenes/env_bush.tscn` (`Area2D` + `ColorRect` hijau + `Label` "SEMAK") placeholder inline; target final melengkapi baris "Semak" (`assets/final/env/bush.png`). Label "SEMAK" menunggu teks/skin final.
+- **Tembok uji** `Wall1` di `scenes/lvl_test_iso.tscn` hanya penghalang abu-abu untuk menguji garis pandang, bukan aset final.
+- Tidak ada berkas gambar baru (AGENTS.md §2); semua visual memakai kontrol/placeholder bawaan.

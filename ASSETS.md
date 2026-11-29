@@ -44,3 +44,9 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **Pintu level** `scenes/env_level_exit.tscn` (Area2D + ColorRect biru + Label "PINTU"); prompt memakai teks `[PLACEHOLDER — Game Research]`. Target final gate/pintu di `assets/final/env/` menyusul.
 - **Overlay fade** dibuat runtime (`ColorRect`) di dalam `CanvasLayer` autoload `SceneManager` — tanpa berkas gambar; melengkapi baris "UI: HUD, dialog, shop, menu".
 - **Scene uji** `scenes/lvl_test_a.tscn`/`lvl_test_b.tscn` (ColorRect latar + Label "LEVEL A/B") hanya untuk uji transisi A↔B, bukan aset final (sama seperti `lvl_hello`/`lvl_test_iso`).
+
+## Catatan Prompt 05
+- **Trigger fase** `scenes/env_phase_trigger.tscn` (Area2D + ColorRect cokelat + Label "FASE") hanya untuk uji perpindahan fase, bukan aset final. Target final: objek interaksi (gerbang/pondok) di `assets/final/env/` menyusul.
+- **Overlay fase** `scenes/ui_phase_overlay.tscn` (`CanvasLayer` + `ColorRect` tint + `Label` nama fase) memakai warna dari `data/balance.json` bagian `phase_tint`; tanpa berkas gambar. Melengkapi baris "UI: HUD, dialog, shop, menu".
+- Teks pada `data/dialog/phase_choice.dialogue` masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
+- Label fase ("SIANG/MALAM/PAGI") memakai font default; skin UI final menyusul.

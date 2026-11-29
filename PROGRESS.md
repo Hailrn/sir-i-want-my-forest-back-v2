@@ -14,7 +14,7 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 | Interaction base + prompt UI | ✅ | 02 | 2026-11-29 · branch `feat/core` · `Interactable`/`InteractionArea`/`ui_interact_prompt`/`env_interact_dummy`; pilih target terdekat, tekan/hold · log `docs/logs/02_interaction_base.txt` |
 | Dialog system + data prolog | ✅ | 03 | 2026-11-29 · branch `feat/core` · Dialogue Manager 4.2.0 aktif di 4.7.2; `prolog.dialogue` (9 baris + cabang) → `ui_dialogue_balloon`/`npc_ibu`/`npc_dialog`; `SignalBus.dialog_started/ended` + beku player · log `docs/logs/03_dialog_system.txt` |
 | SceneManager + transisi level | ✅ | 04 | 2026-11-29 · branch `feat/core` · `change_scene(path, spawn_id)` + fade (ColorRect di CanvasLayer autoload); `data/levels.json`; `env_level_exit` (`Interactable`); uji A↔B `lvl_test_a`/`lvl_test_b`; `GameState` persisten · log `docs/logs/04_scene_loader.txt` |
-| Day phase (siang/malam/pagi) | ⬜ | 05 | |
+| Day phase (siang/malam/pagi) | ✅ | 05 | 2026-11-29 · branch `feat/core` · `GameState.Phase` + `set_phase()` (sinyal tepat sekali); `env_phase_trigger` (konfirmasi ya/tidak) + `ui_phase_overlay` (tint dari `data/balance.json`); 3 trigger di `lvl_test_a` · log `docs/logs/05_day_phase.txt` |
 | QA & integrasi Sprint 1 (review manusia) | ⬜ | 15 | |
 
 ## Sprint 2 — Gameplay Inti / Level 1 (GDD §8)

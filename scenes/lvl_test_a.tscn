@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/env_level_exit.tscn" id="2_exit"]
+[ext_resource type="PackedScene" path="res://scenes/ui_phase_overlay.tscn" id="3_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/env_phase_trigger.tscn" id="4_phase"]
 
 [node name="LvlTestA" type="Node2D"]
 
@@ -34,3 +36,20 @@ position = Vector2(140, 0)
 prompt_text = "[PLACEHOLDER — Game Research] Pergi ke Level B"
 target_level_id = &"lvl_test_b"
 spawn_id = &"from_a"
+
+[node name="TriggerToNight" parent="." instance=ExtResource("4_phase")]
+position = Vector2(-260, -60)
+prompt_text = "[PLACEHOLDER — Game Research] Berangkat ke hutan (mulai malam)"
+target_phase = 1
+
+[node name="TriggerToMorning" parent="." instance=ExtResource("4_phase")]
+position = Vector2(0, -120)
+prompt_text = "[PLACEHOLDER — Game Research] Selesaikan malam (menuju pagi)"
+target_phase = 2
+
+[node name="TriggerToDay" parent="." instance=ExtResource("4_phase")]
+position = Vector2(260, -60)
+prompt_text = "[PLACEHOLDER — Game Research] Istirahat sebentar (kembali siang)"
+target_phase = 0
+
+[node name="PhaseOverlay" parent="." instance=ExtResource("3_overlay")]

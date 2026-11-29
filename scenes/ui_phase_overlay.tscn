@@ -1,0 +1,24 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui_phase_overlay.gd" id="1_overlay"]
+
+[node name="PhaseOverlay" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_overlay")
+
+[node name="Tint" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0)
+
+[node name="PhaseLabel" type="Label" parent="."]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 240.0
+offset_bottom = 34.0
+theme_override_font_sizes/font_size = 18
+text = "SIANG"

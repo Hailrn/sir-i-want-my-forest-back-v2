@@ -4,6 +4,8 @@ extends Node
 
 signal dialog_started
 signal dialog_ended
-signal phase_changed
+## Dipancarkan GameState.set_phase() saat fase hari berganti (Prompt 05).
+## `phase` memakai nilai enum GameState.Phase (SIANG=0, MALAM=1, PAGI=2).
+signal phase_changed(phase: int)
 signal noise_emitted
 signal player_spotted

@@ -5,7 +5,7 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 ## Sprint 0 — Setup
 | Fitur | Status | Prompt | Catatan |
 |---|---|---|---|
-| MCP smoke test, Git, struktur folder, autoload stub, hello world | ⬜ | 00 | |
+| MCP smoke test, Git, struktur folder, autoload stub, hello world | ✅ | 00 | 2026-11-29 · branch `feat/setup` · Godot 4.7.2; 14 tool MCP cocok dgn AGENTS §5; Forward+; `docs/GDD.md` dikonversi dari PDF (izin user) |
 
 ## Sprint 1 — Fondasi (GDD §8)
 | Fitur | Status | Prompt | Catatan |

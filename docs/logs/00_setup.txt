@@ -1,0 +1,108 @@
+=== Prompt 00 — Setup Sprint 0 — LOG ===
+Tanggal: 29 November 2026
+Branch: feat/setup
+OS: Fedora 44 (Flatpak), sinkron dengan D-001
+
+--- 1. MCP smoke test ---
+get_godot_version -> "4.7.2.stable.flathub.ed1daf0bf"   [OK, cocok D-001]
+list_projects     -> [] (tidak ada project.godot saat itu; wajar, project belum dibuat)
+get_project_info  -> sebelum setup: "Error: Not a valid Godot project" (wajar)
+                     setelah setup: name="sir-i-want-my-forest-back",
+                     godotVersion="4.7.2.stable.flathub.ed1daf0bf"
+
+Daftar 14 tool MCP yang benar-benar tersedia (Coding-Solo/godot-mcp):
+  get_godot_version, get_uid, create_scene, list_projects, stop_project,
+  launch_editor, run_project, update_project_uids, get_project_info, add_node,
+  load_sprite, save_scene, export_mesh_library, get_debug_output
+
+Perbandingan dengan AGENTS.md §5:
+  - Semua 14 tool di AGENTS.md §5 ADA dan cocok (nama + fungsi).
+  - Tidak ada tool tambahan yang diekspos server.
+  - Tidak ada tool screenshot maupun export build (sesuai catatan AGENTS.md §5).
+  => TIDAK ADA SELISIH. Tidak perlu koreksi AGENTS.md §5.
+
+--- 2. Git ---
+Repo sudah ada (git init tidak perlu). Remote: origin
+(https://github.com/Hailrn/sir-i-want-my-forest-back-v2.git).
+Branch dibuat: feat/setup (dari main, HEAD cb29f25).
+.gitignore dibuat: .godot/, builds/, *.tmp, export_credentials.cfg, .mcp/
+
+CATATAN PENTING (perlu keputusan user, TIDAK saya sentuh):
+  Working tree sudah punya perubahan manual yang belum di-commit:
+   - gloot/ (112 file, TIDAK ada lagi di disk) -- dihapus dari working tree
+   - addons/gloot/ -- ADA di disk tetapi belum dilacak (untracked)
+  Terlihat user memindahkan addon GLoot dari root ke addons/. Saya tidak
+  memindahkan/mengembalikan/meng-commit perubahan ini (aturan AGENTS.md §4.2).
+
+--- 3. Struktur folder ---
+Dibuat (+ .gitkeep di folder kosong):
+  scenes/, scripts/, autoload/, assets/placeholders/,
+  assets/final/{characters,npc,enemies,env,tiles,ui,items,audio}/,
+  data/dialog/, data/items/, docs/logs/
+Sudah ada sebelumnya: addons/, docs/, prompts/, addons/dialogue_manager/,
+addons/gloot/.
+
+--- 4. project.godot ---
+config/name = "Sir I want my forest back"
+run/main_scene = "res://scenes/lvl_hello.tscn"
+config/features = PackedStringArray("4.7", "Forward Plus")
+display: viewport 1280x720, window/stretch/mode = "canvas_items"
+rendering/renderer/rendering_method = "forward_plus"  (sesuai jawaban user #11)
+config_version = 5
+
+--- 5. Autoload stub ---
+GameState   -> res://autoload/game_state.gd
+              var: forest_health, currency, sanity, hp (int), phase (String),
+              current_level (int). Tanpa logika.
+SignalBus   -> res://autoload/signal_bus.gd
+              signal: dialog_started, dialog_ended, phase_changed,
+              noise_emitted, player_spotted (tanpa parameter).
+SceneManager-> res://autoload/scene_manager.gd
+              func change_scene(path: String) -> void  (hanya print)
+SaveManager -> res://autoload/save_manager.gd
+              func save_game() -> void, func load_game() -> void (hanya print)
+Keempat autoload terdaftar di [autoload] project.godot dan dimuat tanpa error.
+
+--- 6. Hello world ---
+scenes/lvl_hello.tscn dibuat via MCP create_scene (root Node2D) + add_node
+  - ColorRect "Background" (warna gelap #1b2a1b, menutupi 1280x720)
+  - Label "HelloLabel": "Sir I want my forest back — Hello"
+Catatan: properti `size`/`position` Control tidak tersimpan lewat add_node
+(Control memakai offset_*), jadi offset dirapikan langsung di .tscn.
+
+--- 7. Verifikasi ---
+run_project          -> "Godot project started in debug mode"
+get_debug_output     -> output: Godot Engine v4.7.2 + Vulkan 1.4.354 - Forward+
+                        - Intel UHD Graphics (TGL GT2). TIDAK ada parse error
+                        / runtime error.
+stop_project         -> stopped, finalErrors sama seperti di atas.
+WARNING (boleh, dicatat): signal declared but never used untuk
+  dialog_started, dialog_ended, phase_changed, noise_emitted, player_spotted
+  (res://autoload/signal_bus.gd:5-9). Wajar karena stub belum dipakai.
+Screenshot: docs/logs/00_setup_lvl_hello.png
+  Diambil via Movie Maker Godot (--write-movie res://tmp_movie/hello.png
+  --quit-after 3) lalu frame PNG disalin; folder tmp_movie dihapus.
+  Gambar menunjukkan latar hijau gelap + teks "Sir I want my forest back
+  — Hello" di kiri atas, 1280x720. `magick import` gagal (tidak ada delegate
+  X11), jadi dipakai jalur Movie Maker.
+
+--- 8. Addon ---
+addons/dialogue_manager -> plugin.cfg: name="Dialogue Manager", version="4.2.0"
+addons/gloot            -> plugin.cfg: name="GLoot", version="3.0.2"
+Keduanya dimuat 4.7.2 tanpa error saat run_project. Status: BELUM
+diaktifkan eksplisit di Project Settings > Plugins (belum perlu pada Sprint 0;
+aktivasi saat pemakaian nyata di Prompt 03/07). Tidak ada addon yang diunduh.
+
+--- 9. GDD ---
+docs/GDD.md TIDAK ada saat mulai (hanya PDF). Sesuai instruksi Prompt 00,
+saya bertanya ke user; user menyetujui konversi. docs/GDD.md dibuat sebagai
+ekstraksi setia dari PDF (pdftotext -layout), tanpa mengubah isi. Tabel
+dipertahankan di blok kode agar isi & pemenggalan halaman tidak berubah.
+
+--- Hasil DoD ---
+(a) get_godot_version 4.7.2.stable -> OK
+(b) 4 autoload terdaftar & terbaca tanpa error -> OK
+(c) struktur folder lengkap -> OK
+(d) run_project menampilkan lvl_hello tanpa error -> OK
+(e) semua dokumen ada (AGENTS/PROGRESS/DECISIONS/ASSETS/BUGS + docs/GDD.md) -> OK
+(f) commit awal di feat/setup -> lihat laporan commit

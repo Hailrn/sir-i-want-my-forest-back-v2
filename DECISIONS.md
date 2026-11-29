@@ -19,8 +19,12 @@ Keputusan berstatus 🔒 **tidak boleh diubah agent**. Agent hanya boleh menamba
 | D-013 | Pergerakan isometrik: input 8 arah dinormalisasi lalu sumbu Y diskalakan 0.5 | Tampak isometrik 2:1 | 🟡 Perlu konfirmasi | |
 | D-014 | Penjaga hutan: 1 skrip + `data/guardians.json` berisi varian (Kuntilanak/Genderuwo/Pocong + 1 boss placeholder) | Hantu final belum diputuskan Game Research (GDD §13.2) | 🟡 Perlu konfirmasi | |
 | D-015 | Judul game: "Sir I want my forest back" (menggantikan "Penjaga Rimba") | Revisi user | 🔒 | |
+| D-016 | Renderer Forward+; resolusi dasar 1280×720, stretch `canvas_items` | Jawaban user OPEN_QUESTIONS #11 + spesifikasi Prompt 00 | 🔒 | 2026-11-29 |
 
 ## Asumsi Sementara (diisi agent; harus ditinjau user)
 | ID | Asumsi | Prompt | Status |
 |---|---|---|---|
-| | | | |
+| AS-001 | Sinyal di `SignalBus` dideklarasikan tanpa parameter (hanya nama sinyal sesuai Prompt 00); parameter ditambahkan saat sinyal benar-benar dipakai | 00 | Menunggu review |
+| AS-002 | `docs/GDD.md` dibuat agent sebagai ekstraksi setia dari PDF yang sudah ada (izin user), tanpa mengubah isi | 00 | Diterima user |
+| AS-003 | Addon Dialogue Manager 4.2.0 & GLoot 3.0.2 belum diaktifkan di Project Settings (baru dimuat); aktivasi saat dipakai (Prompt 03/07) | 00 | Menunggu review |
+| AS-004 | Addon GLoot terlihat dipindahkan user dari `gloot/` ke `addons/gloot/` (belum di-commit); agent tidak menyentuh perubahan ini | 00 | Menunggu review |

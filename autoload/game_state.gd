@@ -1,6 +1,6 @@
 extends Node
 ## GameState — autoload (Sprint 0 stub; Sprint 1 Prompt 05: fase hari;
-## Sprint 2 Prompt 07: inventory GLoot).
+## Sprint 2 Prompt 07: inventory GLoot + currency/shop + safe snapshot).
 ##
 ## Menyimpan variabel global lintas scene. Nilai default/parameter
 ## keseimbangan dibaca dari data/balance.json pada prompt terkait.
@@ -24,11 +24,12 @@ const BALANCE_PATH: String = "res://data/balance.json"
 const ITEM_BIBIT: String = "bibit"
 ## Nilai cadangan bila `data/balance.json` tidak lengkap.
 const DEFAULT_INVENTORY_CAPACITY: int = 8
+const DEFAULT_WAGE: int = 30
 
 ## Dipancarkan saat isi inventory berubah (item ditambah/dikurangi). UI
 ## (ui_inventory, ui_shop) mendengarkan sinyal ini untuk menyegarkan tampilan.
 signal inventory_changed
-## Dipancarkan saat `currency` berubah.
+## Dipancarkan saat `currency` berubah (beli, upah, pulih snapshot).
 signal currency_changed(value: int)
 
 var forest_health: int = 0
@@ -45,6 +46,13 @@ var current_level: int = 0
 var inventory: Inventory = null
 ## Kapasitas inventory (jumlah baris/item stack); dari `data/balance.json`.
 var inventory_capacity: int = DEFAULT_INVENTORY_CAPACITY
+## Nominal upah pagi; dari `data/balance.json` (tombol uji `grant_wage`).
+var wage_amount: int = DEFAULT_WAGE
+
+## Snapshot aman untuk aturan fail (D-012): currency + isi inventory yang
+## tidak boleh hilang saat pemain gagal. Diambil saat shop ditutup dan saat
+## fase MALAM dimulai.
+var _safe_snapshot: Dictionary = {}
 
 
 func _ready() -> void:
@@ -54,12 +62,15 @@ func _ready() -> void:
 
 ## Mengubah fase hari. Memancarkan `SignalBus.phase_changed` **tepat sekali**
 ## per perpindahan: bila fase yang diminta sama dengan fase aktif, tidak ada
-## sinyal yang dipancarkan.
+## sinyal yang dipancarkan. Saat masuk MALAM, `safe_snapshot()` dipanggil
+## (dasar aturan fail, D-012).
 func set_phase(p: Phase) -> void:
 	if p == phase:
 		return
 	phase = p
 	print("[GameState] set_phase -> %s" % get_phase_name(phase))
+	if phase == Phase.MALAM:
+		safe_snapshot()
 	SignalBus.phase_changed.emit(phase)
 
 
@@ -177,7 +188,7 @@ func _on_inventory_item_removed(_item: InventoryItem) -> void:
 
 
 # ---------------------------------------------------------------------------
-# Currency (GDD §4.1, §4.2)
+# Currency & upah (GDD §4.1, §4.2)
 # ---------------------------------------------------------------------------
 
 ## Menambah uang pemain dan memancarkan `currency_changed`.
@@ -200,12 +211,61 @@ func spend_currency(amount: int) -> bool:
 	return true
 
 
+## Upah pagi dari NPC (GDD §4.1). `amount < 0` memakai nominal dari
+## `data/balance.json`. Dipanggil dari dialog/trigger pagi (Prompt 10); tombol
+## uji di ui_shop memakai fungsi yang sama.
+func grant_wage(amount: int = -1) -> void:
+	var value: int = wage_amount if amount < 0 else amount
+	print("[GameState] grant_wage(%d)" % value)
+	add_currency(value)
+
+
+# ---------------------------------------------------------------------------
+# Snapshot aman (aturan fail, D-012)
+# ---------------------------------------------------------------------------
+
+## Menyimpan currency + isi inventory sebagai snapshot aman. Dipanggil saat shop
+## ditutup (ui_shop) dan saat fase MALAM dimulai (`set_phase`).
+func safe_snapshot() -> void:
+	if inventory == null:
+		return
+	_safe_snapshot = {
+		"currency": currency,
+		"inventory": inventory.serialize(),
+	}
+	var item_summary: String = ""
+	for item: InventoryItem in inventory.get_items():
+		item_summary += "%s x%d " % [item.get_title(), item.get_stack_size()]
+	print("[GameState] safe_snapshot -> currency=%d, items=[%s]" % [currency, item_summary.strip_edges()])
+
+
+## Memulihkan currency + isi inventory dari snapshot terakhir (dasar aturan fail,
+## D-012). Tidak melakukan apa-apa bila belum ada snapshot.
+func restore_snapshot() -> void:
+	if _safe_snapshot.is_empty():
+		print("[GameState] restore_snapshot: belum ada snapshot")
+		return
+	currency = int(_safe_snapshot.get("currency", currency))
+	var data: Variant = _safe_snapshot.get("inventory", {})
+	if inventory != null and data is Dictionary:
+		inventory.deserialize(data)
+	print("[GameState] restore_snapshot -> currency=%d, items=%d" % [currency, inventory.get_item_count() if inventory != null else 0])
+	currency_changed.emit(currency)
+	inventory_changed.emit()
+
+
+## True bila sudah ada snapshot aman.
+func has_safe_snapshot() -> bool:
+	return not _safe_snapshot.is_empty()
+
+
 # ---------------------------------------------------------------------------
 # Keseimbangan (data/balance.json)
 # ---------------------------------------------------------------------------
 
 func _load_balance() -> void:
 	inventory_capacity = DEFAULT_INVENTORY_CAPACITY
+	wage_amount = DEFAULT_WAGE
 	if not FileAccess.file_exists(BALANCE_PATH):
 		push_warning("[GameState] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
 		return
@@ -218,3 +278,6 @@ func _load_balance() -> void:
 	if inv is Dictionary:
 		if inv.has("capacity"):
 			inventory_capacity = maxi(1, int(inv["capacity"]))
+	var wage: Variant = data.get("wage")
+	if wage is Dictionary and wage.has("amount"):
+		wage_amount = int(wage["amount"])

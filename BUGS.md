@@ -27,3 +27,10 @@ _(belum ada)_
 > lulus (driver 44 PASS / 0 FAIL; 3× run demo scene tanpa error), dan tidak ada perubahan pada berkas
 > Prompt 01–05. Warning `signal_bus.gd` (`signal ... declared but never explicitly used`) bersifat
 > pra-ada (dicatat sejak Prompt 05) dan bukan regresi; tidak diangkat menjadi entri bug.
+
+> Prompt 07 (Sprint 2, `docs/logs/07_inventory_shop.txt`) — **tidak ada bug baru yang tersisa**.
+> Uji logika headless 58/58 PASS (35 inventory + 19 shop + 4 snapshot-fase); `run_project`
+> `lvl_test_a.tscn` tanpa error (`errors=[]`). Satu warning "parameter `prototype_id` never used"
+> di `ui_shop.gd` ditemukan lewat `get_debug_output` dan **diperbaiki sebelum commit** (prefix `_`),
+> jadi tidak dicatat sebagai bug. Butir DoD yang butuh input pemain (Tab inventory, klik beli,
+> tahan E menanam) diverifikasi manual oleh user.

@@ -11,5 +11,8 @@
 	},
 	"inventory": {
 		"capacity": 8
+	},
+	"wage": {
+		"amount": 30
 	}
 }

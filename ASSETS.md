@@ -59,3 +59,11 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **Bibit/pohon muda** `scenes/env_tree_sapling.tscn` (Area2D + `ColorRect` hijau + `Label` "BIBIT") placeholder inline; target final melengkapi baris "Pohon asli (3 jenis)" (`assets/final/env/tree_*.png`).
 - **Bar Forest Health** `scenes/ui_forest_health_bar.tscn` (`CanvasLayer` + `Panel` + `Label` + `ProgressBar`) memakai `Panel`/`ProgressBar` bawaan; baris aset baru "Bar Forest Health (HUD)" di atas. Melengkapi baris "UI: HUD, dialog, shop, menu".
 - Semua teks placeholder (`prompt_text`, pesan "Tidak ada bibit", label objek) menunggu isi final tim Game Research.
+
+## Catatan Prompt 07
+- **Ikon item** (bibit, obat, perbekalan, baterai, sesajen): slot `@export var item_icon_placeholder: Texture2D` pada `scripts/ui_inventory.gd` dan `scripts/ui_shop.gd`; bila kosong dipakai `ColorRect` kecil. Nilai `image` di `data/items/items.json` sengaja kosong (placeholder). Melengkapi baris "Ikon item" di atas (target final `assets/final/items/*.png`).
+- **UI Inventory** `scenes/ui_inventory.tscn` (`CanvasLayer` + `Panel` + `Label` + baris item dibangun runtime) memakai `Panel`/`Label`/`ColorRect` bawaan; melengkapi baris "UI: HUD, dialog, shop, menu" (target final `assets/final/ui/`).
+- **UI Shop** `scenes/ui_shop.tscn` (`CanvasLayer` + `Panel` + daftar item + tombol Beli/Tutup + tombol uji upah) juga memakai kontrol bawaan; melengkapi baris "UI: HUD, dialog, shop, menu".
+- **NPC Shop** `scenes/npc_shop.tscn` (`Area2D` + `ColorRect` biru-abu + `Label` "RASMAN") placeholder inline; melengkapi baris "NPC Penyedia/Shop (Pak/Bu Rasman)" (target final `assets/final/npc/rasman.png`).
+- **Sawit uji** di `scenes/lvl_test_a.tscn` hanya instans `env_palm_oil.tscn` untuk uji alur tanam; bukan aset baru.
+- Nama item, harga, dan teks toko masih `[PLACEHOLDER — Game Research]`; isi/harga final ditulis tim Game Research dan disetel lewat data.

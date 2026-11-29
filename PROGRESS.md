@@ -22,7 +22,7 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 | Fitur | Status | Prompt | Catatan |
 |---|---|---|---|
 | Cabut sawit + tanam pohon + Forest Health | ✅ | 06 | 2026-11-29 · branch `feat/gameplay-l1` · `env_palm_oil`/`env_soil_patch`/`env_tree_sapling` + `ui_forest_health_bar`; parameter di `data/balance.json` (§`harvest`); `GameState.seed_count` stub; sinyal `noise_emitted`/`forest_health_changed`/`sapling_trampled`; uji logika 14/14 PASS · log `docs/logs/06_harvest_plant.txt` |
-| Inventory (GLoot) + shop NPC + upah | ⬜ | 07 | |
+| Inventory (GLoot) + shop NPC + upah | ✅ | 07 | 2026-11-29 · branch `feat/gameplay-l1` · GLoot 3.0.2 aktif; protoset `data/items/items.json` (5 item); inventory runtime di `GameState` (kapasitas `balance.json` §`inventory`=8); `ui_inventory` (Tab); `npc_shop`/`ui_shop` + `grant_wage`/snapshot aman (D-012); uji logika 58/58 PASS · log `docs/logs/07_inventory_shop.txt` |
 | Sanity/HP + fail/retry | ⬜ | 08 | |
 | Stealth dasar (patroli, kerucut pandang, semak) | ⬜ | 09 | |
 | Level 1 tersusun lengkap | ⬜ | 10 | |

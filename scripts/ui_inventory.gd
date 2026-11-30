@@ -14,6 +14,9 @@ extends CanvasLayer
 ## Ikon placeholder untuk semua item (di-swap ilustrator, ASSETS.md).
 @export var item_icon_placeholder: Texture2D
 
+## True saat dialog aktif; Tab tidak boleh membuka inventory (Prompt 16c, D).
+var _dialog_active: bool = false
+
 @onready var title_label: Label = $Panel/Title
 @onready var summary_label: Label = $Panel/Summary
 @onready var items_list: VBoxContainer = $Panel/Items
@@ -32,13 +35,28 @@ func _ready() -> void:
 	# berubah setiap pemakaian (BUG-006, Prompt 16b).
 	if GameState.inventory != null:
 		GameState.inventory.item_property_changed.connect(_on_item_property_changed)
+	# Dialog aktif memblokir Tab inventory (Prompt 16c, BUG-008).
+	SignalBus.dialog_started.connect(_on_dialog_started)
+	SignalBus.dialog_ended.connect(_on_dialog_ended)
 	refresh()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _dialog_active:
+		return
 	if event.is_action_pressed("inventory"):
 		visible = not visible
 		get_viewport().set_input_as_handled()
+
+
+## Saat dialog mulai: tutup inventory bila terbuka dan blokir toggle Tab.
+func _on_dialog_started() -> void:
+	_dialog_active = true
+	visible = false
+
+
+func _on_dialog_ended() -> void:
+	_dialog_active = false
 
 
 func refresh() -> void:

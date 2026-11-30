@@ -1,5 +1,5 @@
 {
-	"prolog": null,
+	"prolog": "res://scenes/lvl_prolog.tscn",
 	"village": "res://scenes/lvl_village.tscn",
 	"lvl_1": "res://scenes/lvl_1.tscn",
 	"lvl_2": "res://scenes/lvl_2.tscn",

@@ -14,6 +14,13 @@ extends CanvasLayer
 ## Ikon placeholder untuk semua item (di-swap ilustrator, ASSETS.md).
 @export var item_icon_placeholder: Texture2D
 
+## Menu pause global (Prompt 14 bag. A). `ui_inventory` adalah satu-satunya UI
+## yang hadir di SEMUA scene gameplay (desa + level), sehingga di sinilah menu
+## `ui_pause` di-instansiasi sekali per scene tanpa menyentuh scene level/desa
+## (di luar daftar berkas Prompt 14).
+const PAUSE_SCENE_PATH: String = "res://scenes/ui_pause.tscn"
+const PAUSE_GROUP: StringName = &"pause_menu"
+
 ## True saat dialog aktif; Tab tidak boleh membuka inventory (Prompt 16c, D).
 var _dialog_active: bool = false
 
@@ -38,15 +45,35 @@ func _ready() -> void:
 	# Dialog aktif memblokir Tab inventory (Prompt 16c, BUG-008).
 	SignalBus.dialog_started.connect(_on_dialog_started)
 	SignalBus.dialog_ended.connect(_on_dialog_ended)
+	_setup_pause_menu()
 	refresh()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _dialog_active:
+	if _dialog_active or get_tree().paused:
 		return
 	if event.is_action_pressed("inventory"):
 		visible = not visible
 		get_viewport().set_input_as_handled()
+
+
+## Menyisipkan menu pause global sekali per scene (lihat PAUSE_SCENE_PATH).
+## Menu pause memakai `process_mode = ALWAYS` sehingga tetap menerima input ESC
+## saat tree di-pause.
+func _setup_pause_menu() -> void:
+	if get_tree().get_first_node_in_group(PAUSE_GROUP) != null:
+		return
+	var scene: PackedScene = load(PAUSE_SCENE_PATH) as PackedScene
+	if scene == null:
+		push_warning("[UIInventory] menu pause tidak ditemukan: %s" % PAUSE_SCENE_PATH)
+		return
+	var host: Node = get_tree().current_scene
+	if host == null:
+		host = get_parent()
+	if host == null:
+		return
+	# `_ready` berjalan saat induk masih menyiapkan anak; tunda penambahan.
+	host.add_child.call_deferred(scene.instantiate())
 
 
 ## Saat dialog mulai: tutup inventory bila terbuka dan blokir toggle Tab.

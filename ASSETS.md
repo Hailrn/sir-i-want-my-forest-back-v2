@@ -36,6 +36,9 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | Area gelap Level 2 (overlay `ColorRect` alfa 0.5–0.55) | Efek visibilitas/senter final | inline di `scenes/lvl_2.tscn` → `assets/final/env/lvl2_dark.png` | ⬜ |
 | Pintu Level 3 (`Level3Door`, ColorRect + Label "PINTU L3") | Sprite gerbang/pintu | inline di `scenes/lvl_2.tscn` → `assets/final/env/level3_gate.png` | ⬜ |
 | NPC briefing Level 2 (ColorRect + Label "WARGA") | Sprite + potret NPC warga | inline di `scenes/lvl_2.tscn` → `assets/final/npc/warga.png` | ⬜ |
+| Arena Level 3 (Label zona + ColorRect penghalang) | Environment art + penanda zona | inline di `scenes/lvl_3.tscn` → `assets/final/env/lvl3_zones.png` | ⬜ |
+| Pintu Level 3 di desa (`Level3Door` desa, ColorRect + Label "PINTU L3") | Sprite gerbang/pintu | inline di `scenes/lvl_village.tscn` → `assets/final/env/level3_gate.png` | ⬜ |
+| Bar keberanian boss (`scenes/ui_boss_bar.tscn`) | Skin HUD boss | inline di `scenes/ui_boss_bar.tscn` → `assets/final/ui/boss_bar.png` | ⬜ |
 
 > Agent: tambah baris baru di sini setiap membuat placeholder baru.
 
@@ -111,3 +114,11 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **Dialog** `data/dialog/lvl2_intro.dialogue` dan `data/dialog/lvl2_next.dialogue` masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
 - **Bukti aparat** memakai `env_evidence.tscn` dengan `prompt_text` `[PLACEHOLDER — Game Research] Bukti aparat: [isi menyusul]`.
 - Tidak ada berkas gambar baru.
+
+## Catatan Prompt 13
+- **Boss makelar** `scenes/boss_makelar.tscn` (`CharacterBody2D` + `Sprite2D` opsional lewat `@export var texture` + `ColorRect` merah tua + `Label` "MAKELAR"). Melengkapi baris "Boss makelar" di atas (target final `assets/final/enemies/boss_makelar.png`). Nama tampilan menunggu Game Research.
+- **Altar sesajen** `scenes/env_altar.tscn` (`Area2D` `Interactable` + `ColorRect` + `Label` "ALTAR" + `ProgressBar` ritual + `Label` pesan). Melengkapi baris "Altar sesajen" (target final `assets/final/env/altar.png`). `Label`/`prompt_text`/pesan masih `[PLACEHOLDER — Game Research]`.
+- **Bar keberanian boss** `scenes/ui_boss_bar.tscn` (`CanvasLayer` + `Panel` + `ProgressBar` + label) memakai kontrol bawaan; baris aset baru "Bar keberanian boss" di atas. Melengkapi baris "UI: HUD, dialog, shop, menu".
+- **Hantu pengganggu** memakai ulang `scenes/enemy_guardian.tscn` varian `boss_placeholder` (baris "Penjaga hutan") — tidak ada aset baru; warna dari `data/guardians.json`.
+- **Arena Level 3** dan **pintu Level 3 di desa** dibuat dari `ColorRect` + `Label` inline; baris aset baru di atas. Tidak ada berkas gambar baru (AGENTS.md §2).
+- Teks `[PLACEHOLDER — Game Research]` (label makelar, altar, pesan ritual) menunggu isi final tim Game Research.

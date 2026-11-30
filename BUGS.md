@@ -230,3 +230,15 @@ _(bug lama: tidak ada)_
 > ter-spawn dari data, dialog freeze guardian & patroli, peluruhan saat tenang). `run_project`
 > `lvl_test_iso.tscn` (attack=true) & `lvl_1.tscn` (attack=false) `errors=[]`. Screenshot tidak
 > tersedia pada lingkungan ini (tidak ada window yang dapat ditangkap `import`); log disertakan.
+
+> Prompt 13 (`docs/logs/13_boss.txt`) — probe headless **43 PASS / 0 FAIL** (boss mengejar +
+> serangan kontak ber-cooldown, timer level, altar menolak tanpa sesajen, konsumsi sesajen saat
+> mulai, ritual terputus + reset saat menjauh, ritual selesai pada durasi, hantu `boss_placeholder`
+> muncul dan dibekukan state machine-nya, slow/confuse/stun, keberanian turun lalu `boss_defeated`,
+> Disa tumbang & timer habis → `boss_player_defeated` → fail-handler biasa ke desa, retry `lvl_3`,
+> pintu Level 3 desa). `run_project` `lvl_3.tscn` & `lvl_village.tscn` tanpa parse/runtime error
+> (`errors=[]`). Dua perbaikan **sebelum commit** (bukan bug terbuka): (1) `boss_makelar._try_contact_hit`
+> memancarkan `boss_player_defeated` **sebelum** menerapkan sanity agar tidak dobel saat fail-handler
+> memulihkan stats; (2) `env_altar._player_distance` disederhanakan (helper `_get_player_position_2d`
+> berlebih). "ObjectDB leaked / resources still in use at exit" hanya artefak harness `quit()`,
+> bukan error game. Tidak ada bug baru terbuka.

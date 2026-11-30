@@ -23,6 +23,11 @@ const IBU_AFTER_L1_PATH: String = "res://data/dialog/village_ibu_after_l1.dialog
 const FAIL_TOAST_SCENE_PATH: String = "res://scenes/ui_fail_toast.tscn"
 const LAST_FAIL_META: StringName = &"last_fail_pending"
 const IBU_GROUP: StringName = &"npc_ibu"
+## Cabang boss (Prompt 14 bag. B): arena Level 3, epilog, scene kalah boss.
+const BOSS_SCENE_PATH: String = "res://scenes/lvl_3.tscn"
+const EPILOG_LEVEL_ID: StringName = &"epilog"
+const EPILOG_FALLBACK_PATH: String = "res://scenes/lvl_epilog.tscn"
+const BOSS_DEFEAT_SCENE_PATH: String = "res://scenes/lvl_boss_defeat.tscn"
 
 ## True selama transisi gagal/ulang agar alur tidak terpicu ganda.
 var _busy: bool = false
@@ -33,6 +38,9 @@ var _fail_intro_started: bool = false
 func _ready() -> void:
 	SignalBus.stats_changed.connect(_on_stats_changed)
 	DialogueManager.dialogue_ended.connect(_on_dialogue_ended)
+	# Cabang boss (Prompt 14): menang -> epilog; mati di arena -> scene kalah.
+	SignalBus.boss_defeated.connect(_on_boss_defeated)
+	SignalBus.boss_player_defeated.connect(_on_boss_player_defeated)
 	# Setelah ganti scene ke desa, lanjutkan alur gagal (toast + dialog Ibu).
 	if GameState.get_meta(LAST_FAIL_META, false):
 		_maybe_run_fail_intro.call_deferred()
@@ -42,8 +50,13 @@ func _ready() -> void:
 func _on_stats_changed(sanity: int, hp: int) -> void:
 	if _busy or _is_village():
 		return
-	if sanity <= 0 or hp <= 0:
-		_begin_fail()
+	if sanity > 0 and hp > 0:
+		return
+	# Di arena boss, kematian (HP/sanity habis) memakai scene kalah khusus.
+	if _is_boss_level():
+		_begin_boss_fail()
+		return
+	_begin_fail()
 
 
 ## Alur gagal: simpan stage untuk diulang, pulihkan snapshot aman, reset
@@ -61,6 +74,43 @@ func _begin_fail() -> void:
 	GameState.set_meta(LAST_FAIL_META, true)
 	print("[FailHandler] gagal -> desa; stage diulang: %s" % GameState.get_retry_level_path())
 	SceneManager.change_scene(VILLAGE_SCENE_PATH)
+
+
+# ---------------------------------------------------------------------------
+# Cabang boss (Prompt 14 bag. B; GDD §2.5)
+# ---------------------------------------------------------------------------
+
+## Boss tumbang -> buka epilog (dialog epilog + kartu fakta + layar akhir).
+func _on_boss_defeated() -> void:
+	if _busy:
+		return
+	_busy = true
+	var path: String = SceneManager.get_level_path(EPILOG_LEVEL_ID)
+	if path.is_empty():
+		path = EPILOG_FALLBACK_PATH
+	print("[FailHandler] boss tumbang -> epilog: %s" % path)
+	SceneManager.change_scene(path)
+
+
+## Disa tumbang di arena boss -> scene kalah khusus "oknum menang".
+func _on_boss_player_defeated() -> void:
+	_begin_boss_fail()
+
+
+## Alur kalah boss: simpan stage (lvl_3) untuk diulang, pulihkan snapshot &
+## stats, lalu tampilkan scene kalah. Setelah scene kalah, pemain kembali ke
+## desa lewat alur gagal biasa (toast + dialog Ibu, `_retry_level()`).
+func _begin_boss_fail() -> void:
+	if _busy:
+		return
+	_busy = true
+	GameState.set_retry_level_path(BOSS_SCENE_PATH)
+	GameState.restore_snapshot()
+	GameState.reset_level_progress()
+	GameState.set_phase(GameState.Phase.SIANG)
+	GameState.restore_stats_full()
+	print("[FailHandler] Disa kalah di boss -> scene kalah")
+	SceneManager.change_scene(BOSS_DEFEAT_SCENE_PATH)
 
 
 ## Dipanggil deferred di desa; pastikan scene sudah benar sebelum memulai.
@@ -126,6 +176,10 @@ func _retry_level() -> void:
 
 func _is_village() -> bool:
 	return _current_scene_path() == VILLAGE_SCENE_PATH
+
+
+func _is_boss_level() -> bool:
+	return _current_scene_path() == BOSS_SCENE_PATH
 
 
 func _current_scene_path() -> String:

@@ -39,6 +39,13 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | Arena Level 3 (Label zona + ColorRect penghalang) | Environment art + penanda zona | inline di `scenes/lvl_3.tscn` → `assets/final/env/lvl3_zones.png` | ⬜ |
 | Pintu Level 3 di desa (`Level3Door` desa, ColorRect + Label "PINTU L3") | Sprite gerbang/pintu | inline di `scenes/lvl_village.tscn` → `assets/final/env/level3_gate.png` | ⬜ |
 | Bar keberanian boss (`scenes/ui_boss_bar.tscn`) | Skin HUD boss | inline di `scenes/ui_boss_bar.tscn` → `assets/final/ui/boss_bar.png` | ⬜ |
+| Menu utama (`scenes/ui_main_menu.tscn`, ColorRect + Label/Button) | Skin menu + ilustrasi latar | inline di `scenes/ui_main_menu.tscn` → `assets/final/ui/main_menu.png` | ⬜ |
+| Menu pause (`scenes/ui_pause.tscn`, Panel + Button) | Skin pause final | inline di `scenes/ui_pause.tscn` → `assets/final/ui/pause_menu.png` | ⬜ |
+| Ilustrasi prolog (`scenes/lvl_prolog.tscn`, ColorRect + Label) | Ilustrasi cerita prolog | inline di `scenes/lvl_prolog.tscn` → `assets/final/ui/story_prolog.png` | ⬜ |
+| Ilustrasi epilog (`scenes/lvl_epilog.tscn`, ColorRect + Label) | Ilustrasi cerita epilog/pemulihan hutan | inline di `scenes/lvl_epilog.tscn` → `assets/final/ui/story_epilog.png` | ⬜ |
+| Kartu fakta karhutla (`scenes/ui_fact_card.tscn`, Panel + Label) | Skin kartu fakta | inline di `scenes/ui_fact_card.tscn` → `assets/final/ui/fact_card.png` | ⬜ |
+| Layar akhir "TAMAT" (`scenes/ui_end_screen.tscn`) | Skin layar akhir | inline di `scenes/ui_end_screen.tscn` → `assets/final/ui/end_screen.png` | ⬜ |
+| Scene kalah boss (`scenes/lvl_boss_defeat.tscn`, ColorRect + Label) | Ilustrasi oknum menang | inline di `scenes/lvl_boss_defeat.tscn` → `assets/final/ui/story_boss_defeat.png` | ⬜ |
 
 > Agent: tambah baris baru di sini setiap membuat placeholder baru.
 
@@ -122,3 +129,12 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **Hantu pengganggu** memakai ulang `scenes/enemy_guardian.tscn` varian `boss_placeholder` (baris "Penjaga hutan") — tidak ada aset baru; warna dari `data/guardians.json`.
 - **Arena Level 3** dan **pintu Level 3 di desa** dibuat dari `ColorRect` + `Label` inline; baris aset baru di atas. Tidak ada berkas gambar baru (AGENTS.md §2).
 - Teks `[PLACEHOLDER — Game Research]` (label makelar, altar, pesan ritual) menunggu isi final tim Game Research.
+
+## Catatan Prompt 14
+- **Menu utama** `scenes/ui_main_menu.tscn` (Control + ColorRect + Label/Button bawaan) memakai judul "Sir I want my forest back"; skin/ilustrasi final menyusul (`assets/final/ui/main_menu.png`). Baris aset baru di atas.
+- **Menu pause** `scenes/ui_pause.tscn` (CanvasLayer `process_mode = ALWAYS` + Panel/Label/Button) memakai kontrol bawaan; baris aset baru di atas.
+- **Prolog** `scenes/lvl_prolog.tscn` dan **epilog** `scenes/lvl_epilog.tscn` memakai `ColorRect` + `Label` ilustrasi placeholder; baris aset baru di atas.
+- **Kartu fakta** `scenes/ui_fact_card.tscn` (CanvasLayer + Panel/Label/Button) memakai kontrol bawaan; teks dari `data/facts/karhutla.json` masih `[PLACEHOLDER — Game Research, wajib verifikasi sumber KLHK/BNPB]` dan **wajib** ditulis/divalidasi Game Research sebelum rilis.
+- **Layar akhir** `scenes/ui_end_screen.tscn` ("TAMAT" + tombol menu) dan **scene kalah boss** `scenes/lvl_boss_defeat.tscn` ("oknum menang") memakai kontrol/ColorRect bawaan; baris aset baru di atas.
+- Teks `data/dialog/epilog.dialogue` masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
+- Tidak ada berkas gambar baru (AGENTS.md §2).

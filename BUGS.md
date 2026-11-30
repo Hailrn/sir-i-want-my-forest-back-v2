@@ -242,3 +242,26 @@ _(bug lama: tidak ada)_
 > memulihkan stats; (2) `env_altar._player_distance` disederhanakan (helper `_get_player_position_2d`
 > berlebih). "ObjectDB leaked / resources still in use at exit" hanya artefak harness `quit()`,
 > bukan error game. Tidak ada bug baru terbuka.
+
+### BUG-011 — "Mulai" dari menu tidak me-reset state permainan
+- Status: 🔴
+- Severity: Minor
+- Ditemukan di prompt: 14        Branch/commit: feat/boss-ending
+- Langkah reproduksi:
+  1. Selesaikan permainan sampai layar akhir, lalu kembali ke menu utama.
+  2. Tekan "Mulai" lagi dan masuk ke desa.
+- Hasil aktual: `GameState` (currency, inventory, meta `l1_completed`/`l1_wage_paid`, fase, dst.)
+  masih mewarisi run sebelumnya; gating pintu/objektif bisa berperilaku sesuai state lama.
+- Hasil diharapkan: "Mulai" memulai permainan baru dengan state bersih (new game).
+- Log/screenshot: docs/logs/14_ending.txt
+- Dugaan penyebab / yang sudah dicoba: belum ada API reset/new-game di `autoload/game_state.gd`,
+  yang berada di luar daftar berkas yang boleh disentuh Prompt 14. Tombol "Mulai" sengaja hanya
+  memuat prolog (sesuai spesifikasi prompt).
+- Perlu keputusan user? ya
+
+> Prompt 14 (`docs/logs/14_ending.txt`) — probe headless **28 PASS / 0 FAIL** (menu → prolog →
+> desa; pause membekukan/melanjutkan; `boss_defeated` → epilog → kartu fakta → layar akhir → menu;
+> mati di boss → scene kalah → desa → retry `lvl_3`). `run_project` `ui_main_menu`, `lvl_3`,
+> `lvl_village` `errors=[]`. Satu error ditemukan & diperbaiki sebelum commit: `add_child` sinkron
+> menu pause dari `_ready` `ui_inventory` ("Parent node is busy") → `add_child.call_deferred`.
+> BUG-011 (reset new game saat "Mulai") dicatat terbuka, butuh keputusan user. Tidak ada bug lain.

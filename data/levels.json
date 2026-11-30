@@ -4,7 +4,7 @@
 	"lvl_1": "res://scenes/lvl_1.tscn",
 	"lvl_2": "res://scenes/lvl_2.tscn",
 	"lvl_3": "res://scenes/lvl_3.tscn",
-	"epilog": null,
+	"epilog": "res://scenes/lvl_epilog.tscn",
 	"lvl_test_a": "res://scenes/lvl_test_a.tscn",
 	"lvl_test_b": "res://scenes/lvl_test_b.tscn"
 }

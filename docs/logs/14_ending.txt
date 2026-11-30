@@ -1,0 +1,139 @@
+Prompt 14 — Ending, epilog, menu & pause (branch `feat/boss-ending`)
+Tanggal: 2026-11-30
+Engine: Godot v4.7.2.stable.flathub.ed1daf0bf (Forward+)
+
+Ringkasan: Dua bagian berurutan.
+A. Menu utama + pause: `ui_main_menu` (Mulai/Keluar, judul "Sir I want my forest
+   back") sebagai main scene, `ui_pause` (ESC, `process_mode = ALWAYS`, Lanjut /
+   Menu Utama), `lvl_prolog` minimal (memutar `prolog.dialogue` -> desa).
+B. Epilog & akhir: `lvl_epilog` (epilog.dialogue -> kartu fakta -> layar akhir),
+   `ui_fact_card` + `data/facts/karhutla.json` (teks placeholder), `ui_end_screen`
+   (Tamat -> menu), `lvl_boss_defeat` (oknum menang -> ulang stage lewat alur
+   gagal Prompt 08). Cabang boss ditambahkan di `scripts/fail_handler.gd`.
+
+=== File baru ===
+Scenes : ui_main_menu, ui_pause, lvl_prolog, lvl_epilog, ui_fact_card,
+         ui_end_screen, lvl_boss_defeat
+Scripts: ui_main_menu.gd, ui_pause.gd, ui_prolog.gd, ui_epilog.gd,
+         ui_fact_card.gd, ui_end_screen.gd, ui_boss_defeat.gd
+Data   : data/dialog/epilog.dialogue (placeholder), data/facts/karhutla.json
+         (3 kartu, teks `[PLACEHOLDER — Game Research, wajib verifikasi sumber
+         KLHK/BNPB]`)
+Diubah : data/levels.json (prolog + epilog), project.godot (main scene, input
+         `pause`=ESC), scripts/fail_handler.gd (cabang boss),
+         scripts/ui_inventory.gd (host menu pause)
+
+=== Alur menu & pause ===
+- `project.godot` main scene = `res://scenes/ui_main_menu.tscn`.
+- "Mulai" -> `SceneManager.change_scene` ke path id `prolog`
+  (`data/levels.json`, fallback `res://scenes/lvl_prolog.tscn`).
+- `lvl_prolog` memutar `prolog.dialogue` lewat `ui_dialogue_balloon` (sistem
+  dialog yang sama), lalu `SceneManager.change_scene` ke `lvl_village` saat
+  `DialogueManager.dialogue_ended` (resource prolog).
+- `ui_pause` di-instansiasi sekali per scene gameplay dari
+  `scripts/ui_inventory.gd` (ui_inventory hadir di desa + semua level; scene
+  level/desa di luar daftar berkas Prompt 14). Aksi `pause` (ESC) men-toggle
+  `get_tree().paused`; root `process_mode = ALWAYS` agar tetap menerima input
+  saat tree di-pause. Tombol "Menu Utama" melanjutkan dulu lalu pindah scene.
+- Pause diabaikan saat dialog aktif (D-017); ESC tetap dipakai melewati animasi
+  ketik balon dialog.
+
+=== Alur ending ===
+- `SignalBus.boss_defeated` -> `fail_handler._on_boss_defeated` -> `lvl_epilog`.
+- `lvl_epilog` memutar `epilog.dialogue` -> menampilkan kartu fakta berurutan
+  dari `data/facts/karhutla.json` (3 kartu) -> `ui_end_screen` -> menu.
+- `SignalBus.boss_player_defeated` / HP-sanity 0 di arena -> 
+  `fail_handler._begin_boss_fail` -> set retry `lvl_3`, restore snapshot,
+  reset progres, fase SIANG, stats penuh -> `lvl_boss_defeat`.
+- `lvl_boss_defeat` ("oknum menang") -> tombol "Coba lagi" menyetel meta
+  `last_fail_pending` lalu ke desa. `FailHandler` desa menampilkan toast +
+  dialog Ibu (`village_ibu_after_fail.dialogue`), lalu `_retry_level()` memuat
+  ulang `lvl_3` (alur gagal Prompt 08).
+
+=== Verifikasi MCP/headless ===
+1) Import headless (`--headless --editor --quit`): selesai tanpa parse error;
+   dialogue epilog terimpor (importer menambahkan `epilog.dialogue` ke
+   `locale/translations_pot_files`, pola AS-017/AS-029/AS-041).
+
+2) Probe headless sementara `qa_tmp/probe_14.tscn` (dihapus sebelum commit):
+   Perintah: flatpak run org.godotengine.Godot --headless --path . res://qa_tmp/probe_14.tscn
+   Hanya memakai jalur kode asli (SceneManager, SignalBus, FailHandler,
+   DialogueManager, ui_*); sinyal dialogue_ended dipancarkan manual untuk
+   mempercepat dialog (transisi tetap lewat handler asli).
+
+   [14][PASS] A/main_menu dimuat
+   [14][PASS] A/main_scene = menu (res://scenes/ui_main_menu.tscn)
+   [14][PASS] A/menu tidak pause
+   [14][PASS] A/tombol Mulai ada
+   [14][PASS] A/tombol Keluar ada
+   [14][PASS] A/input pause ada
+   [14][PASS] A/pause = ESC
+   [14][PASS] B/menu -> prolog
+   [14][PASS] B/prolog memutar balon dialog
+   [14][PASS] B/prolog -> desa
+   [14][PASS] C/menu pause di-instansiasi di gameplay
+   [14][PASS] C/process_mode ALWAYS
+   [14][PASS] C/pause membekukan game
+   [14][PASS] C/tree.paused true
+   [14][PASS] C/lanjut membatalkan pause
+   [14][PASS] D/arena boss dimuat
+   [14][PASS] D/boss_defeated -> epilog
+   [14][PASS] E/kartu fakta tampil
+   [14][PASS] E/kartu fakta -> layar akhir
+   [14][PASS] E/layar akhir -> menu
+   [14][PASS] F/arena boss dimuat (kalah)
+   [14][PASS] F/mati di boss -> scene kalah
+   [14][PASS] F/retry path = lvl_3
+   [14][PASS] F/stats dipulihkan
+   [14][PASS] F/scene kalah -> desa
+   [14][PASS] F/meta last_fail_pending
+   [14][PASS] F/dialog Ibu setelah kalah boss
+   [14][PASS] F/ulang stage -> lvl_3
+   SUMMARY14 pass=28 fail=0
+
+   Log alur relevan:
+   [MainMenu] mulai -> prolog: res://scenes/lvl_prolog.tscn
+   [Prolog] memutar prolog.dialogue
+   [Prolog] selesai -> desa
+   [UIPause] pause
+   [UIPause] lanjut
+   [FailHandler] boss tumbang -> epilog: res://scenes/lvl_epilog.tscn
+   [Epilog] memutar epilog.dialogue
+   [Epilog] kartu fakta 1/3
+   [Epilog] kartu fakta 2/3
+   [Epilog] kartu fakta 3/3
+   [Epilog] selesai -> layar akhir
+   [EndScreen] kembali ke menu
+   [FailHandler] Disa kalah di boss -> scene kalah
+   [BossDefeat] ulangi stage lewat alur gagal (desa)
+   [FailHandler] auto-trigger dialog Ibu
+   [FailHandler] ulang stage: res://scenes/lvl_3.tscn
+
+3) MCP run_project di scene nyata (get_debug_output):
+   - Main scene `ui_main_menu.tscn` -> errors=[] ; `[GameState] inventory siap`.
+   - `lvl_3.tscn` -> errors=[] (boss mengejar/serangan kontak normal; menu pause
+     ter-instansiasi tanpa error).
+   - `lvl_village.tscn` -> errors=[] (menu pause ter-instansiasi).
+   - Cek headless tambahan `lvl_1`, `lvl_2`, `lvl_test_a`: tidak ada
+     ERROR/SCRIPT ERROR/"Parent node is busy".
+
+=== Bug ditemukan & diperbaiki sebelum commit ===
+- `_setup_pause_menu()` memanggil `add_child` sinkron dari `_ready`
+  `ui_inventory` -> `ERROR: Parent node is busy setting up children` di beberapa
+  scene (muncul di probe F). Diperbaiki dengan `add_child.call_deferred(...)`
+  (pola BUG-009/guardian_spawner). Probe ulang 28/28 PASS, tanpa error tersebut.
+
+=== Warning yang dicatat (bukan error) ===
+- `SceneManager: Player tidak ditemukan di scene ...` muncul untuk scene
+  non-gameplay tanpa Player (UIMainMenu, LvlProlog, LvlEpilog, UIEndScreen,
+  LvlBossDefeat). SceneManager (di luar daftar berkas Prompt 14) sengaja tidak
+  diubah; warning tidak mengganggu alur.
+- "ObjectDB/RID leaked", "resources still in use at exit" hanya artefak harness
+  yang memanggil `get_tree().quit()` (pola prompt sebelumnya), bukan error game.
+
+=== Catatan lain ===
+- Screenshot tidak tersedia (environment headless).
+- Semua berkas probe `qa_tmp/` dihapus sebelum commit.
+- `Mulai` belum me-reset `GameState` (replay dari menu mewarisi state run
+  sebelumnya). Di luar scope Prompt 14; dicatat sebagai BUG-011 untuk keputusan
+  user.

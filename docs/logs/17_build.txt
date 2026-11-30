@@ -3,16 +3,19 @@ Branch: feat/build · Engine: Godot 4.7.2.stable.flathub.ed1daf0bf
 
 STATUS: export DITUNDA atas instruksi user (feature freeze belum diumumkan).
 
-1. Export templates Godot 4.7.2
+1. Export templates Godot 4.7.2  ->  ✅ TERPASANG
    - Kondisi awal: folder export_templates KOSONG
      (~/.var/app/org.godotengine.Godot/data/godot/export_templates/ tidak berisi 4.7.2.stable/).
-   - Unduhan Godot_v4.7.2-stable_export_templates.tpz (±1,19 GB) dari GitHub Releases
-     beberapa kali gagal karena DNS "Could not resolve host: github.com /
-     release-assets.githubusercontent.com".
-   - Percobaan terakhir (latar belakang) BERJALAN tetapi lambat (≈0,2–0,8 MB/dtk,
-     ETA > 1 jam). Karena export ditunda, unduhan tidak ditunggu pada commit ini.
-   - Bila diunduh manual, pasang: ekstrak `templates/` ke
+   - Unduhan Godot_v4.7.2-stable_export_templates.tpz (1,2 GB) dari GitHub Releases
+     berhasil pada percobaan terakhir (percobaan awal gagal karena DNS
+     "Could not resolve host: github.com / release-assets.githubusercontent.com").
+   - Isi arsip diverifikasi: 35 berkas, templates/version.txt = "4.7.2.stable"
+     (cocok dengan engine 4.7.2.stable.flathub.ed1daf0bf).
+   - Dipasang ke:
      ~/.var/app/org.godotengine.Godot/data/godot/export_templates/4.7.2.stable/
+     (2,0 GB; linux_release.x86_64, linux_debug.x86_64,
+     windows_release_x86_64.exe, windows_debug_x86_64.exe, dll. tersedia).
+   - Arsip .tpz dan folder ekstraksi sementara dihapus setelah instalasi.
 
 2. export_presets.cfg (dibuat)
    - Preset "Windows Desktop": platform Windows Desktop, x86_64, embed_pck=true,
@@ -35,6 +38,7 @@ STATUS: export DITUNDA atas instruksi user (feature freeze belum diumumkan).
    chmod +x builds/linux/sir_i_want_my_forest_back.x86_64
 
 5. Verifikasi yang sudah dilakukan (tanpa export)
+   - Export templates 4.7.2 terpasang (lihat §1) -> export siap dijalankan kapan saja.
    - Import headless --editor --quit: tanpa parse error.
    - run_project 7 scene (menu, desa, lvl_1, lvl_2, lvl_3, prolog, epilog): errors=[].
    - Regresi penuh harness: 59/59 PASS (docs/logs/17_qa_regression.txt).

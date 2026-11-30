@@ -7,7 +7,7 @@
 [sub_resource type="CircleShape2D" id="CircleShape2D_ibu"]
 radius = 40.0
 
-[node name="Ibu" type="Area2D"]
+[node name="Ibu" type="Area2D" groups=["npc_ibu"]]
 script = ExtResource("1_npc")
 prompt_text = "[PLACEHOLDER — Game Research] Bicara dengan Ibu"
 dialogue_resource = ExtResource("2_prolog")

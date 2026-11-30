@@ -1,9 +1,8 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/npc_ibu.tscn" id="2_ibu"]
 [ext_resource type="PackedScene" path="res://scenes/npc_shop.tscn" id="3_shop"]
-[ext_resource type="DialogueResource" path="res://data/dialog/fail.dialogue" id="5_fail"]
 [ext_resource type="Script" path="res://scripts/fail_handler.gd" id="6_fail_handler"]
 [ext_resource type="Script" path="res://scripts/npc_dialog.gd" id="7_npc"]
 [ext_resource type="PackedScene" path="res://scenes/ui_dialogue_balloon.tscn" id="8_balloon"]
@@ -42,7 +41,7 @@ position = Vector2(0, 0)
 
 [node name="Ibu" parent="." instance=ExtResource("2_ibu")]
 position = Vector2(-90, -10)
-dialogue_resource = ExtResource("5_fail")
+state_aware = true
 
 [node name="Shop" parent="." instance=ExtResource("3_shop")]
 position = Vector2(120, -10)

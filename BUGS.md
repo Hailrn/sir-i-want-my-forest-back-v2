@@ -118,6 +118,22 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 - Verifikasi: probe `_build_row` — stack 0 → `visible=false`; stack 1 → `visible=true` → PASS.
 - Perlu keputusan user? tidak
 
+### BUG-008 — Tab inventory tetap berfungsi saat dialog aktif
+- Status: ✅ Fixed (Prompt 16c)
+- Severity: Minor
+- Ditemukan di prompt: 16c       Branch/commit: feat/gameplay-l1
+- Langkah reproduksi:
+  1. Di desa atau level, mulai dialog dengan NPC.
+  2. Tekan Tab saat dialog masih terbuka.
+- Hasil aktual (sebelum): inventory ikut terbuka/tertutup walau dialog aktif; gerak player sudah beku lewat `SignalBus.dialog_started/ended`, tetapi inventory tidak mendengarkan sinyal tersebut.
+- Hasil diharapkan: Tab diabaikan selama dialog aktif; inventory yang sedang terbuka langsung tertutup saat dialog dimulai.
+- Log/screenshot: docs/logs/16c_verify.txt
+- Dugaan penyebab / yang sudah dicoba: `scripts/ui_inventory.gd` hanya menangani Tab di `_unhandled_input` tanpa memeriksa state dialog.
+- Perbaikan: menambah `_dialog_active`; `dialog_started` menutup inventory dan memblokir Tab, `dialog_ended` mengaktifkan Tab kembali (Prompt 16c, AS-045).
+- Perlu keputusan user? tidak
+
+> Prompt 16c menutup 3 isu desain (#2/#7/#8) + BUG-008 (inventory lock). Tidak ada bug baru terbuka.
+
 _(bug lama: tidak ada)_
 
 > Prompt 06 (Sprint 2, `docs/logs/06_harvest_plant.txt`) — **tidak ada bug baru**. Uji logika headless

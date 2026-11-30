@@ -87,3 +87,9 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **Semak** `scenes/env_bush.tscn` (`Area2D` + `ColorRect` hijau + `Label` "SEMAK") placeholder inline; target final melengkapi baris "Semak" (`assets/final/env/bush.png`). Label "SEMAK" menunggu teks/skin final.
 - **Tembok uji** `Wall1` di `scenes/lvl_test_iso.tscn` hanya penghalang abu-abu untuk menguji garis pandang, bukan aset final.
 - Tidak ada berkas gambar baru (AGENTS.md §2); semua visual memakai kontrol/placeholder bawaan.
+
+## Catatan Prompt 16c
+- **Toast gagal** `scenes/ui_fail_toast.tscn` (`CanvasLayer` + `Panel` + `Label` + `AnimationPlayer`) memakai kontrol bawaan; placeholder fade/hold 3 detik. Melengkapi baris "UI: HUD, dialog, shop, menu" (target final skin UI, `assets/final/ui/`). Teks `[PLACEHOLDER — Game Research] Kamu pingsan di hutan... Ibu menemukanmu.` menunggu isi final Game Research.
+- **Pesan gating Level 1** dibuat runtime di `scripts/env_level_exit.gd` (`CenterContainer` + `Panel` + `Label`), tanpa berkas scene/gambar baru. Teks `[PLACEHOLDER — Game Research] Level 1 sudah selesai. Level 2 segera hadir.` menunggu isi final.
+- **Dialog Ibu per state** (`data/dialog/village_ibu_first/after_fail/after_l1.dialogue`) masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
+- Tidak ada berkas gambar baru (AGENTS.md §2).

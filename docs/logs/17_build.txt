@@ -1,0 +1,44 @@
+Prompt 17 — Build & export — 2026-11-30
+Branch: feat/build · Engine: Godot 4.7.2.stable.flathub.ed1daf0bf
+
+STATUS: export DITUNDA atas instruksi user (feature freeze belum diumumkan).
+
+1. Export templates Godot 4.7.2
+   - Kondisi awal: folder export_templates KOSONG
+     (~/.var/app/org.godotengine.Godot/data/godot/export_templates/ tidak berisi 4.7.2.stable/).
+   - Unduhan Godot_v4.7.2-stable_export_templates.tpz (±1,19 GB) dari GitHub Releases
+     beberapa kali gagal karena DNS "Could not resolve host: github.com /
+     release-assets.githubusercontent.com".
+   - Percobaan terakhir (latar belakang) BERJALAN tetapi lambat (≈0,2–0,8 MB/dtk,
+     ETA > 1 jam). Karena export ditunda, unduhan tidak ditunggu pada commit ini.
+   - Bila diunduh manual, pasang: ekstrak `templates/` ke
+     ~/.var/app/org.godotengine.Godot/data/godot/export_templates/4.7.2.stable/
+
+2. export_presets.cfg (dibuat)
+   - Preset "Windows Desktop": platform Windows Desktop, x86_64, embed_pck=true,
+     icon res://icon.svg, product_name "Sir I want my forest back",
+     path builds/windows/sir_i_want_my_forest_back.exe
+   - Preset "Linux": platform Linux, x86_64, embed_pck=true,
+     path builds/linux/sir_i_want_my_forest_back.x86_64
+   - Catatan: preset BELUM diuji lewat export (menunggu freeze). Format mengikuti
+     skema Godot 4.x; opsi yang tidak dikenal diabaikan engine.
+
+3. icon.svg (dibuat)
+   - Placeholder SVG 128x128 (pohon + tanah) untuk ikon aplikasi Windows.
+   - Importer Godot berhasil membuat icon.svg.import (import headless tanpa error).
+
+4. Perintah export yang akan dijalankan saat freeze
+   flatpak run org.godotengine.Godot --headless --path . \
+     --export-release "Windows Desktop" builds/windows/sir_i_want_my_forest_back.exe
+   flatpak run org.godotengine.Godot --headless --path . \
+     --export-release "Linux" builds/linux/sir_i_want_my_forest_back.x86_64
+   chmod +x builds/linux/sir_i_want_my_forest_back.x86_64
+
+5. Verifikasi yang sudah dilakukan (tanpa export)
+   - Import headless --editor --quit: tanpa parse error.
+   - run_project 7 scene (menu, desa, lvl_1, lvl_2, lvl_3, prolog, epilog): errors=[].
+   - Regresi penuh harness: 59/59 PASS (docs/logs/17_qa_regression.txt).
+
+6. Langkah setelah export (belum dilakukan)
+   - Jalankan build Linux di mesin ini, cek menu + satu level, simpan log ke file ini.
+   - Serahkan build Windows ke manusia (docs/TEST_WINDOWS.md).

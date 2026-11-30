@@ -1,0 +1,88 @@
+Prompt 17 — Regresi penuh (QA Sprint 3) — 2026-11-30
+Branch: feat/build · Engine: Godot 4.7.2.stable.flathub.ed1daf0bf (Forward+/Vulkan)
+
+A. Harness headless qa_tmp/probe_17.tscn (jalur kode asli: SceneManager, FailHandler,
+   DialogueManager, ui_*). Skrip dihapus sebelum commit.
+   Ringkasan: SUMMARY17 pass=59 fail=0
+
+   [PASS] A/menu utama dimuat
+   [PASS] A/tombol Mulai ada
+   [PASS] A/menu tidak dalam keadaan pause
+   [PASS] A/Mulai -> prolog
+   [PASS] A/prolog memutar balon dialog
+   [PASS] B/prolog -> desa
+   [PASS] B/inventory tersedia di desa (BUG-004)
+   [PASS] B/menu pause ter-instansiasi
+   [PASS] B/FailHandler ada di desa
+   [PASS] B/NPC Ibu ada
+   [PASS] B/pintu L1+L2+L3 di desa ada
+   [PASS] B/fase SIANG di desa
+   [PASS] B/toko terbuka
+   [PASS] B/beli tanpa uang ditolak (uang 0)
+   [PASS] C/DepartDoor -> lvl_1
+   [PASS] C/fase MALAM di L1
+   [PASS] C/perbekalan L1: 5 bibit
+   [PASS] C/perbekalan L1: uang 20
+   [PASS] C/L1 guardian hanya tanda (attack=false)
+   [PASS] C/L1: 6 sawit di grup l1_palm
+   [PASS] C/L1: 5 tanam dari 6 petak
+   [PASS] C/L1: Forest Health 50
+   [PASS] C/L1: pintu keluar aktif setelah objektif
+   [PASS] C/keluar L1 -> desa
+   [PASS] C/fase PAGI setelah L1
+   [PASS] C/meta l1_completed
+   [PASS] D/pintu L1 ter-gate setelah selesai (AS-044)
+   [PASS] D/upah +30 sekali
+   [PASS] D/meta l1_wage_paid
+   [PASS] D/upah tidak dobel
+   [PASS] E/Level2Door -> lvl_2
+   [PASS] E/fase SIANG di L2
+   [PASS] E/bibit cukup untuk 6 tanam
+   [PASS] E/L2 guardian menyerang (attack=true)
+   [PASS] E/L2: 6 tanam
+   [PASS] E/L2: objektif selesai -> pintu L3 aktif
+   [PASS] E/BUG-012 fixed: pintu L3 di L2 memuat lvl_3
+   [PASS] E/meta l2_completed
+   [PASS] E/fase PAGI setelah L2
+   [PASS] F/Level3Door desa -> lvl_3
+   [PASS] F/altar & boss ada
+   [PASS] F/bar keberanian boss ada
+   [PASS] F/ritual ditolak tanpa sesajen
+   [PASS] F/ritual mulai & konsumsi sesajen
+   [PASS] F/ritual selesai -> penjaga dipanggil
+   [PASS] F/hantu pengganggu muncul setelah ritual
+   [PASS] F/boss tumbang -> epilog
+   [PASS] G/kartu fakta tampil
+   [PASS] G/kartu fakta -> layar akhir
+   [PASS] G/layar akhir punya tombol menu
+   [PASS] G/layar akhir -> menu
+   [PASS] H/Disa kalah -> scene kalah boss
+   [PASS] H/retry path = lvl_3
+   [PASS] H/stats dipulihkan setelah kalah
+   [PASS] H/tombol coba lagi ada
+   [PASS] H/scene kalah -> desa
+   [PASS] H/dialog Ibu otomatis muncul
+   [PASS] H/meta last_fail_pending
+   [PASS] H/ulang stage -> lvl_3
+
+B. Error/warning di log harness:
+   WARNING: SceneManager: Player tidak ditemukan di scene UIMainMenu
+   WARNING: SceneManager: Player tidak ditemukan di scene LvlProlog
+   WARNING: SceneManager: Player tidak ditemukan di scene LvlEpilog
+   WARNING: SceneManager: Player tidak ditemukan di scene UIEndScreen
+   WARNING: SceneManager: Player tidak ditemukan di scene UIMainMenu
+   WARNING: SceneManager: Player tidak ditemukan di scene LvlBossDefeat
+   WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   ERROR: 1 resources still in use at exit (run with --verbose for details).
+
+C. MCP run_project + get_debug_output (Vulkan/Forward+):
+   ui_main_menu.tscn  errors=[]
+   lvl_village.tscn  errors=[]
+   lvl_1.tscn        errors=[]
+   lvl_2.tscn        errors=[]
+   lvl_3.tscn        errors=[]
+   lvl_prolog.tscn   errors=[]
+   lvl_epilog.tscn   errors=[]
+
+D. Catatan: SceneManager 'Player tidak ditemukan' hanya untuk scene non-gameplay (AS-065);
+   'ObjectDB leaked/resources still in use' hanya artefak get_tree().quit() di harness.

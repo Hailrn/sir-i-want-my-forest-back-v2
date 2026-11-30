@@ -26,7 +26,7 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 | Sanity/HP + fail/retry | ✅ | 08 | 2026-11-29 · branch `feat/gameplay-l1` · `GameState` sanity/hp (`data/balance.json` §`stats`) + `SignalBus.stats_changed`; `ui_hud` (bar Sanity/HP, obat `use_medicine`=Q, debug `F9` hanya debug build); `fail_handler` → `lvl_village` → dialog `fail.dialogue` → ulang stage; `restore_snapshot` (D-012) + Forest Health & fase SIANG direset; uji logika 31/31 PASS · log `docs/logs/08_sanity_hp.txt` |
 | Stealth dasar (patroli, kerucut pandang, semak) | ✅ | 09 | 2026-11-29 · branch `feat/gameplay-l1` · `enemy_patrol` (waypoints offset + jeda, kerucut Area2D/CollisionPolygon2D/Polygon2D, RayCast2D LOS, meter deteksi 0–1, jongkok memperlambat, spot→sanity−15→cooldown) + `env_bush` (`is_hidden`); parameter `data/balance.json` §`stealth`; uji headless 22/22 PASS · log `docs/logs/09_stealth_base.txt` |
 | Level 1 tersusun lengkap | ✅ | 10 | 2026-11-29 · branch `feat/gameplay-l1` · `lvl_1` 4 zona (jalan/hutan/sawit/semak) + Y-sort; 2 kamera, 2 bukti, 6 sawit (wajib 5), 5 tanam, 1 patroli, 1 semak; `level_objectives` (99 baris kode) + `ui_objectives` + `SignalBus.level_objectives_complete`; desa: intro NPC, upah NPC (`grant_wage` via dialog `do`), pintu Level 1, pesan "Level 2 segera hadir"; parameter `balance.json` §`level_1`; probe logika + `run_project` lulus, errors=[] · log `docs/logs/10_level_1.txt` |
-| QA & integrasi Sprint 2 (review manusia) | 🚧 | 16 | 2026-11-30 · branch `feat/gameplay-l1` · laporan `docs/QA_SPRINT2.md` + `docs/logs/16_qa.txt`; harness end-to-end 99/99 PASS; `run_project` village & lvl_1 `errors=[]`; BUG-003 (snapshot fase-MALAM) diperbaiki; sisa BUG-001/002 Minor (butuh keputusan manusia) · **menunggu review/playtest internal #1** |
+| QA & integrasi Sprint 2 (review manusia) | ✅ | 16 | 2026-11-30 · branch `feat/gameplay-l1` · laporan `docs/QA_SPRINT2.md` + `docs/logs/16_qa.txt`; harness end-to-end 99/99 PASS; `run_project` village & lvl_1 `errors=[]`; BUG-003 (snapshot fase-MALAM) diperbaiki; temuan playtest #1 ditutup di 16b/16c (diverifikasi manual user 2026-11-30) · ditandai ✅ di Prompt 17 atas persetujuan user |
 | 16b bug fix (hasil playtest #1) | ✅ | 16b | 2026-11-30 · branch `feat/gameplay-l1` · 6 isu diperbaiki: BUG-001 (tombol debug upah), BUG-002 (PhaseTrigger desa dihapus), BUG-004 (inventory di desa), BUG-005 (patroli keluar map), BUG-006 (label bibit), BUG-007 (slot kosong); plus log `[CURRENCY]` debug; `docs/logs/16b_verify.txt` + `16b_currency.txt` · **diverifikasi manual user 2026-11-30** |
 | 16c Sprint 2 polish (Ibu state dialog, gating L1, fail toast, inventory lock) | ✅ | 16c | 2026-11-30 · branch `feat/gameplay-l1` · Ibu state-aware (`village_ibu_first/after_fail/after_l1`), gate `DepartDoor` via `gate_meta` (AS-044), fail toast + auto-dialog Ibu, inventory lock (AS-045/BUG-008); probe headless 14/14 PASS; `run_project` village/lvl_1 & 4 skenario state `errors=[]`; `level_objectives.gd` tetap 100 baris kode · log `docs/logs/16c_verify.txt` |
 
@@ -41,7 +41,7 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 ## Hari 13–14 — Stabilisasi & Penyerahan
 | Fitur | Status | Prompt | Catatan |
 |---|---|---|---|
-| Regresi penuh + build Windows/Linux + dokumentasi penyerahan | ⬜ | 17 | |
+| Regresi penuh + build Windows/Linux + dokumentasi penyerahan | 🚧 | 17 | 2026-11-30 · branch `feat/build` · regresi penuh **59/59 PASS** (Menu → Prolog → L1 → L2 → L3 → Epilog + jalur kalah boss); `run_project` 7 scene `errors=[]`; **BUG-012 (Critical)** alur L2→L3 diperbaiki atas persetujuan user; `export_presets.cfg` + `icon.svg` + `docs/QA_FINAL.md` + `docs/TEST_WINDOWS.md` + `docs/HANDOVER.md` siap; **export build ditunda atas instruksi user (feature freeze belum diumumkan)** · log `docs/logs/17_qa_regression.txt` |
 
 ## Fitur Should/Could (tidak punya prompt, butuh persetujuan user sebelum dikerjakan)
 | Fitur | Status | Prompt | Catatan |
@@ -59,3 +59,8 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 - [ ] Build Windows rilis: tombol `[DEBUG] Terima upah` di shop harus TIDAK tampil
 - [ ] Build Windows rilis: F9 (debug_sanity) harus TIDAK berfungsi
 - [ ] Build Windows rilis: log `[CURRENCY]` tidak muncul di console
+- [x] Regresi penuh (harness 59/59 PASS) + `docs/QA_FINAL.md` (2026-11-30)
+- [x] `export_presets.cfg`, `icon.svg`, `docs/TEST_WINDOWS.md`, `docs/HANDOVER.md` (2026-11-30)
+- [ ] Export build Windows + Linux via CLI (ditunda: menunggu feature freeze dari manusia)
+- [ ] Uji build Linux di mesin ini (setelah export) + simpan log `docs/logs/17_build.txt`
+- [ ] Uji build Windows oleh manusia (`docs/TEST_WINDOWS.md`)

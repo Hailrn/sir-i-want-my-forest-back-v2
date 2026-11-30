@@ -258,6 +258,55 @@ _(bug lama: tidak ada)_
   yang berada di luar daftar berkas yang boleh disentuh Prompt 14. Tombol "Mulai" sengaja hanya
   memuat prolog (sesuai spesifikasi prompt).
 - Perlu keputusan user? ya
+- Catatan Prompt 17: masih terbuka (Minor, tidak memblokir build). Regresi Prompt 17 memulai run
+  baru dari proses baru, sehingga dampak BUG-011 tidak terlihat di harness. Usulan perbaikan:
+  tambah `GameState.reset_new_game()` (reset currency/inventory/meta/fase) dan panggil dari
+  `ui_main_menu._on_start_pressed()`; butuh persetujuan karena menyentuh autoload.
+
+### BUG-012 — Level 2 tamat tetapi alur ke Level 3 terputus (pemain terkurung di Level 2)
+- Status: ✅ Fixed (Prompt 17)
+- Severity: **Critical** (progresi cerita tidak bisa diselesaikan tanpa restart)
+- Ditemukan di prompt: 17        Branch/commit: feat/build
+- Langkah reproduksi:
+  1. Selesaikan semua objektif `lvl_2` (bukti gudang/truk/aparat, 6 sawit, 6 tanam).
+  2. Interaksi `Level3Door` di ujung arena.
+- Hasil aktual (sebelum): pintu hanya memutar `data/dialog/lvl2_next.dialogue`
+  ("Level 3 segera hadir") dan **tidak** memuat `lvl_3`. `lvl_2` tidak memiliki pintu kembali ke
+  desa, sehingga pemain tidak dapat melanjutkan ke Level 3/Epilog.
+- Hasil diharapkan: pintu Level 3 memuat `scenes/lvl_3.tscn` setelah objektif selesai.
+- Log/screenshot: docs/logs/17_qa_regression.txt (cek `E/BUG-012`)
+- Dugaan penyebab: AS-054 (Prompt 12) menunda konversi pintu karena `lvl_3` belum ada; Prompt 13
+  hanya menambah pintu Level 3 di desa (AS-056) dan tidak menyambungkan alur L2 → L3.
+- Perbaikan: node `Level3Door` di `scenes/lvl_2.tscn` diganti dari `npc_dialog` menjadi instance
+  `scenes/env_level_exit.tscn` (`target_level_id = &"lvl_3"`, `spawn_id = "default"`,
+  `enabled = false` sampai objektif selesai). `level_objectives` tetap menyetel `l2_completed` +
+  fase PAGI dan `exit_scene_path = ""`. Ext_resource `lvl2_next.dialogue` dilepas dari scene
+  (berkas datanya tidak dihapus).
+- Verifikasi: harness Prompt 17 cek "E/BUG-012 fixed: pintu L3 di L2 memuat lvl_3", meta
+  `l2_completed`, fase PAGI → PASS (59/59 total); `run_project lvl_2` `errors=[]`.
+- Perlu keputusan user? ya — **disetujui user 2026-11-30** sebelum perbaikan dikerjakan.
+
+### BUG-013 — Pesan gating pintu Level 1 di desa sudah usang
+- Status: 🔴
+- Severity: Minor
+- Ditemukan di prompt: 17        Branch/commit: feat/build
+- Langkah reproduksi:
+  1. Selesaikan Level 1, kembali ke desa (fase PAGI).
+  2. Interaksi `DepartDoor` (pintu ke Level 1).
+- Hasil aktual: muncul pesan `[PLACEHOLDER — Game Research] Level 1 sudah selesai. Level 2 segera hadir.`
+  padahal Level 2 dan Level 3 sudah ada dan dapat dimainkan lewat `Level2Door`/`Level3Door`.
+- Hasil diharapkan: pesan mengarahkan pemain ke pintu Level 2 (atau gating dihapus dan pemain boleh
+  mengulang Level 1).
+- Log/screenshot: docs/logs/17_qa_regression.txt (cek `D/pintu L1 ter-gate`)
+- Dugaan penyebab: teks `gate_message` di `scenes/lvl_village.tscn` ditulis pada Prompt 16c saat
+  Level 2 belum ada.
+- Perlu keputusan user? ya — pilih salah satu: (a) ubah teks menjadi arahan ke Level 2, atau
+  (b) hapus gating (AS-044) agar Level 1 bisa diulang. Teks final milik Game Research.
+
+> Prompt 17 (`docs/logs/17_qa_regression.txt`, `docs/QA_FINAL.md`) — regresi penuh
+> **59 PASS / 0 FAIL** (Menu → Prolog → Desa → L1 → Desa → L2 → L3 → Epilog + jalur kalah boss),
+> `run_project` 7 scene `errors=[]`. Ditemukan BUG-012 (**Critical**, diperbaiki setelah disetujui
+> user) dan BUG-013 (Minor, terbuka, butuh keputusan desain/teks). Tidak ada Critical lain.
 
 > Prompt 14 (`docs/logs/14_ending.txt`) — probe headless **28 PASS / 0 FAIL** (menu → prolog →
 > desa; pause membekukan/melanjutkan; `boss_defeated` → epilog → kartu fakta → layar akhir → menu;

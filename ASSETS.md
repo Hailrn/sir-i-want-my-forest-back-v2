@@ -46,6 +46,13 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | Kartu fakta karhutla (`scenes/ui_fact_card.tscn`, Panel + Label) | Skin kartu fakta | inline di `scenes/ui_fact_card.tscn` → `assets/final/ui/fact_card.png` | ⬜ |
 | Layar akhir "TAMAT" (`scenes/ui_end_screen.tscn`) | Skin layar akhir | inline di `scenes/ui_end_screen.tscn` → `assets/final/ui/end_screen.png` | ⬜ |
 | Scene kalah boss (`scenes/lvl_boss_defeat.tscn`, ColorRect + Label) | Ilustrasi oknum menang | inline di `scenes/lvl_boss_defeat.tscn` → `assets/final/ui/story_boss_defeat.png` | ⬜ |
+| Ikon export (`icon.svg` root, dipakai `export_presets.cfg`) | Ikon aplikasi final (pohon/hutan) | `icon.svg` (placeholder Prompt 17) | ⬜ |
+
+## Catatan Prompt 17
+- **Ikon export** `icon.svg` di root dibuat sebagai **placeholder** (SVG 128×128: pohon + tanah + siluet) untuk `export_presets.cfg` (`application/icon="res://icon.svg"`, `modify_resources=true`). Ikon final menyusul dengan nama berkas sama; tidak perlu mengubah preset.
+- **`export_presets.cfg`** memakai `embed_pck=true` sehingga hasil build berupa satu berkas per platform. `builds/` di-.gitignore.
+- **BUG-012 fix**: node `Level3Door` di `scenes/lvl_2.tscn` kini instance `env_level_exit.tscn` (tampilan memakai `Body`/`Label`/`CollisionShape2D` bawaan scene itu, bukan placeholder inline lama). Tidak ada aset gambar baru.
+- Tidak ada berkas gambar/audio baru selain `icon.svg`.
 
 > Agent: tambah baris baru di sini setiap membuat placeholder baru.
 

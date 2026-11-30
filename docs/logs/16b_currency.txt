@@ -1,0 +1,42 @@
+PROMPT 16b — Diagnostik urutan currency (Bagian G)
+Tanggal: 2026-11-30 · Branch: feat/gameplay-l1
+Engine: Godot 4.7.2.stable.flathub (Flatpak, Forward+)
+Catatan: log hanya dicetak pada build debug (`OS.is_debug_build()`), tidak di rilis.
+
+Perintah:
+  flatpak run org.godotengine.Godot --headless --path . res://qa_tmp/probe_g.tscn
+(skrip harness sementara, dihapus sebelum commit; memakai jalur kode asli:
+ level_objectives._grant_supplies, guard dialog lvl1_wage, ui_shop.spend_currency,
+ safe_snapshot/restore_snapshot)
+
+Urutan persis perubahan currency:
+
+=== START ===
+[HARNESS] currency awal = 0
+=== MASUK LEVEL 1 (level_objectives._ready -> _grant_supplies) ===
+[CURRENCY] +20 → 20 | source=add_currency
+[HARNESS] currency setelah masuk lvl_1 = 20
+=== SELESAI LEVEL 1 -> PAGI (tanpa perubahan currency) ===
+=== BICARA NPC UPAH #1 (guard l1_completed + l1_wage_paid) ===
+[CURRENCY] +30 → 50 | source=wage
+=== BICARA NPC UPAH #2 (harus tidak menambah lagi) ===
+[HARNESS] wage: sudah dibayar -> tidak ada upah
+=== SHOP BELI bibit (spend_currency 10, jalur ui_shop) ===
+[CURRENCY] -10 → 40 | source=spend_currency
+=== FAIL -> restore_snapshot ===
+[CURRENCY] -15 → 25 | source=spend_currency
+[CURRENCY] +15 → 40 | source=restore_snapshot
+[HARNESS] currency akhir = 40
+
+Interpretasi urutan:
+1. +20 (start_currency) diberikan SEKALI saat pertama masuk lvl_1
+   (meta `l1_supplies_given` mencegah pemberian ulang).
+2. Kembali ke desa / fase PAGI: tidak ada perubahan currency.
+3. +30 (upah) diberikan saat bicara NPC upah, hanya jika `l1_completed` ada
+   dan `l1_wage_paid` belum diset. Percobaan kedua tidak menambah apa pun.
+4. Belanja mengurangi currency (source=spend_currency).
+5. Gagal memanggil restore_snapshot: currency kembali ke nilai snapshot
+   (delta dicatat dengan source=restore_snapshot).
+
+Catatan verifikasi: playthrough nyata (WASD/klik) tidak dapat dijalankan oleh
+harness agent; alur di atas memanggil jalur kode yang sama dengan permainan.

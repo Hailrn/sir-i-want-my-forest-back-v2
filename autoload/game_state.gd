@@ -212,23 +212,34 @@ func _on_inventory_item_removed(_item: InventoryItem) -> void:
 # ---------------------------------------------------------------------------
 
 ## Menambah uang pemain dan memancarkan `currency_changed`.
-func add_currency(amount: int) -> void:
+func add_currency(amount: int, source: String = "add_currency") -> void:
 	if amount == 0:
 		return
 	currency += amount
 	print("[GameState] add_currency(%d) -> %d" % [amount, currency])
+	_log_currency_change(amount, source)
 	currency_changed.emit(currency)
 
 
 ## Mengurangi uang bila cukup. Mengembalikan false (tanpa mengubah apa pun)
 ## bila uang kurang.
-func spend_currency(amount: int) -> bool:
+func spend_currency(amount: int, source: String = "spend_currency") -> bool:
 	if amount < 0 or currency < amount:
 		return false
 	currency -= amount
 	print("[GameState] spend_currency(%d) -> %d" % [amount, currency])
+	_log_currency_change(-amount, source)
 	currency_changed.emit(currency)
 	return true
+
+
+## Mencatat perubahan `currency` ke console — **hanya build debug** (Prompt 16b
+## Bagian G: diagnostik urutan upah/uang). Tidak berjalan di build rilis.
+func _log_currency_change(delta: int, source: String) -> void:
+	if not OS.is_debug_build():
+		return
+	var sign_text: String = ("+" if delta >= 0 else "") + str(delta)
+	print("[CURRENCY] %s → %d | source=%s" % [sign_text, currency, source])
 
 
 ## Upah pagi dari NPC (GDD §4.1). `amount < 0` memakai nominal dari
@@ -237,7 +248,7 @@ func spend_currency(amount: int) -> bool:
 func grant_wage(amount: int = -1) -> void:
 	var value: int = wage_amount if amount < 0 else amount
 	print("[GameState] grant_wage(%d)" % value)
-	add_currency(value)
+	add_currency(value, "wage")
 
 
 # ---------------------------------------------------------------------------
@@ -341,11 +352,14 @@ func restore_snapshot() -> void:
 	if _safe_snapshot.is_empty():
 		print("[GameState] restore_snapshot: belum ada snapshot")
 		return
+	var previous_currency: int = currency
 	currency = int(_safe_snapshot.get("currency", currency))
 	var data: Variant = _safe_snapshot.get("inventory", {})
 	if inventory != null and data is Dictionary:
 		inventory.deserialize(data)
 	print("[GameState] restore_snapshot -> currency=%d, items=%d" % [currency, inventory.get_item_count() if inventory != null else 0])
+	if currency != previous_currency:
+		_log_currency_change(currency - previous_currency, "restore_snapshot")
 	currency_changed.emit(currency)
 	inventory_changed.emit()
 

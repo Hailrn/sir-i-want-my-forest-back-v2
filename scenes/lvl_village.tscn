@@ -108,6 +108,8 @@ position = Vector2(200, -150)
 prompt_text = "[PLACEHOLDER — Game Research] Berangkat ke hutan (Level 1)"
 target_level_id = &"lvl_1"
 spawn_id = &"default"
+gate_meta = &"l1_completed"
+gate_message = "[PLACEHOLDER — Game Research] Level 1 sudah selesai. Level 2 segera hadir."
 
 [node name="Level2Door" type="Area2D" parent="."]
 position = Vector2(260, 60)

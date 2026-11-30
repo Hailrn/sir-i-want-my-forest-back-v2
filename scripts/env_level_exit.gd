@@ -12,10 +12,22 @@ extends Interactable
 @export var target_level_id: StringName = &""
 ## Nama spawn point di level tujuan (mis. "from_lvl_1").
 @export var spawn_id: StringName = &"default"
+## Gating (Prompt 16c, Bagian B): bila meta ini bernilai true, pintu menampilkan
+## `gate_message` dan tidak berpindah scene. Kosong = tanpa gating.
+@export var gate_meta: StringName = &""
+## Pesan singkat saat pintu di-gate (placeholder).
+@export var gate_message: String = ""
+
+var _gate_overlay: CanvasLayer = null
 
 
 func interact(player: Node) -> void:
 	if not enabled:
+		return
+	# Level 1 di desa di-gate setelah selesai (Opsi A); retry fail tidak lewat
+	# pintu ini (fail_handler memanggil SceneManager langsung), jadi tetap jalan.
+	if not gate_meta.is_empty() and bool(GameState.get_meta(gate_meta, false)):
+		_show_gate_message()
 		return
 	var path: String = SceneManager.get_level_path(target_level_id)
 	if path.is_empty():
@@ -25,3 +37,33 @@ func interact(player: Node) -> void:
 	enabled = false
 	interacted.emit(player)
 	SceneManager.change_scene(path, spawn_id)
+
+
+## Menampilkan pesan singkat tanpa transisi (gating Level 1 setelah selesai).
+## Overlay dibuat runtime; ukuran/gaya placeholder (AGENTS.md §2).
+func _show_gate_message() -> void:
+	if _gate_overlay != null and is_instance_valid(_gate_overlay):
+		return
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.name = "GateMessage"
+	layer.layer = 50
+	add_child(layer)
+	_gate_overlay = layer
+	var center: CenterContainer = CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(center)
+	var panel: Panel = Panel.new()
+	panel.custom_minimum_size = Vector2(560, 90)
+	center.add_child(panel)
+	var label: Label = Label.new()
+	label.text = gate_message if not gate_message.is_empty() else "[PLACEHOLDER — Game Research] Level 2 segera hadir."
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	panel.add_child(label)
+	await get_tree().create_timer(2.0).timeout
+	if is_instance_valid(layer):
+		layer.queue_free()
+	if _gate_overlay == layer:
+		_gate_overlay = null

@@ -1,7 +1,8 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/boss_makelar.tscn" id="2_boss"]
+[ext_resource type="PackedScene" path="res://scenes/env_altar.tscn" id="3_altar"]
 [ext_resource type="PackedScene" path="res://scenes/ui_hud.tscn" id="5_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui_inventory.tscn" id="6_inventory"]
 
@@ -90,6 +91,9 @@ color = Color(0.286275, 0.219608, 0.188235, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PillarC"]
 shape = SubResource("RectangleShape2D_obstacle_tall")
+
+[node name="Altar" parent="." instance=ExtResource("3_altar")]
+position = Vector2(-300, 160)
 
 [node name="Boss" parent="." instance=ExtResource("2_boss")]
 position = Vector2(220, -140)

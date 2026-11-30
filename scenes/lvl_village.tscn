@@ -116,4 +116,10 @@ prompt_text = "[PLACEHOLDER — Game Research] Jalan ke Level 2"
 target_level_id = &"lvl_2"
 spawn_id = &"default"
 
+[node name="Level3Door" parent="." instance=ExtResource("12_exit")]
+position = Vector2(320, 160)
+prompt_text = "[PLACEHOLDER — Game Research] Menuju arena makelar (Level 3)"
+target_level_id = &"lvl_3"
+spawn_id = &"default"
+
 [node name="InventoryUI" parent="." instance=ExtResource("13_inventory")]

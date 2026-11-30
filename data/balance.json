@@ -58,6 +58,24 @@
 		"near_radius": 180.0,
 		"near_sanity_dps": 1.5
 	},
+	"boss": {
+		"chase_speed": 95.0,
+		"contact_damage": 12,
+		"contact_sanity_damage": 3,
+		"contact_cooldown": 1.2,
+		"contact_radius": 44.0,
+		"ritual_duration": 6.0,
+		"ritual_interrupt_distance": 110.0,
+		"level_time_limit": 180.0,
+		"courage_max": 100,
+		"courage_drain_per_sec": 16.0,
+		"harass_radius": 280.0,
+		"slow_multiplier": 0.45,
+		"confuse_interval": 2.0,
+		"confuse_duration": 1.0,
+		"frighten_interval": 4.0,
+		"frighten_duration": 1.2
+	},
 	"levels": {
 		"lvl_2": {
 			"gudang_evidence_required": 2,

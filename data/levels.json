@@ -3,7 +3,7 @@
 	"village": "res://scenes/lvl_village.tscn",
 	"lvl_1": "res://scenes/lvl_1.tscn",
 	"lvl_2": "res://scenes/lvl_2.tscn",
-	"lvl_3": null,
+	"lvl_3": "res://scenes/lvl_3.tscn",
 	"epilog": null,
 	"lvl_test_a": "res://scenes/lvl_test_a.tscn",
 	"lvl_test_b": "res://scenes/lvl_test_b.tscn"

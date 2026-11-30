@@ -1,0 +1,326 @@
+extends CharacterBody2D
+## boss_makelar — makelar ilegal, boss Level 3 (Sprint 3, Prompt 13;
+## GDD §3 poin 5, §4.3, §4.4, §5, §9 poin (d)).
+##
+## Versi minimal sesuai GDD §9(d): **skrip kejar + serangan kontak ber-cooldown,
+## tanpa fase tambahan**. Semua angka (kecepatan kejar, damage, cooldown,
+## durasi ritual, timer level, kecepatan lambat hantu, keberanian) dibaca dari
+## `data/balance.json` bagian `boss` (D-011).
+##
+## "Keberanian" boss (`courage`, 0..`courage_max`) turun selama dikerubungi
+## hantu: `scripts/boss_ghost_effects.gd` memanggil `drain_courage()`. Habis ->
+## `SignalBus.boss_defeated`. Bila HP Disa habis -> `SignalBus.boss_player_defeated`
+## (scene kalah khusus dibuat Prompt 14; di sini fail-handler biasa yang
+## memindahkan pemain ke desa).
+##
+## D-017: selama dialog aktif (`SignalBus.dialog_started/ended`) gerak, timer,
+## dan serangan dibekukan, mengikuti pola inventory lock Prompt 16c.
+##
+## Visual placeholder (AGENTS.md §2, D-008): `@export var texture` -> `Sprite2D`;
+## bila kosong dipakai `ColorRect` + `Label`.
+
+const BALANCE_PATH: String = "res://data/balance.json"
+
+## Nilai cadangan bila `data/balance.json` tidak lengkap.
+const DEFAULT_CHASE_SPEED: float = 95.0
+const DEFAULT_CONTACT_DAMAGE: int = 12
+const DEFAULT_CONTACT_SANITY_DAMAGE: int = 3
+const DEFAULT_CONTACT_COOLDOWN: float = 1.2
+const DEFAULT_CONTACT_RADIUS: float = 44.0
+const DEFAULT_LEVEL_TIME_LIMIT: float = 180.0
+const DEFAULT_COURAGE_MAX: int = 100
+
+## Tekstur final boss (opsional). Bila diisi, `Sprite2D` dipakai.
+@export var texture: Texture2D:
+	set(value):
+		texture = value
+		_apply_visual()
+
+## Parameter dari `data/balance.json` bagian `boss`.
+var chase_speed: float = DEFAULT_CHASE_SPEED
+var contact_damage: int = DEFAULT_CONTACT_DAMAGE
+var contact_sanity_damage: int = DEFAULT_CONTACT_SANITY_DAMAGE
+var contact_cooldown: float = DEFAULT_CONTACT_COOLDOWN
+var contact_radius: float = DEFAULT_CONTACT_RADIUS
+var level_time_limit: float = DEFAULT_LEVEL_TIME_LIMIT
+var courage_max: int = DEFAULT_COURAGE_MAX
+
+## Keberanian boss; turun selama dikerubungi hantu (Prompt 13 bagian C).
+var courage: int = DEFAULT_COURAGE_MAX
+## Sisa waktu level/ritual (detik). Habis -> Disa kalah (aturan fail biasa).
+var time_remaining: float = DEFAULT_LEVEL_TIME_LIMIT
+var defeated: bool = false
+var player_defeated: bool = false
+
+## Pengali kecepatan dari hantu (1.0 = normal). Diatur `boss_ghost_effects`.
+var _slow_multiplier: float = 1.0
+var _stun_timer: float = 0.0
+var _confuse_timer: float = 0.0
+var _confuse_dir: Vector2 = Vector2.ZERO
+var _contact_timer: float = 0.0
+var _time_emit_accum: float = 0.0
+var _dialog_active: bool = false
+var _player: Node2D = null
+
+@onready var sprite: Sprite2D = $Sprite
+@onready var placeholder: Node2D = $Placeholder
+@onready var body_rect: ColorRect = $Placeholder/Body
+@onready var name_label: Label = $Placeholder/NameLabel
+@onready var courage_bar: ProgressBar = get_node_or_null("BossBar/Panel/CourageBar") as ProgressBar
+@onready var courage_value: Label = get_node_or_null("BossBar/Panel/CourageValue") as Label
+@onready var timer_label: Label = get_node_or_null("BossBar/Panel/TimerLabel") as Label
+@onready var status_label: Label = get_node_or_null("BossBar/Panel/StatusLabel") as Label
+
+
+func _ready() -> void:
+	_load_balance()
+	courage = courage_max
+	time_remaining = level_time_limit
+	# Snapshot aman Level 3 (D-012): item/currency yang dibawa pemain (termasuk
+	# sesajen) dipertahankan saat gagal, sehingga ritual bisa dicoba ulang.
+	GameState.safe_snapshot()
+	SignalBus.dialog_started.connect(_on_dialog_started)
+	SignalBus.dialog_ended.connect(_on_dialog_ended)
+	_apply_visual()
+	_refresh_bar()
+	_update_timer_label()
+	print("[Boss] makelar siap (speed=%.1f, damage=%d, keberanian=%d, waktu=%.0f dtk)" % [
+		chase_speed, contact_damage, courage, time_remaining
+	])
+
+
+func _physics_process(delta: float) -> void:
+	if defeated or player_defeated:
+		return
+	# D-017: dialog aktif membekukan gerak, timer, dan serangan.
+	if _dialog_active:
+		return
+	_tick_timers(delta)
+	_update_level_timer(delta)
+	if defeated or player_defeated:
+		return
+	# Stun singkat dari hantu (bagian C): berhenti sejenak.
+	if _stun_timer > 0.0:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
+
+	var player: Node2D = _get_player()
+	if player == null:
+		return
+	var to_player: Vector2 = player.global_position - global_position
+	var distance: float = to_player.length()
+	var direction: Vector2 = to_player.normalized()
+	# Arah kacau berkala dari hantu (bagian C).
+	if _confuse_timer > 0.0 and _confuse_dir != Vector2.ZERO:
+		direction = _confuse_dir
+	var speed: float = maxf(chase_speed * _slow_multiplier, 0.0)
+	velocity = direction * speed
+	move_and_slide()
+
+	if distance <= contact_radius:
+		_try_contact_hit()
+
+
+# ---------------------------------------------------------------------------
+# Timer & serangan kontak
+# ---------------------------------------------------------------------------
+
+func _tick_timers(delta: float) -> void:
+	_stun_timer = maxf(_stun_timer - delta, 0.0)
+	_confuse_timer = maxf(_confuse_timer - delta, 0.0)
+	_contact_timer = maxf(_contact_timer - delta, 0.0)
+
+
+## Timer level (bagian B: "waktu ritual terbatas"). Habis -> Disa kalah.
+func _update_level_timer(delta: float) -> void:
+	time_remaining = maxf(time_remaining - delta, 0.0)
+	_time_emit_accum += delta
+	if _time_emit_accum >= 0.1:
+		_time_emit_accum = 0.0
+		_update_timer_label()
+	if time_remaining <= 0.0:
+		_on_time_expired()
+
+
+func _on_time_expired() -> void:
+	if player_defeated or defeated:
+		return
+	print("[Boss] waktu ritual habis -> Disa kalah")
+	# Damage maksimum agar HP pasti 0; fail-handler biasa menangani transisinya.
+	GameState.apply_hp_damage(GameState.hp_max, "boss_waktu_habis")
+	_emit_player_defeated()
+
+
+## Serangan kontak dengan cooldown (GDD §4.3: boss menyerang Disa aktif).
+func _try_contact_hit() -> void:
+	if _contact_timer > 0.0:
+		return
+	_contact_timer = contact_cooldown
+	var hp_before: int = GameState.hp
+	GameState.apply_hp_damage(contact_damage, "boss_kontak")
+	print("[Boss] serangan kontak (hp %d -> ?, cooldown %.1f dtk)" % [hp_before, contact_cooldown])
+	# Fail-handler memulihkan stats secara sinkron; nilai HP setelah damage tidak
+	# bisa diandalkan, jadi kematian dihitung dari HP sebelum serangan.
+	if hp_before <= contact_damage:
+		_emit_player_defeated()
+		return
+	if contact_sanity_damage > 0:
+		GameState.apply_sanity_damage(contact_sanity_damage, "boss_kontak")
+
+
+func _emit_player_defeated() -> void:
+	if player_defeated:
+		return
+	player_defeated = true
+	velocity = Vector2.ZERO
+	clear_slow()
+	if status_label != null:
+		status_label.text = "[PLACEHOLDER — Game Research] Disa tumbang"
+	print("[Boss] Disa tumbang -> boss_player_defeated (fail biasa menyusul)")
+	SignalBus.boss_player_defeated.emit()
+
+
+# ---------------------------------------------------------------------------
+# API untuk hantu pengganggu (bagian C)
+# ---------------------------------------------------------------------------
+
+## Memperlambat gerak boss (mis. 0.45 = 45% kecepatan normal).
+func set_slow(multiplier: float) -> void:
+	_slow_multiplier = clampf(multiplier, 0.1, 1.0)
+
+
+func clear_slow() -> void:
+	_slow_multiplier = 1.0
+
+
+## Mengacaukan arah kejar selama `duration` detik (arah acak berkala).
+func apply_confusion(duration: float) -> void:
+	if duration <= 0.0:
+		return
+	_confuse_timer = maxf(_confuse_timer, duration)
+	var angle: float = randf() * TAU
+	_confuse_dir = Vector2(cos(angle), sin(angle) * 0.5).normalized()
+
+
+## Menakut-nakuti boss: stun singkat (tidak bergerak).
+func stun(duration: float) -> void:
+	if duration <= 0.0:
+		return
+	_stun_timer = maxf(_stun_timer, duration)
+	velocity = Vector2.ZERO
+
+
+## Menurunkan keberanian boss. Habis -> `boss_defeated`.
+func drain_courage(amount: int) -> void:
+	if defeated or amount <= 0:
+		return
+	courage = clampi(courage - amount, 0, courage_max)
+	_refresh_bar()
+	if courage <= 0:
+		defeat()
+
+
+## Boss tumbang/menyerah -> `SignalBus.boss_defeated`.
+func defeat() -> void:
+	if defeated:
+		return
+	defeated = true
+	velocity = Vector2.ZERO
+	clear_slow()
+	if status_label != null:
+		status_label.text = "[PLACEHOLDER — Game Research] Makelar tumbang"
+	print("[Boss] keberanian habis -> boss_defeated")
+	SignalBus.boss_defeated.emit()
+
+
+func is_defeated() -> bool:
+	return defeated
+
+
+func get_courage() -> int:
+	return courage
+
+
+func get_time_remaining() -> float:
+	return time_remaining
+
+
+# ---------------------------------------------------------------------------
+# D-017 dialog freeze
+# ---------------------------------------------------------------------------
+
+func _on_dialog_started() -> void:
+	_dialog_active = true
+	velocity = Vector2.ZERO
+
+
+func _on_dialog_ended() -> void:
+	_dialog_active = false
+
+
+# ---------------------------------------------------------------------------
+# Bantuan
+# ---------------------------------------------------------------------------
+
+func _get_player() -> Node2D:
+	if is_instance_valid(_player):
+		return _player
+	var scene: Node = get_tree().current_scene
+	if scene == null:
+		return null
+	_player = scene.find_child("Player", true, false) as Node2D
+	return _player
+
+
+func _apply_visual() -> void:
+	if not is_node_ready():
+		return
+	sprite.texture = texture
+	sprite.visible = texture != null
+	placeholder.visible = texture == null
+
+
+func _refresh_bar() -> void:
+	if courage_bar != null:
+		courage_bar.max_value = courage_max
+		courage_bar.value = courage
+	if courage_value != null:
+		courage_value.text = "%d / %d" % [courage, courage_max]
+
+
+func _update_timer_label() -> void:
+	if timer_label != null:
+		timer_label.text = "Sisa waktu: %d" % ceili(time_remaining)
+
+
+func _load_balance() -> void:
+	chase_speed = DEFAULT_CHASE_SPEED
+	contact_damage = DEFAULT_CONTACT_DAMAGE
+	contact_sanity_damage = DEFAULT_CONTACT_SANITY_DAMAGE
+	contact_cooldown = DEFAULT_CONTACT_COOLDOWN
+	contact_radius = DEFAULT_CONTACT_RADIUS
+	level_time_limit = DEFAULT_LEVEL_TIME_LIMIT
+	courage_max = DEFAULT_COURAGE_MAX
+	if not FileAccess.file_exists(BALANCE_PATH):
+		push_warning("[Boss] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(BALANCE_PATH))
+	if not (parsed is Dictionary) or not parsed.has("boss"):
+		push_warning("[Boss] bagian 'boss' tidak ada di %s" % BALANCE_PATH)
+		return
+	var data: Dictionary = parsed["boss"]
+	if data.has("chase_speed"):
+		chase_speed = maxf(0.0, float(data["chase_speed"]))
+	if data.has("contact_damage"):
+		contact_damage = maxi(1, int(data["contact_damage"]))
+	if data.has("contact_sanity_damage"):
+		contact_sanity_damage = maxi(0, int(data["contact_sanity_damage"]))
+	if data.has("contact_cooldown"):
+		contact_cooldown = maxf(0.1, float(data["contact_cooldown"]))
+	if data.has("contact_radius"):
+		contact_radius = maxf(0.0, float(data["contact_radius"]))
+	if data.has("level_time_limit"):
+		level_time_limit = maxf(1.0, float(data["level_time_limit"]))
+	if data.has("courage_max"):
+		courage_max = maxi(1, int(data["courage_max"]))

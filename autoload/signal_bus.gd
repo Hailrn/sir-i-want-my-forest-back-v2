@@ -55,3 +55,15 @@ signal guardian_sign_phase
 ## Dipancarkan `enemy_guardian` saat masuk fase serang (Prompt 11, ambang tinggi).
 @warning_ignore("unused_signal")
 signal guardian_attack_phase
+## Dipancarkan `env_altar` saat ritual sesajen selesai (Prompt 13).
+## `boss_ghost_effects` memakainya untuk memunculkan hantu pengganggu boss.
+@warning_ignore("unused_signal")
+signal ritual_completed
+## Dipancarkan `boss_makelar` saat "keberanian" boss habis (Prompt 13).
+## Ending/kartu fakta menyusul di Prompt 14.
+@warning_ignore("unused_signal")
+signal boss_defeated
+## Dipancarkan `boss_makelar` saat Disa tumbang di arena (Prompt 13).
+## Scene kalah khusus dibuat di Prompt 14; untuk sekarang fail-handler biasa.
+@warning_ignore("unused_signal")
+signal boss_player_defeated

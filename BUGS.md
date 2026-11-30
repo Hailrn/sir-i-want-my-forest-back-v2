@@ -147,6 +147,23 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 - Verifikasi: `run_project` lvl_test_iso & lvl_1 → `errors=[]`; probe headless 25/25 PASS.
 - Perlu keputusan user? tidak
 
+### BUG-010 — Grup bukti jalur truk tidak cocok antara scene dan data objektif
+- Status: ✅ Fixed (Prompt 12)
+- Severity: Major (Level 2 tidak bisa ditamatkan)
+- Ditemukan di prompt: 12        Branch/commit: feat/guardian-l2
+- Langkah reproduksi:
+  1. Jalankan probe Level 2 (`lvl_2.tscn`: ambil semua bukti, cabut 6 sawit, tanam 6 bibit).
+  2. Amati apakah `LevelObjectives._complete` bernilai true.
+- Hasil aktual (sebelum): node `EvidenceTruk1` berada di grup `l2_evidence_truk`, sedangkan `data/levels/lvl_2_objectives.json` mencari grup `l2_evidence_truck`; objektif `truck` tidak pernah bertambah sehingga level tak tamat.
+- Hasil diharapkan: semua objektif (termasuk bukti jalur truk) dapat diselesaikan.
+- Log/screenshot: docs/logs/12_level_2.txt
+- Dugaan penyebab / yang sudah dicoba: salah ketik nama grup (`truk` vs `truck`) pada `scenes/lvl_2.tscn`.
+- Perbaikan: grup node `EvidenceTruk1` diubah menjadi `l2_evidence_truck` agar cocok dengan JSON objektif.
+- Verifikasi: probe headless Level 2 20/20 PASS (termasuk `truck -> 1`); `run_project` lvl_2 & village `errors=[]`.
+- Perlu keputusan user? tidak
+
+> Prompt 12: BUG-010 (grup bukti truk) ditemukan dan diperbaiki di dalam prompt ini. Tidak ada bug baru terbuka.
+
 > Prompt 16c menutup 3 isu desain (#2/#7/#8) + BUG-008 (inventory lock). Tidak ada bug baru terbuka.
 
 _(bug lama: tidak ada)_

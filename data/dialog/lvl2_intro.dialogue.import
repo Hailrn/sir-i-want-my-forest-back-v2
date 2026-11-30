@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://ceskl2hh0b4fy"
+path="res://.godot/imported/lvl2_intro.dialogue-b151afc4b4d5c3e2bdf1ff6943fdc4ca.tres"
+
+[deps]
+
+source_file="res://data/dialog/lvl2_intro.dialogue"
+dest_files=["res://.godot/imported/lvl2_intro.dialogue-b151afc4b4d5c3e2bdf1ff6943fdc4ca.tres"]
+
+[params]
+
+defaults=true

@@ -1,17 +1,37 @@
 extends Node2D
-## level_objectives — objektif Level 1 (Sprint 2, Prompt 10; GDD §5).
-## Daftar dari data/levels/lvl_1_objectives.json, jumlah dari data/balance.json
-## bagian "level_1". Progres lewat sinyal -> SignalBus.level_objectives_complete
-## + pintu keluar aktif. Kamera pengintai penuh (Should) di luar prompt ini.
+## level_objectives — controller objektif level (Sprint 2, Prompt 10; Sprint 3,
+## Prompt 12: dipakai ulang Level 2 lewat parameter @export).
+##
+## Daftar objektif dari `objectives_path` (default Level 1), jumlahnya dari
+## `data/balance.json` bagian `balance_section` (default "level_1"; mendukung
+## path bertitik seperti "levels.lvl_2"). Progres lewat sinyal ->
+## SignalBus.level_objectives_complete + pintu keluar aktif. Kamera pengintai
+## penuh (Should) di luar prompt ini.
+##
+## Semua parameter punya nilai default = perilaku Level 1, sehingga
+## `scenes/lvl_1.tscn` tidak perlu diubah (lihat DECISIONS AS-051).
 
-const OBJECTIVES_PATH := "res://data/levels/lvl_1_objectives.json"
 const BALANCE_PATH := "res://data/balance.json"
-const VILLAGE_PATH := "res://scenes/lvl_village.tscn"
 const SAPLING_SCRIPT := "res://scripts/env_tree_sapling.gd"
-const SUPPLIES_META := &"l1_supplies_given"
 
 @export var objectives_list: NodePath = ^"UIObjectives/Panel/List"
 @export var exit_door_path: NodePath = ^"../ExitDoor"
+## Sumber daftar objektif (JSON). Level 2 memakai lvl_2_objectives.json.
+@export var objectives_path: String = "res://data/levels/lvl_1_objectives.json"
+## Bagian balance.json untuk angka objektif (mendukung "levels.lvl_2").
+@export var balance_section: String = "level_1"
+## Fase saat level dimulai (-1 = jangan ubah fase). L1 = MALAM (1).
+@export_range(-1, 2) var start_phase: int = 1
+## Beri perbekalan awal + top-up bibit sampai saplings_required.
+@export var grant_supplies: bool = true
+## Meta penanda perbekalan awal sudah diberikan (per level).
+@export var supplies_meta: StringName = &"l1_supplies_given"
+## Meta yang diset saat pintu keluar dipakai.
+@export var exit_meta: StringName = &"l1_completed"
+## Fase saat keluar (-1 = jangan ubah). L1 = PAGI (2).
+@export_range(-1, 2) var exit_phase: int = 2
+## Scene tujuan saat keluar; "" = jangan pindah scene (pintu menangani sendiri).
+@export var exit_scene_path: String = "res://scenes/lvl_village.tscn"
 
 var _objectives: Array[Dictionary] = []
 var _counts: Dictionary = {}
@@ -24,12 +44,14 @@ func _ready() -> void:
 	_list = get_node_or_null(objectives_list) as VBoxContainer
 	_door = get_node_or_null(exit_door_path) as Interactable
 	var balance := _read_json(BALANCE_PATH)
-	_level = balance.get("level_1") if balance.get("level_1") is Dictionary else {}
-	_grant_supplies()
-	GameState.set_phase(GameState.Phase.MALAM)
+	_level = _read_section(balance, balance_section)
+	if grant_supplies:
+		_grant_supplies()
+	if start_phase >= 0:
+		GameState.set_phase(_phase_from_index(start_phase))
 	# Snapshot level harus memuat perbekalan awal walau fase sudah MALAM.
 	GameState.safe_snapshot()
-	for entry: Variant in _read_json(OBJECTIVES_PATH).get("objectives", []):
+	for entry: Variant in _read_json(objectives_path).get("objectives", []):
 		if not (entry is Dictionary):
 			continue
 		entry["required"] = maxi(1, int(_level.get(String(entry.get("balance_key", "")), 1)))
@@ -92,22 +114,36 @@ func _refresh_ui() -> void:
 func _on_exit(_player: Node) -> void:
 	if not _complete:
 		return
-	GameState.set_meta(&"l1_completed", true)
-	GameState.set_phase(GameState.Phase.PAGI)
-	SceneManager.change_scene(VILLAGE_PATH)
+	if exit_meta != &"":
+		GameState.set_meta(exit_meta, true)
+	if exit_phase >= 0:
+		GameState.set_phase(_phase_from_index(exit_phase))
+	if exit_scene_path != "":
+		SceneManager.change_scene(exit_scene_path)
 
 func _grant_supplies() -> void:
-	if not GameState.has_meta(SUPPLIES_META):
-		GameState.set_meta(SUPPLIES_META, true)
+	if not GameState.has_meta(supplies_meta):
+		GameState.set_meta(supplies_meta, true)
 		var bibit := int(_level.get("start_bibit", 5))
 		var money := int(_level.get("start_currency", 20))
-		if bibit > 0:
-			GameState.add_item("bibit", bibit)
+		_add_bibit(bibit)
 		if money > 0:
 			GameState.add_currency(money)
 	var missing := int(_level.get("saplings_required", 5)) - GameState.get_item_count("bibit")
-	if missing > 0:
-		GameState.add_item("bibit", missing)
+	_add_bibit(missing)
+
+## Menambah bibit satu per satu agar tetap di bawah `max_stack_size` item
+## (bibit maks 5 per stack; Level 2 butuh 6). Berhenti bila inventory penuh.
+func _add_bibit(amount: int) -> void:
+	for _i: int in range(amount):
+		if not GameState.add_item("bibit", 1):
+			break
+
+func _phase_from_index(index: int) -> int:
+	match index:
+		1: return GameState.Phase.MALAM
+		2: return GameState.Phase.PAGI
+		_: return GameState.Phase.SIANG
 
 func _read_json(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
@@ -115,3 +151,12 @@ func _read_json(path: String) -> Dictionary:
 		return {}
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	return parsed if parsed is Dictionary else {}
+
+## Membaca bagian balance bertingkat (mis. "levels.lvl_2") dari dictionary.
+func _read_section(data: Dictionary, path: String) -> Dictionary:
+	var current: Variant = data
+	for part: String in path.split("."):
+		if not (current is Dictionary) or not current.has(part):
+			return {}
+		current = current[part]
+	return current if current is Dictionary else {}

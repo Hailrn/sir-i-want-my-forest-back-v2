@@ -57,5 +57,16 @@
 		"attack_interval": 1.5,
 		"near_radius": 180.0,
 		"near_sanity_dps": 1.5
+	},
+	"levels": {
+		"lvl_2": {
+			"gudang_evidence_required": 2,
+			"truck_evidence_required": 1,
+			"aparat_evidence_required": 2,
+			"palm_required": 6,
+			"saplings_required": 6,
+			"start_bibit": 0,
+			"start_currency": 0
+		}
 	}
 }

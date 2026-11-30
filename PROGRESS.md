@@ -34,7 +34,7 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 | Fitur | Status | Prompt | Catatan |
 |---|---|---|---|
 | Penjaga hutan (trigger ceroboh, serangan, suara/bayangan) | ✅ | 11 | 2026-11-30 · branch `feat/guardian-l2` · `GameState.recklessness` (noise/jongkok, bibit terinjak, decay) + `data/guardians.json` 4 varian + `enemy_guardian` (fase tanda/serang) + `guardian_spawner` (flag L1 false / lvl_test_iso true); D-017 dialog freeze untuk guardian, patroli, dan decay; probe headless 25/25 PASS; `run_project` lvl_test_iso & lvl_1 `errors=[]` · log `docs/logs/11_guardian.txt` |
-| Level 2 | ⬜ | 12 | |
+| Level 2 | ✅ | 12 | 2026-11-30 · branch `feat/guardian-l2` · `scenes/lvl_2.tscn` 5 zona (jalan masuk, area gelap, gudang bibit, jalur truk, kebun sawit) + 2 patroli + 5 semak + overlay gelap + `genderuwo` (`guardian_attack_enabled=true`); objektif dari `data/levels/lvl_2_objectives.json` (gudang/truk/aparat/sawit/bibit, angka `balance.json` §`levels.lvl_2`) lewat `level_objectives.gd` yang diparameterkan (AS-051); alur siang→malam→pagi + pintu L3 ("segera hadir"); desa `Level2Door` → `lvl_2`; fail/retry L2 OK; probe headless 20/20 PASS + fail 6/6 PASS; `run_project` lvl_2 & village `errors=[]`; BUG-010 fixed; durasi est. ±8–9 mnt · log `docs/logs/12_level_2.txt` |
 | Boss Level 3 + ritual sesajen | ⬜ | 13 | |
 | Ending, epilog, kartu fakta, menu utama, pause | ⬜ | 14 | |
 
@@ -51,8 +51,9 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 
 ### TODO — bersihkan data/levels.json
 - `lvl_1` sudah diisi (Prompt 10); `village` juga diisi path scene desa
-- Hapus id `lvl_test_a` dan `lvl_test_b` setelah Level 2 dibuat (Prompt 12)
-- Isi id `null` untuk level 2–3 dan epilog dengan path scene yang benar
+- `lvl_2` sudah diisi (Prompt 12) → `res://scenes/lvl_2.tscn`
+- `lvl_test_a`/`lvl_test_b` **sengaja dibiarkan** sampai test scene terkait dipensiunkan: `lvl_test_a.tscn`, `lvl_test_b.tscn`, dan `lvl_sprint1_demo.tscn` masih menunjuk id tersebut lewat `env_level_exit`; menghapus id akan memutus pintu uji itu (di luar scope Prompt 12). Hapus bersamaan saat scene uji dipensiunkan.
+- Isi id `null` untuk level 3 dan epilog dengan path scene yang benar (Prompt 13+).
 
 ### TODO — verifikasi di Prompt 17
 - [ ] Build Windows rilis: tombol `[DEBUG] Terima upah` di shop harus TIDAK tampil

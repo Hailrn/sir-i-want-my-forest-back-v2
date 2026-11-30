@@ -2,7 +2,7 @@
 	"prolog": null,
 	"village": "res://scenes/lvl_village.tscn",
 	"lvl_1": "res://scenes/lvl_1.tscn",
-	"lvl_2": null,
+	"lvl_2": "res://scenes/lvl_2.tscn",
 	"lvl_3": null,
 	"epilog": null,
 	"lvl_test_a": "res://scenes/lvl_test_a.tscn",

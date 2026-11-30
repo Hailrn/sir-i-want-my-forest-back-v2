@@ -32,6 +32,10 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | NPC desa Level 1 (Misi/Upah, ColorRect + Label "WARGA") | Sprite + potret NPC warga | inline di `scenes/lvl_village.tscn` → `assets/final/npc/warga.png` | ⬜ |
 | Pintu Level 2 (ColorRect + Label "PINTU L2") | Sprite gerbang/pintu | inline di `scenes/lvl_village.tscn` → `assets/final/env/level2_gate.png` | ⬜ |
 | Zona Level 1 (Label teks: jalan/hutan/sawit/semak) | Environment art + penanda zona | inline di `scenes/lvl_1.tscn` → `assets/final/env/lvl1_zones.png` | ⬜ |
+| Zona Level 2 (Label teks: jalan masuk/area gelap/gudang/truk/sawit) | Environment art + penanda zona | inline di `scenes/lvl_2.tscn` → `assets/final/env/lvl2_zones.png` | ⬜ |
+| Area gelap Level 2 (overlay `ColorRect` alfa 0.5–0.55) | Efek visibilitas/senter final | inline di `scenes/lvl_2.tscn` → `assets/final/env/lvl2_dark.png` | ⬜ |
+| Pintu Level 3 (`Level3Door`, ColorRect + Label "PINTU L3") | Sprite gerbang/pintu | inline di `scenes/lvl_2.tscn` → `assets/final/env/level3_gate.png` | ⬜ |
+| NPC briefing Level 2 (ColorRect + Label "WARGA") | Sprite + potret NPC warga | inline di `scenes/lvl_2.tscn` → `assets/final/npc/warga.png` | ⬜ |
 
 > Agent: tambah baris baru di sini setiap membuat placeholder baru.
 
@@ -99,3 +103,11 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **Pesan gating Level 1** dibuat runtime di `scripts/env_level_exit.gd` (`CenterContainer` + `Panel` + `Label`), tanpa berkas scene/gambar baru. Teks `[PLACEHOLDER — Game Research] Level 1 sudah selesai. Level 2 segera hadir.` menunggu isi final.
 - **Dialog Ibu per state** (`data/dialog/village_ibu_first/after_fail/after_l1.dialogue`) masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
 - Tidak ada berkas gambar baru (AGENTS.md §2).
+
+## Catatan Prompt 12
+- **Level 2** `scenes/lvl_2.tscn` memakai ulang semua placeholder yang sudah ada (player, patroli, semak, sawit, tanah, bibit, bukti, HUD, bar Forest Health, inventory, panel objektif, overlay fase). Latar/pohon/zona dibuat dari `ColorRect` + `Label` inline; bukan aset gambar baru (AGENTS.md §2).
+- **Area gelap** dibuat dari overlay `ColorRect` semi-transparan (`DarkZoneGudang`, `DarkZoneTengah`, tanpa shader) sesuai izin prompt; target final efek visibilitas/senter (`assets/final/env/lvl2_dark.png`) — baris baru di atas.
+- **Pintu Level 3** (`Level3Door`) dan **NPC briefing** (`NpcBriefing`) memakai `ColorRect` + `Label` inline; baris aset baru di atas.
+- **Dialog** `data/dialog/lvl2_intro.dialogue` dan `data/dialog/lvl2_next.dialogue` masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
+- **Bukti aparat** memakai `env_evidence.tscn` dengan `prompt_text` `[PLACEHOLDER — Game Research] Bukti aparat: [isi menyusul]`.
+- Tidak ada berkas gambar baru.

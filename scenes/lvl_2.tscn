@@ -1,0 +1,319 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/env_evidence.tscn" id="2_evidence"]
+[ext_resource type="PackedScene" path="res://scenes/env_palm_oil.tscn" id="3_palm"]
+[ext_resource type="PackedScene" path="res://scenes/env_soil_patch.tscn" id="4_soil"]
+[ext_resource type="PackedScene" path="res://scenes/env_bush.tscn" id="5_bush"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_patrol.tscn" id="6_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/ui_hud.tscn" id="7_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui_forest_health_bar.tscn" id="8_forest"]
+[ext_resource type="PackedScene" path="res://scenes/ui_inventory.tscn" id="9_inventory"]
+[ext_resource type="PackedScene" path="res://scenes/ui_objectives.tscn" id="10_objectives"]
+[ext_resource type="PackedScene" path="res://scenes/ui_phase_overlay.tscn" id="11_phase"]
+[ext_resource type="PackedScene" path="res://scenes/env_phase_trigger.tscn" id="12_phase_trigger"]
+[ext_resource type="Script" path="res://scripts/npc_dialog.gd" id="13_npc"]
+[ext_resource type="Script" path="res://scripts/guardian_spawner.gd" id="14_guardian"]
+[ext_resource type="Script" path="res://scripts/level_objectives.gd" id="15_level_objectives"]
+[ext_resource type="PackedScene" path="res://scenes/ui_dialogue_balloon.tscn" id="16_balloon"]
+[ext_resource type="DialogueResource" path="res://data/dialog/lvl2_intro.dialogue" id="17_intro"]
+[ext_resource type="DialogueResource" path="res://data/dialog/lvl2_next.dialogue" id="18_next"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_npc"]
+radius = 40.0
+
+[node name="Lvl2" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Background" type="ColorRect" parent="."]
+z_index = -2
+offset_left = -560.0
+offset_top = -400.0
+offset_right = 560.0
+offset_bottom = 380.0
+color = Color(0.0784314, 0.117647, 0.0862745, 1)
+
+[node name="PathMain" type="ColorRect" parent="."]
+z_index = -1
+offset_left = -70.0
+offset_top = -360.0
+offset_right = 70.0
+offset_bottom = 340.0
+color = Color(0.203922, 0.176471, 0.12549, 1)
+
+[node name="PathTruck" type="ColorRect" parent="."]
+z_index = -1
+offset_left = -540.0
+offset_top = -50.0
+offset_right = 540.0
+offset_bottom = 20.0
+color = Color(0.164706, 0.145098, 0.105882, 1)
+
+[node name="ZoneMasuk" type="Label" parent="."]
+z_index = 3
+offset_left = -110.0
+offset_top = 250.0
+offset_right = 110.0
+offset_bottom = 274.0
+theme_override_colors/font_color = Color(0.85, 0.85, 0.72, 1)
+theme_override_font_sizes/font_size = 16
+text = "JALAN MASUK"
+horizontal_alignment = 1
+
+[node name="ZoneGudang" type="Label" parent="."]
+z_index = 3
+offset_left = -460.0
+offset_top = -340.0
+offset_right = -220.0
+offset_bottom = -316.0
+theme_override_colors/font_color = Color(0.91, 0.78, 0.5, 1)
+theme_override_font_sizes/font_size = 16
+text = "GUDANG BIBIT"
+horizontal_alignment = 1
+
+[node name="ZoneTruk" type="Label" parent="."]
+z_index = 3
+offset_left = 320.0
+offset_top = -80.0
+offset_right = 520.0
+offset_bottom = -56.0
+theme_override_colors/font_color = Color(0.91, 0.78, 0.5, 1)
+theme_override_font_sizes/font_size = 16
+text = "JALUR TRUK"
+horizontal_alignment = 1
+
+[node name="ZoneGelap" type="Label" parent="."]
+z_index = 3
+offset_left = -80.0
+offset_top = -340.0
+offset_right = 140.0
+offset_bottom = -316.0
+theme_override_colors/font_color = Color(0.6, 0.7, 0.9, 1)
+theme_override_font_sizes/font_size = 16
+text = "AREA GELAP"
+horizontal_alignment = 1
+
+[node name="ZoneSawit" type="Label" parent="."]
+z_index = 3
+offset_left = 250.0
+offset_top = 220.0
+offset_right = 470.0
+offset_bottom = 244.0
+theme_override_colors/font_color = Color(0.6, 0.79, 0.58, 1)
+theme_override_font_sizes/font_size = 16
+text = "KEBUN SAWIT"
+horizontal_alignment = 1
+
+[node name="DarkZoneGudang" type="ColorRect" parent="."]
+z_index = 2
+mouse_filter = 2
+offset_left = -540.0
+offset_top = -340.0
+offset_right = -150.0
+offset_bottom = -60.0
+color = Color(0, 0, 0, 0.55)
+
+[node name="DarkZoneTengah" type="ColorRect" parent="."]
+z_index = 2
+mouse_filter = 2
+offset_left = -150.0
+offset_top = -360.0
+offset_right = 200.0
+offset_bottom = -140.0
+color = Color(0, 0, 0, 0.5)
+
+[node name="Tree1" type="Node2D" parent="."]
+position = Vector2(-470, 200)
+
+[node name="Canopy" type="ColorRect" parent="Tree1"]
+offset_left = -26.0
+offset_top = -70.0
+offset_right = 26.0
+offset_bottom = -16.0
+color = Color(0.109804, 0.290196, 0.137255, 1)
+
+[node name="Tree2" type="Node2D" parent="."]
+position = Vector2(470, 300)
+
+[node name="Canopy" type="ColorRect" parent="Tree2"]
+offset_left = -22.0
+offset_top = -62.0
+offset_right = 22.0
+offset_bottom = -14.0
+color = Color(0.129412, 0.329412, 0.156863, 1)
+
+[node name="Tree3" type="Node2D" parent="."]
+position = Vector2(-470, -280)
+
+[node name="Canopy" type="ColorRect" parent="Tree3"]
+offset_left = -24.0
+offset_top = -66.0
+offset_right = 24.0
+offset_bottom = -16.0
+color = Color(0.0941176, 0.258824, 0.121569, 1)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(0, 280)
+
+[node name="default" type="Marker2D" parent="." groups=["spawn_points"]]
+position = Vector2(0, 280)
+
+[node name="NpcBriefing" type="Area2D" parent="."]
+position = Vector2(-90, 250)
+script = ExtResource("13_npc")
+prompt_text = "[PLACEHOLDER — Game Research] Dengar rencana malam ini"
+dialogue_resource = ExtResource("17_intro")
+dialogue_cue = "start"
+balloon_scene = ExtResource("16_balloon")
+
+[node name="Body" type="ColorRect" parent="NpcBriefing"]
+offset_left = -16.0
+offset_top = -36.0
+offset_right = 16.0
+offset_bottom = 0.0
+color = Color(0.501961, 0.454902, 0.32549, 1)
+
+[node name="NameLabel" type="Label" parent="NpcBriefing"]
+offset_left = -44.0
+offset_top = -58.0
+offset_right = 44.0
+offset_bottom = -36.0
+text = "WARGA"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NpcBriefing"]
+position = Vector2(0, -16)
+shape = SubResource("CircleShape2D_npc")
+
+[node name="PhaseTriggerMalam" parent="." instance=ExtResource("12_phase_trigger")]
+position = Vector2(90, 250)
+target_phase = 1
+prompt_text = "[PLACEHOLDER — Game Research] Mulai penyelidikan malam"
+
+[node name="EvidenceGudang1" parent="." instance=ExtResource("2_evidence") groups=["l2_evidence_gudang"]]
+position = Vector2(-430, -250)
+prompt_text = "[PLACEHOLDER — Game Research] Periksa gudang bibit"
+
+[node name="EvidenceGudang2" parent="." instance=ExtResource("2_evidence") groups=["l2_evidence_gudang"]]
+position = Vector2(-330, -300)
+prompt_text = "[PLACEHOLDER — Game Research] Periksa gudang bibit"
+
+[node name="EvidenceTruk1" parent="." instance=ExtResource("2_evidence") groups=["l2_evidence_truck"]]
+position = Vector2(430, -20)
+prompt_text = "[PLACEHOLDER — Game Research] Periksa jalur truk"
+
+[node name="EvidenceAparat1" parent="." instance=ExtResource("2_evidence") groups=["l2_evidence_aparat"]]
+position = Vector2(-220, -280)
+prompt_text = "[PLACEHOLDER — Game Research] Bukti aparat: [isi menyusul]"
+
+[node name="EvidenceAparat2" parent="." instance=ExtResource("2_evidence") groups=["l2_evidence_aparat"]]
+position = Vector2(150, -250)
+prompt_text = "[PLACEHOLDER — Game Research] Bukti aparat: [isi menyusul]"
+
+[node name="PalmOil1" parent="." instance=ExtResource("3_palm") groups=["l2_palm"]]
+position = Vector2(300, 200)
+
+[node name="PalmOil2" parent="." instance=ExtResource("3_palm") groups=["l2_palm"]]
+position = Vector2(360, 160)
+
+[node name="PalmOil3" parent="." instance=ExtResource("3_palm") groups=["l2_palm"]]
+position = Vector2(420, 210)
+
+[node name="PalmOil4" parent="." instance=ExtResource("3_palm") groups=["l2_palm"]]
+position = Vector2(330, 260)
+
+[node name="PalmOil5" parent="." instance=ExtResource("3_palm") groups=["l2_palm"]]
+position = Vector2(250, 180)
+
+[node name="PalmOil6" parent="." instance=ExtResource("3_palm") groups=["l2_palm"]]
+position = Vector2(420, 130)
+
+[node name="PalmOil7" parent="." instance=ExtResource("3_palm") groups=["l2_palm"]]
+position = Vector2(270, 120)
+
+[node name="PalmOil8" parent="." instance=ExtResource("3_palm") groups=["l2_palm"]]
+position = Vector2(380, 250)
+
+[node name="SoilPatch1" parent="." instance=ExtResource("4_soil")]
+position = Vector2(170, 270)
+
+[node name="SoilPatch2" parent="." instance=ExtResource("4_soil")]
+position = Vector2(470, 250)
+
+[node name="Bush1" parent="." instance=ExtResource("5_bush")]
+position = Vector2(-130, -40)
+
+[node name="Bush2" parent="." instance=ExtResource("5_bush")]
+position = Vector2(-380, 120)
+
+[node name="Bush3" parent="." instance=ExtResource("5_bush")]
+position = Vector2(210, -90)
+
+[node name="Bush4" parent="." instance=ExtResource("5_bush")]
+position = Vector2(400, 80)
+
+[node name="Bush5" parent="." instance=ExtResource("5_bush")]
+position = Vector2(-30, 150)
+
+[node name="EnemyPatrol1" parent="." instance=ExtResource("6_enemy")]
+position = Vector2(-300, -20)
+waypoints = Array[Vector2]([Vector2(0, -200), Vector2(0, 0)])
+
+[node name="EnemyPatrol2" parent="." instance=ExtResource("6_enemy")]
+position = Vector2(250, 60)
+waypoints = Array[Vector2]([Vector2(180, 0), Vector2(0, 0)])
+
+[node name="GuardianSpawner" type="Node2D" parent="."]
+position = Vector2(430, -280)
+script = ExtResource("14_guardian")
+variant_id = "genderuwo"
+guardian_attack_enabled = true
+
+[node name="Level3Door" type="Area2D" parent="."]
+position = Vector2(0, -330)
+script = ExtResource("13_npc")
+prompt_text = "[PLACEHOLDER — Game Research] Menuju Level 3"
+dialogue_resource = ExtResource("18_next")
+dialogue_cue = "start"
+balloon_scene = ExtResource("16_balloon")
+enabled = false
+
+[node name="Body" type="ColorRect" parent="Level3Door"]
+offset_left = -22.0
+offset_top = -48.0
+offset_right = 22.0
+offset_bottom = 0.0
+color = Color(0.239216, 0.352941, 0.54902, 1)
+
+[node name="NameLabel" type="Label" parent="Level3Door"]
+offset_left = -60.0
+offset_top = -68.0
+offset_right = 60.0
+offset_bottom = -48.0
+text = "PINTU L3"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Level3Door"]
+position = Vector2(0, -22)
+shape = SubResource("CircleShape2D_npc")
+
+[node name="LevelObjectives" type="Node2D" parent="."]
+script = ExtResource("15_level_objectives")
+objectives_path = "res://data/levels/lvl_2_objectives.json"
+balance_section = "levels.lvl_2"
+start_phase = 0
+supplies_meta = &"l2_supplies_given"
+exit_door_path = NodePath("../Level3Door")
+exit_meta = &"l2_completed"
+exit_phase = 2
+exit_scene_path = ""
+
+[node name="UIObjectives" parent="LevelObjectives" instance=ExtResource("10_objectives")]
+
+[node name="HUD" parent="." instance=ExtResource("7_hud")]
+
+[node name="ForestHealthBar" parent="." instance=ExtResource("8_forest")]
+
+[node name="InventoryUI" parent="." instance=ExtResource("9_inventory")]
+
+[node name="PhaseOverlay" parent="." instance=ExtResource("11_phase")]

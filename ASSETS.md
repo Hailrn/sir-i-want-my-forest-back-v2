@@ -88,6 +88,12 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **Tembok uji** `Wall1` di `scenes/lvl_test_iso.tscn` hanya penghalang abu-abu untuk menguji garis pandang, bukan aset final.
 - Tidak ada berkas gambar baru (AGENTS.md §2); semua visual memakai kontrol/placeholder bawaan.
 
+## Catatan Prompt 11
+- **Penjaga hutan** `scenes/enemy_guardian.tscn`: `Sprite2D` opsional lewat `@export var texture`, dengan placeholder `ColorRect` (bayangan tanda + tubuh saat serang) dan `Label` nama varian. Melengkapi baris "Penjaga hutan (varian hantu)" di atas (target final `assets/final/enemies/guardian_*.png`).
+- **Warna placeholder varian** (kuntilanak/genderuwo/pocong/boss_placeholder) dibaca dari `data/guardians.json`; nama tampilan masih `[PLACEHOLDER — Game Research]` sampai Game Research memilih/menulis hantu final (GDD §13.2).
+- **SFX tanda** memakai slot `@export var sign_sfx: AudioStream` pada `scripts/enemy_guardian.gd` (node `SignSfx`). Saat kosong hanya log placeholder yang dicetak; audio final menyusul di `assets/final/audio/sfx/` (baris "SFX ... hantu").
+- **`scripts/guardian_spawner.gd`** tidak punya visual; hanya memilih varian dari data dan menempatkan guardian.
+
 ## Catatan Prompt 16c
 - **Toast gagal** `scenes/ui_fail_toast.tscn` (`CanvasLayer` + `Panel` + `Label` + `AnimationPlayer`) memakai kontrol bawaan; placeholder fade/hold 3 detik. Melengkapi baris "UI: HUD, dialog, shop, menu" (target final skin UI, `assets/final/ui/`). Teks `[PLACEHOLDER — Game Research] Kamu pingsan di hutan... Ibu menemukanmu.` menunggu isi final Game Research.
 - **Pesan gating Level 1** dibuat runtime di `scripts/env_level_exit.gd` (`CenterContainer` + `Panel` + `Label`), tanpa berkas scene/gambar baru. Teks `[PLACEHOLDER — Game Research] Level 1 sudah selesai. Level 2 segera hadir.` menunggu isi final.

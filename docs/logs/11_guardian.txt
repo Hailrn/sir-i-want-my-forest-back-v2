@@ -1,0 +1,111 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+[GameState] inventory siap (kapasitas 8)
+=== PROBE 11 START ===
+[GameState] reset_recklessness -> 0
+[GameState] recklessness +12 dari 'noise' -> 12/100
+PASS: noise (berdiri) menaikkan recklessness
+PASS: player terdeteksi jongkok
+[GameState] recklessness +3 dari 'noise' -> 15/100
+PASS: noise (jongkok) menaikkan lebih kecil
+[GameState] recklessness +20 dari 'bibit terinjak' -> 35/100
+PASS: bibit terinjak menaikkan recklessness
+[GameState] reset_recklessness -> 0
+[Guardian] kuntilanak siap (attack_enabled=true, speed=70.0, damage=8)
+[GameState] recklessness +30 dari 'probe' -> 30/100
+[Guardian] SFX tanda placeholder (audio final menyusul)
+[Guardian] kuntilanak fase TANDA (recklessness 30)
+PASS: fase TANDA pada ambang rendah
+[GameState] recklessness +40 dari 'probe' -> 70/100
+[Guardian] kuntilanak fase SERANG (recklessness 70)
+PASS: fase SERANG pada ambang tinggi
+[GameState] apply_sanity_damage(1) dari 'guardian_dekat' -> sanity 99/100
+PASS: guardian mendekati player
+PASS: sanity berkurang saat dekat guardian
+[GameState] recklessness -70 dari 'probe' -> 0/100
+[Guardian] kuntilanak menghilang (cooldown 6.0 dtk)
+PASS: guardian menghilang saat tenang
+[GameState] reset_recklessness -> 0
+[Guardian] kuntilanak siap (attack_enabled=false, speed=70.0, damage=8)
+[GameState] recklessness +75 dari 'probe' -> 75/100
+[Guardian] SFX tanda placeholder (audio final menyusul)
+[Guardian] kuntilanak fase TANDA (recklessness 75)
+PASS: Level 1 (attack disabled) hanya fase TANDA
+PASS: data varian kuntilanak ada
+[Guardian] kuntilanak siap (attack_enabled=false, speed=70.0, damage=8)
+[GuardianSpawner] spawn 'kuntilanak' (attack_enabled=false) di (0.0, 0.0)
+[Guardian] SFX tanda placeholder (audio final menyusul)
+[Guardian] kuntilanak fase TANDA (recklessness 75)
+PASS: spawn varian kuntilanak lewat data
+PASS: data varian genderuwo ada
+[Guardian] genderuwo siap (attack_enabled=false, speed=55.0, damage=12)
+[GuardianSpawner] spawn 'genderuwo' (attack_enabled=false) di (0.0, 0.0)
+[Guardian] SFX tanda placeholder (audio final menyusul)
+[Guardian] genderuwo fase TANDA (recklessness 75)
+PASS: spawn varian genderuwo lewat data
+PASS: data varian pocong ada
+[Guardian] pocong siap (attack_enabled=false, speed=85.0, damage=9)
+[GuardianSpawner] spawn 'pocong' (attack_enabled=false) di (0.0, 0.0)
+[Guardian] SFX tanda placeholder (audio final menyusul)
+[Guardian] pocong fase TANDA (recklessness 75)
+PASS: spawn varian pocong lewat data
+PASS: data varian boss_placeholder ada
+[Guardian] boss_placeholder siap (attack_enabled=false, speed=60.0, damage=15)
+[GuardianSpawner] spawn 'boss_placeholder' (attack_enabled=false) di (0.0, 0.0)
+[Guardian] SFX tanda placeholder (audio final menyusul)
+[Guardian] boss_placeholder fase TANDA (recklessness 75)
+PASS: spawn varian boss_placeholder lewat data
+[GameState] reset_recklessness -> 0
+[Guardian] kuntilanak siap (attack_enabled=true, speed=70.0, damage=8)
+[GameState] recklessness +70 dari 'probe' -> 70/100
+[Guardian] kuntilanak fase SERANG (recklessness 70)
+PASS: guardian freeze saat dialog
+PASS: guardian tidak memberi damage saat dialog
+PASS: guardian bergerak lagi setelah dialog
+PASS: enemy_patrol freeze saat dialog
+PASS: enemy_patrol bergerak lagi setelah dialog
+[GameState] reset_recklessness -> 0
+[GameState] recklessness +10 dari 'probe' -> 10/100
+[GameState] recklessness -1 dari 'tenang' -> 9/100
+[GameState] recklessness -1 dari 'tenang' -> 8/100
+PASS: recklessness turun saat tenang
+[GameState] recklessness +10 dari 'probe' -> 18/100
+PASS: peluruhan freeze saat dialog
+=== PROBE 11 RESULT: 25 PASS, 0 FAIL ===
+WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+
+Catatan: "ObjectDB instances leaked / resources still in use at exit" adalah artefak
+harness uji yang memanggil quit() saat masih ada node queue_free (pola sama dengan
+harness Prompt 16). Bukan error runtime scene game.
+
+=== run_project: res://scenes/lvl_test_iso.tscn (guardian_attack_enabled=true) ===
+[GameState] inventory siap (kapasitas 8)
+[Guardian] kuntilanak siap (attack_enabled=true, speed=70.0, damage=8)
+[GuardianSpawner] spawn 'kuntilanak' (attack_enabled=true) di (-40.0, 120.0)
+errors=[]
+
+=== run_project: res://scenes/lvl_1.tscn (guardian_attack_enabled=false) ===
+[GameState] inventory siap (kapasitas 8)
+[GameState] add_item bibit x5 -> total 5
+[GameState] add_currency(20) -> 20
+[CURRENCY] +20 -> 20 | source=add_currency
+[GameState] set_phase -> MALAM
+[GameState] safe_snapshot -> currency=20, items=[[PLACEHOLDER — Game Research] Bibit x5]
+[Guardian] kuntilanak siap (attack_enabled=false, speed=70.0, damage=8)
+[GuardianSpawner] spawn 'kuntilanak' (attack_enabled=false) di (-60.0, 60.0)
+errors=[]
+
+=== Verifikasi D-017 (dialog freeze) ===
+PASS: guardian freeze saat dialog
+PASS: guardian tidak memberi damage saat dialog
+PASS: guardian bergerak lagi setelah dialog
+PASS: enemy_patrol freeze saat dialog
+PASS: enemy_patrol bergerak lagi setelah dialog
+PASS: peluruhan freeze saat dialog
+
+=== Screenshot ===
+Tidak tersedia: `import` tidak menemukan window Godot pada lingkungan ini
+("no window with specified ID exists"). Log di atas disertakan sebagai bukti.

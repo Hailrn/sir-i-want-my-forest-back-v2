@@ -1,7 +1,8 @@
 extends Node
 ## GameState — autoload (Sprint 0 stub; Sprint 1 Prompt 05: fase hari;
 ## Sprint 2 Prompt 07: inventory GLoot + currency/shop + safe snapshot;
-## Sprint 2 Prompt 08: sanity/HP + aturan gagal & ulang stage).
+## Sprint 2 Prompt 08: sanity/HP + aturan gagal & ulang stage;
+## Sprint 3 Prompt 11: kericuhan (recklessness) pemicu penjaga hutan).
 ##
 ## Menyimpan variabel global lintas scene. Nilai default/parameter
 ## keseimbangan dibaca dari data/balance.json pada prompt terkait.
@@ -33,6 +34,16 @@ const DEFAULT_MEDICINE_RESTORE: int = 30
 const DEFAULT_DEBUG_SANITY_DAMAGE: int = 25
 ## Id prototipe obat (dipakai tombol `use_medicine`, GDD §4.2).
 const ITEM_MEDICINE: String = "obat"
+## Nilai cadangan kericuhan/penjaga hutan bila `data/balance.json` tidak lengkap
+## (Prompt 11; parameter final dibaca dari bagian `guardian`).
+const DEFAULT_RECKLESSNESS_MAX: int = 100
+const DEFAULT_GUARDIAN_SIGN_THRESHOLD: int = 30
+const DEFAULT_GUARDIAN_ATTACK_THRESHOLD: int = 70
+const DEFAULT_RECKLESSNESS_NOISE_GAIN: int = 12
+const DEFAULT_RECKLESSNESS_NOISE_CROUCH_GAIN: int = 3
+const DEFAULT_RECKLESSNESS_TRAMPLE_GAIN: int = 20
+const DEFAULT_RECKLESSNESS_CALM_DELAY: float = 4.0
+const DEFAULT_RECKLESSNESS_DECAY_PER_SEC: float = 2.0
 
 ## Dipancarkan saat isi inventory berubah (item ditambah/dikurangi). UI
 ## (ui_inventory, ui_shop) mendengarkan sinyal ini untuk menyegarkan tampilan.
@@ -67,6 +78,26 @@ var inventory_capacity: int = DEFAULT_INVENTORY_CAPACITY
 ## Nominal upah pagi; dari `data/balance.json` (tombol uji `grant_wage`).
 var wage_amount: int = DEFAULT_WAGE
 
+## Kericuhan pemain 0..`recklessness_max` (Prompt 11; GDD §2.2 pilar 4, §4.2).
+## Naik dari suara (terutama mencabut tanpa jongkok) dan bibit terinjak; turun
+## pelan saat tenang. Penjaga hutan membaca nilai ini untuk fase tanda/serang.
+var recklessness: int = 0
+var recklessness_max: int = DEFAULT_RECKLESSNESS_MAX
+var guardian_sign_threshold: int = DEFAULT_GUARDIAN_SIGN_THRESHOLD
+var guardian_attack_threshold: int = DEFAULT_GUARDIAN_ATTACK_THRESHOLD
+var recklessness_noise_gain: int = DEFAULT_RECKLESSNESS_NOISE_GAIN
+var recklessness_noise_crouch_gain: int = DEFAULT_RECKLESSNESS_NOISE_CROUCH_GAIN
+var recklessness_trample_gain: int = DEFAULT_RECKLESSNESS_TRAMPLE_GAIN
+var recklessness_calm_delay: float = DEFAULT_RECKLESSNESS_CALM_DELAY
+var recklessness_decay_per_sec: float = DEFAULT_RECKLESSNESS_DECAY_PER_SEC
+
+## Timer tanpa kenaikan (untuk menunda peluruhan) dan akumulator pecahan
+## peluruhan agar `recklessness` (int) tetap turun halus.
+var _calm_timer: float = 0.0
+var _decay_accum: float = 0.0
+## True saat dialog aktif; gameplay (termasuk peluruhan) dibekukan (D-017).
+var _dialog_active: bool = false
+
 ## Snapshot aman untuk aturan fail (D-012): currency + isi inventory yang
 ## tidak boleh hilang saat pemain gagal. Diambil saat shop ditutup dan saat
 ## fase MALAM dimulai.
@@ -78,6 +109,24 @@ func _ready() -> void:
 	sanity = sanity_max
 	hp = hp_max
 	_setup_inventory()
+	SignalBus.noise_emitted.connect(_on_noise_emitted)
+	SignalBus.sapling_trampled.connect(_on_sapling_trampled)
+	SignalBus.dialog_started.connect(_on_dialog_started)
+	SignalBus.dialog_ended.connect(_on_dialog_ended)
+
+
+## Meluruhkan kericuhan saat pemain tenang (tidak menimbulkan suara/menginjak
+## bibit selama `recklessness_calm_delay`). Dibekukan saat dialog aktif (D-017).
+func _process(delta: float) -> void:
+	if _dialog_active:
+		return
+	_calm_timer += delta
+	if _calm_timer < recklessness_calm_delay or recklessness <= 0:
+		return
+	_decay_accum += recklessness_decay_per_sec * delta
+	while _decay_accum >= 1.0:
+		_decay_accum -= 1.0
+		add_recklessness(-1, "tenang")
 
 
 ## Mengubah fase hari. Memancarkan `SignalBus.phase_changed` **tepat sekali**
@@ -106,6 +155,69 @@ func add_forest_health(amount: int) -> void:
 	forest_health = clampi(forest_health + amount, 0, FOREST_HEALTH_MAX)
 	print("[GameState] add_forest_health(%d) -> %d" % [amount, forest_health])
 	SignalBus.forest_health_changed.emit(forest_health)
+
+
+# ---------------------------------------------------------------------------
+# Kericuhan / penjaga hutan (Prompt 11; GDD §2.2 pilar 4, §4.2)
+# ---------------------------------------------------------------------------
+
+## Menambah/mengurangi `recklessness` lalu menjepitnya ke
+## 0..`recklessness_max`. Kenaikan mereset timer tenang; `SignalBus.
+## recklessness_changed` dipancarkan tepat sekali bila nilai benar-benar berubah.
+func add_recklessness(amount: int, source: String = "") -> void:
+	if amount == 0:
+		return
+	var previous: int = recklessness
+	recklessness = clampi(recklessness + amount, 0, recklessness_max)
+	if recklessness == previous:
+		return
+	if amount > 0:
+		_calm_timer = 0.0
+		_decay_accum = 0.0
+	print("[GameState] recklessness %+d dari '%s' -> %d/%d" % [amount, source, recklessness, recklessness_max])
+	SignalBus.recklessness_changed.emit(recklessness)
+
+
+## Mengosongkan kericuhan (mis. saat stage diulang setelah gagal).
+func reset_recklessness() -> void:
+	recklessness = 0
+	_calm_timer = 0.0
+	_decay_accum = 0.0
+	print("[GameState] reset_recklessness -> 0")
+	SignalBus.recklessness_changed.emit(recklessness)
+
+
+## Suara (mis. mencabut sawit) menaikkan kericuhan; mencabut sambil jongkok
+## tetap berisik tetapi jauh lebih kecil (GDD §4.2 "lebih senyap").
+func _on_noise_emitted(_position: Vector2, _radius: float) -> void:
+	var gain: int = recklessness_noise_gain
+	if _player_is_crouching():
+		gain = recklessness_noise_crouch_gain
+	add_recklessness(gain, "noise")
+
+
+## Menginjak bibit/pohon muda menaikkan kericuhan (GDD §4.2).
+func _on_sapling_trampled(_position: Vector2) -> void:
+	add_recklessness(recklessness_trample_gain, "bibit terinjak")
+
+
+## True bila node Player di scene aktif sedang jongkok. Dipakai untuk
+## membedakan suara cabut jongkok vs berdiri tanpa mengubah `env_palm_oil`.
+func _player_is_crouching() -> bool:
+	var scene: Node = get_tree().current_scene
+	if scene == null:
+		return false
+	var player: Node = scene.find_child("Player", true, false)
+	return player != null and player.get("is_crouching") == true
+
+
+## D-017: peluruhan kericuhan ikut dibekukan selama dialog aktif.
+func _on_dialog_started() -> void:
+	_dialog_active = true
+
+
+func _on_dialog_ended() -> void:
+	_dialog_active = false
 
 
 # ---------------------------------------------------------------------------
@@ -309,6 +421,7 @@ func use_medicine() -> bool:
 ## Progres di dalam level sendiri ter-reset karena scene dimuat ulang.
 func reset_level_progress() -> void:
 	forest_health = 0
+	reset_recklessness()
 	print("[GameState] reset_level_progress -> forest_health 0")
 	SignalBus.forest_health_changed.emit(forest_health)
 
@@ -380,6 +493,14 @@ func _load_balance() -> void:
 	hp_max = DEFAULT_HP_MAX
 	medicine_restore = DEFAULT_MEDICINE_RESTORE
 	debug_sanity_damage = DEFAULT_DEBUG_SANITY_DAMAGE
+	recklessness_max = DEFAULT_RECKLESSNESS_MAX
+	guardian_sign_threshold = DEFAULT_GUARDIAN_SIGN_THRESHOLD
+	guardian_attack_threshold = DEFAULT_GUARDIAN_ATTACK_THRESHOLD
+	recklessness_noise_gain = DEFAULT_RECKLESSNESS_NOISE_GAIN
+	recklessness_noise_crouch_gain = DEFAULT_RECKLESSNESS_NOISE_CROUCH_GAIN
+	recklessness_trample_gain = DEFAULT_RECKLESSNESS_TRAMPLE_GAIN
+	recklessness_calm_delay = DEFAULT_RECKLESSNESS_CALM_DELAY
+	recklessness_decay_per_sec = DEFAULT_RECKLESSNESS_DECAY_PER_SEC
 	if not FileAccess.file_exists(BALANCE_PATH):
 		push_warning("[GameState] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
 		return
@@ -405,3 +526,21 @@ func _load_balance() -> void:
 			medicine_restore = maxi(1, int(stats["medicine_restore"]))
 		if stats.has("debug_sanity_damage"):
 			debug_sanity_damage = maxi(1, int(stats["debug_sanity_damage"]))
+	var guardian: Variant = data.get("guardian")
+	if guardian is Dictionary:
+		if guardian.has("recklessness_max"):
+			recklessness_max = maxi(1, int(guardian["recklessness_max"]))
+		if guardian.has("sign_threshold"):
+			guardian_sign_threshold = maxi(0, int(guardian["sign_threshold"]))
+		if guardian.has("attack_threshold"):
+			guardian_attack_threshold = maxi(0, int(guardian["attack_threshold"]))
+		if guardian.has("noise_gain"):
+			recklessness_noise_gain = maxi(0, int(guardian["noise_gain"]))
+		if guardian.has("noise_crouch_gain"):
+			recklessness_noise_crouch_gain = maxi(0, int(guardian["noise_crouch_gain"]))
+		if guardian.has("trample_gain"):
+			recklessness_trample_gain = maxi(0, int(guardian["trample_gain"]))
+		if guardian.has("calm_delay"):
+			recklessness_calm_delay = maxf(0.0, float(guardian["calm_delay"]))
+		if guardian.has("decay_per_sec"):
+			recklessness_decay_per_sec = maxf(0.0, float(guardian["decay_per_sec"]))

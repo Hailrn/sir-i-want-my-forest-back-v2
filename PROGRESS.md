@@ -33,7 +33,7 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 ## Sprint 3 — Level 2, Boss, Cerita Penuh (GDD §8)
 | Fitur | Status | Prompt | Catatan |
 |---|---|---|---|
-| Penjaga hutan (trigger ceroboh, serangan, suara/bayangan) | ⬜ | 11 | |
+| Penjaga hutan (trigger ceroboh, serangan, suara/bayangan) | ✅ | 11 | 2026-11-30 · branch `feat/guardian-l2` · `GameState.recklessness` (noise/jongkok, bibit terinjak, decay) + `data/guardians.json` 4 varian + `enemy_guardian` (fase tanda/serang) + `guardian_spawner` (flag L1 false / lvl_test_iso true); D-017 dialog freeze untuk guardian, patroli, dan decay; probe headless 25/25 PASS; `run_project` lvl_test_iso & lvl_1 `errors=[]` · log `docs/logs/11_guardian.txt` |
 | Level 2 | ⬜ | 12 | |
 | Boss Level 3 + ritual sesajen | ⬜ | 13 | |
 | Ending, epilog, kartu fakta, menu utama, pause | ⬜ | 14 | |

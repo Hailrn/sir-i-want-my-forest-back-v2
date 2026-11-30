@@ -1,0 +1,321 @@
+extends Node2D
+## enemy_guardian — penjaga hutan (Sprint 3, Prompt 11; GDD §2.2 pilar 4, §4.2, §13.2).
+##
+## Satu skrip untuk semua varian hantu (D-014). Data varian (nama, warna
+## placeholder, kecepatan, damage) dibaca dari `data/guardians.json` oleh
+## `guardian_spawner` lalu diberikan lewat `configure()`.
+##
+## Perilaku (dipicu `GameState.recklessness`):
+##   - HIDDEN : tidak tampak.
+##   - SIGN   : ambang rendah — bayangan `ColorRect` muncul dekat pemain +
+##              SFX placeholder. Tidak mengurangi sanity.
+##   - ATTACK : ambang tinggi dan `guardian_attack_enabled` — mendekati pemain,
+##              mengurangi sanity perlahan saat dekat, dan memberi damage
+##              berkala saat sangat dekat. Menghilang setelah durasi atau saat
+##              recklessness turun di bawah ambang tanda.
+##
+## D-017: selama dialog aktif (`SignalBus.dialog_started/ended`) pergerakan,
+## timer, dan damage dibekukan — pola sama dengan inventory lock Prompt 16c.
+##
+## Visual placeholder (AGENTS.md §2, D-008): `@export var texture` -> `Sprite2D`;
+## bila kosong dipakai `ColorRect` + `Label`. SFX tanda opsional (`sign_sfx`).
+
+const BALANCE_PATH: String = "res://data/balance.json"
+
+## Nilai cadangan bila `data/balance.json` tidak lengkap.
+const DEFAULT_SIGN_THRESHOLD: int = 30
+const DEFAULT_ATTACK_THRESHOLD: int = 70
+const DEFAULT_SIGN_DURATION: float = 3.0
+const DEFAULT_SIGN_COOLDOWN: float = 8.0
+const DEFAULT_SIGN_OFFSET: float = 220.0
+const DEFAULT_ATTACK_DURATION: float = 8.0
+const DEFAULT_ATTACK_COOLDOWN: float = 6.0
+const DEFAULT_ATTACK_HIT_RADIUS: float = 70.0
+const DEFAULT_ATTACK_INTERVAL: float = 1.5
+const DEFAULT_NEAR_RADIUS: float = 180.0
+const DEFAULT_NEAR_SANITY_DPS: float = 1.5
+const DEFAULT_MOVE_SPEED: float = 70.0
+const DEFAULT_ATTACK_DAMAGE: int = 8
+
+## Tekstur final hantu (opsional). Bila diisi, `Sprite2D` dipakai saat serang.
+@export var texture: Texture2D:
+	set(value):
+		texture = value
+		_apply_state_visual()
+
+## SFX tanda placeholder (opsional). Bila kosong, hanya log yang dicetak.
+@export var sign_sfx: AudioStream
+
+enum State { HIDDEN, SIGN, ATTACK }
+
+## Identitas varian (diisi `guardian_spawner` dari `data/guardians.json`).
+var variant_id: String = "kuntilanak"
+var variant_name: String = ""
+var variant_color: Color = Color(0.73, 0.83, 0.9, 0.85)
+## Pergerakan & damage khusus varian.
+var move_speed: float = DEFAULT_MOVE_SPEED
+var attack_damage: int = DEFAULT_ATTACK_DAMAGE
+## Flag per level: Level 1 false (hanya tanda), Level 2+ true (bisa menyerang).
+var attack_enabled: bool = false
+
+## Parameter umum dari `data/balance.json` bagian `guardian`.
+var sign_threshold: int = DEFAULT_SIGN_THRESHOLD
+var attack_threshold: int = DEFAULT_ATTACK_THRESHOLD
+var sign_duration: float = DEFAULT_SIGN_DURATION
+var sign_cooldown: float = DEFAULT_SIGN_COOLDOWN
+var sign_offset: float = DEFAULT_SIGN_OFFSET
+var attack_duration: float = DEFAULT_ATTACK_DURATION
+var attack_cooldown: float = DEFAULT_ATTACK_COOLDOWN
+var attack_hit_radius: float = DEFAULT_ATTACK_HIT_RADIUS
+var attack_interval: float = DEFAULT_ATTACK_INTERVAL
+var near_radius: float = DEFAULT_NEAR_RADIUS
+var near_sanity_dps: float = DEFAULT_NEAR_SANITY_DPS
+
+var _state: State = State.HIDDEN
+var _timer: float = 0.0
+var _cooldown: float = 0.0
+var _hit_timer: float = 0.0
+var _near_accum: float = 0.0
+var _dialog_active: bool = false
+var _player: Node2D = null
+
+@onready var sprite: Sprite2D = $Sprite
+@onready var placeholder: Node2D = $Placeholder
+@onready var shadow: ColorRect = $Placeholder/Shadow
+@onready var body_rect: ColorRect = $Placeholder/Body
+@onready var name_label: Label = $Placeholder/NameLabel
+@onready var sign_sfx_player: AudioStreamPlayer = $SignSfx
+
+
+func _ready() -> void:
+	_load_balance()
+	SignalBus.dialog_started.connect(_on_dialog_started)
+	SignalBus.dialog_ended.connect(_on_dialog_ended)
+	_update_variant_visual()
+	_apply_state_visual()
+	print("[Guardian] %s siap (attack_enabled=%s, speed=%.1f, damage=%d)" % [
+		variant_id, attack_enabled, move_speed, attack_damage
+	])
+
+
+## Dipanggil `guardian_spawner` sebelum node masuk tree. Aman dipanggil
+## sebelum `_ready` karena hanya mengisi variabel.
+func configure(id: String, data: Dictionary, can_attack: bool) -> void:
+	variant_id = id
+	attack_enabled = can_attack
+	variant_name = String(data.get("name", id))
+	variant_color = Color.from_string(String(data.get("color", "")), variant_color)
+	move_speed = maxf(1.0, float(data.get("speed", DEFAULT_MOVE_SPEED)))
+	attack_damage = maxi(1, int(data.get("damage", DEFAULT_ATTACK_DAMAGE)))
+	if is_node_ready():
+		_update_variant_visual()
+		_apply_state_visual()
+
+
+func _process(delta: float) -> void:
+	# D-017: dialog aktif membekukan gerak, timer, dan damage.
+	if _dialog_active:
+		return
+	if _cooldown > 0.0:
+		_cooldown = maxf(_cooldown - delta, 0.0)
+
+	match _state:
+		State.HIDDEN:
+			_process_hidden()
+		State.SIGN:
+			_process_sign(delta)
+		State.ATTACK:
+			_process_attack(delta)
+
+
+# ---------------------------------------------------------------------------
+# Fase
+# ---------------------------------------------------------------------------
+
+func _process_hidden() -> void:
+	if _cooldown > 0.0:
+		return
+	if GameState.recklessness < sign_threshold:
+		return
+	if attack_enabled and GameState.recklessness >= attack_threshold:
+		_enter_attack()
+	else:
+		_enter_sign()
+
+
+func _process_sign(delta: float) -> void:
+	if attack_enabled and GameState.recklessness >= attack_threshold:
+		_enter_attack()
+		return
+	if GameState.recklessness < sign_threshold:
+		_enter_hidden(sign_cooldown)
+		return
+	_timer -= delta
+	if _timer <= 0.0:
+		_enter_hidden(sign_cooldown)
+
+
+func _process_attack(delta: float) -> void:
+	_timer -= delta
+	if not attack_enabled or GameState.recklessness < sign_threshold:
+		_enter_hidden(attack_cooldown)
+		return
+	if _timer <= 0.0:
+		_enter_hidden(attack_cooldown)
+		return
+
+	var player: Node2D = _get_player()
+	if player == null:
+		return
+	var to_player: Vector2 = player.global_position - global_position
+	var distance: float = to_player.length()
+	if distance > 1.0:
+		global_position += to_player.normalized() * move_speed * delta
+
+	# Sanity turun pelan saat dekat penjaga hutan (GDD §4.2).
+	if distance <= near_radius:
+		_near_accum += near_sanity_dps * delta
+		while _near_accum >= 1.0:
+			_near_accum -= 1.0
+			GameState.apply_sanity_damage(1, "guardian_dekat")
+
+	# Damage berkala saat sangat dekat.
+	_hit_timer = maxf(_hit_timer - delta, 0.0)
+	if distance <= attack_hit_radius and _hit_timer <= 0.0:
+		GameState.apply_sanity_damage(attack_damage, "guardian_serang")
+		_hit_timer = attack_interval
+
+
+func _enter_sign() -> void:
+	_state = State.SIGN
+	_timer = sign_duration
+	_near_accum = 0.0
+	_place_near_player()
+	_apply_state_visual()
+	_play_sign_sfx()
+	print("[Guardian] %s fase TANDA (recklessness %d)" % [variant_id, GameState.recklessness])
+	SignalBus.guardian_sign_phase.emit()
+
+
+func _enter_attack() -> void:
+	_state = State.ATTACK
+	_timer = attack_duration
+	_hit_timer = attack_interval
+	_near_accum = 0.0
+	_apply_state_visual()
+	print("[Guardian] %s fase SERANG (recklessness %d)" % [variant_id, GameState.recklessness])
+	SignalBus.guardian_attack_phase.emit()
+
+
+func _enter_hidden(cooldown: float) -> void:
+	_state = State.HIDDEN
+	_timer = 0.0
+	_cooldown = maxf(cooldown, 0.0)
+	_apply_state_visual()
+	print("[Guardian] %s menghilang (cooldown %.1f dtk)" % [variant_id, _cooldown])
+
+
+## Menempatkan bayangan tanda di sekitar pemain (tepi layar/dekat pemain).
+func _place_near_player() -> void:
+	var player: Node2D = _get_player()
+	if player == null:
+		return
+	var angle: float = randf() * TAU
+	var offset: Vector2 = Vector2(cos(angle), sin(angle) * 0.5) * sign_offset
+	global_position = player.global_position + offset
+
+
+func _play_sign_sfx() -> void:
+	if sign_sfx != null:
+		sign_sfx_player.stream = sign_sfx
+		sign_sfx_player.play()
+	else:
+		print("[Guardian] SFX tanda placeholder (audio final menyusul)")
+
+
+# ---------------------------------------------------------------------------
+# Dialog freeze (D-017)
+# ---------------------------------------------------------------------------
+
+func _on_dialog_started() -> void:
+	_dialog_active = true
+
+
+func _on_dialog_ended() -> void:
+	_dialog_active = false
+
+
+# ---------------------------------------------------------------------------
+# Bantuan pemain & visual
+# ---------------------------------------------------------------------------
+
+func _get_player() -> Node2D:
+	if is_instance_valid(_player):
+		return _player
+	var scene: Node = get_tree().current_scene
+	if scene == null:
+		return null
+	_player = scene.find_child("Player", true, false) as Node2D
+	return _player
+
+
+func _update_variant_visual() -> void:
+	if not is_node_ready():
+		return
+	body_rect.color = variant_color
+	name_label.text = variant_name if variant_name != "" else variant_id
+
+
+func _apply_state_visual() -> void:
+	if not is_node_ready():
+		return
+	var attacking: bool = _state == State.ATTACK
+	sprite.texture = texture
+	sprite.visible = attacking and texture != null
+	body_rect.visible = attacking and texture == null
+	name_label.visible = attacking
+	shadow.visible = _state == State.SIGN
+
+
+func _load_balance() -> void:
+	sign_threshold = DEFAULT_SIGN_THRESHOLD
+	attack_threshold = DEFAULT_ATTACK_THRESHOLD
+	sign_duration = DEFAULT_SIGN_DURATION
+	sign_cooldown = DEFAULT_SIGN_COOLDOWN
+	sign_offset = DEFAULT_SIGN_OFFSET
+	attack_duration = DEFAULT_ATTACK_DURATION
+	attack_cooldown = DEFAULT_ATTACK_COOLDOWN
+	attack_hit_radius = DEFAULT_ATTACK_HIT_RADIUS
+	attack_interval = DEFAULT_ATTACK_INTERVAL
+	near_radius = DEFAULT_NEAR_RADIUS
+	near_sanity_dps = DEFAULT_NEAR_SANITY_DPS
+	if not FileAccess.file_exists(BALANCE_PATH):
+		push_warning("[Guardian] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(BALANCE_PATH))
+	if not (parsed is Dictionary) or not parsed.has("guardian"):
+		push_warning("[Guardian] bagian 'guardian' tidak ada di %s" % BALANCE_PATH)
+		return
+	var data: Dictionary = parsed["guardian"]
+	if data.has("sign_threshold"):
+		sign_threshold = int(data["sign_threshold"])
+	if data.has("attack_threshold"):
+		attack_threshold = int(data["attack_threshold"])
+	if data.has("sign_duration"):
+		sign_duration = maxf(0.1, float(data["sign_duration"]))
+	if data.has("sign_cooldown"):
+		sign_cooldown = maxf(0.0, float(data["sign_cooldown"]))
+	if data.has("sign_offset"):
+		sign_offset = maxf(0.0, float(data["sign_offset"]))
+	if data.has("attack_duration"):
+		attack_duration = maxf(0.1, float(data["attack_duration"]))
+	if data.has("attack_cooldown"):
+		attack_cooldown = maxf(0.0, float(data["attack_cooldown"]))
+	if data.has("attack_hit_radius"):
+		attack_hit_radius = maxf(0.0, float(data["attack_hit_radius"]))
+	if data.has("attack_interval"):
+		attack_interval = maxf(0.1, float(data["attack_interval"]))
+	if data.has("near_radius"):
+		near_radius = maxf(0.0, float(data["near_radius"]))
+	if data.has("near_sanity_dps"):
+		near_sanity_dps = maxf(0.0, float(data["near_sanity_dps"]))

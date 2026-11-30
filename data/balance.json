@@ -38,5 +38,24 @@
 		"saplings_required": 5,
 		"start_bibit": 5,
 		"start_currency": 20
+	},
+	"guardian": {
+		"recklessness_max": 100,
+		"sign_threshold": 30,
+		"attack_threshold": 70,
+		"noise_gain": 12,
+		"noise_crouch_gain": 3,
+		"trample_gain": 20,
+		"calm_delay": 4.0,
+		"decay_per_sec": 2.0,
+		"sign_duration": 3.0,
+		"sign_cooldown": 8.0,
+		"sign_offset": 220.0,
+		"attack_duration": 8.0,
+		"attack_cooldown": 6.0,
+		"attack_hit_radius": 70.0,
+		"attack_interval": 1.5,
+		"near_radius": 180.0,
+		"near_sanity_dps": 1.5
 	}
 }

@@ -132,6 +132,21 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 - Perbaikan: menambah `_dialog_active`; `dialog_started` menutup inventory dan memblokir Tab, `dialog_ended` mengaktifkan Tab kembali (Prompt 16c, AS-045).
 - Perlu keputusan user? tidak
 
+### BUG-009 — `guardian_spawner` gagal menambah guardian saat scene dimuat
+- Status: ✅ Fixed (Prompt 11)
+- Severity: Major (guardian tidak muncul)
+- Ditemukan di prompt: 11        Branch/commit: feat/guardian-l2
+- Langkah reproduksi:
+  1. Jalankan `scenes/lvl_test_iso.tscn` atau `scenes/lvl_1.tscn`.
+  2. Baca output debug.
+- Hasil aktual (sebelum): `ERROR: Parent node is busy setting up children, add_child() failed.` di `guardian_spawner.gd:67`; guardian tidak masuk tree.
+- Hasil diharapkan: guardian ter-spawn tanpa error.
+- Log/screenshot: docs/logs/11_guardian.txt
+- Dugaan penyebab / yang sudah dicoba: `_spawn()` dipanggil langsung dari `_ready()` spawner, saat parent masih menyiapkan anak-anak scene; `add_child` sinkron ke parent ditolak.
+- Perbaikan: `_spawn.call_deferred()` di `scripts/guardian_spawner.gd` sehingga penambahan guardian terjadi setelah setup scene selesai.
+- Verifikasi: `run_project` lvl_test_iso & lvl_1 → `errors=[]`; probe headless 25/25 PASS.
+- Perlu keputusan user? tidak
+
 > Prompt 16c menutup 3 isu desain (#2/#7/#8) + BUG-008 (inventory lock). Tidak ada bug baru terbuka.
 
 _(bug lama: tidak ada)_
@@ -192,3 +207,9 @@ _(bug lama: tidak ada)_
 > awal), BUG-006 (label inventory mendengarkan `item_property_changed` GLoot), BUG-007 (slot
 > kosong disembunyikan). Ditambah log `[CURRENCY]` khusus debug (`docs/logs/16b_currency.txt`).
 > Tidak ada perubahan balancing/`balance.json`; harness headless temp dihapus sebelum commit.
+
+> Prompt 11 (`docs/logs/11_guardian.txt`) — probe headless **25 PASS / 0 FAIL** (recklessness
+> naik dari noise/jongkok/bibit terinjak, fase tanda/serang, Level 1 hanya tanda, 4 varian
+> ter-spawn dari data, dialog freeze guardian & patroli, peluruhan saat tenang). `run_project`
+> `lvl_test_iso.tscn` (attack=true) & `lvl_1.tscn` (attack=false) `errors=[]`. Screenshot tidak
+> tersedia pada lingkungan ini (tidak ada window yang dapat ditangkap `import`); log disertakan.

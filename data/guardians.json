@@ -1,0 +1,26 @@
+{
+	"kuntilanak": {
+		"name": "[PLACEHOLDER — Game Research] Kuntilanak",
+		"color": "#b9d4e6",
+		"speed": 70.0,
+		"damage": 8
+	},
+	"genderuwo": {
+		"name": "[PLACEHOLDER — Game Research] Genderuwo",
+		"color": "#8a5a3c",
+		"speed": 55.0,
+		"damage": 12
+	},
+	"pocong": {
+		"name": "[PLACEHOLDER — Game Research] Pocong",
+		"color": "#d8d8d8",
+		"speed": 85.0,
+		"damage": 9
+	},
+	"boss_placeholder": {
+		"name": "[PLACEHOLDER — Game Research] Penjaga Hutan (bos)",
+		"color": "#6a1b1b",
+		"speed": 60.0,
+		"damage": 15
+	}
+}

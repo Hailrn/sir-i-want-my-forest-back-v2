@@ -45,3 +45,13 @@ signal stats_changed(sanity: int, hp: int)
 ## Tanpa parameter (AS-001); konsumen mengaktifkan pintu keluar / memperbarui UI.
 @warning_ignore("unused_signal")
 signal level_objectives_complete
+## Dipancarkan GameState saat `recklessness` berubah (Prompt 11).
+## `value` = nilai kericuhan terbaru (0..`guardian.recklessness_max`).
+@warning_ignore("unused_signal")
+signal recklessness_changed(value: int)
+## Dipancarkan `enemy_guardian` saat masuk fase tanda (Prompt 11, ambang rendah).
+@warning_ignore("unused_signal")
+signal guardian_sign_phase
+## Dipancarkan `enemy_guardian` saat masuk fase serang (Prompt 11, ambang tinggi).
+@warning_ignore("unused_signal")
+signal guardian_attack_phase

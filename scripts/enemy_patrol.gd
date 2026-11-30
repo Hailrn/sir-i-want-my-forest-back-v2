@@ -81,6 +81,8 @@ var _look_timer: float = 0.0
 var _cooldown_timer: float = 0.0
 var _was_seeing: bool = false
 var _player: Node2D = null
+## D-017: dialog aktif membekukan patroli, deteksi, dan membunyikan sinyal.
+var _dialog_active: bool = false
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var placeholder: Node2D = $Placeholder
@@ -102,9 +104,15 @@ func _ready() -> void:
 	_update_vision_visual()
 	_face_first_waypoint()
 	SignalBus.noise_emitted.connect(_on_noise_emitted)
+	SignalBus.dialog_started.connect(_on_dialog_started)
+	SignalBus.dialog_ended.connect(_on_dialog_ended)
 
 
 func _physics_process(delta: float) -> void:
+	# D-017: selama dialog aktif musuh berhenti total (pola inventory lock 16c).
+	if _dialog_active:
+		_stand_still()
+		return
 	vision_area.rotation = facing.angle()
 
 	match _state:
@@ -237,6 +245,21 @@ func _on_player_spotted() -> void:
 	_state = State.COOLDOWN
 	_cooldown_timer = spot_cooldown
 	_stand_still()
+
+
+# ---------------------------------------------------------------------------
+# Dialog freeze (D-017)
+# ---------------------------------------------------------------------------
+
+func _on_dialog_started() -> void:
+	_dialog_active = true
+	# Hentikan kecepatan tanpa `move_and_slide()` (sinyal datang di luar
+	# `_physics_process`); `_physics_process` yang membekukan posisi selanjutnya.
+	velocity = Vector2.ZERO
+
+
+func _on_dialog_ended() -> void:
+	_dialog_active = false
 
 
 # ---------------------------------------------------------------------------

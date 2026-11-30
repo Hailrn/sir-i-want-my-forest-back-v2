@@ -74,6 +74,20 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 - Perbaikan: menambah instance `InventoryUI` (`scenes/ui_inventory.tscn`) ke `scenes/lvl_village.tscn`. Diverifikasi: Tab buka/tutup berfungsi; tidak konflik dengan dialog/toko (tetap `_unhandled_input`, sama seperti di level).
 - Perlu keputusan user? tidak
 
+### BUG-005 — Enemy patroli berjalan keluar map dan tidak kembali
+- Status: ✅ Fixed (Prompt 16b)
+- Severity: Major
+- Ditemukan di prompt: 16b       Branch/commit: feat/gameplay-l1
+- Langkah reproduksi:
+  1. Jalankan `lvl_1.tscn`, amati `EnemyPatrol1` (waypoints offset `[(-140,0), (0,0)]`).
+- Hasil aktual (sebelum): musuh berjalan ke kiri, lalu terus bergeser makin jauh setiap loop hingga keluar map dan tidak kembali.
+- Hasil diharapkan: berputar dalam loop di sekitar titik awal (bolak-balik), tidak keluar batas map.
+- Log/screenshot: docs/logs/16b_verify.txt
+- Dugaan penyebab / diagnosis: **bukan** (a)/(b) — indeks loop sudah siklik `(_waypoint_index + 1) % size`; **bukan** (c) — nilai waypoint di scene masih dalam batas map. Penyebab sebenarnya: `_process_patrol` memakai `position + waypoints[i]`, padahal `position` terus berubah. Setelah sampai di waypoint, acuan ikut bergeser sehingga offset menumpuk (drift ±140 px/loop) → musuh keluar map.
+- Perbaikan: menyimpan posisi awal node (`_home_position = position`) di `_ready()` dan menghitung `target = _home_position + waypoints[i]`; loop siklik dipertahankan. Semantik "offset lokal" kini relatif terhadap posisi **awal** node, bukan posisi yang bergerak.
+- Verifikasi: 60 detik simulasi (600 physics frame @ time_scale 6) → `x∈[-98,34]`, `y` tetap 30, bergerak bolak-balik (loop) → PASS.
+- Perlu keputusan user? tidak
+
 _(bug lama: tidak ada)_
 
 > Prompt 06 (Sprint 2, `docs/logs/06_harvest_plant.txt`) — **tidak ada bug baru**. Uji logika headless

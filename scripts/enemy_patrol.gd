@@ -2,8 +2,8 @@ extends CharacterBody2D
 ## enemy_patrol — musuh patroli dengan kerucut pandang (Sprint 2, Prompt 09; GDD §4.2, §4.4).
 ##
 ## Perilaku:
-##   - PATROL: berpindah antar `waypoints` (koordinat lokal) dengan jeda singkat
-##     di tiap titik.
+##   - PATROL: berpindah antar `waypoints` (offset lokal terhadap posisi **awal**
+##     node) dengan jeda singkat di tiap titik.
 ##   - Melihat pemain: bila pemain berada di dalam kerucut pandang (`VisionArea` +
 ##     `CollisionPolygon2D`), garis pandang tidak terhalang (`RayCast2D`), dan
 ##     pemain tidak bersembunyi (`is_hidden`), meter `detection` (0–1) naik. Meter
@@ -45,7 +45,8 @@ const CONE_COLOR_ALERT: Color = Color(1.0, 0.2, 0.15, 0.35)
 		_update_visual()
 
 @export_group("Patrol")
-## Titik-titik patroli, dalam koordinat lokal terhadap node ini.
+## Titik-titik patroli, sebagai offset lokal terhadap posisi **awal** node
+## (`_home_position`). Loop bersifat siklik (kembali ke indeks 0).
 @export var waypoints: Array[Vector2] = [Vector2(120, 0), Vector2(0, 0)]
 ## Kecepatan berjalan saat patroli (px/detik).
 @export var patrol_speed: float = 60.0
@@ -70,6 +71,10 @@ var detection: float = 0.0
 var facing: Vector2 = Vector2.RIGHT
 
 var _state: State = State.PATROL
+## Posisi awal node. Waypoints adalah offset dari titik ini (tetap), bukan dari
+## posisi yang terus bergerak — mencegah musuh "bergeser" keluar map tiap loop
+## (BUG-005, Prompt 16b).
+var _home_position: Vector2 = Vector2.ZERO
 var _waypoint_index: int = 0
 var _pause_timer: float = 0.0
 var _look_timer: float = 0.0
@@ -86,6 +91,7 @@ var _player: Node2D = null
 
 
 func _ready() -> void:
+	_home_position = position
 	_load_balance()
 	_build_vision_cone()
 	ray.add_exception(self)
@@ -133,7 +139,7 @@ func _process_patrol() -> void:
 		_stand_still()
 		return
 
-	var target: Vector2 = position + waypoints[_waypoint_index]
+	var target: Vector2 = _home_position + waypoints[_waypoint_index]
 	var to_target: Vector2 = target - position
 	if to_target.length() <= WAYPOINT_REACH_DISTANCE:
 		_waypoint_index = (_waypoint_index + 1) % waypoints.size()

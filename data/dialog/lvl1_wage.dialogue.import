@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dxwdhewxnw2wd"
+path="res://.godot/imported/lvl1_wage.dialogue-10c4237b66df983c713b71872972abd5.tres"
+
+[deps]
+
+source_file="res://data/dialog/lvl1_wage.dialogue"
+dest_files=["res://.godot/imported/lvl1_wage.dialogue-10c4237b66df983c713b71872972abd5.tres"]
+
+[params]
+
+defaults=true

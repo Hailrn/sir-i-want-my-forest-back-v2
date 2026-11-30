@@ -3,5 +3,40 @@
 		"SIANG": "#ffffff00",
 		"MALAM": "#0a1430cc",
 		"PAGI": "#ffd9a84d"
+	},
+	"harvest": {
+		"palm_hold_duration": 1.5,
+		"palm_noise_radius": 140.0,
+		"plant_forest_health": 10
+	},
+	"inventory": {
+		"capacity": 8
+	},
+	"wage": {
+		"amount": 30
+	},
+	"stats": {
+		"sanity_max": 100,
+		"hp_max": 100,
+		"medicine_restore": 30,
+		"debug_sanity_damage": 25
+	},
+	"stealth": {
+		"vision_angle_deg": 70.0,
+		"vision_distance": 220.0,
+		"detection_rate": 0.6,
+		"detection_crouch_multiplier": 0.4,
+		"detection_decay": 0.5,
+		"spot_sanity_damage": 15,
+		"spot_cooldown": 4.0,
+		"noise_look_duration": 1.5
+	},
+	"level_1": {
+		"cameras_required": 2,
+		"evidence_required": 2,
+		"palm_required": 5,
+		"saplings_required": 5,
+		"start_bibit": 5,
+		"start_currency": 20
 	}
 }

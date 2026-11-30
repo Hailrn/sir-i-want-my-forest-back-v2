@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b5a2uqn5ru07x"
+path="res://.godot/imported/lvl1_next.dialogue-921774ae169506932223791bd67997e8.tres"
+
+[deps]
+
+source_file="res://data/dialog/lvl1_next.dialogue"
+dest_files=["res://.godot/imported/lvl1_next.dialogue-921774ae169506932223791bd67997e8.tres"]
+
+[params]
+
+defaults=true

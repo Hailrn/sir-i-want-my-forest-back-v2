@@ -1,0 +1,106 @@
+PROMPT 16b — Bug fix pasca-playtest #1 (verification log)
+Tanggal: 2026-11-30 · Branch: feat/gameplay-l1
+Engine: Godot 4.7.2.stable.flathub.ed1daf0bf (Flatpak, Forward+)
+
+Catatan: harness headless sementara di qa_tmp/ (dihapus sebelum commit) memanggil
+jalur kode asli. MCP run_project dipakai untuk render nyata; input manusia
+(Tab/klik/WASD) disimulasikan lewat event/aksi yang sama.
+
+====================================================================
+A. BUG-001 — tombol [DEBUG] upah hanya di build debug
+Perintah: flatpak run ... --headless --path . res://qa_tmp/probe_a.tscn
+[UiShop] debug build=true -> tombol [DEBUG] upah visible=true
+[PROBE_A] is_debug_build=true button_visible=true
+[PROBE_A] RESULT=PASS
+=> Kode: wage_button.visible = OS.is_debug_build(). Pada build rilis
+   (OS.is_debug_build()=false) tombol disembunyikan. run_project memakai build
+   debug, jadi tombol tetap tampil saat pengujian (sesuai desain).
+
+====================================================================
+B. BUG-002 — PhaseTrigger dihapus dari desa
+Perintah: flatpak run ... --headless --path . res://qa_tmp/probe_b.tscn
+[PROBE_B] village_has_PhaseTrigger=false
+[PROBE_B] env_phase_trigger.tscn_exists=true
+[PROBE_B] RESULT=PASS
+=> Node dihapus dari scenes/lvl_village.tscn; scenes/env_phase_trigger.tscn tetap
+   ada (dipakai lvl_1, lvl_test_a, lvl_sprint1_demo). Grep: tidak ada skrip/dialog
+   desa yang bergantung pada node PhaseTrigger.
+
+====================================================================
+C. BUG-004 — inventory bisa dibuka di desa
+Perintah: flatpak run ... --headless --path . res://qa_tmp/probe_c.tscn
+[PROBE_C] InventoryUI_exists=true initial_visible=false tab_open=true tab_close=true
+[PROBE_C] RESULT=PASS
+=> Instance scenes/ui_inventory.tscn ditambahkan ke scenes/lvl_village.tscn.
+   Toggle tetap lewat _unhandled_input (sama seperti lvl_1), tidak konflik.
+
+====================================================================
+D. BUG-005 — patroli berputar dalam loop, tidak keluar map
+Perintah: flatpak run ... --headless --path . res://qa_tmp/probe_d.tscn
+[PROBE_D] frames=600 sim_seconds≈60.0
+[PROBE_D] x_range=[-98.0, 34.0] y_range=[30.0, 30.0]
+[PROBE_D] near_home_hits=138 near_far_hits=156
+[PROBE_D] bounded=true loops=true
+[PROBE_D] RESULT=PASS
+=> EnemyPatrol1 (home 40,30; offset [-140,0] dan [0,0]) bergerak bolak-balik
+   x in [-98, 34], y tetap 30. Diagnosa: target dihitung dari posisi yang
+   bergerak (drift), diperbaiki dengan anchor ke posisi awal (_home_position).
+
+====================================================================
+E. BUG-006 — jumlah bibit di UI berkurang saat dipakai (5 -> 4)
+Unit test UI:
+[PROBE_E] count_total_after=4
+[PROBE_E] label_before=[PLACEHOLDER — Game Research] Bibit x5
+[PROBE_E] label_after=[PLACEHOLDER — Game Research] Bibit x4
+[PROBE_E] RESULT=PASS
+
+Integrasi rantai tanam asli (palm -> soil patch -> tanam):
+[PROBE_E2] palm_found=true bibit_before=5
+[PalmOil] cabut sawit di (120.0, -80.0); noise radius 140.0
+[PROBE_E2] soil_found=true
+[SoilPatch] tanam pohon di (120.0, -80.0) (+10 Forest Health)
+[PROBE_E2] bibit_before=5 bibit_after=4 label=[PLACEHOLDER — Game Research] Bibit x4
+[PROBE_E2] RESULT=PASS
+=> Catatan: lvl_test_iso.tscn tidak memiliki petak tanah maupun InventoryUI, jadi
+   uji tanam + label dijalankan pada lvl_1.tscn memakai kode env_soil_patch yang
+   sama (consume_seed). Unit test terpisah juga memakai ui_inventory + GameState.
+
+====================================================================
+F. BUG-007 — slot kosong hilang dari UI
+Perintah: flatpak run ... --headless --path . res://qa_tmp/probe_f.tscn
+[PROBE_F] empty_slot_visible=false slot_with_one_visible=true
+[PROBE_F] RESULT=PASS
+
+====================================================================
+G. Diagnostik currency
+Lihat docs/logs/16b_currency.txt (log [CURRENCY] lengkap).
+
+====================================================================
+MCP run_project + get_debug_output
+
+lvl_village.tscn:
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf
+Vulkan 1.4.354 - Forward+ - Intel UHD Graphics (TGL GT2)
+[GameState] inventory siap (kapasitas 8)
+errors=[]
+
+lvl_1.tscn:
+[GameState] inventory siap (kapasitas 8)
+[GameState] add_item bibit x5 -> total 5
+[GameState] add_currency(20) -> 20
+[CURRENCY] +20 → 20 | source=add_currency
+[GameState] set_phase -> MALAM
+[GameState] safe_snapshot -> currency=20, items=[[PLACEHOLDER — Game Research] Bibit x5]
+[GameState] safe_snapshot -> currency=20, items=[[PLACEHOLDER — Game Research] Bibit x5]
+errors=[]
+
+lvl_test_iso.tscn:
+[GameState] inventory siap (kapasitas 8)
+errors=[]
+
+====================================================================
+Ringkasan
+- Tidak ada parse error / runtime error pada 3 scene (errors=[]).
+- "1 resources still in use at exit" hanya artefak harness yang memanggil
+  get_tree().quit() (cache statis GLoot), bukan error game; run_project normal
+  tidak memunculkannya.

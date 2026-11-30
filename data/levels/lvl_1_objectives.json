@@ -1,0 +1,29 @@
+{
+	"level": "lvl_1",
+	"objectives": [
+		{
+			"id": "camera",
+			"label": "[PLACEHOLDER — Game Research] Pasang kamera",
+			"group": "l1_camera",
+			"balance_key": "cameras_required"
+		},
+		{
+			"id": "evidence",
+			"label": "[PLACEHOLDER — Game Research] Kumpulkan bukti",
+			"group": "l1_evidence",
+			"balance_key": "evidence_required"
+		},
+		{
+			"id": "palm",
+			"label": "[PLACEHOLDER — Game Research] Cabut sawit",
+			"group": "l1_palm",
+			"balance_key": "palm_required"
+		},
+		{
+			"id": "sapling",
+			"label": "[PLACEHOLDER — Game Research] Tanam bibit",
+			"source": "sapling_node",
+			"balance_key": "saplings_required"
+		}
+	]
+}

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bqfumb1tuw1i0"
+path="res://.godot/imported/village_ibu_first.dialogue-a13d5e3e935a7aece13d46e2263aaf01.tres"
+
+[deps]
+
+source_file="res://data/dialog/village_ibu_first.dialogue"
+dest_files=["res://.godot/imported/village_ibu_first.dialogue-a13d5e3e935a7aece13d46e2263aaf01.tres"]
+
+[params]
+
+defaults=true

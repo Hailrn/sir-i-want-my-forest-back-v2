@@ -1,0 +1,105 @@
+extends Interactable
+## env_palm_oil — sawit ilegal yang dicabut pemain (Sprint 2, Prompt 06; GDD §4.2).
+##
+## Interaksi berdurasi (warisan `Interactable.hold_duration`, diisi dari
+## `data/balance.json` bagian `harvest`). Saat selesai (`interact()` dipanggil
+## `InteractionArea` setelah tahanan cukup):
+##   1. sawit dihapus,
+##   2. `SpawnScene` tanah (env_soil_patch.tscn) dibuat di posisi yang sama,
+##   3. `SignalBus.noise_emitted(position, radius)` dipancarkan.
+##
+## Progress bar kecil di atas objek hanya untuk umpan balik visual: diisi saat
+## pemain menahan aksi `interact` sementara objek ini menjadi target interaksi
+## terdekat. Logika pemicu tetap milik `InteractionArea` (tidak diubah).
+
+const BALANCE_PATH: String = "res://data/balance.json"
+
+## Nilai cadangan bila `data/balance.json` tidak lengkap.
+const DEFAULT_HOLD_DURATION: float = 1.5
+const DEFAULT_NOISE_RADIUS: float = 140.0
+
+## Scene tanah yang muncul setelah sawit dicabut (scenes/env_soil_patch.tscn).
+@export var soil_patch_scene: PackedScene
+
+## Jangkauan suara cabut (px); dibaca dari `data/balance.json`.
+var noise_radius: float = DEFAULT_NOISE_RADIUS
+
+var _hold_display: float = 0.0
+var _interaction_area: Area2D = null
+
+@onready var progress_bar: ProgressBar = $ProgressBar
+
+
+func _ready() -> void:
+	_load_balance()
+	progress_bar.max_value = hold_duration
+	progress_bar.value = 0.0
+	progress_bar.visible = false
+
+
+func _process(delta: float) -> void:
+	var active: bool = enabled and _is_current_target() and Input.is_action_pressed("interact")
+	if active:
+		_hold_display = minf(_hold_display + delta, hold_duration)
+	else:
+		_hold_display = 0.0
+	progress_bar.value = _hold_display
+	progress_bar.visible = _hold_display > 0.0
+
+
+func interact(player: Node) -> void:
+	if not enabled:
+		return
+	enabled = false
+	interacted.emit(player)
+	print("[PalmOil] cabut sawit di %s; noise radius %.1f" % [global_position, noise_radius])
+	SignalBus.noise_emitted.emit(global_position, noise_radius)
+	_spawn_soil_patch()
+	queue_free()
+
+
+## True bila `InteractionArea` pemain memilih objek ini sebagai target terdekat.
+func _is_current_target() -> bool:
+	if _interaction_area == null or not is_instance_valid(_interaction_area):
+		_interaction_area = _find_interaction_area()
+	return _interaction_area != null and _interaction_area.get("current_target") == self
+
+
+## Mencari `InteractionArea` milik Player (mengikuti pola SceneManager:
+## node bernama "Player" di scene aktif).
+func _find_interaction_area() -> Area2D:
+	var scene: Node = get_tree().current_scene
+	if scene == null:
+		return null
+	var player: Node = scene.find_child("Player", true, false)
+	if player == null:
+		return null
+	return player.get_node_or_null("InteractionArea") as Area2D
+
+
+func _spawn_soil_patch() -> void:
+	if soil_patch_scene == null:
+		push_warning("[PalmOil] soil_patch_scene belum diisi pada %s" % name)
+		return
+	var soil: Node2D = soil_patch_scene.instantiate() as Node2D
+	if soil == null:
+		return
+	get_parent().add_child(soil)
+	soil.global_position = global_position
+
+
+func _load_balance() -> void:
+	hold_duration = DEFAULT_HOLD_DURATION
+	noise_radius = DEFAULT_NOISE_RADIUS
+	if not FileAccess.file_exists(BALANCE_PATH):
+		push_warning("[PalmOil] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(BALANCE_PATH))
+	if not (parsed is Dictionary) or not parsed.has("harvest"):
+		push_warning("[PalmOil] bagian 'harvest' tidak ada di %s" % BALANCE_PATH)
+		return
+	var harvest: Dictionary = parsed["harvest"]
+	if harvest.has("palm_hold_duration"):
+		hold_duration = float(harvest["palm_hold_duration"])
+	if harvest.has("palm_noise_radius"):
+		noise_radius = float(harvest["palm_noise_radius"])

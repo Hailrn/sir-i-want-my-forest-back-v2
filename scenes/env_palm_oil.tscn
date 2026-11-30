@@ -1,0 +1,38 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/env_palm_oil.gd" id="1_palm"]
+[ext_resource type="PackedScene" path="res://scenes/env_soil_patch.tscn" id="2_soil"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_palm"]
+size = Vector2(36, 40)
+
+[node name="PalmOil" type="Area2D"]
+script = ExtResource("1_palm")
+prompt_text = "[PLACEHOLDER — Game Research] Cabut sawit"
+soil_patch_scene = ExtResource("2_soil")
+
+[node name="Body" type="ColorRect" parent="."]
+offset_left = -18.0
+offset_top = -44.0
+offset_right = 18.0
+offset_bottom = 0.0
+color = Color(0.352941, 0.243137, 0.121569, 1)
+
+[node name="Label" type="Label" parent="."]
+offset_left = -60.0
+offset_top = -64.0
+offset_right = 60.0
+offset_bottom = -44.0
+text = "SAWIT"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -22)
+shape = SubResource("RectangleShape2D_palm")
+
+[node name="ProgressBar" type="ProgressBar" parent="."]
+offset_left = -24.0
+offset_top = -74.0
+offset_right = 24.0
+offset_bottom = -66.0
+show_percentage = false

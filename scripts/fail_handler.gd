@@ -1,0 +1,133 @@
+extends Node
+class_name FailHandler
+## fail_handler — alur gagal & ulang stage setelah gagal (Sprint 2, Prompt 08;
+## GDD §4.2 "Gagal", §4.4).
+##
+## Dipasang sebagai node di dalam HUD level (`scenes/ui_hud.tscn`) dan di desa
+## (`scenes/lvl_village.tscn`). Tanggung jawab:
+##   - Di level: saat `SignalBus.stats_changed` menunjukkan sanity atau HP
+##     mencapai 0, mulai alur gagal -> `GameState.restore_snapshot()` (D-012:
+##     currency & item terakhir dibeli aman), `reset_level_progress()` (Forest
+##     Health), fase kembali SIANG, lalu pindah ke desa.
+##   - Di desa: setelah pemain sampai dari level, tampilkan toast singkat
+##     (`ui_fail_toast`), lalu picu dialog Ibu otomatis; setelah dialog selesai,
+##     muat ulang stage yang tadi gagal ("ulang stage", Prompt 16c).
+##
+## Tidak menambah autoload baru (D-010); memakai autoload yang sudah ada
+## (`GameState`, `SignalBus`, `SceneManager`, `DialogueManager`).
+
+const VILLAGE_SCENE_PATH: String = "res://scenes/lvl_village.tscn"
+const FAIL_DIALOGUE_PATH: String = "res://data/dialog/fail.dialogue"
+const IBU_AFTER_FAIL_PATH: String = "res://data/dialog/village_ibu_after_fail.dialogue"
+const IBU_AFTER_L1_PATH: String = "res://data/dialog/village_ibu_after_l1.dialogue"
+const FAIL_TOAST_SCENE_PATH: String = "res://scenes/ui_fail_toast.tscn"
+const LAST_FAIL_META: StringName = &"last_fail_pending"
+const IBU_GROUP: StringName = &"npc_ibu"
+
+## True selama transisi gagal/ulang agar alur tidak terpicu ganda.
+var _busy: bool = false
+## True saat toast + dialog Ibu otomatis sedang berjalan di desa.
+var _fail_intro_started: bool = false
+
+
+func _ready() -> void:
+	SignalBus.stats_changed.connect(_on_stats_changed)
+	DialogueManager.dialogue_ended.connect(_on_dialogue_ended)
+	# Setelah ganti scene ke desa, lanjutkan alur gagal (toast + dialog Ibu).
+	if GameState.get_meta(LAST_FAIL_META, false):
+		_maybe_run_fail_intro.call_deferred()
+
+
+## Memicu alur gagal hanya di dalam level (bukan di desa) saat sanity/HP habis.
+func _on_stats_changed(sanity: int, hp: int) -> void:
+	if _busy or _is_village():
+		return
+	if sanity <= 0 or hp <= 0:
+		_begin_fail()
+
+
+## Alur gagal: simpan stage untuk diulang, pulihkan snapshot aman, reset
+## progres, fase SIANG, tandai `last_fail_pending`, lalu kembali ke desa.
+func _begin_fail() -> void:
+	_busy = true
+	var path: String = _current_scene_path()
+	if path != "" and path != VILLAGE_SCENE_PATH:
+		GameState.set_retry_level_path(path)
+	GameState.restore_snapshot()
+	GameState.reset_level_progress()
+	GameState.set_phase(GameState.Phase.SIANG)
+	GameState.restore_stats_full()
+	# Desa akan menampilkan toast + dialog Ibu setelah scene dimuat (16c).
+	GameState.set_meta(LAST_FAIL_META, true)
+	print("[FailHandler] gagal -> desa; stage diulang: %s" % GameState.get_retry_level_path())
+	SceneManager.change_scene(VILLAGE_SCENE_PATH)
+
+
+## Dipanggil deferred di desa; pastikan scene sudah benar sebelum memulai.
+func _maybe_run_fail_intro() -> void:
+	if _is_village():
+		_run_fail_intro()
+
+
+## Toast ~3 detik lalu auto-trigger dialog Ibu (`start_dialog()`), tanpa
+## interaksi pemain. Toast temporary (queue_free setelah selesai).
+func _run_fail_intro() -> void:
+	if _fail_intro_started:
+		return
+	_fail_intro_started = true
+	await get_tree().process_frame
+	var toast_scene: PackedScene = load(FAIL_TOAST_SCENE_PATH) as PackedScene
+	var toast: Node = null
+	if toast_scene != null:
+		toast = toast_scene.instantiate()
+		var host: Node = get_tree().current_scene
+		if host == null:
+			host = get_parent()
+		host.add_child(toast)
+		if toast.has_method("play"):
+			toast.play()
+		if toast.has_signal("finished"):
+			await toast.finished
+	if is_instance_valid(toast) and not toast.is_queued_for_deletion():
+		toast.queue_free()
+	var ibu: Node = get_tree().get_first_node_in_group(IBU_GROUP)
+	if ibu != null and ibu.has_method("start_dialog"):
+		print("[FailHandler] auto-trigger dialog Ibu")
+		ibu.start_dialog()
+	else:
+		push_warning("[FailHandler] NPC Ibu tidak ditemukan; lanjut ulang stage")
+		GameState.set_meta(LAST_FAIL_META, false)
+		_retry_level()
+
+
+## Setelah dialog Ibu setelah-gagal selesai, bersihkan meta lalu ulang stage.
+func _on_dialogue_ended(resource: DialogueResource) -> void:
+	if _busy or not _is_village():
+		return
+	var path: String = resource.resource_path if resource != null else ""
+	if path != IBU_AFTER_FAIL_PATH and path != IBU_AFTER_L1_PATH and path != FAIL_DIALOGUE_PATH:
+		return
+	if not GameState.get_meta(LAST_FAIL_META, false):
+		return
+	GameState.set_meta(LAST_FAIL_META, false)
+	_retry_level()
+
+
+## Muat ulang stage yang tadi gagal (perilaku AS-030, jalur langsung).
+func _retry_level() -> void:
+	var retry_path: String = GameState.get_retry_level_path()
+	if retry_path == "":
+		push_warning("[FailHandler] tidak ada stage untuk diulang")
+		return
+	_busy = true
+	print("[FailHandler] ulang stage: %s" % retry_path)
+	SceneManager.change_scene(retry_path)
+
+
+func _is_village() -> bool:
+	return _current_scene_path() == VILLAGE_SCENE_PATH
+
+
+func _current_scene_path() -> String:
+	var scene: Node = get_tree().current_scene
+	return scene.scene_file_path if scene != null else ""

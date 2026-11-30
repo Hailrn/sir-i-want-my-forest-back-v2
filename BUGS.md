@@ -17,9 +17,178 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 ```
 
 ## Daftar Bug
-_(belum ada)_
+
+### BUG-001 — Tombol `[DEBUG] Terima upah` memberi upah tanpa syarat
+- Status: ✅ Fixed (Prompt 16b)
+- Severity: Minor
+- Ditemukan di prompt: 16        Branch/commit: feat/gameplay-l1
+- Langkah reproduksi:
+  1. Buka toko di desa (interaksi `Shop`).
+  2. Tekan tombol `[DEBUG] Terima upah` berulang kali.
+- Hasil aktual: `GameState.grant_wage()` dipanggil tiap tekan tanpa cek `l1_completed`/`l1_wage_paid`; uang bertambah terus (farming).
+- Hasil diharapkan: upah hanya dari NPC setelah Level 1 selesai; tombol debug tidak tampil di build rilis.
+- Log/screenshot: docs/logs/16_qa.txt
+- Dugaan penyebab / yang sudah dicoba: tombol debug Prompt 07 dibiarkan di `ui_shop.tscn`/`ui_shop.gd`. Belum diubah pada QA (bukan bagian desain Level 1).
+- Perbaikan: fixed via `OS.is_debug_build()` — `scripts/ui_shop.gd._ready()` menyetel `wage_button.visible = OS.is_debug_build()`, sehingga tombol tidak tampil di build rilis. Di build debug tombol tetap tampil untuk uji.
+- Perlu keputusan user? tidak
+
+### BUG-002 — Dua "berangkat" di desa membingungkan (PhaseTrigger vs DepartDoor)
+- Status: ✅ Fixed (Prompt 16b)
+- Severity: Minor
+- Ditemukan di prompt: 16        Branch/commit: feat/gameplay-l1
+- Langkah reproduksi:
+  1. Di desa, interaksi `PhaseTrigger` (prompt "[E] Berangkat ke hutan (mulai malam)") → hanya mengubah fase ke MALAM.
+  2. Bandingkan dengan `DepartDoor` ("[E] Berangkat ke hutan (Level 1)") yang benar-benar memuat `lvl_1`.
+- Hasil aktual: dua affordance "berangkat" dengan perilaku berbeda; `PhaseTrigger` tidak memindahkan scene.
+- Hasil diharapkan: satu jalur berangkat yang jelas (atau `PhaseTrigger` dipensiunkan/diubah perannya).
+- Log/screenshot: docs/logs/16_qa.txt
+- Dugaan penyebab / yang sudah dicoba: `PhaseTrigger` warisan Prompt 05; Prompt 10 menambah `DepartDoor`. Efek samping snapshot-nya sudah diperbaiki (BUG-003), tetapi redundansi UX perlu keputusan desain.
+- Perbaikan: node `PhaseTrigger` dihapus dari `scenes/lvl_village.tscn` (satu jalur berangkat tersisa: `DepartDoor`). `scenes/env_phase_trigger.tscn` **tetap ada** dan masih dipakai `lvl_1`/`lvl_test_a`/`lvl_sprint1_demo`. Tidak ada skrip/dialog desa yang bergantung pada node ini.
+- Perlu keputusan user? tidak
+
+### BUG-003 — Snapshot level terlewat bila fase sudah MALAM sebelum berangkat
+- Status: ✅ Fixed (Prompt 16)
+- Severity: Minor
+- Ditemukan di prompt: 16        Branch/commit: feat/gameplay-l1
+- Langkah reproduksi:
+  1. Di desa, set fase MALAM lewat `PhaseTrigger`.
+  2. Berangkat ke `lvl_1` lewat `DepartDoor`.
+  3. Biarkan sanity mencapai 0 (gagal).
+- Hasil aktual (sebelum): `set_phase(MALAM)` menjadi no-op sehingga `safe_snapshot()` tidak terpanggil; perbekalan awal (20 uang, 5 bibit) tidak masuk snapshot dan hilang saat `restore_snapshot()`.
+- Hasil diharapkan: snapshot level memuat perbekalan awal; gagal memulihkannya.
+- Log/screenshot: docs/logs/16_qa.txt
+- Dugaan penyebab / yang sudah dicoba: `safe_snapshot()` hanya dipanggil dari dalam `set_phase` ketika transisi ke MALAM. Diperbaiki dengan memanggil `GameState.safe_snapshot()` eksplisit setelah `set_phase(MALAM)` di `level_objectives._ready`. Diverifikasi test "snapshot: ... fase sudah MALAM".
+- Perlu keputusan user? tidak
+
+### BUG-004 — Inventory tidak bisa dibuka di desa
+- Status: ✅ Fixed (Prompt 16b)
+- Severity: Minor
+- Ditemukan di prompt: 16b       Branch/commit: feat/gameplay-l1
+- Langkah reproduksi:
+  1. Berada di `lvl_village.tscn`.
+  2. Tekan Tab.
+- Hasil aktual (sebelum): tidak terjadi apa-apa — scene desa tidak memuat `ui_inventory`, sehingga pemain tidak bisa memeriksa hasil belanja sebelum berangkat.
+- Hasil diharapkan: Tab membuka/menutup inventory di desa seperti di level.
+- Log/screenshot: docs/logs/16b_verify.txt
+- Dugaan penyebab / yang sudah dicoba: `scenes/ui_inventory.tscn` hanya di-instance di `lvl_1.tscn`.
+- Perbaikan: menambah instance `InventoryUI` (`scenes/ui_inventory.tscn`) ke `scenes/lvl_village.tscn`. Diverifikasi: Tab buka/tutup berfungsi; tidak konflik dengan dialog/toko (tetap `_unhandled_input`, sama seperti di level).
+- Perlu keputusan user? tidak
+
+### BUG-005 — Enemy patroli berjalan keluar map dan tidak kembali
+- Status: ✅ Fixed (Prompt 16b)
+- Severity: Major
+- Ditemukan di prompt: 16b       Branch/commit: feat/gameplay-l1
+- Langkah reproduksi:
+  1. Jalankan `lvl_1.tscn`, amati `EnemyPatrol1` (waypoints offset `[(-140,0), (0,0)]`).
+- Hasil aktual (sebelum): musuh berjalan ke kiri, lalu terus bergeser makin jauh setiap loop hingga keluar map dan tidak kembali.
+- Hasil diharapkan: berputar dalam loop di sekitar titik awal (bolak-balik), tidak keluar batas map.
+- Log/screenshot: docs/logs/16b_verify.txt
+- Dugaan penyebab / diagnosis: **bukan** (a)/(b) — indeks loop sudah siklik `(_waypoint_index + 1) % size`; **bukan** (c) — nilai waypoint di scene masih dalam batas map. Penyebab sebenarnya: `_process_patrol` memakai `position + waypoints[i]`, padahal `position` terus berubah. Setelah sampai di waypoint, acuan ikut bergeser sehingga offset menumpuk (drift ±140 px/loop) → musuh keluar map.
+- Perbaikan: menyimpan posisi awal node (`_home_position = position`) di `_ready()` dan menghitung `target = _home_position + waypoints[i]`; loop siklik dipertahankan. Semantik "offset lokal" kini relatif terhadap posisi **awal** node, bukan posisi yang bergerak.
+- Verifikasi: 60 detik simulasi (600 physics frame @ time_scale 6) → `x∈[-98,34]`, `y` tetap 30, bergerak bolak-balik (loop) → PASS.
+- Perlu keputusan user? tidak
+
+### BUG-006 — Jumlah bibit di UI inventory tidak berkurang saat dipakai
+- Status: ✅ Fixed (Prompt 16b)
+- Severity: Major
+- Ditemukan di prompt: 16b       Branch/commit: feat/gameplay-l1
+- Langkah reproduksi:
+  1. Masuk level dengan ≥2 bibit. Buka inventory (Tab). Catat jumlah bibit.
+  2. Tanam 1 pohon di petak tanah.
+  3. Buka/lihat inventory lagi.
+- Hasil aktual (sebelum): jumlah bibit di UI tetap (mis. 5), baru berubah menjadi hilang/0 ketika bibit terakhir habis.
+- Hasil diharapkan: jumlah berkurang tepat setiap kali satu bibit dipakai (5 → 4 → 3 …).
+- Log/screenshot: docs/logs/16b_verify.txt
+- Dugaan penyebab / diagnosis: `ui_inventory` hanya menyegarkan saat `GameState.inventory_changed`, yang dipancarkan dari sinyal GLoot `item_added`/`item_removed` saja. Saat satu unit dipakai, `remove_item()` memanggil `item.set_stack_size(n-1)` → GLoot memancarkan **`item_property_changed`** (bukan `item_added`/`item_removed`), sehingga label tidak di-refresh. Baru ketika stack mencapai 0, item dilepas dari inventory → `item_removed` → UI ikut ter-refresh (tampak "jadi 0 kalau habis").
+- Perbaikan: `ui_inventory` kini juga mendengarkan `Inventory.item_property_changed` (sinyal GLoot yang tersedia; tidak ada `item_stack_changed`) dan memanggil `refresh()`. Tanpa polling `_process`.
+- Verifikasi: probe UI — bibit 5 → pakai 1 → label `Bibit x5` menjadi `Bibit x4` → PASS.
+- Perlu keputusan user? tidak
+
+### BUG-007 — Slot item kosong masih tampil di UI inventory
+- Status: ✅ Fixed (Prompt 16b)
+- Severity: Minor
+- Ditemukan di prompt: 16b       Branch/commit: feat/gameplay-l1
+- Langkah reproduksi:
+  1. Buka inventory ketika sebuah item stack kosong (0).
+- Hasil aktual (sebelum): baris/slot tetap dirender dengan label `0`/`x0` alih-alih hilang.
+- Hasil diharapkan: slot dengan jumlah 0 tidak ditampilkan.
+- Log/screenshot: docs/logs/16b_verify.txt
+- Dugaan penyebab / yang sudah dicoba: `_build_row()` selalu membuat baris tanpa memeriksa `stack_size`.
+- Perbaikan: `row.visible = item.get_stack_size() > 0` di `scripts/ui_inventory.gd._build_row()`.
+- Verifikasi: probe `_build_row` — stack 0 → `visible=false`; stack 1 → `visible=true` → PASS.
+- Perlu keputusan user? tidak
+
+### BUG-008 — Tab inventory tetap berfungsi saat dialog aktif
+- Status: ✅ Fixed (Prompt 16c)
+- Severity: Minor
+- Ditemukan di prompt: 16c       Branch/commit: feat/gameplay-l1
+- Langkah reproduksi:
+  1. Di desa atau level, mulai dialog dengan NPC.
+  2. Tekan Tab saat dialog masih terbuka.
+- Hasil aktual (sebelum): inventory ikut terbuka/tertutup walau dialog aktif; gerak player sudah beku lewat `SignalBus.dialog_started/ended`, tetapi inventory tidak mendengarkan sinyal tersebut.
+- Hasil diharapkan: Tab diabaikan selama dialog aktif; inventory yang sedang terbuka langsung tertutup saat dialog dimulai.
+- Log/screenshot: docs/logs/16c_verify.txt
+- Dugaan penyebab / yang sudah dicoba: `scripts/ui_inventory.gd` hanya menangani Tab di `_unhandled_input` tanpa memeriksa state dialog.
+- Perbaikan: menambah `_dialog_active`; `dialog_started` menutup inventory dan memblokir Tab, `dialog_ended` mengaktifkan Tab kembali (Prompt 16c, AS-045).
+- Perlu keputusan user? tidak
+
+> Prompt 16c menutup 3 isu desain (#2/#7/#8) + BUG-008 (inventory lock). Tidak ada bug baru terbuka.
+
+_(bug lama: tidak ada)_
+
+> Prompt 06 (Sprint 2, `docs/logs/06_harvest_plant.txt`) — **tidak ada bug baru**. Uji logika headless
+> 14/14 PASS; `run_project` `lvl_test_iso.tscn` tanpa parse/runtime error (errors=[]). Butir DoD yang
+> butuh input pemain (menahan E melihat progress) diuji manual oleh user.
 
 > QA Prompt 15 (Sprint 1, `docs/QA_SPRINT1.md`) — **tidak ada bug baru**. Semua butir checklist QA
 > lulus (driver 44 PASS / 0 FAIL; 3× run demo scene tanpa error), dan tidak ada perubahan pada berkas
 > Prompt 01–05. Warning `signal_bus.gd` (`signal ... declared but never explicitly used`) bersifat
 > pra-ada (dicatat sejak Prompt 05) dan bukan regresi; tidak diangkat menjadi entri bug.
+
+> Prompt 07 (Sprint 2, `docs/logs/07_inventory_shop.txt`) — **tidak ada bug baru yang tersisa**.
+> Uji logika headless 58/58 PASS (35 inventory + 19 shop + 4 snapshot-fase); `run_project`
+> `lvl_test_a.tscn` tanpa error (`errors=[]`). Satu warning "parameter `prototype_id` never used"
+> di `ui_shop.gd` ditemukan lewat `get_debug_output` dan **diperbaiki sebelum commit** (prefix `_`),
+> jadi tidak dicatat sebagai bug. Butir DoD yang butuh input pemain (Tab inventory, klik beli,
+> tahan E menanam) diverifikasi manual oleh user.
+
+> Prompt 08 (Sprint 2, `docs/logs/08_sanity_hp.txt`) — **tidak ada bug baru yang tersisa**.
+> Uji logika headless 31/31 PASS (stats, obat, F9, alur gagal, snapshot aman, ulang stage);
+> `run_project` `lvl_test_a.tscn` dan `lvl_village.tscn` tanpa error (`errors=[]`). Butir DoD yang
+> butuh input pemain (F9, Q obat, dialog Ibu di desa) diverifikasi lewat harness sintetis + manual.
+> Catatan: "ObjectDB instances leaked / resources still in use at exit" hanya artefak harness
+> yang memanggil `get_tree().quit()`, bukan error game.
+
+> Prompt 09 (Sprint 2, `docs/logs/09_stealth_base.txt`) — **tidak ada bug baru yang tersisa**.
+> Uji headless 22/22 PASS (parameter balance, kerucut, deteksi, jongkok, semak, penghalang,
+> suara, patroli); `run_project` `lvl_test_iso.tscn` tanpa error (`errors=[]`).
+> Satu bug semantik **ditemukan dan diperbaiki sebelum commit**: `waypoints` awalnya
+> dibandingkan sebagai koordinat absolut terhadap `position` (musuh keluar jalur); kini
+> diperlakukan sebagai offset lokal (`target = position + waypoints[i]`) dan diuji ulang.
+> Error parse pada probe hanya milik harness sementara (sudah dihapus), bukan kode game.
+
+> Prompt 10 (Sprint 2, `docs/logs/10_level_1.txt`) — **tidak ada bug baru yang tersisa**.
+> `run_project` `lvl_village.tscn` dan `lvl_1.tscn` tanpa error (`errors=[]`); probe logika
+> membuktikan 4 objektif terhitung, pintu keluar aktif saat selesai, keluar -> PAGI, dan
+> NPC desa memberi upah sekali (+30, tidak dobel). Satu bug **ditemukan dan diperbaiki
+> sebelum commit**: handler objektif memakai `.bind(id, node)` dan salah mengasumsikan
+> argumen ikatan berada di depan; di Godot argumen `bind()` ditambahkan **setelah** argumen
+> sinyal, sehingga tanda tangan diperbaiki menjadi `(_player, objective_id, node)`.
+> "resources still in use at exit" hanya artefak harness `quit()` dari cache statis GLoot
+> (bukan regresi). Butir DoD berbasis input (tahan E, Tab, klik beli) diuji via harness
+> sintetis; verifikasi input manual disarankan saat review.
+
+> Prompt 16 (Sprint 2 QA, `docs/logs/16_qa.txt`) — harness headless end-to-end
+> **99 PASS / 0 FAIL** (3 putaran penuh, stealth, shop, fail/retry, D-012, edge);
+> `run_project` `lvl_village.tscn` & `lvl_1.tscn` `errors=[]`. Ditemukan 3 isu:
+> BUG-001 (Minor, terbuka, debug wage), BUG-002 (Minor, terbuka, redundansi trigger),
+> BUG-003 (Minor, **diperbaiki**: snapshot level saat fase sudah MALAM). Tidak ada
+> Critical terbuka. Butir berbasis input tetap perlu playtest manusia.
+
+> Prompt 16b (Sprint 2 bug fix pasca-playtest #1, `docs/logs/16b_verify.txt`) — enam isu
+> fungsional/UX diperbaiki: BUG-001 (debug wage button disembunyikan via `OS.is_debug_build()`),
+> BUG-002 (PhaseTrigger desa dihapus; `env_phase_trigger.tscn` tetap ada untuk lvl_1),
+> BUG-004 (instance `ui_inventory` ditambah ke desa), BUG-005 (patroli kini di-anchor ke posisi
+> awal), BUG-006 (label inventory mendengarkan `item_property_changed` GLoot), BUG-007 (slot
+> kosong disembunyikan). Ditambah log `[CURRENCY]` khusus debug (`docs/logs/16b_currency.txt`).
+> Tidak ada perubahan balancing/`balance.json`; harness headless temp dihapus sebelum commit.

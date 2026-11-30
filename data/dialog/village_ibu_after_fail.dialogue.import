@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://d3kei3ivmpdpo"
+path="res://.godot/imported/village_ibu_after_fail.dialogue-13862bec72999c06902c7432219d73ba.tres"
+
+[deps]
+
+source_file="res://data/dialog/village_ibu_after_fail.dialogue"
+dest_files=["res://.godot/imported/village_ibu_after_fail.dialogue-13862bec72999c06902c7432219d73ba.tres"]
+
+[params]
+
+defaults=true

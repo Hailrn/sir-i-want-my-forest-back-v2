@@ -1,0 +1,98 @@
+PROMPT 16c — Sprint 2 polish (state dialog Ibu, gating L1, fail toast, inventory lock)
+Tanggal: 2026-11-30 · Branch: feat/gameplay-l1
+Engine: Godot 4.7.2.stable.flathub.ed1daf0bf (Forward+, Vulkan)
+
+Metode:
+- Probe headless sementara di qa_tmp/ (dihapus sebelum commit) memanggil jalur kode
+  asli (npc_dialog, env_level_exit, fail_handler, ui_inventory) dan memuat scene asli.
+- MCP godot.run_project untuk scene nyata + 4 skenario state. get_debug_output:
+  errors=[] pada semua run.
+
+====================================================================
+A. PROBE HEADLESS (14/14 PASS)
+Perintah: flatpak run org.godotengine.Godot --headless --path . res://qa_tmp/probe_16c.tscn
+[16C][PASS] A/fresh got=res://data/dialog/village_ibu_first.dialogue
+[16C][PASS] A/after_fail got=res://data/dialog/village_ibu_after_fail.dialogue
+[16C][PASS] A/after_l1 got=res://data/dialog/village_ibu_after_l1.dialogue
+[16C][PASS] B/gate_blocks overlay=true emitted=false scene=res://qa_tmp/probe_16c.tscn
+[16C][PASS] B/gate_message label=GATE_TEST_MESSAGE
+[16C][PASS] B/gate_open_when_not_completed emitted=true
+[16C][PASS] D/opens_normally visible=true
+[16C][PASS] D/closes_when_dialog_starts
+[16C][PASS] D/tab_blocked_during_dialog
+[16C][PASS] D/tab_works_after_dialog
+[16C][PASS] C/village_loaded scene=res://scenes/lvl_village.tscn
+[16C][PASS] C/auto_ibu_dialog got=res://data/dialog/village_ibu_after_fail.dialogue
+[16C][PASS] C/retry_after_dialog scene=res://scenes/lvl_test_b.tscn
+[16C][PASS] C/meta_cleared
+SUMMARY16C pass=14 fail=0
+
+Catatan: "ObjectDB instances were leaked / resources still in use at exit" hanya
+artefak probe yang memanggil get_tree().quit() (cache statis GLoot), sama seperti
+log Prompt 08/10; bukan error game.
+
+====================================================================
+B. MCP run_project — lvl_village.tscn fresh
+errors=[] ; output relevan:
+[GameState] inventory siap (kapasitas 8)
+[MCP16C] mode=fresh scene=res://scenes/lvl_village.tscn
+
+C. MCP run_project — lvl_village.tscn + l1_completed (interaksi DepartDoor)
+errors=[] ; output relevan:
+[GameState] inventory siap (kapasitas 8)
+[MCP16C] mode=l1 gate_overlay=true label=[PLACEHOLDER — Game Research] Level 1 sudah selesai. Level 2 segera hadir.
+=> Pesan gating tampil; tidak ada transisi scene (scene tetap lvl_village).
+
+D. MCP run_project — lvl_village.tscn + last_fail_pending
+errors=[] ; output relevan:
+[GameState] inventory siap (kapasitas 8)
+[FailHandler] auto-trigger dialog Ibu
+[MCP16C] mode=fail_village balloon=res://data/dialog/village_ibu_after_fail.dialogue
+=> Toast 3 detik tampil, lalu dialog Ibu otomatis (tanpa interaksi pemain).
+
+E. MCP run_project — lvl_1.tscn fail flow (sanity 0)
+errors=[] ; urutan event:
+[GameState] inventory siap (kapasitas 8)
+[GameState] add_item bibit x5 -> total 5
+[GameState] add_currency(20) -> 20
+[CURRENCY] +20 → 20 | source=add_currency
+[GameState] set_phase -> MALAM
+[GameState] safe_snapshot -> currency=20, items=[[PLACEHOLDER — Game Research] Bibit x5]
+[GameState] safe_snapshot -> currency=20, items=[[PLACEHOLDER — Game Research] Bibit x5]
+[MCP16C] mode=lvl1_fail applying sanity damage
+[GameState] apply_sanity_damage(150) dari 'probe_16c' -> sanity 0/100
+[GameState] restore_snapshot -> currency=20, items=1
+[GameState] reset_level_progress -> forest_health 0
+[GameState] set_phase -> SIANG
+[PhaseOverlay] phase_changed -> SIANG
+[GameState] restore_stats_full -> sanity 100, hp 100
+[FailHandler] gagal -> desa; stage diulang: res://scenes/lvl_1.tscn
+[FailHandler] auto-trigger dialog Ibu
+[MCP16C] mode=lvl1_fail scene=res://scenes/lvl_village.tscn balloon=res://data/dialog/village_ibu_after_fail.dialogue
+=> Chain: sanity 0 -> fade -> desa -> toast 3 dtk -> dialog Ibu otomatis -> (retry
+   setelah dialog selesai diverifikasi di probe C/retry_after_dialog).
+
+F. MCP run_project baseline scene asli
+- lvl_village.tscn: errors=[]
+- lvl_1.tscn: errors=[] (safe_snapshot terpanggil dua kali, idempoten)
+
+====================================================================
+G. INVENTORY LOCK (Tab)
+Probe D membuktikan:
+- Tab membuka inventory normal saat tidak ada dialog.
+- Saat dialog_started: inventory yang terbuka langsung tertutup.
+- Tab selama dialog: tidak membuka inventory.
+- Setelah dialog_ended: Tab berfungsi normal lagi.
+
+====================================================================
+H. LOC level_objectives.gd
+- Baris kode non-komentar/non-kosong: 100 (tetap, ≤100; sesuai AS-040).
+- Total baris: 116 (turunan dari 117 karena komentar stale "PhaseTrigger desa"
+  dihapus; logika tidak berubah).
+
+====================================================================
+I. Catatan lain
+- Importer Dialogue Manager otomatis menambahkan 3 dialogue baru ke
+  project.godot `locale/translations_pot_files` (pola AS-017/AS-029/AS-041),
+  bukan perubahan manual.
+- Semua berkas probe qa_tmp/ dihapus sebelum commit.

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://c1sf34pml4hrs"
+path="res://.godot/imported/fail.dialogue-ddf99667f6278bb4d64a8dca4ac06440.tres"
+
+[deps]
+
+source_file="res://data/dialog/fail.dialogue"
+dest_files=["res://.godot/imported/fail.dialogue-ddf99667f6278bb4d64a8dca4ac06440.tres"]
+
+[params]
+
+defaults=true

@@ -1,32 +1,407 @@
 extends Node
-## GameState — autoload (Sprint 0 stub; Sprint 1 Prompt 05: fase hari).
+## GameState — autoload (Sprint 0 stub; Sprint 1 Prompt 05: fase hari;
+## Sprint 2 Prompt 07: inventory GLoot + currency/shop + safe snapshot;
+## Sprint 2 Prompt 08: sanity/HP + aturan gagal & ulang stage).
+##
 ## Menyimpan variabel global lintas scene. Nilai default/parameter
 ## keseimbangan dibaca dari data/balance.json pada prompt terkait.
+##
+## Inventory (Prompt 07, GDD §4.2) memakai GLoot 3.0.2: satu node `Inventory`
+## dibuat runtime di bawah autoload ini (tidak ada autoload baru, D-010), dibatasi
+## `ItemCountConstraint` (kapasitas dari `data/balance.json` bagian `inventory`).
+## Protoset dibaca dari `data/items/items.json` (nama/harga/`max_stack_size`).
 
 ## Fase hari (GDD §4.1). Urutan nilai enum dipakai juga oleh `env_phase_trigger`
 ## lewat `@export_enum` — jangan mengubah urutan tanpa memperbarui scene trigger.
 enum Phase { SIANG, MALAM, PAGI }
 
+## Batas atas `forest_health` (GDD §4.2: Forest Health 0–100).
+const FOREST_HEALTH_MAX: int = 100
+
+## Protoset item (GLoot) dan file parameter keseimbangan.
+const ITEMS_PROTOSET_PATH: String = "res://data/items/items.json"
+const BALANCE_PATH: String = "res://data/balance.json"
+## Id prototipe bibit (dipakai menanam, GDD §4.2).
+const ITEM_BIBIT: String = "bibit"
+## Nilai cadangan bila `data/balance.json` tidak lengkap.
+const DEFAULT_INVENTORY_CAPACITY: int = 8
+const DEFAULT_WAGE: int = 30
+## Nilai cadangan stat bila `data/balance.json` tidak lengkap (Prompt 08).
+const DEFAULT_SANITY_MAX: int = 100
+const DEFAULT_HP_MAX: int = 100
+const DEFAULT_MEDICINE_RESTORE: int = 30
+const DEFAULT_DEBUG_SANITY_DAMAGE: int = 25
+## Id prototipe obat (dipakai tombol `use_medicine`, GDD §4.2).
+const ITEM_MEDICINE: String = "obat"
+
+## Dipancarkan saat isi inventory berubah (item ditambah/dikurangi). UI
+## (ui_inventory, ui_shop) mendengarkan sinyal ini untuk menyegarkan tampilan.
+signal inventory_changed
+## Dipancarkan saat `currency` berubah (beli, upah, pulih snapshot).
+signal currency_changed(value: int)
+
 var forest_health: int = 0
+## Uang pemain (upah dari NPC, dipakai untuk belanja). GDD §4.1/§4.2.
 var currency: int = 0
 var sanity: int = 0
 var hp: int = 0
+## Batas atas sanity/HP; dari `data/balance.json` bagian `stats` (Prompt 08).
+var sanity_max: int = DEFAULT_SANITY_MAX
+var hp_max: int = DEFAULT_HP_MAX
+## Pemulihan sanity/HP saat memakai satu obat; dari `stats.medicine_restore`.
+var medicine_restore: int = DEFAULT_MEDICINE_RESTORE
+## Besarnya sanity yang dikurangi tombol debug F9; dari `stats.debug_sanity_damage`.
+var debug_sanity_damage: int = DEFAULT_DEBUG_SANITY_DAMAGE
+## Path scene level yang harus diulang setelah gagal (Prompt 08). Diisi
+## `fail_handler` saat pemain gagal, dibaca lagi saat pemain bicara di desa.
+var retry_level_path: String = ""
 ## Fase hari aktif. Default SIANG sesuai GDD §4.1 (bicara dengan NPC dulu).
 var phase: Phase = Phase.SIANG
 var current_level: int = 0
 
+## Inventory GLoot pemain (dibuat di `_ready`). Diganti dari `seed_count` stub
+## Prompt 06 — jumlah `bibit` kini dibaca dari sini.
+var inventory: Inventory = null
+## Kapasitas inventory (jumlah baris/item stack); dari `data/balance.json`.
+var inventory_capacity: int = DEFAULT_INVENTORY_CAPACITY
+## Nominal upah pagi; dari `data/balance.json` (tombol uji `grant_wage`).
+var wage_amount: int = DEFAULT_WAGE
+
+## Snapshot aman untuk aturan fail (D-012): currency + isi inventory yang
+## tidak boleh hilang saat pemain gagal. Diambil saat shop ditutup dan saat
+## fase MALAM dimulai.
+var _safe_snapshot: Dictionary = {}
+
+
+func _ready() -> void:
+	_load_balance()
+	sanity = sanity_max
+	hp = hp_max
+	_setup_inventory()
+
 
 ## Mengubah fase hari. Memancarkan `SignalBus.phase_changed` **tepat sekali**
 ## per perpindahan: bila fase yang diminta sama dengan fase aktif, tidak ada
-## sinyal yang dipancarkan.
+## sinyal yang dipancarkan. Saat masuk MALAM, `safe_snapshot()` dipanggil
+## (dasar aturan fail, D-012).
 func set_phase(p: Phase) -> void:
 	if p == phase:
 		return
 	phase = p
 	print("[GameState] set_phase -> %s" % get_phase_name(phase))
+	if phase == Phase.MALAM:
+		safe_snapshot()
 	SignalBus.phase_changed.emit(phase)
 
 
 ## Nama fase untuk UI/debug ("SIANG"/"MALAM"/"PAGI").
 func get_phase_name(p: Phase) -> String:
 	return String(Phase.keys()[p])
+
+
+## Menambah `forest_health` (mis. saat menanam pohon) lalu menjepitnya ke
+## rentang 0–FOREST_HEALTH_MAX. Memancarkan `SignalBus.forest_health_changed`
+## **tepat sekali** per panggilan dengan nilai terbaru.
+func add_forest_health(amount: int) -> void:
+	forest_health = clampi(forest_health + amount, 0, FOREST_HEALTH_MAX)
+	print("[GameState] add_forest_health(%d) -> %d" % [amount, forest_health])
+	SignalBus.forest_health_changed.emit(forest_health)
+
+
+# ---------------------------------------------------------------------------
+# Inventory (GLoot)
+# ---------------------------------------------------------------------------
+
+## Menyiapkan node `Inventory` GLoot beserta batas kapasitasnya.
+func _setup_inventory() -> void:
+	if not ResourceLoader.exists(ITEMS_PROTOSET_PATH):
+		push_error("[GameState] protoset tidak ditemukan: %s" % ITEMS_PROTOSET_PATH)
+		return
+	var protoset: JSON = load(ITEMS_PROTOSET_PATH) as JSON
+	if protoset == null:
+		push_error("[GameState] protoset bukan JSON resource: %s" % ITEMS_PROTOSET_PATH)
+		return
+	inventory = Inventory.new()
+	inventory.name = "PlayerInventory"
+	inventory.protoset = protoset
+	var constraint: ItemCountConstraint = ItemCountConstraint.new()
+	constraint.name = "CapacityConstraint"
+	constraint.capacity = inventory_capacity
+	inventory.add_child(constraint)
+	add_child(inventory)
+	inventory.item_added.connect(_on_inventory_item_added)
+	inventory.item_removed.connect(_on_inventory_item_removed)
+	print("[GameState] inventory siap (kapasitas %d)" % inventory_capacity)
+
+
+## Jumlah total satu prototipe, menjumlahkan seluruh stack (mis. "bibit").
+func get_item_count(prototype_id: String) -> int:
+	if inventory == null:
+		return 0
+	var total: int = 0
+	for item: InventoryItem in inventory.get_items_with_prototype_id(prototype_id):
+		total += item.get_stack_size()
+	return total
+
+
+## True bila masih ada ruang untuk menambah satu unit prototipe tersebut.
+func can_add_item(prototype_id: String) -> bool:
+	if inventory == null or not inventory.get_prototree().has_prototype(prototype_id):
+		return false
+	var probe: InventoryItem = inventory.create_item(prototype_id)
+	if probe == null:
+		return false
+	return inventory.can_add_item(probe)
+
+
+## Menambah `amount` unit prototipe ke inventory (menggabung stack bila ada).
+## Mengembalikan false bila prototipe tidak dikenal, jumlah > max_stack, atau
+## inventory penuh.
+func add_item(prototype_id: String, amount: int = 1) -> bool:
+	if inventory == null or amount <= 0:
+		return false
+	var item: InventoryItem = inventory.create_item(prototype_id)
+	if item == null or item.get_prototype() == null:
+		return false
+	if not item.set_stack_size(amount):
+		return false
+	if not inventory.add_item_automerge(item):
+		return false
+	print("[GameState] add_item %s x%d -> total %d" % [prototype_id, amount, get_item_count(prototype_id)])
+	return true
+
+
+## Mengurangi `amount` unit prototipe dari inventory. Mengembalikan false bila
+## persediaan kurang. Stack yang habis otomatis dilepas dari inventory.
+func remove_item(prototype_id: String, amount: int = 1) -> bool:
+	if inventory == null or amount <= 0:
+		return false
+	if get_item_count(prototype_id) < amount:
+		return false
+	var remaining: int = amount
+	for item: InventoryItem in inventory.get_items_with_prototype_id(prototype_id):
+		if remaining <= 0:
+			break
+		var take: int = mini(item.get_stack_size(), remaining)
+		remaining -= take
+		item.set_stack_size(item.get_stack_size() - take)
+	print("[GameState] remove_item %s x%d -> total %d" % [prototype_id, amount, get_item_count(prototype_id)])
+	return true
+
+
+## True bila pemain masih memegang bibit.
+func has_seed() -> bool:
+	return get_item_count(ITEM_BIBIT) > 0
+
+
+## Memakai satu bibit (saat menanam pohon). Mengembalikan false bila habis.
+func consume_seed() -> bool:
+	return remove_item(ITEM_BIBIT, 1)
+
+
+func _on_inventory_item_added(_item: InventoryItem) -> void:
+	inventory_changed.emit()
+
+
+func _on_inventory_item_removed(_item: InventoryItem) -> void:
+	inventory_changed.emit()
+
+
+# ---------------------------------------------------------------------------
+# Currency & upah (GDD §4.1, §4.2)
+# ---------------------------------------------------------------------------
+
+## Menambah uang pemain dan memancarkan `currency_changed`.
+func add_currency(amount: int, source: String = "add_currency") -> void:
+	if amount == 0:
+		return
+	currency += amount
+	print("[GameState] add_currency(%d) -> %d" % [amount, currency])
+	_log_currency_change(amount, source)
+	currency_changed.emit(currency)
+
+
+## Mengurangi uang bila cukup. Mengembalikan false (tanpa mengubah apa pun)
+## bila uang kurang.
+func spend_currency(amount: int, source: String = "spend_currency") -> bool:
+	if amount < 0 or currency < amount:
+		return false
+	currency -= amount
+	print("[GameState] spend_currency(%d) -> %d" % [amount, currency])
+	_log_currency_change(-amount, source)
+	currency_changed.emit(currency)
+	return true
+
+
+## Mencatat perubahan `currency` ke console — **hanya build debug** (Prompt 16b
+## Bagian G: diagnostik urutan upah/uang). Tidak berjalan di build rilis.
+func _log_currency_change(delta: int, source: String) -> void:
+	if not OS.is_debug_build():
+		return
+	var sign_text: String = ("+" if delta >= 0 else "") + str(delta)
+	print("[CURRENCY] %s → %d | source=%s" % [sign_text, currency, source])
+
+
+## Upah pagi dari NPC (GDD §4.1). `amount < 0` memakai nominal dari
+## `data/balance.json`. Dipanggil dari dialog/trigger pagi (Prompt 10); tombol
+## uji di ui_shop memakai fungsi yang sama.
+func grant_wage(amount: int = -1) -> void:
+	var value: int = wage_amount if amount < 0 else amount
+	print("[GameState] grant_wage(%d)" % value)
+	add_currency(value, "wage")
+
+
+# ---------------------------------------------------------------------------
+# Sanity & HP (GDD §4.2, Prompt 08)
+# ---------------------------------------------------------------------------
+
+## Mengurangi sanity `amount` (mis. terlihat musuh, terkena serangan; Prompt 09)
+## dan menjepitnya ke 0..`sanity_max`. `source` hanya untuk log/debug.
+func apply_sanity_damage(amount: int, source: String = "") -> void:
+	if amount <= 0:
+		return
+	sanity = clampi(sanity - amount, 0, sanity_max)
+	print("[GameState] apply_sanity_damage(%d) dari '%s' -> sanity %d/%d" % [amount, source, sanity, sanity_max])
+	_emit_stats_changed()
+
+
+## Mengurangi HP `amount` dan menjepitnya ke 0..`hp_max`. `source` untuk log.
+func apply_hp_damage(amount: int, source: String = "") -> void:
+	if amount <= 0:
+		return
+	hp = clampi(hp - amount, 0, hp_max)
+	print("[GameState] apply_hp_damage(%d) dari '%s' -> hp %d/%d" % [amount, source, hp, hp_max])
+	_emit_stats_changed()
+
+
+## Memulihkan sanity **dan** HP sebesar `amount` (dipakai obat, GDD §4.2).
+func heal(amount: int) -> void:
+	if amount <= 0:
+		return
+	sanity = clampi(sanity + amount, 0, sanity_max)
+	hp = clampi(hp + amount, 0, hp_max)
+	print("[GameState] heal(%d) -> sanity %d/%d, hp %d/%d" % [amount, sanity, sanity_max, hp, hp_max])
+	_emit_stats_changed()
+
+
+## Mengembalikan sanity & HP ke nilai maksimum (dipakai saat gagal/istirahat).
+func restore_stats_full() -> void:
+	sanity = sanity_max
+	hp = hp_max
+	print("[GameState] restore_stats_full -> sanity %d, hp %d" % [sanity, hp])
+	_emit_stats_changed()
+
+
+## Memakai satu item `obat` dari inventory untuk memulihkan sanity (tombol
+## `use_medicine`). Mengembalikan false bila tidak ada obat.
+func use_medicine() -> bool:
+	if get_item_count(ITEM_MEDICINE) <= 0:
+		print("[GameState] use_medicine: tidak ada obat")
+		return false
+	if not remove_item(ITEM_MEDICINE, 1):
+		return false
+	print("[GameState] use_medicine: obat dipakai")
+	heal(medicine_restore)
+	return true
+
+
+## Mengosongkan Forest Health untuk pengulangan level setelah gagal (Prompt 08).
+## Progres di dalam level sendiri ter-reset karena scene dimuat ulang.
+func reset_level_progress() -> void:
+	forest_health = 0
+	print("[GameState] reset_level_progress -> forest_health 0")
+	SignalBus.forest_health_changed.emit(forest_health)
+
+
+## Menyimpan path scene level yang harus diulang setelah gagal (fail_handler).
+func set_retry_level_path(path: String) -> void:
+	retry_level_path = path
+
+
+## Path scene level yang harus diulang; "" bila tidak ada.
+func get_retry_level_path() -> String:
+	return retry_level_path
+
+
+func _emit_stats_changed() -> void:
+	SignalBus.stats_changed.emit(sanity, hp)
+
+
+# ---------------------------------------------------------------------------
+# Snapshot aman (aturan fail, D-012)
+# ---------------------------------------------------------------------------
+
+## Menyimpan currency + isi inventory sebagai snapshot aman. Dipanggil saat shop
+## ditutup (ui_shop) dan saat fase MALAM dimulai (`set_phase`).
+func safe_snapshot() -> void:
+	if inventory == null:
+		return
+	_safe_snapshot = {
+		"currency": currency,
+		"inventory": inventory.serialize(),
+	}
+	var item_summary: String = ""
+	for item: InventoryItem in inventory.get_items():
+		item_summary += "%s x%d " % [item.get_title(), item.get_stack_size()]
+	print("[GameState] safe_snapshot -> currency=%d, items=[%s]" % [currency, item_summary.strip_edges()])
+
+
+## Memulihkan currency + isi inventory dari snapshot terakhir (dasar aturan fail,
+## D-012). Tidak melakukan apa-apa bila belum ada snapshot.
+func restore_snapshot() -> void:
+	if _safe_snapshot.is_empty():
+		print("[GameState] restore_snapshot: belum ada snapshot")
+		return
+	var previous_currency: int = currency
+	currency = int(_safe_snapshot.get("currency", currency))
+	var data: Variant = _safe_snapshot.get("inventory", {})
+	if inventory != null and data is Dictionary:
+		inventory.deserialize(data)
+	print("[GameState] restore_snapshot -> currency=%d, items=%d" % [currency, inventory.get_item_count() if inventory != null else 0])
+	if currency != previous_currency:
+		_log_currency_change(currency - previous_currency, "restore_snapshot")
+	currency_changed.emit(currency)
+	inventory_changed.emit()
+
+
+## True bila sudah ada snapshot aman.
+func has_safe_snapshot() -> bool:
+	return not _safe_snapshot.is_empty()
+
+
+# ---------------------------------------------------------------------------
+# Keseimbangan (data/balance.json)
+# ---------------------------------------------------------------------------
+
+func _load_balance() -> void:
+	inventory_capacity = DEFAULT_INVENTORY_CAPACITY
+	wage_amount = DEFAULT_WAGE
+	sanity_max = DEFAULT_SANITY_MAX
+	hp_max = DEFAULT_HP_MAX
+	medicine_restore = DEFAULT_MEDICINE_RESTORE
+	debug_sanity_damage = DEFAULT_DEBUG_SANITY_DAMAGE
+	if not FileAccess.file_exists(BALANCE_PATH):
+		push_warning("[GameState] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(BALANCE_PATH))
+	if not (parsed is Dictionary):
+		push_warning("[GameState] gagal mengurai %s" % BALANCE_PATH)
+		return
+	var data: Dictionary = parsed
+	var inv: Variant = data.get("inventory")
+	if inv is Dictionary:
+		if inv.has("capacity"):
+			inventory_capacity = maxi(1, int(inv["capacity"]))
+	var wage: Variant = data.get("wage")
+	if wage is Dictionary and wage.has("amount"):
+		wage_amount = int(wage["amount"])
+	var stats: Variant = data.get("stats")
+	if stats is Dictionary:
+		if stats.has("sanity_max"):
+			sanity_max = maxi(1, int(stats["sanity_max"]))
+		if stats.has("hp_max"):
+			hp_max = maxi(1, int(stats["hp_max"]))
+		if stats.has("medicine_restore"):
+			medicine_restore = maxi(1, int(stats["medicine_restore"]))
+		if stats.has("debug_sanity_damage"):
+			debug_sanity_damage = maxi(1, int(stats["debug_sanity_damage"]))

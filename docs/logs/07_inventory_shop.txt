@@ -1,0 +1,95 @@
+Prompt 07 — Inventory & Shop (GLoot inventory, toko NPC, upah, safe snapshot)
+Tanggal: 2026-11-29 · Branch: feat/gameplay-l1 · Godot 4.7.2 (Flatpak, Forward+)
+
+== Lingkup ==
+A. Inventory (GLoot 3.0.2)
+  1. data/items/items.json — protoset JSON berisi bibit, obat, perbekalan,
+     baterai, sesajen (name, description, max_stack_size, price, image placeholder).
+  2. autoload/game_state.gd — node `Inventory` dibuat runtime di bawah autoload
+     (tanpa autoload baru), dibatasi `ItemCountConstraint` (kapasitas dari
+     data/balance.json bagian inventory.capacity). API: get_item_count(),
+     can_add_item(), add_item(), remove_item(), has_seed(), consume_seed()
+     (menggantikan seed_count stub Prompt 06). Sinyal inventory_changed.
+  3. scenes/ui_inventory.tscn + scripts/ui_inventory.gd — daftar item stack,
+     kapasitas, uang; toggle aksi input `inventory` (Tab).
+  4. project.godot — plugin GLoot diaktifkan; input `inventory` (Tab) ditambah.
+  5. scripts/env_soil_patch.gd — komentar diperbarui (bibit kini dari inventory);
+     logika menanam tidak berubah.
+  6. data/balance.json — bagian "inventory" { capacity: 8 } (disetujui user).
+
+B. Shop & upah
+  1. data/items/items.json — harga placeholder per item (dipakai ui_shop).
+  2. autoload/game_state.gd — add_currency(), spend_currency(),
+     grant_wage(amount) (nominal default dari balance wage.amount),
+     safe_snapshot(), restore_snapshot(), has_safe_snapshot(); sinyal
+     currency_changed. set_phase(MALAM) memanggil safe_snapshot() (D-012).
+  3. scenes/npc_shop.tscn + scripts/npc_shop.gd — Interactable yang membuka
+     toko, menonaktifkan diri sampai toko ditutup.
+  4. scenes/ui_shop.tscn + scripts/ui_shop.gd — daftar item+harga dari
+     items.json, beli memakai currency, tolak bila uang/slot kurang; tombol uji
+     "[DEBUG] Terima upah" -> grant_wage; tutup -> safe_snapshot().
+  5. data/balance.json — bagian "wage" { amount: 30 } (disetujui user).
+  6. scenes/lvl_test_a.tscn — InventoryUI, Shop, 2 sawit + ForestHealthBar
+     untuk uji manual end-to-end (upah -> beli bibit -> cabut -> tanam).
+
+== Verifikasi headless (harness sementara, sudah dihapus) ==
+Harness 1 (inventory) — 35/35 PASS:
+  PASS: node Inventory dibuat
+  PASS: kapasitas dari balance.json = 8
+  PASS: prototipe bibit/obat/perbekalan/baterai/sesajen ada
+  PASS: add_item bibit x5 -> total 5; x5 lagi -> stack baru total 10
+  PASS: consume_seed -> bibit 9
+  PASS: uang 0 -> belanja ditolak
+  PASS: grant_wage -> currency = 30
+  PASS: bayar obat 15 -> currency 15, obat +1
+  PASS: uang kurang -> ditolak
+  PASS: safe_snapshot -> currency=15, bibit total 9, obat 1
+  PASS: restore_snapshot -> currency 15, bibit 9, obat 1, sesajen hilang
+  PASS: 8 stack penuh -> can_add_item/add_item sesajen ditolak
+
+Harness 2 (shop UI via npc_shop) — 19/19 PASS:
+  PASS: npc_shop nonaktif saat toko terbuka
+  PASS: ui_shop ter-instansiasi lewat npc_shop
+  PASS: 5 baris item di toko
+  PASS: beli bibit -> currency -10, bibit +1
+  PASS: uang kurang -> currency & item tidak berubah
+  PASS: slot penuh -> currency & baterai tidak berubah
+  PASS: sinyal closed terpancar; npc_shop aktif lagi
+  PASS: snapshot tersimpan saat toko ditutup
+  PASS: restore_snapshot -> currency 20, bibit 1, obat 6, 8 stack
+
+Harness 3 (snapshot saat MALAM) — 4/4 PASS:
+  PASS: belum ada snapshot sebelum MALAM
+  PASS: set_phase(MALAM) -> snapshot tersimpan (currency=40, bibit 2)
+  PASS: phase_changed terpancar sekali
+  PASS: restore_snapshot -> currency 40, bibit 2
+
+Catatan: "ObjectDB instances leaked at exit" hanya muncul karena harness memanggil
+get_tree().quit() langsung (cache statis GLoot); tidak muncul saat scene normal
+dijalankan.
+
+== Verifikasi MCP: run_project res://scenes/lvl_test_a.tscn ==
+Godot project started in debug mode.
+get_debug_output: errors=[] ; output:
+  Godot Engine v4.7.2.stable.flathub.ed1daf0bf
+  Vulkan 1.4.354 - Forward+ - Using Device #0: Intel - Intel(R) UHD Graphics (TGL GT2)
+  [GameState] inventory siap (kapasitas 8)
+stop_project: finalErrors=[]
+=> Tidak ada parse error / runtime error / warning.
+   (Warning "parameter prototype_id never used" pada ui_shop.gd sempat muncul dan
+   diperbaiki sebelum commit: parameter diberi prefix underscore.)
+
+== Uji interaktif (perlu input pemain, manual) ==
+Tidak ada injeksi input lewat MCP. Harap dicek manual di scenes/lvl_test_a.tscn:
+  1. Tekan Tab -> panel inventory muncul/tertutup.
+  2. Dekati RASMAN, tekan E -> toko terbuka; klik "[DEBUG] Terima upah" (currency naik).
+  3. Klik "Beli" bibit -> currency berkurang, Tab -> bibit bertambah di inventory.
+  4. Coba beli saat uang kurang / saat 8 slot penuh -> pesan tolak, tidak ada perubahan.
+  5. Tahan E pada SAWIT -> tanah; tekan E di tanah -> bibit di inventory berkurang,
+     Forest Health naik.
+  6. Tutup toko -> snapshot tercetak di konsol; set_phase MALAM lewat trigger ->
+     snapshot kedua tercetak.
+
+== Screenshot ==
+Tidak tersedia (sama seperti Prompt 06: tool screenshot lingkungan ini gagal).
+Disertakan log teks.

@@ -1,0 +1,65 @@
+Prompt 06 — Harvest & Plant (Cabut sawit, tanam pohon, Forest Health)
+Tanggal: 2026-11-29 · Branch: feat/gameplay-l1 · Godot 4.7.2 (Flatpak, Forward+)
+
+== Lingkup ==
+1. scenes/env_palm_oil.tscn + scripts/env_palm_oil.gd : Interactable (hold_duration &
+   noise radius dari data/balance.json), ProgressBar kecil di atas objek. Saat cabut selesai:
+   sawit hilang, env_soil_patch.tscn muncul di posisi sama, SignalBus.noise_emitted(pos, radius).
+2. scenes/env_soil_patch.tscn + scripts/env_soil_patch.gd : menanam memakai GameState.seed_count
+   (stub, Prompt 07) + menaikkan GameState.forest_health (nilai dari balance.json) + ganti diri
+   dengan env_tree_sapling.tscn. Tanpa bibit -> tolak + pesan (Label placeholder).
+3. scenes/env_tree_sapling.tscn + scripts/env_tree_sapling.gd : Area2D non-Interactable;
+   badan pemain menginjak -> SignalBus.sapling_trampled(pos) (konsumen Prompt 11).
+4. scenes/ui_forest_health_bar.tscn + scripts/ui_forest_health_bar.gd : HUD Forest Health 0-100.
+5. autoload/game_state.gd : FOREST_HEALTH_MAX, seed_count (stub), add_forest_health(),
+   has_seed(), consume_seed().
+6. autoload/signal_bus.gd : noise_emitted kini berparameter (position, radius);
+   tambah forest_health_changed(value) + sapling_trampled(position).
+7. data/balance.json : bagian baru "harvest" (palm_hold_duration=1.5, palm_noise_radius=140.0,
+   plant_forest_health=10).
+8. scenes/lvl_test_iso.tscn : 3 sawit + ForestHealthBar.
+
+== Verifikasi headless (harness sementara tmp_harvest_test, sudah dihapus) ==
+PASS: palm hold_duration dari balance (1.5)
+[PalmOil] cabut sawit di (50.0, 50.0); noise radius 140.0
+PASS: palm hilang setelah cabut
+PASS: noise_emitted terpancar dgn radius balance
+PASS: tanah muncul di posisi sama
+[GameState] consume_seed -> seed_count=2
+[GameState] add_forest_health(10) -> 10
+[SoilPatch] tanam pohon di (50.0, 50.0) (+10 Forest Health)
+PASS: seed_count berkurang 3->2
+PASS: forest_health naik +10
+PASS: forest_health_changed terpancar
+PASS: tanah hilang setelah tanam
+PASS: bibit muncul
+[SoilPatch] tolak tanam: [PLACEHOLDER — Game Research] Tidak ada bibit
+PASS: tanpa bibit: forest_health tidak berubah
+PASS: tanpa bibit: tanah tetap ada
+PASS: tanpa bibit: pesan tampil
+[GameState] add_forest_health(30) -> 30
+PASS: health bar update (30)
+[TreeSapling] terinjak di (300.0, 300.0)
+PASS: sapling_trampled terpancar (fisika)
+### RESULT pass=14 fail=0 ###
+
+Catatan: uji "menginjak" memakai CharacterBody2D bernama "Player" nyata di atas sapling
+(deteksi lewat physics frame), bukan pemanggilan handler langsung.
+
+== Verifikasi MCP: run_project res://scenes/lvl_test_iso.tscn ==
+Godot project started in debug mode.
+get_debug_output: errors=[] ; output:
+  Godot Engine v4.7.2.stable.flathub.ed1daf0bf
+  Vulkan 1.4.354 - Forward+ - Using Device #0: Intel - Intel(R) UHD Graphics (TGL GT2)
+stop_project: finalErrors=[]
+=> Tidak ada parse error / runtime error. Warning: tidak ada.
+
+== Uji interaktif (perlu input pemain, manual) ==
+Butir DoD "menahan E pada sawit menampilkan progress lalu menyelesaikan cabut" tidak dapat
+digerakkan otomatis lewat MCP (tidak ada tool input). Harap dicek manual dengan menjalankan
+scenes/lvl_test_iso.tscn: dekati sawit, tahan E -> ProgressBar terisi -> sawit berubah jadi
+tanah; tekan E di tanah -> (seed=0) muncul pesan / (seed>0) bibit muncul & Forest Health naik.
+
+== Screenshot ==
+Tidak tersedia: tool screenshot (ImageMagick `import`) gagal di lingkungan ini
+("missing an image filename"); dilaporkan sesuai AGENTS.md §6. Disertakan log teks.

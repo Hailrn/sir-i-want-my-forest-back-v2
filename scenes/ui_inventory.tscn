@@ -1,0 +1,47 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui_inventory.gd" id="1_inv"]
+
+[node name="InventoryUI" type="CanvasLayer"]
+layer = 6
+script = ExtResource("1_inv")
+
+[node name="Panel" type="Panel" parent="."]
+offset_left = 340.0
+offset_top = 90.0
+offset_right = 940.0
+offset_bottom = 560.0
+
+[node name="Title" type="Label" parent="Panel"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 584.0
+offset_bottom = 40.0
+theme_override_font_sizes/font_size = 22
+text = "[PLACEHOLDER — Game Research] Inventory"
+
+[node name="Summary" type="Label" parent="Panel"]
+offset_left = 16.0
+offset_top = 44.0
+offset_right = 584.0
+offset_bottom = 68.0
+text = "[PLACEHOLDER — Game Research] Slot: 0 / 8 · Uang: 0"
+
+[node name="Items" type="VBoxContainer" parent="Panel"]
+offset_left = 16.0
+offset_top = 80.0
+offset_right = 584.0
+offset_bottom = 420.0
+theme_override_constants/separation = 6
+
+[node name="EmptyLabel" type="Label" parent="Panel/Items"]
+layout_mode = 2
+text = "[PLACEHOLDER — Game Research] (kosong)"
+
+[node name="Hint" type="Label" parent="Panel"]
+offset_left = 16.0
+offset_top = 428.0
+offset_right = 584.0
+offset_bottom = 452.0
+theme_override_font_sizes/font_size = 14
+text = "[PLACEHOLDER — Game Research] Tekan Tab untuk menutup"

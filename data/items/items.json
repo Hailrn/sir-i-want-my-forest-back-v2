@@ -1,0 +1,37 @@
+{
+	"bibit": {
+		"name": "[PLACEHOLDER — Game Research] Bibit",
+		"description": "[PLACEHOLDER — Game Research] Bibit pohon asli untuk ditanam di petak bekas sawit.",
+		"max_stack_size": 5,
+		"price": 10,
+		"image": ""
+	},
+	"obat": {
+		"name": "[PLACEHOLDER — Game Research] Obat",
+		"description": "[PLACEHOLDER — Game Research] Memulihkan sanity saat tertekan di hutan.",
+		"max_stack_size": 3,
+		"price": 15,
+		"image": ""
+	},
+	"perbekalan": {
+		"name": "[PLACEHOLDER — Game Research] Perbekalan",
+		"description": "[PLACEHOLDER — Game Research] Bekal untuk sesi penyelidikan malam.",
+		"max_stack_size": 3,
+		"price": 8,
+		"image": ""
+	},
+	"baterai": {
+		"name": "[PLACEHOLDER — Game Research] Baterai",
+		"description": "[PLACEHOLDER — Game Research] Baterai untuk kamera pengintai.",
+		"max_stack_size": 3,
+		"price": 12,
+		"image": ""
+	},
+	"sesajen": {
+		"name": "[PLACEHOLDER — Game Research] Sesajen",
+		"description": "[PLACEHOLDER — Game Research] Perlengkapan ritual untuk Level 3.",
+		"max_stack_size": 2,
+		"price": 25,
+		"image": ""
+	}
+}

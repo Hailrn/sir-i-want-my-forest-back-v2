@@ -1,8 +1,9 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/boss_makelar.tscn" id="2_boss"]
 [ext_resource type="PackedScene" path="res://scenes/env_altar.tscn" id="3_altar"]
+[ext_resource type="Script" path="res://scripts/boss_ghost_effects.gd" id="4_ghost"]
 [ext_resource type="PackedScene" path="res://scenes/ui_hud.tscn" id="5_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui_inventory.tscn" id="6_inventory"]
 
@@ -103,6 +104,10 @@ position = Vector2(0, 260)
 
 [node name="default" type="Marker2D" parent="." groups=["spawn_points"]]
 position = Vector2(0, 260)
+
+[node name="BossGhostEffects" type="Node2D" parent="."]
+script = ExtResource("4_ghost")
+boss_path = NodePath("../Boss")
 
 [node name="HUD" parent="." instance=ExtResource("5_hud")]
 

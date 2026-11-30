@@ -60,6 +60,20 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 - Dugaan penyebab / yang sudah dicoba: `safe_snapshot()` hanya dipanggil dari dalam `set_phase` ketika transisi ke MALAM. Diperbaiki dengan memanggil `GameState.safe_snapshot()` eksplisit setelah `set_phase(MALAM)` di `level_objectives._ready`. Diverifikasi test "snapshot: ... fase sudah MALAM".
 - Perlu keputusan user? tidak
 
+### BUG-004 — Inventory tidak bisa dibuka di desa
+- Status: ✅ Fixed (Prompt 16b)
+- Severity: Minor
+- Ditemukan di prompt: 16b       Branch/commit: feat/gameplay-l1
+- Langkah reproduksi:
+  1. Berada di `lvl_village.tscn`.
+  2. Tekan Tab.
+- Hasil aktual (sebelum): tidak terjadi apa-apa — scene desa tidak memuat `ui_inventory`, sehingga pemain tidak bisa memeriksa hasil belanja sebelum berangkat.
+- Hasil diharapkan: Tab membuka/menutup inventory di desa seperti di level.
+- Log/screenshot: docs/logs/16b_verify.txt
+- Dugaan penyebab / yang sudah dicoba: `scenes/ui_inventory.tscn` hanya di-instance di `lvl_1.tscn`.
+- Perbaikan: menambah instance `InventoryUI` (`scenes/ui_inventory.tscn`) ke `scenes/lvl_village.tscn`. Diverifikasi: Tab buka/tutup berfungsi; tidak konflik dengan dialog/toko (tetap `_unhandled_input`, sama seperti di level).
+- Perlu keputusan user? tidak
+
 _(bug lama: tidak ada)_
 
 > Prompt 06 (Sprint 2, `docs/logs/06_harvest_plant.txt`) — **tidak ada bug baru**. Uji logika headless

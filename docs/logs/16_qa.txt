@@ -1,0 +1,56 @@
+PROMPT 16 — QA & Integrasi Sprint 2 (Level 1)
+Tanggal: 2026-11-30
+Branch: feat/gameplay-l1
+Engine: Godot 4.7.2.stable.flathub.ed1daf0bf (Flatpak) · Vulkan Forward+
+
+## Ringkasan
+Laporan QA lengkap: docs/QA_SPRINT2.md
+Harness headless end-to-end: 99 cek PASS / 0 FAIL.
+MCP run_project: lvl_village.tscn errors=[] ; lvl_1.tscn errors=[].
+
+## Perintah
+1) Harness headless (skrip sementara, dihapus sebelum commit):
+   flatpak run org.godotengine.Godot --headless --path . res://qa_probe_tmp.tscn
+   -> QA_SUMMARY passes=99 failures=0
+   Cakupan: 3 putaran penuh desa->lvl_1->pagi (objektif, pintu, upah, shop),
+   stealth (kerucut/jongkok/semak/noise), shop edge (uang kurang, tas penuh),
+   fail/retry + D-012, fail 3x beruntun, kehabisan bibit, snapshot fase-MALAM.
+
+2) MCP run_project lvl_village.tscn -> get_debug_output:
+   Godot 4.7.2 ... Vulkan 1.4.354 ... [GameState] inventory siap (kapasitas 8)
+   errors=[]
+
+3) MCP run_project lvl_1.tscn -> get_debug_output:
+   [GameState] add_item bibit x5 -> total 5
+   [GameState] add_currency(20) -> 20
+   [GameState] set_phase -> MALAM
+   [GameState] safe_snapshot -> currency=20, items=[Bibit x5]  (dua kali, idempoten)
+   errors=[]
+
+## Cek penting (PASS)
+- run1..3: desa SIANG -> DepartDoor -> lvl_1 MALAM -> bibit>=5 -> semua objektif ->
+  pintu aktif -> kembali desa PAGI -> l1_completed -> upah +30 (sekali) -> shop beli item
+  -> snapshot tersimpan.
+- stealth: deteksi naik; jongkok 0.060 < berdiri 0.150; semak menurunkan deteksi;
+  terdeteksi sanity 85<100; noise -> LOOK; env_bush ada.
+- shop-edge: uang kurang ditolak + pesan; tas penuh (8 stack) ditolak + pesan.
+- fail: beli obat (85,1) -> masuk level (snapshot 105,1) -> habiskan uang&obat ->
+  gagal -> dipulihkan 105 + obat 1; Forest Health 0; retry path lvl_1; retry memuat ulang.
+- retry 3x beruntun tanpa crash.
+- snapshot: fase sudah MALAM sebelum berangkat -> snapshot memuat start currency 20;
+  fail memulihkan 20 (perbaikan BUG-003).
+- bibit: top-up >=5 saat masuk; tanam tanpa bibit ditolak, Forest Health tetap.
+
+## Warning/error
+- Tidak ada parse/runtime warning atau error saat gameplay.
+- "ObjectDB instances were leaked / resources still in use at exit" hanya artefak
+  harness get_tree().quit() dari cache statis GLoot; run_project normal bersih.
+
+## Perbaikan kode (file Prompt 10)
+- scripts/level_objectives.gd: tambah GameState.safe_snapshot() setelah set_phase(MALAM)
+  agar snapshot level tetap memuat perbekalan awal walau fase sudah MALAM (BUG-003).
+  LOC kini 100 baris kode non-komentar (<=100).
+
+## Status
+Menunggu review manusia (playtest internal #1). Tidak menambah fitur, tidak menyetel
+balancing, tidak merge ke main.

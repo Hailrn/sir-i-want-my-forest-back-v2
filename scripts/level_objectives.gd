@@ -27,6 +27,9 @@ func _ready() -> void:
 	_level = balance.get("level_1") if balance.get("level_1") is Dictionary else {}
 	_grant_supplies()
 	GameState.set_phase(GameState.Phase.MALAM)
+	# Pastikan snapshot level memuat perbekalan awal walau fase sudah MALAM
+	# (mis. pemain menekan PhaseTrigger desa sebelum berangkat).
+	GameState.safe_snapshot()
 	for entry: Variant in _read_json(OBJECTIVES_PATH).get("objectives", []):
 		if not (entry is Dictionary):
 			continue

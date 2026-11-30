@@ -17,7 +17,48 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 ```
 
 ## Daftar Bug
-_(belum ada)_
+
+### BUG-001 — Tombol `[DEBUG] Terima upah` memberi upah tanpa syarat
+- Status: 🔴
+- Severity: Minor
+- Ditemukan di prompt: 16        Branch/commit: feat/gameplay-l1
+- Langkah reproduksi:
+  1. Buka toko di desa (interaksi `Shop`).
+  2. Tekan tombol `[DEBUG] Terima upah` berulang kali.
+- Hasil aktual: `GameState.grant_wage()` dipanggil tiap tekan tanpa cek `l1_completed`/`l1_wage_paid`; uang bertambah terus (farming).
+- Hasil diharapkan: upah hanya dari NPC setelah Level 1 selesai; tombol debug tidak tampil di build rilis.
+- Log/screenshot: docs/logs/16_qa.txt
+- Dugaan penyebab / yang sudah dicoba: tombol debug Prompt 07 dibiarkan di `ui_shop.tscn`/`ui_shop.gd`. Belum diubah pada QA (bukan bagian desain Level 1).
+- Perlu keputusan user? ya (sembunyikan via `OS.is_debug_build()` atau hapus sebelum rilis)
+
+### BUG-002 — Dua "berangkat" di desa membingungkan (PhaseTrigger vs DepartDoor)
+- Status: 🔴
+- Severity: Minor
+- Ditemukan di prompt: 16        Branch/commit: feat/gameplay-l1
+- Langkah reproduksi:
+  1. Di desa, interaksi `PhaseTrigger` (prompt "[E] Berangkat ke hutan (mulai malam)") → hanya mengubah fase ke MALAM.
+  2. Bandingkan dengan `DepartDoor` ("[E] Berangkat ke hutan (Level 1)") yang benar-benar memuat `lvl_1`.
+- Hasil aktual: dua affordance "berangkat" dengan perilaku berbeda; `PhaseTrigger` tidak memindahkan scene.
+- Hasil diharapkan: satu jalur berangkat yang jelas (atau `PhaseTrigger` dipensiunkan/diubah perannya).
+- Log/screenshot: docs/logs/16_qa.txt
+- Dugaan penyebab / yang sudah dicoba: `PhaseTrigger` warisan Prompt 05; Prompt 10 menambah `DepartDoor`. Efek samping snapshot-nya sudah diperbaiki (BUG-003), tetapi redundansi UX perlu keputusan desain.
+- Perlu keputusan user? ya (perubahan desain di luar izin Prompt 16)
+
+### BUG-003 — Snapshot level terlewat bila fase sudah MALAM sebelum berangkat
+- Status: ✅ Fixed (Prompt 16)
+- Severity: Minor
+- Ditemukan di prompt: 16        Branch/commit: feat/gameplay-l1
+- Langkah reproduksi:
+  1. Di desa, set fase MALAM lewat `PhaseTrigger`.
+  2. Berangkat ke `lvl_1` lewat `DepartDoor`.
+  3. Biarkan sanity mencapai 0 (gagal).
+- Hasil aktual (sebelum): `set_phase(MALAM)` menjadi no-op sehingga `safe_snapshot()` tidak terpanggil; perbekalan awal (20 uang, 5 bibit) tidak masuk snapshot dan hilang saat `restore_snapshot()`.
+- Hasil diharapkan: snapshot level memuat perbekalan awal; gagal memulihkannya.
+- Log/screenshot: docs/logs/16_qa.txt
+- Dugaan penyebab / yang sudah dicoba: `safe_snapshot()` hanya dipanggil dari dalam `set_phase` ketika transisi ke MALAM. Diperbaiki dengan memanggil `GameState.safe_snapshot()` eksplisit setelah `set_phase(MALAM)` di `level_objectives._ready`. Diverifikasi test "snapshot: ... fase sudah MALAM".
+- Perlu keputusan user? tidak
+
+_(bug lama: tidak ada)_
 
 > Prompt 06 (Sprint 2, `docs/logs/06_harvest_plant.txt`) — **tidak ada bug baru**. Uji logika headless
 > 14/14 PASS; `run_project` `lvl_test_iso.tscn` tanpa parse/runtime error (errors=[]). Butir DoD yang
@@ -60,3 +101,10 @@ _(belum ada)_
 > "resources still in use at exit" hanya artefak harness `quit()` dari cache statis GLoot
 > (bukan regresi). Butir DoD berbasis input (tahan E, Tab, klik beli) diuji via harness
 > sintetis; verifikasi input manual disarankan saat review.
+
+> Prompt 16 (Sprint 2 QA, `docs/logs/16_qa.txt`) — harness headless end-to-end
+> **99 PASS / 0 FAIL** (3 putaran penuh, stealth, shop, fail/retry, D-012, edge);
+> `run_project` `lvl_village.tscn` & `lvl_1.tscn` `errors=[]`. Ditemukan 3 isu:
+> BUG-001 (Minor, terbuka, debug wage), BUG-002 (Minor, terbuka, redundansi trigger),
+> BUG-003 (Minor, **diperbaiki**: snapshot level saat fase sudah MALAM). Tidak ada
+> Critical terbuka. Butir berbasis input tetap perlu playtest manusia.

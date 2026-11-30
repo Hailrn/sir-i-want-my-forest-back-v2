@@ -1,9 +1,8 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/npc_ibu.tscn" id="2_ibu"]
 [ext_resource type="PackedScene" path="res://scenes/npc_shop.tscn" id="3_shop"]
-[ext_resource type="PackedScene" path="res://scenes/env_phase_trigger.tscn" id="4_phase"]
 [ext_resource type="DialogueResource" path="res://data/dialog/fail.dialogue" id="5_fail"]
 [ext_resource type="Script" path="res://scripts/fail_handler.gd" id="6_fail_handler"]
 [ext_resource type="Script" path="res://scripts/npc_dialog.gd" id="7_npc"]
@@ -46,11 +45,6 @@ dialogue_resource = ExtResource("5_fail")
 
 [node name="Shop" parent="." instance=ExtResource("3_shop")]
 position = Vector2(120, -10)
-
-[node name="PhaseTrigger" parent="." instance=ExtResource("4_phase")]
-position = Vector2(0, -150)
-prompt_text = "[PLACEHOLDER — Game Research] Berangkat ke hutan (mulai malam)"
-target_phase = 1
 
 [node name="FailHandler" type="Node" parent="."]
 script = ExtResource("6_fail_handler")

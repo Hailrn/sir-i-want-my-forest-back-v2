@@ -33,7 +33,7 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 - Perlu keputusan user? tidak
 
 ### BUG-002 — Dua "berangkat" di desa membingungkan (PhaseTrigger vs DepartDoor)
-- Status: 🔴
+- Status: ✅ Fixed (Prompt 16b)
 - Severity: Minor
 - Ditemukan di prompt: 16        Branch/commit: feat/gameplay-l1
 - Langkah reproduksi:
@@ -43,7 +43,8 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 - Hasil diharapkan: satu jalur berangkat yang jelas (atau `PhaseTrigger` dipensiunkan/diubah perannya).
 - Log/screenshot: docs/logs/16_qa.txt
 - Dugaan penyebab / yang sudah dicoba: `PhaseTrigger` warisan Prompt 05; Prompt 10 menambah `DepartDoor`. Efek samping snapshot-nya sudah diperbaiki (BUG-003), tetapi redundansi UX perlu keputusan desain.
-- Perlu keputusan user? ya (perubahan desain di luar izin Prompt 16)
+- Perbaikan: node `PhaseTrigger` dihapus dari `scenes/lvl_village.tscn` (satu jalur berangkat tersisa: `DepartDoor`). `scenes/env_phase_trigger.tscn` **tetap ada** dan masih dipakai `lvl_1`/`lvl_test_a`/`lvl_sprint1_demo`. Tidak ada skrip/dialog desa yang bergantung pada node ini.
+- Perlu keputusan user? tidak
 
 ### BUG-003 — Snapshot level terlewat bila fase sudah MALAM sebelum berangkat
 - Status: ✅ Fixed (Prompt 16)

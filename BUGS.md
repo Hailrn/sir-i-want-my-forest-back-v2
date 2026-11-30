@@ -168,3 +168,11 @@ _(bug lama: tidak ada)_
 > BUG-001 (Minor, terbuka, debug wage), BUG-002 (Minor, terbuka, redundansi trigger),
 > BUG-003 (Minor, **diperbaiki**: snapshot level saat fase sudah MALAM). Tidak ada
 > Critical terbuka. Butir berbasis input tetap perlu playtest manusia.
+
+> Prompt 16b (Sprint 2 bug fix pasca-playtest #1, `docs/logs/16b_verify.txt`) — enam isu
+> fungsional/UX diperbaiki: BUG-001 (debug wage button disembunyikan via `OS.is_debug_build()`),
+> BUG-002 (PhaseTrigger desa dihapus; `env_phase_trigger.tscn` tetap ada untuk lvl_1),
+> BUG-004 (instance `ui_inventory` ditambah ke desa), BUG-005 (patroli kini di-anchor ke posisi
+> awal), BUG-006 (label inventory mendengarkan `item_property_changed` GLoot), BUG-007 (slot
+> kosong disembunyikan). Ditambah log `[CURRENCY]` khusus debug (`docs/logs/16b_currency.txt`).
+> Tidak ada perubahan balancing/`balance.json`; harness headless temp dihapus sebelum commit.

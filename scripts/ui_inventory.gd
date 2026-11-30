@@ -3,7 +3,9 @@ extends CanvasLayer
 ##
 ## Menampilkan isi `GameState.inventory` (GLoot): satu baris per item stack
 ## (ikon + nama + jumlah). Di-toggle dengan aksi input `inventory` (Tab).
-## Menyegarkan tampilan saat `GameState.inventory_changed`/`currency_changed`.
+## Menyegarkan tampilan saat `GameState.inventory_changed`/`currency_changed`
+## **dan** saat properti item berubah (`Inventory.item_property_changed`, mis.
+## `stack_size` berkurang ketika bibit dipakai) — lihat BUG-006.
 ##
 ## Placeholder (AGENTS.md §2, D-008): ikon memakai `item_icon_placeholder`
 ## (@export Texture2D) atau ColorRect kecil bila kosong. Item final diisi tim
@@ -25,6 +27,11 @@ func _ready() -> void:
 	hint_label.text = "[PLACEHOLDER — Game Research] Tekan Tab untuk menutup"
 	GameState.inventory_changed.connect(refresh)
 	GameState.currency_changed.connect(_on_currency_changed)
+	# Perubahan stack (mis. bibit 5 -> 4) tidak memancarkan item_added/removed,
+	# hanya `item_property_changed`. Dengarkan sinyal GLoot itu agar label ikut
+	# berubah setiap pemakaian (BUG-006, Prompt 16b).
+	if GameState.inventory != null:
+		GameState.inventory.item_property_changed.connect(_on_item_property_changed)
 	refresh()
 
 
@@ -90,4 +97,10 @@ func _build_icon(item: InventoryItem) -> Control:
 
 
 func _on_currency_changed(_value: int) -> void:
+	refresh()
+
+
+## Dipanggil saat properti item berubah di GLoot (mis. `stack_size`). Refresh
+## label supaya jumlah bibit berkurang tepat saat dipakai (BUG-006).
+func _on_item_property_changed(_item: InventoryItem, _property: String) -> void:
 	refresh()

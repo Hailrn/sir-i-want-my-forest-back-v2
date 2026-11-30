@@ -88,6 +88,22 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 - Verifikasi: 60 detik simulasi (600 physics frame @ time_scale 6) → `x∈[-98,34]`, `y` tetap 30, bergerak bolak-balik (loop) → PASS.
 - Perlu keputusan user? tidak
 
+### BUG-006 — Jumlah bibit di UI inventory tidak berkurang saat dipakai
+- Status: ✅ Fixed (Prompt 16b)
+- Severity: Major
+- Ditemukan di prompt: 16b       Branch/commit: feat/gameplay-l1
+- Langkah reproduksi:
+  1. Masuk level dengan ≥2 bibit. Buka inventory (Tab). Catat jumlah bibit.
+  2. Tanam 1 pohon di petak tanah.
+  3. Buka/lihat inventory lagi.
+- Hasil aktual (sebelum): jumlah bibit di UI tetap (mis. 5), baru berubah menjadi hilang/0 ketika bibit terakhir habis.
+- Hasil diharapkan: jumlah berkurang tepat setiap kali satu bibit dipakai (5 → 4 → 3 …).
+- Log/screenshot: docs/logs/16b_verify.txt
+- Dugaan penyebab / diagnosis: `ui_inventory` hanya menyegarkan saat `GameState.inventory_changed`, yang dipancarkan dari sinyal GLoot `item_added`/`item_removed` saja. Saat satu unit dipakai, `remove_item()` memanggil `item.set_stack_size(n-1)` → GLoot memancarkan **`item_property_changed`** (bukan `item_added`/`item_removed`), sehingga label tidak di-refresh. Baru ketika stack mencapai 0, item dilepas dari inventory → `item_removed` → UI ikut ter-refresh (tampak "jadi 0 kalau habis").
+- Perbaikan: `ui_inventory` kini juga mendengarkan `Inventory.item_property_changed` (sinyal GLoot yang tersedia; tidak ada `item_stack_changed`) dan memanggil `refresh()`. Tanpa polling `_process`.
+- Verifikasi: probe UI — bibit 5 → pakai 1 → label `Bibit x5` menjadi `Bibit x4` → PASS.
+- Perlu keputusan user? tidak
+
 _(bug lama: tidak ada)_
 
 > Prompt 06 (Sprint 2, `docs/logs/06_harvest_plant.txt`) — **tidak ada bug baru**. Uji logika headless

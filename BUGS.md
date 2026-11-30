@@ -104,6 +104,20 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 - Verifikasi: probe UI — bibit 5 → pakai 1 → label `Bibit x5` menjadi `Bibit x4` → PASS.
 - Perlu keputusan user? tidak
 
+### BUG-007 — Slot item kosong masih tampil di UI inventory
+- Status: ✅ Fixed (Prompt 16b)
+- Severity: Minor
+- Ditemukan di prompt: 16b       Branch/commit: feat/gameplay-l1
+- Langkah reproduksi:
+  1. Buka inventory ketika sebuah item stack kosong (0).
+- Hasil aktual (sebelum): baris/slot tetap dirender dengan label `0`/`x0` alih-alih hilang.
+- Hasil diharapkan: slot dengan jumlah 0 tidak ditampilkan.
+- Log/screenshot: docs/logs/16b_verify.txt
+- Dugaan penyebab / yang sudah dicoba: `_build_row()` selalu membuat baris tanpa memeriksa `stack_size`.
+- Perbaikan: `row.visible = item.get_stack_size() > 0` di `scripts/ui_inventory.gd._build_row()`.
+- Verifikasi: probe `_build_row` — stack 0 → `visible=false`; stack 1 → `visible=true` → PASS.
+- Perlu keputusan user? tidak
+
 _(bug lama: tidak ada)_
 
 > Prompt 06 (Sprint 2, `docs/logs/06_harvest_plant.txt`) — **tidak ada bug baru**. Uji logika headless

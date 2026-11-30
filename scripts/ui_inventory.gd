@@ -67,6 +67,8 @@ func refresh() -> void:
 func _build_row(item: InventoryItem) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
+	# Sembunyikan slot bila jumlah item 0 (BUG-007, Prompt 16b).
+	row.visible = item.get_stack_size() > 0
 
 	row.add_child(_build_icon(item))
 

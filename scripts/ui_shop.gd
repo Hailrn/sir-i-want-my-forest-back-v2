@@ -30,6 +30,12 @@ func _ready() -> void:
 	title_label.text = "[PLACEHOLDER — Game Research] Toko"
 	close_button.text = "[PLACEHOLDER — Game Research] Tutup"
 	wage_button.text = "[DEBUG] Terima upah"
+	# Tombol uji hanya untuk build debug; di build rilis disembunyikan agar
+	# tidak bisa dipakai farming upah (BUG-001, Prompt 16b).
+	wage_button.visible = OS.is_debug_build()
+	print("[UiShop] debug build=%s -> tombol [DEBUG] upah visible=%s" % [
+		OS.is_debug_build(), wage_button.visible
+	])
 	close_button.pressed.connect(close)
 	wage_button.pressed.connect(_on_wage_pressed)
 	GameState.currency_changed.connect(_on_currency_changed)

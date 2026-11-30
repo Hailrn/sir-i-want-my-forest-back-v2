@@ -19,7 +19,7 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 ## Daftar Bug
 
 ### BUG-001 — Tombol `[DEBUG] Terima upah` memberi upah tanpa syarat
-- Status: 🔴
+- Status: ✅ Fixed (Prompt 16b)
 - Severity: Minor
 - Ditemukan di prompt: 16        Branch/commit: feat/gameplay-l1
 - Langkah reproduksi:
@@ -29,7 +29,8 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 - Hasil diharapkan: upah hanya dari NPC setelah Level 1 selesai; tombol debug tidak tampil di build rilis.
 - Log/screenshot: docs/logs/16_qa.txt
 - Dugaan penyebab / yang sudah dicoba: tombol debug Prompt 07 dibiarkan di `ui_shop.tscn`/`ui_shop.gd`. Belum diubah pada QA (bukan bagian desain Level 1).
-- Perlu keputusan user? ya (sembunyikan via `OS.is_debug_build()` atau hapus sebelum rilis)
+- Perbaikan: fixed via `OS.is_debug_build()` — `scripts/ui_shop.gd._ready()` menyetel `wage_button.visible = OS.is_debug_build()`, sehingga tombol tidak tampil di build rilis. Di build debug tombol tetap tampil untuk uji.
+- Perlu keputusan user? tidak
 
 ### BUG-002 — Dua "berangkat" di desa membingungkan (PhaseTrigger vs DepartDoor)
 - Status: 🔴

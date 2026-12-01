@@ -24,6 +24,12 @@ const DEFAULT_NOISE_RADIUS: float = 140.0
 ## Jangkauan suara cabut (px); dibaca dari `data/balance.json`.
 var noise_radius: float = DEFAULT_NOISE_RADIUS
 
+## Warna partikel placeholder saat sawit tercabut (Prompt 19).
+const PARTICLE_COLOR: Color = Color(0.55, 0.4, 0.22, 1.0)
+## Lama partikel hidup (detik) — angka visual, bukan balancing gameplay.
+const PARTICLE_LIFETIME: float = 0.5
+
+var _dialog_active: bool = false
 var _hold_display: float = 0.0
 var _interaction_area: Area2D = null
 ## Petunjuk "tahan [E]" hanya dipancarkan sekali saat sawit ini pertama menjadi
@@ -38,6 +44,8 @@ func _ready() -> void:
 	progress_bar.max_value = hold_duration
 	progress_bar.value = 0.0
 	progress_bar.visible = false
+	SignalBus.dialog_started.connect(_on_dialog_changed.bind(true))
+	SignalBus.dialog_ended.connect(_on_dialog_changed.bind(false))
 
 
 func _process(delta: float) -> void:
@@ -60,6 +68,7 @@ func interact(player: Node) -> void:
 	interacted.emit(player)
 	print("[PalmOil] cabut sawit di %s; noise radius %.1f" % [global_position, noise_radius])
 	SignalBus.noise_emitted.emit(global_position, noise_radius)
+	_spawn_particles()
 	_spawn_soil_patch()
 	queue_free()
 
@@ -81,6 +90,38 @@ func _find_interaction_area() -> Area2D:
 	if player == null:
 		return null
 	return player.get_node_or_null("InteractionArea") as Area2D
+
+
+## Partikel placeholder saat sawit tercabut (Prompt 19; tanpa shader).
+func _spawn_particles() -> void:
+	if _dialog_active:
+		return
+	var parent: Node = get_parent()
+	if parent == null:
+		return
+	var particles := CPUParticles2D.new()
+	particles.name = "PullParticles"
+	particles.one_shot = true
+	particles.emitting = false
+	particles.amount = 12
+	particles.lifetime = PARTICLE_LIFETIME
+	particles.explosiveness = 0.9
+	particles.direction = Vector2(0, -1)
+	particles.spread = 70.0
+	particles.gravity = Vector2(0, 260)
+	particles.initial_velocity_min = 40.0
+	particles.initial_velocity_max = 110.0
+	particles.scale_amount_min = 2.0
+	particles.scale_amount_max = 4.0
+	particles.color = PARTICLE_COLOR
+	parent.add_child(particles)
+	particles.global_position = global_position
+	particles.emitting = true
+	particles.finished.connect(particles.queue_free)
+
+
+func _on_dialog_changed(active: bool) -> void:
+	_dialog_active = active
 
 
 func _spawn_soil_patch() -> void:

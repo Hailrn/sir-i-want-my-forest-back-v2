@@ -43,7 +43,17 @@
 	},
 	"feedback": {
 		"occluder_fade_alpha": 0.45,
-		"occluder_fade_speed": 6.0
+		"occluder_fade_speed": 6.0,
+		"damage_flash_alpha": 0.35,
+		"damage_flash_duration": 0.3,
+		"camera_shake_strength": 4.0,
+		"camera_shake_duration": 0.25,
+		"sanity_warn_threshold": 50,
+		"sanity_critical_threshold": 25,
+		"vignette_alpha_warn": 0.3,
+		"vignette_alpha_critical": 0.55,
+		"toast_duration": 2.5,
+		"whisper_duration": 4.0
 	},
 	"level_1": {
 		"cameras_required": 2,

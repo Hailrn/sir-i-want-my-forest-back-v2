@@ -1,7 +1,19 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui_hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/fail_handler.gd" id="2_fail"]
+
+[sub_resource type="Gradient" id="Gradient_vignette"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0, 0.02, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_vignette"]
+gradient = SubResource("Gradient_vignette")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="UIHud" type="CanvasLayer"]
 layer = 4
@@ -95,3 +107,63 @@ text = "[PLACEHOLDER — Game Research] Q: pakai obat"
 
 [node name="FailHandler" type="Node" parent="."]
 script = ExtResource("2_fail")
+
+[node name="DamageFlash" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.7, 0.0784314, 0.0784314, 0)
+
+[node name="Vignette" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0)
+texture = SubResource("GradientTexture2D_vignette")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Whisper" type="Label" parent="."]
+visible = false
+offset_left = 340.0
+offset_top = 140.0
+offset_right = 940.0
+offset_bottom = 190.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.6, 0.9)
+theme_override_font_sizes/font_size = 20
+text = "[PLACEHOLDER — Game Research] ...jangan tinggalkan kami..."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Toast" type="Panel" parent="."]
+visible = false
+offset_left = 440.0
+offset_top = 500.0
+offset_right = 840.0
+offset_bottom = 556.0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Toast"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 6.0
+offset_right = -12.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+text = "[PLACEHOLDER — Game Research] Objektif selesai"
+horizontal_alignment = 1
+vertical_alignment = 1

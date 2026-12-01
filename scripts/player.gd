@@ -24,6 +24,12 @@ extends CharacterBody2D
 ## Perlambatan saat input dilepas (px/detik^2).
 @export var friction: float = 1600.0
 
+## Feedback kamera (Prompt 19): getar kecil saat menerima damage. Angka dibaca
+## dari `data/balance.json` §`feedback`; meta `reduce_shake` mematikannya.
+const BALANCE_PATH: String = "res://data/balance.json"
+const DEFAULT_SHAKE_STRENGTH: float = 4.0
+const DEFAULT_SHAKE_DURATION: float = 0.25
+
 @export_group("Stealth")
 ## Radius suara saat berjalan (dipakai sistem stealth pada Prompt 09).
 @export var noise_radius_walk: float = 64.0
@@ -47,6 +53,12 @@ var _dialog_active: bool = false
 ## True saat pemain berada di dalam semak tempat bersembunyi (stealth, Prompt 09).
 var is_hidden: bool = false
 
+var _shake_strength: float = DEFAULT_SHAKE_STRENGTH
+var _shake_duration: float = DEFAULT_SHAKE_DURATION
+var _shake_time: float = 0.0
+var _last_sanity: int = 0
+var _last_hp: int = 0
+
 @onready var sprite: Sprite2D = $Sprite
 @onready var placeholder: Node2D = $Placeholder
 @onready var camera: Camera2D = $Camera2D
@@ -55,9 +67,26 @@ var is_hidden: bool = false
 func _ready() -> void:
 	_update_visual()
 	_apply_camera_settings()
+	_load_feedback()
+	_last_sanity = GameState.sanity
+	_last_hp = GameState.hp
 	noise_radius = noise_radius_walk
 	SignalBus.dialog_started.connect(_on_dialog_active_changed.bind(true))
 	SignalBus.dialog_ended.connect(_on_dialog_active_changed.bind(false))
+	SignalBus.stats_changed.connect(_on_stats_changed)
+
+
+## Getar kamera kecil saat menerima damage (Prompt 19).
+func _process(delta: float) -> void:
+	if _shake_time <= 0.0:
+		return
+	_shake_time = maxf(_shake_time - delta, 0.0)
+	var falloff: float = _shake_time / maxf(_shake_duration, 0.001)
+	var strength: float = _shake_strength * falloff
+	if _shake_time <= 0.0:
+		camera.offset = Vector2.ZERO
+	else:
+		camera.offset = Vector2(randf_range(-strength, strength), randf_range(-strength, strength))
 
 
 func _physics_process(delta: float) -> void:
@@ -104,3 +133,32 @@ func _on_dialog_active_changed(active: bool) -> void:
 	_dialog_active = active
 	if active:
 		velocity = Vector2.ZERO
+		_shake_time = 0.0
+		camera.offset = Vector2.ZERO
+
+
+## Damage (sanity/HP turun) memicu getar kamera kecil; dimatikan oleh flag
+## `reduce_shake` dan selama dialog aktif (Prompt 19).
+func _on_stats_changed(sanity: int, hp: int) -> void:
+	var damaged: bool = sanity < _last_sanity or hp < _last_hp
+	_last_sanity = sanity
+	_last_hp = hp
+	if not damaged or _dialog_active:
+		return
+	if bool(GameState.get_meta(&"reduce_shake", false)):
+		return
+	_shake_time = _shake_duration
+
+
+func _load_feedback() -> void:
+	if not FileAccess.file_exists(BALANCE_PATH):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(BALANCE_PATH))
+	if not (parsed is Dictionary):
+		return
+	var feedback: Variant = parsed.get("feedback", {})
+	if feedback is Dictionary:
+		if feedback.has("camera_shake_strength"):
+			_shake_strength = float(feedback["camera_shake_strength"])
+		if feedback.has("camera_shake_duration"):
+			_shake_duration = maxf(0.01, float(feedback["camera_shake_duration"]))

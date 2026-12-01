@@ -18,7 +18,16 @@ lingkungan ini. Status awal: ⏳ MANUSIA.
 | H-10 | Build Linux (bukan headless) bisa dibuka dengan layar & resolusi 1280×720 stretch `canvas_items`/`keep` | `./builds/linux/sir_i_want_my_forest_back.x86_64` | ⏳ MANUSIA |
 | H-11 | Rasa ekonomi: 30 upah + 20 modal cukup/tidak untuk L2–L3 (lihat `docs/ECONOMY.md` §6–7) | Mainkan sekali penuh tanpa memakai jaring pengaman | ⏳ MANUSIA |
 | H-12 | Teks placeholder gating/ritual/kamera final dari Game Research sudah menggantikan placeholder | Review `data/items/items.json`, `scenes/lvl_village.tscn`, `scripts/env_camera_spot.gd` | ⏳ MANUSIA |
+| H-13 | Petunjuk kontekstual terbaca & tidak menutupi UI: muncul sekali per run, hilang saat dialog, teks tidak terpotong | Main `lvl_1` dari awal: tunggu 4 dtk, dekat sawit, masuk kerucut patroli, buka Tab, turunkan mental | ⏳ MANUSIA |
+| H-14 | Indikator `?`/`!` + bar di atas patroli terbaca dan bentuknya jelas berbeda (bukan hanya warna) | Dekati patroli L1/L2, jongkok/berdiri, biarkan meter penuh | ⏳ MANUSIA |
+| H-15 | Objek tinggi (pohon/sawit/pilar) memudar saat Disa di belakangnya dan pulih mulus | L1/L2/L3: berjalan di belakang pohon/sawit/pilar | ⏳ MANUSIA |
+| H-16 | Panah objektif muncul di tepi layar setelah ±12 dtk tanpa kemajuan, menunjuk objektif terdekat, hilang saat ada kemajuan | `lvl_1`/`lvl_2`: diam tanpa berinteraksi, lalu interaksi satu sawit | ⏳ MANUSIA |
+| H-17 | Flash merah + getar kamera terasa pas (tidak berlebihan); partikel cabut/tanam & teks "+10 Hutan" terlihat; toast objektif terbaca | Terlihat patroli, cabut sawit, tanam, selesaikan satu objektif | ⏳ MANUSIA |
+| H-18 | Vignette sanity menguat pada mental 50 & 25; bisikan placeholder muncul di 25 dan hilang saat dialog | Turunkan mental (F9 debug build) bertahap | ⏳ MANUSIA |
+| H-19 | Seluruh efek baru tidak mengganggu dialog/pause (D-017): hint, toast, flash, panah hilang selama dialog; pause tetap bekerja | Buka dialog NPC & pause saat efek aktif | ⏳ MANUSIA |
 
 Catatan: hasil otomatis yang **sudah** lulus ada di `docs/logs/18_flow.txt`,
 `docs/logs/18_renderer.txt`, dan `docs/logs/18_build_linux.txt` (probe 30/30, 7 scene tanpa
-script error, smoke build Linux `[SMOKE] OK` dengan `debug_build=false`).
+script error, smoke build Linux `[SMOKE] OK` dengan `debug_build=false`). Prompt 19 menambah
+`docs/logs/19_onboarding.txt` (probe 70/70, `run_project` lvl_1/2/3 `errors=[]`); butir H-13..H-19
+tetap menunggu mata manusia.

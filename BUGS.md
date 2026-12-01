@@ -331,3 +331,27 @@ _(bug lama: tidak ada)_
 > 7 scene utama `script_errors=0` di renderer Compatibility, build Linux `[SMOKE] OK` dengan
 > `debug_build=false`. **BUG-011** (naik ke Major) dan **BUG-013** diperbaiki. Tidak ada bug baru
 > yang ditemukan; butir yang butuh mata manusia dicatat di `docs/HUMAN_CHECK.md` (⏳ MANUSIA).
+
+### BUG-014 — `tutorial_seen` tidak direset saat "Mulai" (petunjuk tidak tampil di run kedua)
+- Status: ⬜ Terbuka (butuh izin menyentuh `autoload/game_state.gd`)
+- Severity: Minor
+- Ditemukan di prompt: 19        Branch/commit: feat/ux-readability (`d26ee7c`)
+- Langkah reproduksi:
+  1. Jalankan game dari menu, mainkan sampai petunjuk "bergerak"/"tahan E" muncul.
+  2. Selesaikan/keluar run, kembali ke menu, tekan "Mulai" lagi dalam sesi yang sama.
+- Hasil aktual: petunjuk kontekstual tidak muncul lagi karena meta `tutorial_seen` masih tersimpan
+  di autoload `GameState` (prompt meminta "sekali per run", bukan sekali per sesi aplikasi).
+- Hasil diharapkan: run baru menampilkan petunjuk lagi.
+- Dugaan penyebab: `GameState.reset_new_game()` membersihkan `RUN_META_KEYS`, tetapi kunci
+  `tutorial_seen` belum ada di daftar itu; `game_state.gd` **tidak** tercantum di "File yang boleh
+  disentuh" Prompt 19 sehingga agent tidak mengubahnya.
+- Perbaikan yang diusulkan: tambahkan `&"tutorial_seen"` ke `RUN_META_KEYS` di
+  `autoload/game_state.gd` pada prompt berikutnya (Prompt 20 Settings) atas persetujuan user.
+- Verifikasi sementara: probe Prompt 19A memastikan petunjuk muncul tepat sekali dalam satu run
+  (`meta tutorial_seen` diisi, antrean tidak berulang) → PASS; `docs/logs/19_onboarding.txt`.
+
+> Prompt 19 (`docs/logs/19_onboarding.txt`) — probe headless **70 PASS / 0 FAIL** (19A tutorial &
+> label HUD 21, 19B indikator deteksi/okulasi/panah 23, 19C flash/getar/partikel/toast/vignette 26);
+> `run_project` `lvl_1`/`lvl_2`/`lvl_3` `errors=[]`. Satu warning ditemukan & diperbaiki sebelum
+> commit: variabel lokal `position` di `objective_hint.gd` membayangi properti `Node2D.position`.
+> BUG-014 (Minor) dicatat terbuka; tampilan visual dicatat di `docs/HUMAN_CHECK.md`.

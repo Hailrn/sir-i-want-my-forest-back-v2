@@ -47,6 +47,15 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | Layar akhir "TAMAT" (`scenes/ui_end_screen.tscn`) | Skin layar akhir | inline di `scenes/ui_end_screen.tscn` → `assets/final/ui/end_screen.png` | ⬜ |
 | Scene kalah boss (`scenes/lvl_boss_defeat.tscn`, ColorRect + Label) | Ilustrasi oknum menang | inline di `scenes/lvl_boss_defeat.tscn` → `assets/final/ui/story_boss_defeat.png` | ⬜ |
 | Ikon export (`icon.svg` root, dipakai `export_presets.cfg`) | Ikon aplikasi final (pohon/hutan) | `icon.svg` (placeholder Prompt 17) | ⬜ |
+| Petunjuk kontekstual (`scenes/ui_tutorial_hint.tscn`: Panel + Label) | Skin panel petunjuk + ikon tombol | inline `scenes/ui_tutorial_hint.tscn` → `assets/final/ui/tutorial_hint.png` | ⬜ |
+| Indikator deteksi patroli (Label `?`/`!` + bar kecil di `enemy_patrol.tscn`) | Ikon mata/tanda seru final | inline `scenes/enemy_patrol.tscn` → `assets/final/ui/detection_icons.png` | ⬜ |
+| Ikon label HUD Mental/HP (ColorRect + huruf "M"/"+") | Ikon mental & HP final | inline `scenes/ui_hud.tscn` → `assets/final/ui/hud_icons.png` | ⬜ |
+| Panah penunjuk objektif (Label ">" runtime di `objective_hint.gd`) | Ikon panah/screen marker | runtime `scripts/objective_hint.gd` → `assets/final/ui/objective_arrow.png` | ⬜ |
+| Vignette sanity (`GradientTexture2D` radial di `ui_hud.tscn`) | Vignette + efek bisikan final | inline `scenes/ui_hud.tscn` → `assets/final/ui/vignette.png` | ⬜ |
+| Partikel cabut/tanam (`CPUParticles2D` runtime) | Partikel final (tanah/daun) | runtime `scripts/env_palm_oil.gd`, `scripts/env_soil_patch.gd` → `assets/final/env/particles_*.png` | ⬜ |
+| Teks melayang "+10 Hutan" (`Label` runtime) | Font/animasi final | runtime `scripts/env_soil_patch.gd` | ⬜ |
+| Toast objektif (Panel + Label di `ui_hud.tscn`) | Skin toast final | inline `scenes/ui_hud.tscn` → `assets/final/ui/toast.png` | ⬜ |
+| Objek memudar saat Disa di belakang (`scenes/occluder_fade.tscn`) | — (logika tanpa aset) | `scenes/occluder_fade.tscn` | ⬜ |
 
 ## Catatan Prompt 17
 - **Ikon export** `icon.svg` di root dibuat sebagai **placeholder** (SVG 128×128: pohon + tanah + siluet) untuk `export_presets.cfg` (`application/icon="res://icon.svg"`, `modify_resources=true`). Ikon final menyusul dengan nama berkas sama; tidak perlu mengubah preset.
@@ -55,6 +64,18 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - Tidak ada berkas gambar/audio baru selain `icon.svg`.
 
 > Agent: tambah baris baru di sini setiap membuat placeholder baru.
+
+## Catatan Prompt 19
+- **Petunjuk kontekstual** `scenes/ui_tutorial_hint.tscn` (CanvasLayer layer 20, Panel + Label). Semua teks dari `data/tutorial.json` dan bertanda `[PLACEHOLDER — Game Research]`; Game Research menulis isi final (termasuk `whisper`).
+- **Indikator deteksi** `scenes/enemy_patrol.tscn`: Label `?` (26 px, kuning) dan `!` (30 px, oranye) + `ProgressBar` kecil; dibedakan lewat bentuk/teks, bukan warna saja. Angka ambang di `balance.json` §`stealth`.
+- **Ikon HUD Mental/HP** memakai `ColorRect` + `Label` ("M"/"+") di `scenes/ui_hud.tscn` (placeholder policy AGENTS §2).
+- **Panah objektif** dibuat runtime oleh `scripts/objective_hint.gd` (Label ">" diputar); tanpa berkas gambar.
+- **Vignette sanity** memakai `GradientTexture2D` (FILL_RADIAL) pada `TextureRect` di `scenes/ui_hud.tscn`; bisikan memakai Label (teks dari `data/tutorial.json`).
+- **Partikel** cabut/tanam memakai `CPUParticles2D` tanpa tekstur (kotak warna), dibuat runtime; teks melayang "+10 Hutan" memakai Label runtime.
+- **Toast objektif** memakai Panel + Label di `scenes/ui_hud.tscn`; teks = label objektif (sudah placeholder) + " — selesai".
+- **Flash damage** memakai `ColorRect` full-screen di `scenes/ui_hud.tscn` (alpha dari `balance.json` §`feedback`).
+- **Okulasi** `scenes/occluder_fade.tscn` (Area2D, grup `occluders`) tidak punya aset visual sendiri; ia memudarkan objek induk.
+- Tidak ada berkas gambar/audio baru di Prompt 19.
 
 ## Catatan Prompt 01
 - **Tile placeholder** `assets/placeholders/tile_iso_64x32.png` sudah dibuat (atlas 128×32 berisi 2 tile isometrik 64×32: tanah + rumput) dan dipakai di `scenes/lvl_test_iso.tscn` → melengkapi baris "Tileset hutan/tanah" di atas.

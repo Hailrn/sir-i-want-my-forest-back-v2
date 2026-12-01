@@ -46,6 +46,9 @@ var _interaction_area: Area2D = null
 
 func _ready() -> void:
 	_load_balance()
+	# Jaring pengaman Prompt 18: jangan pernah biarkan arena buntu tanpa sesajen.
+	if GameState.ensure_ritual_supply():
+		_show_message("[PLACEHOLDER — Game Research] Sesajen cadangan diberikan agar ritual bisa dilakukan")
 	hold_duration = ritual_duration
 	progress_bar.max_value = ritual_duration
 	progress_bar.value = 0.0

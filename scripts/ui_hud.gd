@@ -20,7 +20,7 @@ extends CanvasLayer
 func _ready() -> void:
 	sanity_bar.max_value = GameState.sanity_max
 	hp_bar.max_value = GameState.hp_max
-	hint.text = "[PLACEHOLDER — Game Research] Q: pakai obat"
+	hint.text = "[PLACEHOLDER — Game Research] Q: pakai obat · R: pakai perbekalan"
 	SignalBus.stats_changed.connect(_refresh)
 	_refresh(GameState.sanity, GameState.hp)
 
@@ -29,9 +29,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("use_medicine"):
 		get_viewport().set_input_as_handled()
 		_use_medicine()
+	elif event.is_action_pressed("use_supplies"):
+		get_viewport().set_input_as_handled()
+		_use_supplies()
 	elif OS.is_debug_build() and event.is_action_pressed("debug_sanity"):
 		get_viewport().set_input_as_handled()
 		GameState.apply_sanity_damage(GameState.debug_sanity_damage, "debug F9")
+
+
+func _use_supplies() -> void:
+	if GameState.use_supplies():
+		print("[UIHud] perbekalan dipakai -> sanity %d/%d" % [GameState.sanity, GameState.sanity_max])
+	else:
+		print("[UIHud] tidak ada perbekalan untuk dipakai")
 
 
 func _use_medicine() -> void:

@@ -19,6 +19,7 @@
 		"sanity_max": 100,
 		"hp_max": 100,
 		"medicine_restore": 30,
+		"supplies_sanity_restore": 20,
 		"debug_sanity_damage": 25
 	},
 	"stealth": {
@@ -59,6 +60,7 @@
 		"near_sanity_dps": 1.5
 	},
 	"boss": {
+		"free_sesajen_if_missing": true,
 		"chase_speed": 95.0,
 		"contact_damage": 12,
 		"contact_sanity_damage": 3,

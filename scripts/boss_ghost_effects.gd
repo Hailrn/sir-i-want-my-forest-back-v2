@@ -18,6 +18,7 @@ extends Node2D
 const BALANCE_PATH: String = "res://data/balance.json"
 const GUARDIANS_PATH: String = "res://data/guardians.json"
 const GUARDIAN_SCENE_PATH: String = "res://scenes/enemy_guardian.tscn"
+const RITUAL_CIRCLE_SCENE_PATH: String = "res://scenes/ritual_circle.tscn"
 
 ## Nilai cadangan bila `data/balance.json` tidak lengkap.
 const DEFAULT_HARASS_RADIUS: float = 280.0
@@ -27,9 +28,15 @@ const DEFAULT_CONFUSE_DURATION: float = 1.0
 const DEFAULT_FRIGHTEN_INTERVAL: float = 4.0
 const DEFAULT_FRIGHTEN_DURATION: float = 1.2
 const DEFAULT_COURAGE_DRAIN_PER_SEC: float = 16.0
+const DEFAULT_GHOST_DRAIN_PER_SEC: float = 4.0
+const DEFAULT_RITUAL_CIRCLE_RADIUS: float = 150.0
 
 ## Boss yang diganggu (NodePath ke `boss_makelar` di level).
 @export var boss_path: NodePath
+## Altar sesajen (pusat lingkaran hantu). Diisi di `lvl_3.tscn` (Prompt 21).
+@export var altar_path: NodePath
+## Scene lingkaran hantu; bila kosong dimuat dari RITUAL_CIRCLE_SCENE_PATH.
+@export var ritual_circle_scene: PackedScene
 ## Varian hantu di `data/guardians.json` (D-014: varian boss placeholder).
 @export var variant_id: String = "boss_placeholder"
 ## Scene hantu; bila kosong `GUARDIAN_SCENE_PATH` dimuat otomatis.
@@ -46,9 +53,13 @@ var confuse_duration: float = DEFAULT_CONFUSE_DURATION
 var frighten_interval: float = DEFAULT_FRIGHTEN_INTERVAL
 var frighten_duration: float = DEFAULT_FRIGHTEN_DURATION
 var courage_drain_per_sec: float = DEFAULT_COURAGE_DRAIN_PER_SEC
+## Keberanian boss hanya turun saat boss di dalam lingkaran hantu (Prompt 21).
+var ghost_drain_per_sec: float = DEFAULT_GHOST_DRAIN_PER_SEC
+var ritual_circle_radius: float = DEFAULT_RITUAL_CIRCLE_RADIUS
 
 var _boss = null
 var _ghost: Node2D = null
+var _circle = null
 var _active: bool = false
 var _orbit_angle: float = 0.0
 var _confuse_timer: float = 0.0
@@ -105,13 +116,16 @@ func _process(delta: float) -> void:
 			_boss.stun(frighten_duration)
 		_frighten_timer = frighten_interval
 
-	# Keberanian boss turun selama dikerubungi.
-	if _boss.has_method("drain_courage"):
-		_drain_accum += courage_drain_per_sec * delta
-		var whole: int = int(floor(_drain_accum))
-		if whole > 0:
-			_drain_accum -= float(whole)
-			_boss.drain_courage(whole)
+	# Keberanian boss hanya turun bila boss berada DI DALAM lingkaran hantu.
+	if _boss.has_method("drain_courage") and _circle != null and is_instance_valid(_circle):
+		if _circle.contains_point(boss_position):
+			_drain_accum += ghost_drain_per_sec * delta
+			var whole: int = int(floor(_drain_accum))
+			if whole > 0:
+				_drain_accum -= float(whole)
+				_boss.drain_courage(whole)
+		else:
+			_drain_accum = 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -121,6 +135,7 @@ func _process(delta: float) -> void:
 func _on_ritual_completed() -> void:
 	if _active:
 		return
+	_spawn_circle()
 	_spawn_ghost()
 	if _ghost == null:
 		return
@@ -130,6 +145,36 @@ func _on_ritual_completed() -> void:
 	_orbit_angle = 0.0
 	_drain_accum = 0.0
 	print("[BossGhost] hantu '%s' muncul dan mengganggu makelar" % variant_id)
+
+
+## Membuat lingkaran hantu di sekitar altar (Prompt 21). Keberanian boss hanya
+## turun selama boss berada di dalamnya.
+func _spawn_circle() -> void:
+	if _circle != null and is_instance_valid(_circle):
+		return
+	var scene: PackedScene = ritual_circle_scene
+	if scene == null and ResourceLoader.exists(RITUAL_CIRCLE_SCENE_PATH):
+		scene = load(RITUAL_CIRCLE_SCENE_PATH) as PackedScene
+	if scene == null:
+		push_warning("[BossGhost] scene ritual_circle tidak ditemukan")
+		return
+	_circle = scene.instantiate()
+	if _circle == null:
+		return
+	if _circle.has_method("configure"):
+		_circle.configure(ritual_circle_radius)
+	var host: Node = get_parent()
+	if host == null:
+		host = self
+	host.add_child(_circle)
+	var center: Vector2 = global_position
+	var altar: Node = get_node_or_null(altar_path)
+	if altar is Node2D:
+		center = (altar as Node2D).global_position
+	elif _boss != null and is_instance_valid(_boss):
+		center = (_boss as Node2D).global_position
+	_circle.global_position = center
+	print("[BossGhost] lingkaran hantu dibuat di %s (radius %.0f)" % [center, ritual_circle_radius])
 
 
 func _spawn_ghost() -> void:
@@ -182,7 +227,7 @@ func _on_boss_ended() -> void:
 
 
 func _stop_harassment() -> void:
-	if not _active and _ghost == null:
+	if not _active and _ghost == null and _circle == null:
 		return
 	_active = false
 	if _boss != null and is_instance_valid(_boss) and _boss.has_method("clear_slow"):
@@ -190,6 +235,9 @@ func _stop_harassment() -> void:
 	if _ghost != null and is_instance_valid(_ghost):
 		_ghost.queue_free()
 	_ghost = null
+	if _circle != null and is_instance_valid(_circle):
+		_circle.queue_free()
+	_circle = null
 	print("[BossGhost] gangguan hantu berhenti")
 
 
@@ -224,6 +272,8 @@ func _load_balance() -> void:
 	frighten_interval = DEFAULT_FRIGHTEN_INTERVAL
 	frighten_duration = DEFAULT_FRIGHTEN_DURATION
 	courage_drain_per_sec = DEFAULT_COURAGE_DRAIN_PER_SEC
+	ghost_drain_per_sec = DEFAULT_GHOST_DRAIN_PER_SEC
+	ritual_circle_radius = DEFAULT_RITUAL_CIRCLE_RADIUS
 	if not FileAccess.file_exists(BALANCE_PATH):
 		push_warning("[BossGhost] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
 		return
@@ -246,3 +296,7 @@ func _load_balance() -> void:
 		frighten_duration = maxf(0.1, float(data["frighten_duration"]))
 	if data.has("courage_drain_per_sec"):
 		courage_drain_per_sec = maxf(0.1, float(data["courage_drain_per_sec"]))
+	if data.has("ghost_drain_per_sec"):
+		ghost_drain_per_sec = maxf(0.1, float(data["ghost_drain_per_sec"]))
+	if data.has("ritual_circle_radius"):
+		ritual_circle_radius = maxf(1.0, float(data["ritual_circle_radius"]))

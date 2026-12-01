@@ -27,8 +27,11 @@ const DEFAULT_CONTACT_DAMAGE: int = 12
 const DEFAULT_CONTACT_SANITY_DAMAGE: int = 3
 const DEFAULT_CONTACT_COOLDOWN: float = 1.2
 const DEFAULT_CONTACT_RADIUS: float = 44.0
+const DEFAULT_WINDUP: float = 0.65
 const DEFAULT_LEVEL_TIME_LIMIT: float = 180.0
 const DEFAULT_COURAGE_MAX: int = 100
+## Jumlah segmen cincin telegraf serangan (bentuk, bukan hanya warna).
+const TELEGRAPH_SEGMENTS: int = 24
 
 ## Tekstur final boss (opsional). Bila diisi, `Sprite2D` dipakai.
 @export var texture: Texture2D:
@@ -42,6 +45,8 @@ var contact_damage: int = DEFAULT_CONTACT_DAMAGE
 var contact_sanity_damage: int = DEFAULT_CONTACT_SANITY_DAMAGE
 var contact_cooldown: float = DEFAULT_CONTACT_COOLDOWN
 var contact_radius: float = DEFAULT_CONTACT_RADIUS
+## Lama boss "menahan" serangan sebelum kontak melukai (Prompt 21).
+var windup: float = DEFAULT_WINDUP
 var level_time_limit: float = DEFAULT_LEVEL_TIME_LIMIT
 var courage_max: int = DEFAULT_COURAGE_MAX
 
@@ -61,6 +66,10 @@ var _contact_timer: float = 0.0
 var _time_emit_accum: float = 0.0
 var _dialog_active: bool = false
 var _player: Node2D = null
+## Telegraf serangan (Prompt 21): cincin yang mengembang sebelum kontak.
+var _telegraph: Line2D = null
+var _windup_active: bool = false
+var _windup_timer: float = 0.0
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var placeholder: Node2D = $Placeholder
@@ -82,6 +91,7 @@ func _ready() -> void:
 	SignalBus.dialog_started.connect(_on_dialog_started)
 	SignalBus.dialog_ended.connect(_on_dialog_ended)
 	_apply_visual()
+	_build_telegraph()
 	_refresh_bar()
 	_update_timer_label()
 	print("[Boss] makelar siap (speed=%.1f, damage=%d, keberanian=%d, waktu=%.0f dtk)" % [
@@ -103,6 +113,10 @@ func _physics_process(delta: float) -> void:
 	if _stun_timer > 0.0:
 		velocity = Vector2.ZERO
 		move_and_slide()
+		return
+	# Telegraf serangan (Prompt 21): boss berhenti dan menahan serangan.
+	if _windup_active:
+		_process_windup(delta)
 		return
 
 	var player: Node2D = _get_player()
@@ -152,14 +166,49 @@ func _on_time_expired() -> void:
 	_emit_player_defeated()
 
 
-## Serangan kontak dengan cooldown (GDD §4.3: boss menyerang Disa aktif).
+## Mulai telegraf serangan (Prompt 21). Cooldown & damage tidak berubah; boss
+## menahan `windup` detik dengan cincin terlihat sehingga pemain bisa menghindar.
 func _try_contact_hit() -> void:
-	if _contact_timer > 0.0:
+	if _contact_timer > 0.0 or _windup_active:
 		return
+	_windup_active = true
+	_windup_timer = maxf(windup, 0.05)
+	velocity = Vector2.ZERO
+	if _telegraph != null:
+		_telegraph.visible = true
+		_telegraph.scale = Vector2.ONE * 0.35
+		_telegraph.modulate.a = 0.4
+	print("[Boss] telegraf serangan dimulai (windup %.2f dtk)" % _windup_timer)
+
+
+## Fase menahan serangan: cincin mengembang; setelah habis, cek jarak pemain.
+func _process_windup(delta: float) -> void:
+	velocity = Vector2.ZERO
+	move_and_slide()
+	_windup_timer -= delta
+	var progress: float = clampf(1.0 - _windup_timer / maxf(windup, 0.001), 0.0, 1.0)
+	if _telegraph != null:
+		_telegraph.scale = Vector2.ONE * lerpf(0.35, 1.0, progress)
+		_telegraph.modulate.a = lerpf(0.4, 1.0, progress)
+		_telegraph.rotation += delta * 1.5
+	if _windup_timer <= 0.0:
+		_resolve_windup()
+
+
+func _resolve_windup() -> void:
+	_windup_active = false
 	_contact_timer = contact_cooldown
+	if _telegraph != null:
+		_telegraph.visible = false
+	var player: Node2D = _get_player()
+	if player == null:
+		return
+	if global_position.distance_to(player.global_position) > contact_radius * 1.1:
+		print("[Boss] serangan meleset (pemain menghindar)")
+		return
 	var hp_before: int = GameState.hp
 	GameState.apply_hp_damage(contact_damage, "boss_kontak")
-	print("[Boss] serangan kontak (hp %d -> ?, cooldown %.1f dtk)" % [hp_before, contact_cooldown])
+	print("[Boss] serangan kontak kena (hp %d -> ?, cooldown %.1f dtk)" % [hp_before, contact_cooldown])
 	# Fail-handler memulihkan stats secara sinkron; nilai HP setelah damage tidak
 	# bisa diandalkan, jadi kematian dihitung dari HP sebelum serangan.
 	if hp_before <= contact_damage:
@@ -175,6 +224,8 @@ func _emit_player_defeated() -> void:
 	player_defeated = true
 	velocity = Vector2.ZERO
 	clear_slow()
+	if _telegraph != null:
+		_telegraph.visible = false
 	if status_label != null:
 		status_label.text = "[PLACEHOLDER — Game Research] Disa tumbang"
 	print("[Boss] Disa tumbang -> boss_player_defeated (fail biasa menyusul)")
@@ -228,6 +279,8 @@ func defeat() -> void:
 	defeated = true
 	velocity = Vector2.ZERO
 	clear_slow()
+	if _telegraph != null:
+		_telegraph.visible = false
 	if status_label != null:
 		status_label.text = "[PLACEHOLDER — Game Research] Makelar tumbang"
 	print("[Boss] keberanian habis -> boss_defeated")
@@ -273,6 +326,22 @@ func _get_player() -> Node2D:
 	return _player
 
 
+## Membangun cincin telegraf serangan (bentuk, bukan hanya warna; Prompt 21).
+func _build_telegraph() -> void:
+	_telegraph = Line2D.new()
+	_telegraph.name = "AttackTelegraph"
+	_telegraph.width = 4.0
+	_telegraph.default_color = Color(1.0, 0.55, 0.15, 1.0)
+	_telegraph.z_index = 2
+	var points: PackedVector2Array = PackedVector2Array()
+	for i: int in range(TELEGRAPH_SEGMENTS + 1):
+		var angle: float = TAU * float(i) / float(TELEGRAPH_SEGMENTS)
+		points.append(Vector2(cos(angle), sin(angle)) * maxf(contact_radius, 1.0))
+	_telegraph.points = points
+	_telegraph.visible = false
+	add_child(_telegraph)
+
+
 func _apply_visual() -> void:
 	if not is_node_ready():
 		return
@@ -300,6 +369,7 @@ func _load_balance() -> void:
 	contact_sanity_damage = DEFAULT_CONTACT_SANITY_DAMAGE
 	contact_cooldown = DEFAULT_CONTACT_COOLDOWN
 	contact_radius = DEFAULT_CONTACT_RADIUS
+	windup = DEFAULT_WINDUP
 	level_time_limit = DEFAULT_LEVEL_TIME_LIMIT
 	courage_max = DEFAULT_COURAGE_MAX
 	if not FileAccess.file_exists(BALANCE_PATH):
@@ -320,6 +390,8 @@ func _load_balance() -> void:
 		contact_cooldown = maxf(0.1, float(data["contact_cooldown"]))
 	if data.has("contact_radius"):
 		contact_radius = maxf(0.0, float(data["contact_radius"]))
+	if data.has("windup"):
+		windup = clampf(float(data["windup"]), 0.05, 3.0)
 	if data.has("level_time_limit"):
 		level_time_limit = maxf(1.0, float(data["level_time_limit"]))
 	if data.has("courage_max"):

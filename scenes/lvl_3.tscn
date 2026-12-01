@@ -111,6 +111,7 @@ position = Vector2(0, 260)
 [node name="BossGhostEffects" type="Node2D" parent="."]
 script = ExtResource("4_ghost")
 boss_path = NodePath("../Boss")
+altar_path = NodePath("../Altar")
 
 [node name="HUD" parent="." instance=ExtResource("5_hud")]
 

@@ -382,3 +382,11 @@ _(bug lama: tidak ada)_
 > regresi alur penuh 68) + `run_project` `lvl_1`/`lvl_2`/`lvl_3`/`lvl_epilog` `errors=[]`.
 > BUG-015 ditemukan & diperbaiki sebelum commit. **BUG-014 tetap terbuka** (di luar scope Prompt 21).
 
+
+> Prompt 22 (QA & integrasi final, `docs/logs/22_regression.txt`, `docs/logs/22_build.txt`,
+> `docs/QA_FINAL2.md`) — probe headless **66 PASS / 0 FAIL** (regresi alur 38 + skenario edge
+> B1–B7 28), `run_project` 7 scene `errors=[]`, export Windows+Linux + smoke Linux `[SMOKE] OK`
+> (`debug_build=false`). **Tidak ada bug baru** dan **tidak ada Critical/Major terbuka**. Skenario
+> soft-lock (ekonomi habis, run penuh→Mulai, gating, gagal di berbagai titik, UI pause/Tab/upah,
+> audio isyarat, patroli investigasi) semuanya lolos lewat jalur kode asli. **BUG-014 tetap
+> terbuka** (Minor; butuh izin menyentuh `autoload/game_state.gd` — di luar file Prompt 22).

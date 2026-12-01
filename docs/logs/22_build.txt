@@ -1,0 +1,66 @@
+# Prompt 22 — Build rilis & smoke (Windows + Linux)
+
+- Tanggal: 2026-12-01
+- Branch: `test/qa-final2`
+- Engine: Godot 4.7.2.stable.flathub.ed1daf0bf (Flatpak, Fedora 44)
+- Renderer: Compatibility (`gl_compatibility`, D-018)
+- Prasyarat: folder `qa_tmp/` (harness sementara) **dihapus** sebelum export agar tidak ikut PCK.
+
+## 1. Perintah export
+
+```bash
+flatpak run org.godotengine.Godot --headless --path . \
+  --export-release "Windows Desktop" builds/windows/sir_i_want_my_forest_back.exe
+flatpak run org.godotengine.Godot --headless --path . \
+  --export-release "Linux" builds/linux/sir_i_want_my_forest_back.x86_64
+```
+
+- Windows export: exit 0
+- Linux export: exit 0
+- Berkas yang disimpan ke PCK: **446** (`Storing File:`), `embed_pck=true`.
+
+## 2. Ukuran build (tercatat; `builds/` tidak di-commit)
+
+| Platform | Path | Ukuran (byte) | Ukuran (MiB) | sha256 (16 char) |
+|---|---|---|---|---|
+| Linux | `builds/linux/sir_i_want_my_forest_back.x86_64` | 74.324.360 | ±70,9 | `462252ca6c4fca68` |
+| Windows | `builds/windows/sir_i_want_my_forest_back.exe` | 109.954.136 | ±104,9 | `9941b78470c8ecee` |
+
+## 3. Smoke build Linux (headless)
+
+```bash
+chmod +x builds/linux/sir_i_want_my_forest_back.x86_64
+./builds/linux/sir_i_want_my_forest_back.x86_64 --headless --quit-after 600 -- --smoke
+```
+
+Hasil (exit 0):
+
+```
+[SMOKE] debug_build=false json=8 dialogue=15 levels=6
+[SMOKE] OK
+```
+
+`ERROR: 1 resources still in use at exit` adalah artefak shutdown headless (cache statis GLoot),
+bukan script/parse error; juga muncul di scene uji yang tidak diubah (AS-065 / catatan BUGS.md).
+
+## 4. Verifikasi isi build rilis
+
+| Butir | Bukti | Status |
+|---|---|---|
+| Tombol `[DEBUG] Terima upah` tersembunyi | `ui_shop.gd`: `wage_button.visible = OS.is_debug_build()`; smoke `debug_build=false` | ✅ jalur kode + smoke |
+| F9 `debug_sanity` mati | `ui_hud.gd`: cabang `OS.is_debug_build()`; smoke `debug_build=false` | ✅ jalur kode + smoke |
+| Log `[CURRENCY]` mati | `strings ... | grep -c "[CURRENCY]"` = **0**; tidak muncul di log smoke | ✅ |
+| Bypass gate L3 mati | `env_level_exit.gd`: `debug_bypass_gate and OS.is_debug_build()`; smoke `debug_build=false` | ✅ jalur kode + smoke |
+| Scene uji tidak ikut PCK | Smoke `TEST_SCENE_PATHS` (`lvl_hello`, `lvl_test_a/b`, `lvl_test_iso`, `lvl_sprint1_demo`, `env_interact_dummy`) semua `ResourceLoader.exists == false` → `[SMOKE] OK`; log export tidak menyimpan scene uji | ✅ |
+| `docs/` & `prompts/` tidak ikut | Smoke `DEV_ONLY_FILES`; log export tidak menyimpan `docs/`/`prompts/` | ✅ |
+| `qa_tmp/` tidak ikut | log export `grep qa_tmp` = kosong (harness dihapus sebelum export) | ✅ |
+
+**Catatan jujur:** build **Windows** tidak dapat dijalankan di mesin Linux ini; hanya status ekspor
+yang terverifikasi. Klik tombol & tampilan layar tetap butuh mata manusia (lihat
+`docs/HUMAN_CHECK.md`).
+
+## 5. Teks log mentah
+
+- Windows: `Storing File:` total 446, tanpa error export.
+- Linux: `Storing File:` total 446, tanpa error export.
+- Smoke: `/tmp` sementara, ringkasannya disalin di §3.

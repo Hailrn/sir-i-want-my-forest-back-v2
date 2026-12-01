@@ -1,6 +1,6 @@
 # HANDOVER.md — Sir I want my forest back
 
-Dokumen penyerahan proyek (Prompt 17). Terakhir diperbarui: 2026-11-30.
+Dokumen penyerahan proyek (Prompt 17; disinkronkan Prompt 22). Terakhir diperbarui: 2026-12-01.
 
 | Item | Nilai |
 |---|---|
@@ -12,11 +12,12 @@ Dokumen penyerahan proyek (Prompt 17). Terakhir diperbarui: 2026-11-30.
 | Platform target | Windows 10/11 x86_64, Linux x86_64 |
 | Bahasa game | Indonesia (kode & nama variabel: Inggris) |
 | Durasi | ±25–30 menit (prolog + 3 level + epilog) |
-| Repo | branch rilis: `feat/build` → merge ke `main` oleh manusia |
+| Repo | branch rilis: `test/qa-final2` → merge ke `main` oleh manusia |
 
-Status build: **sudah diekspor** (Prompt 18) — Linux diuji smoke (`[SMOKE] OK`,
-`debug_build=false`), Windows diekspor tetapi belum dijalankan. Uji tampilan/Windows oleh manusia:
-`docs/HUMAN_CHECK.md` + `docs/TEST_WINDOWS.md`.
+Status build: **sudah diekspor ulang** (Prompt 22) — Linux 74.324.360 B / Windows 109.954.136 B;
+Linux diuji smoke (`[SMOKE] OK`, `debug_build=false`), Windows diekspor tetapi belum dijalankan di
+mesin Windows. Uji tampilan/Windows oleh manusia: `docs/HUMAN_CHECK.md` + `docs/TEST_WINDOWS.md`.
+Detail build: `docs/logs/22_build.txt`; laporan QA: `docs/QA_FINAL2.md`.
 
 ---
 
@@ -142,9 +143,11 @@ dengan nama berkas sama; tidak perlu mengubah `export_presets.cfg`.
 |---|---|---|---|
 | BUG-011 | **Major** | ✅ Fixed (18) | Tombol **Mulai** kini memanggil `GameState.reset_new_game()`; run baru selalu bersih |
 | BUG-013 | Minor | ✅ Fixed (18) | Pesan gating pintu Level 1 di desa kini mengarahkan ke pintu Level 2 |
+| BUG-015 | Minor | ✅ Fixed (21) | `add_child` forest_recovery saat setup gagal → `call_deferred` |
+| BUG-014 | Minor | ⬜ Terbuka | `tutorial_seen` tidak direset saat "Mulai" (butuh izin `autoload/game_state.gd`; lihat `docs/PLAYTEST_KIT.md` H-13) |
 
-Tidak ada bug **Critical** yang terbuka: BUG-012 (alur Level 2 → Level 3 terputus) ditemukan pada
-regresi Prompt 17 dan **sudah diperbaiki** (lihat `docs/QA_FINAL.md` §5).
+Tidak ada bug **Critical/Major** yang terbuka: BUG-012 (alur Level 2 → Level 3 terputus) ditemukan
+pada regresi Prompt 17 dan **sudah diperbaiki** (lihat `docs/QA_FINAL.md` §5).
 
 Catatan non-bug:
 - `WARNING: SceneManager: Player tidak ditemukan` muncul di scene non-gameplay (menu/prolog/epilog/
@@ -183,22 +186,25 @@ output ke `builds/`.
 ### Uji build
 ```bash
 ./builds/linux/sir_i_want_my_forest_back.x86_64        # jalankan, cek menu + satu level
+# smoke headless (cek isi PCK + scene uji tersembunyi):
+./builds/linux/sir_i_want_my_forest_back.x86_64 --headless --quit-after 600 -- --smoke
 ```
-Simpan log ke `docs/logs/17_build.txt`. Build Windows diuji manusia di mesin Windows
-(`docs/TEST_WINDOWS.md`).
+Simpan log ke `docs/logs/22_build.txt` (sudah ada dari Prompt 22). Build Windows diuji manusia di
+mesin Windows (`docs/TEST_WINDOWS.md`).
 
 ### Verifikasi setelah perubahan kode
 1. `flatpak run org.godotengine.Godot --headless --path . --editor --quit` → tidak ada parse error.
 2. Jalankan scene terkait + cek console (`errors=[]`).
-3. Regresi penuh: harness headless `qa_tmp/probe_17.*` (pola di `docs/QA_FINAL.md` §1) — buat ulang
-   bila perlu, lalu hapus sebelum commit.
+3. Regresi penuh: buat ulang harness headless (pola di `docs/QA_FINAL2.md` §1) — lalu hapus
+   `qa_tmp/` sebelum commit.
 
 ---
 
 ## 7. Alur Git
 
 - Branch fitur per sprint (`feat/setup`, `feat/core`, `feat/gameplay-l1`, `feat/guardian-l2`,
-  `feat/boss-ending`, `feat/build`). **Jangan** push/merge ke `main` — merge & tag `v1.0.0`
+  `feat/boss-ending`, `feat/build`, `feat/integrity-fix`, `feat/ux-readability`, `feat/options-audio`,
+  `feat/depth`, `test/qa-final2`). **Jangan** push/merge ke `main` — merge & tag `v1.0.0`
   dilakukan manusia setelah review.
 - Format commit: `feat(scope): …`, `fix(scope): …`, `docs: …`, `chore(build): …`.
 - `builds/`, `.godot/`, `export_credentials.cfg` di-.gitignore.
@@ -209,12 +215,13 @@ Simpan log ke `docs/logs/17_build.txt`. Build Windows diuji manusia di mesin Win
 
 - [ ] Laporan proyek (PDF/DOCX)
 - [ ] Video demo (±3–5 menit: menu → gameplay → boss → ending)
-- [ ] Dokumentasi teknis (`README`, `docs/GDD.md`, `docs/HANDOVER.md`, `docs/QA_FINAL.md`)
+- [ ] Dokumentasi teknis (`README`, `docs/GDD.md`, `docs/HANDOVER.md`, `docs/QA_FINAL.md`, `docs/QA_FINAL2.md`)
 - [ ] Build Windows diuji di mesin lain (`docs/TEST_WINDOWS.md` terisi)
-- [ ] Build Linux diuji di mesin ini (log `docs/logs/17_build.txt`)
+- [ ] Build Linux diuji dengan layar di mesin ini (smoke headless sudah `[SMOKE] OK`, log `docs/logs/22_build.txt`)
+- [ ] Sesi playtest manusia dijalankan (`docs/PLAYTEST_KIT.md`) & `docs/HUMAN_CHECK.md` terisi
 - [ ] Aset final menggantikan placeholder (`ASSETS.md` semua ✅)
 - [ ] Teks & fakta karhutla diverifikasi Game Research
 - [ ] Feature freeze diumumkan & build final dibuat
-- [ ] Review merge `feat/build` → `main`
+- [ ] Review merge `test/qa-final2` → `main`
 - [ ] Tag rilis `v1.0.0` (manusia)
 - [ ] Arsip submission (source + build) diserahkan ke dosen

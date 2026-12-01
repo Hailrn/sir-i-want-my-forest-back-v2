@@ -8,7 +8,7 @@ progress, bug, dan keputusan yang sudah diterapkan.
 | Tanggal dokumen | 2026-12-01 |
 | Sumber kebenaran desain | `docs/GDD.md` |
 | Aturan kerja agent | `AGENTS.md` |
-| Status proyek | **Fitur selesai (Sprint 0–3 + Prompt 18–21)** · regresi Prompt 21 **131/131 PASS** (regresi alur 68) · **build/export ditunda** menunggu feature freeze |
+| Status proyek | **Fitur selesai (Sprint 0–3 + Prompt 18–22)** · regresi Prompt 22 **66/66 PASS** · **build Windows + Linux ter-export & smoke Linux `[SMOKE] OK`** (Prompt 22) · sisa butir rasa/visual ⏳ MANUSIA |
 | Versi kandidat | v1.0.0 (tag dibuat manusia) |
 | Engine | Godot **4.7.2 stable** (Flatpak `org.godotengine.Godot`, build `4.7.2.stable.flathub.ed1daf0bf`) |
 | Renderer / resolusi | **Compatibility** (`gl_compatibility`, D-018) · 1280×720 · stretch `canvas_items`/`keep` |
@@ -16,7 +16,7 @@ progress, bug, dan keputusan yang sudah diterapkan.
 | Target platform | Windows 10/11 x86_64 · Linux x86_64 |
 | Ukuran kode | ±43 skrip gameplay/UI + 4 autoload · ±7.300 baris GDScript · 49 scene · 15 berkas dialog |
 | Jumlah commit | 63 (11 branch lokal) |
-| Branch aktif | `feat/depth` (belum di-merge ke `main`) |
+| Branch aktif | `test/qa-final2` (belum di-merge ke `main`; branch fitur `feat/depth` di belakangnya) |
 
 ---
 
@@ -153,6 +153,8 @@ sir-i-want-my-forest-back/
 │   ├── GDD.md                 game design document (ekstraksi PDF, sumber kebenaran)
 │   ├── HANDOVER.md            dokumen penyerahan
 │   ├── QA_FINAL.md            laporan regresi penuh + QA Sprint 3
+│   ├── QA_FINAL2.md           QA integrasi final Prompt 22 (regresi 66/66 + build smoke)
+│   ├── PLAYTEST_KIT.md        kit sesi playtest manusia (skenario, lembar catatan, kuesioner)
 │   ├── QA_SPRINT1.md          laporan QA Sprint 1
 │   ├── QA_SPRINT2.md          laporan QA Sprint 2
 │   ├── TEST_WINDOWS.md        checklist uji build Windows (untuk manusia)
@@ -309,6 +311,9 @@ sir-i-want-my-forest-back/
 | `docs/GDD.md` | Game design document — sumber kebenaran desain (ekstraksi setia dari PDF, AS-002). |
 | `docs/HANDOVER.md` | Penyerahan: cara jalan, kontrol, struktur, aset placeholder, known bugs, cara build, alur Git, daftar serah. |
 | `docs/QA_FINAL.md` | Regresi penuh Prompt 17 (59/59 PASS) + QA Sprint 3, termasuk detail perbaikan BUG-012. |
+| `docs/QA_FINAL2.md` | QA integrasi final Prompt 22: regresi 66/66 PASS, skenario soft-lock B1–B7, build Windows+Linux + smoke. |
+| `docs/PLAYTEST_KIT.md` | Kit playtest manusia: skenario tugas, lembar catatan per sesi, kuesioner, instruksi rekam layar, kasus uji khusus. |
+| `docs/HUMAN_CHECK.md` | Satu daftar berurut H-01..H-32 butir yang butuh mata manusia (kolom hasil kosong). |
 | `docs/QA_SPRINT1.md`, `docs/QA_SPRINT2.md` | Laporan QA sprint sebelumnya. |
 | `docs/TEST_WINDOWS.md` | Checklist uji build Windows oleh manusia (termasuk 3 cek khusus build rilis). |
 | `docs/logs/*` | Log verifikasi tiap prompt + tangkapan layar (Sprint 0–1; setelahnya lingkungan headless tanpa screenshot). |
@@ -405,7 +410,7 @@ Pintu `Level3Door` di **desa** juga ada dan **tanpa gating** (jalur cepat/uji, A
 | Sprint 1 — Fondasi | 01–05, 15, 15b | ✅ | Player 8 arah, interaksi, dialog, SceneManager, fase hari; QA Sprint 1 lulus |
 | Sprint 2 — Gameplay inti / L1 | 06–10, 16, 16b, 16c | ✅ | Cabut/tanam + Forest Health, inventory + shop + upah, sanity/HP + fail/retry, stealth, Level 1 lengkap; 6 perbaikan playtest #1; polish (Ibu state-aware, gating L1, fail toast, inventory lock) |
 | Sprint 3 — Level 2, boss, cerita penuh | 11–14 | ✅ | Penjaga hutan, Level 2, boss + ritual sesajen, ending/epilog/kartu fakta/menu/pause |
-| Hari 13–14 — Stabilisasi & penyerahan | 17 | 🚧 | Regresi 59/59 PASS, bug Critical diperbaiki, dokumen penyerahan + preset export siap; **export build ditunda** menunggu feature freeze |
+| Hari 13–14 — Stabilisasi & penyerahan | 17–22 | 🚧 (manusia menandai ✅) | Regresi penuh, bug Critical diperbaiki, dokumen penyerahan + preset export; build Windows & Linux ter-export (Prompt 22), smoke Linux `[SMOKE] OK`; sisa uji tangan/aset/teks menunggu manusia |
 
 ### 6.2 Detail Sprint 3
 
@@ -415,7 +420,12 @@ Pintu `Level3Door` di **desa** juga ada dan **tanpa gating** (jalur cepat/uji, A
 | Level 2 | 12 | ✅ | 5 zona + 2 patroli + 5 semak + dark zone + `genderuwo`; 20/20 + fail 6/6 PASS; BUG-010 diperbaiki |
 | Boss Level 3 + ritual sesajen | 13 | ✅ | Arena, `boss_makelar`, `env_altar`, `boss_ghost_effects`, `ui_boss_bar`; 43/43 PASS |
 | Ending, epilog, kartu fakta, menu, pause | 14 | ✅ | Menu utama (main scene), pause, prolog, epilog, scene kalah boss; 28/28 PASS; BUG-011 dicatat |
-| Regresi + build + dokumen | 17 | 🚧 | 59/59 PASS; BUG-012 (Critical) diperbaiki; preset export + ikon + 4 dokumen; export ditunda |
+| Regresi + build + dokumen | 17 | ✅ (17) / 🚧 build | 59/59 PASS; BUG-012 (Critical) diperbaiki; preset export + ikon + 4 dokumen |
+| Integritas alur, audit ekonomi, renderer Compatibility + smoke | 18 | ✅ | Reset "Mulai" (BUG-011), gating BUG-013, jaring pengaman sesajen, renderer Compatibility (D-018), smoke build Linux; 30/30 PASS |
+| Onboarding, keterbacaan stealth & umpan balik | 19 | ✅ | Tutorial, indikator patroli, okulasi, panah objektif, flash/getar/partikel/vignette; 70/70 PASS; BUG-014 dicatat |
+| Menu opsi, aksesibilitas, dialog & audio terpasang | 20 | ✅ | `Settings` + `ui_options`, skip dialog & pause, bus audio + isyarat hantu; 35/35 PASS |
+| Kedalaman gameplay (checkpoint, telegraf boss, ending) | 21 | ✅ | Checkpoint bukti/kamera, investigasi suara, telegraf + lingkaran hantu, epilog A/B/C + ringkasan + kartu fakta; 131/131 (lalu 66 di Prompt 22); BUG-015 fixed |
+| QA & integrasi final + build smoke + kit playtest | 22 | 🚧 (manusia menandai ✅) | 66/66 PASS (regresi 38 + edge 28), export Windows+Linux, smoke `[SMOKE] OK`, `PLAYTEST_KIT.md`; tidak ada Critical/Major baru |
 
 ### 6.3 Fitur Should/Could yang tidak dikerjakan (butuh persetujuan user)
 
@@ -433,7 +443,12 @@ Pintu `Level3Door` di **desa** juga ada dan **tanpa gating** (jalur cepat/uji, A
 | `feat/gameplay-l1` | Sprint 2 (Prompt 06–10, 16, 16b, 16c) |
 | `feat/guardian-l2` | Sprint 3 bagian pertama (Prompt 11–12) |
 | `feat/boss-ending` | Sprint 3 bagian kedua (Prompt 13–14) |
-| `feat/build` | Prompt 17 (regresi, dokumen penyerahan, preset export) — **aktif** |
+| `feat/build` | Prompt 17 (regresi, dokumen penyerahan, preset export) |
+| `feat/integrity-fix` | Prompt 18 (reset new game, gating, ekonomi, renderer) |
+| `feat/ux-readability` | Prompt 19 (onboarding, stealth, umpan balik) |
+| `feat/options-audio` | Prompt 20 (opsi, aksesibilitas, dialog, audio) |
+| `feat/depth` | Prompt 21 (checkpoint, telegraf boss, ending) |
+| `test/qa-final2` | Prompt 22 (QA final, build smoke, kit playtest) — **aktif** |
 | `main` | Merge per sprint dilakukan manusia |
 
 ---
@@ -458,7 +473,10 @@ Pintu `Level3Door` di **desa** juga ada dan **tanpa gating** (jalur cepat/uji, A
 | BUG-012 | **Critical** | ✅ Fixed (17) | Level 2 tamat tetapi `Level3Door` hanya dialog "Level 3 segera hadir" → alur L2→L3 terputus, pemain terkurung. Diperbaiki jadi `env_level_exit` → `lvl_3` (disetujui user 2026-11-30) |
 | BUG-013 | Minor | ✅ Fixed (18) | Pesan gating `DepartDoor` masih "Level 1 sudah selesai. Level 2 segera hadir." → kini mengarahkan ke pintu Level 2 |
 
-**Tidak ada bug terbuka.** BUG-011 (naik ke Major) dan BUG-013 diperbaiki di Prompt 18.
+| BUG-014 | Minor | ⬜ Terbuka | `tutorial_seen` tidak direset saat "Mulai" (butuh izin menyentuh `autoload/game_state.gd`) |
+| BUG-015 | Minor | ✅ Fixed (21) | `add_child` forest_recovery gagal saat scene setup ("Parent node is busy") → `call_deferred` |
+
+**Tidak ada bug Critical/Major terbuka.** Terbuka: BUG-014 (Minor). BUG-011/013/015 sudah diperbaiki.
 
 ### 7.2 Non-bug yang diketahui (bukan kegagalan)
 
@@ -528,9 +546,9 @@ desa diselesaikan Prompt 18). Sisa:
 
 1. **Teks final** — semua `[PLACEHOLDER — Game Research]` (dialog, item, gating, kartu fakta
    karhutla) masih menunggu Game Research.
-2. **Uji tangan manusia** — lihat `docs/HUMAN_CHECK.md` (12 butir ⏳ MANUSIA: tampilan kamera,
-   toast sesajen, tombol R, pesan gating, "Mulai" dua kali, build Windows).
-3. **Merge `feat/integrity-fix` → `main`** oleh manusia setelah review + tag rilis.
+2. **Uji tangan manusia** — lihat `docs/HUMAN_CHECK.md` (H-01..H-32 ⏳ MANUSIA: tampilan, rasa
+   kontrol, build Windows/Linux dengan layar) + sesi `docs/PLAYTEST_KIT.md`.
+3. **Merge `test/qa-final2` → `main`** oleh manusia setelah review + tag rilis.
 
 ---
 
@@ -545,7 +563,8 @@ desa diselesaikan Prompt 18). Sisa:
 | QA Sprint 2 (Prompt 16) | 99 PASS / 0 FAIL (3 putaran penuh, stealth, shop, fail/retry, D-012, edge) |
 | Probe per prompt | 06: 14/14 · 07: 58/58 · 08: 31/31 · 09: 22/22 · 11: 25/25 · 12: 20/20 + fail 6/6 · 13: 43/43 · 14: 28/28 · 18: 30/30 |
 | Build Linux Prompt 18 (Compatibility) | 7 scene `script_errors=0`; smoke build `[SMOKE] OK` dengan `debug_build=false`; scene uji & `docs/`/`prompts/` tidak terekspor |
-| Log | `docs/logs/00…17_*.txt`, laporan `docs/QA_SPRINT1.md`, `QA_SPRINT2.md`, `QA_FINAL.md` |
+| QA final Prompt 22 | probe headless **66/66 PASS** (regresi alur 38 + edge B1–B7 28); `run_project` 7 scene `errors=[]`; export Windows+Linux; smoke Linux `[SMOKE] OK` (`debug_build=false`); `[CURRENCY]` mati (strings=0) — lihat `docs/QA_FINAL2.md` |
+| Log | `docs/logs/00…21_*.txt`, `docs/logs/22_regression.txt`, `docs/logs/22_build.txt`, laporan `docs/QA_SPRINT1.md`, `QA_SPRINT2.md`, `QA_FINAL.md`, `QA_FINAL2.md` |
 
 **Batasan yang jujur** (dicatat di `docs/QA_FINAL.md` §1):
 - Harness **tidak** menekan tombol/keyboard nyata → rasa kontrol, lama menahan E, dan respons kamera
@@ -557,13 +576,17 @@ desa diselesaikan Prompt 18). Sisa:
 - **Durasi playthrough belum diukur stopwatch** (estimasi L1 ±7–8 mnt, L2 ±8–9 mnt, L3 ±5 mnt,
   total ±25–30 mnt) dan belum diuji 3–5 pemain luar (GDD §8 Hari 13–14).
 
-### 9.1 Cek khusus build rilis (belum bisa diuji tanpa build)
+### 9.1 Cek khusus build rilis (terverifikasi Prompt 22)
 
-| Butir | Status | Implementasi |
+| Butir | Status | Implementasi / bukti |
 |---|---|---|
-| Tombol `[DEBUG] Terima upah` tidak tampil di rilis | ⏳ kode siap | `ui_shop.gd`: `wage_button.visible = OS.is_debug_build()` |
-| F9 `debug_sanity` tidak berfungsi di rilis | ⏳ kode siap | `ui_hud.gd`: cabang dijaga `OS.is_debug_build()` |
-| Log `[CURRENCY]` tidak muncul di rilis | ⏳ kode siap | `game_state.gd`: `_log_currency_change()` return awal bila bukan debug |
+| Tombol `[DEBUG] Terima upah` tidak tampil di rilis | ✅ jalur kode + smoke | `ui_shop.gd`: `wage_button.visible = OS.is_debug_build()`; smoke `debug_build=false` |
+| F9 `debug_sanity` tidak berfungsi di rilis | ✅ jalur kode + smoke | `ui_hud.gd`: cabang dijaga `OS.is_debug_build()`; smoke `debug_build=false` |
+| Log `[CURRENCY]` tidak muncul di rilis | ✅ | `game_state.gd`: return awal bila bukan debug; `strings` build = **0** kemunculan |
+| Bypass gate L3 mati di rilis | ✅ jalur kode + smoke | `env_level_exit.gd`: `debug_bypass_gate and OS.is_debug_build()` |
+| Scene uji & `docs`/`prompts` tidak di PCK | ✅ | smoke `TEST_SCENE_PATHS`/`DEV_ONLY_FILES`; log export bersih |
+
+Tampilan aktual tombol/log saat bermain tetap dicek manusia (H-31 di `docs/HUMAN_CHECK.md`).
 
 ---
 
@@ -577,8 +600,8 @@ desa diselesaikan Prompt 18). Sisa:
 | `export_presets.cfg` | ✅ Preset "Windows Desktop" + "Linux", x86_64, `embed_pck=true`, ikon `res://icon.svg`, nama produk "Sir I want my forest back", output `builds/`; `exclude_filter` membuang scene uji + `docs/*` + `prompts/*` (Prompt 18) |
 | `icon.svg` | ✅ Placeholder 128×128 (pohon + tanah); wajib di-swap ilustrator dengan nama berkas sama |
 | Renderer | ✅ **Compatibility** (`gl_compatibility`, D-018) sejak Prompt 18; 7 scene utama tanpa script error |
-| Export build Linux | ✅ **Selesai** (Prompt 18) — `builds/linux/sir_i_want_my_forest_back.x86_64` (74 MB), smoke `[SMOKE] OK`, `debug_build=false` |
-| Export build Windows | ✅ **Selesai** (Prompt 18, **belum diuji**) — `builds/windows/sir_i_want_my_forest_back.exe` (110 MB) |
+| Export build Linux | ✅ **Selesai** (Prompt 22) — `builds/linux/sir_i_want_my_forest_back.x86_64` (74.324.360 B, ±70,9 MiB), smoke `[SMOKE] OK`, `debug_build=false` |
+| Export build Windows | ✅ **Selesai** (Prompt 22, **belum diuji di Windows**) — `builds/windows/sir_i_want_my_forest_back.exe` (109.954.136 B, ±104,9 MiB) |
 | Uji build Linux di mesin ini (layar) | ⏳ MANUSIA (`docs/HUMAN_CHECK.md` H-10) |
 | Uji build Windows oleh manusia | ⏳ MANUSIA (`docs/TEST_WINDOWS.md`) |
 
@@ -609,7 +632,7 @@ ditulis & diverifikasi sumbernya** (KLHK/BNPB) sebelum rilis (AGENTS §4.7).
 
 1. Uji build Linux & Windows oleh manusia (`docs/HUMAN_CHECK.md`, `docs/TEST_WINDOWS.md`).
 2. Swap aset final + verifikasi teks/fakta oleh Game Research.
-3. Review & merge `feat/integrity-fix` → `main` oleh manusia; tag `v1.0.0`.
+3. Review & merge `test/qa-final2` → `main` oleh manusia; tag `v1.0.0`.
 4. Arsip submission (source + build).
 
 ---
@@ -641,7 +664,8 @@ ditulis & diverifikasi sumbernya** (KLHK/BNPB) sebelum rilis (AGENTS §4.7).
 | Keputusan & asumsi lengkap | `DECISIONS.md` |
 | Daftar bug lengkap | `BUGS.md` |
 | Daftar aset & prosedur swap | `ASSETS.md` |
-| Hasil regresi penuh | `docs/QA_FINAL.md` + `docs/logs/17_qa_regression.txt` |
+| Hasil regresi penuh | `docs/QA_FINAL.md`, `docs/QA_FINAL2.md` + `docs/logs/17_qa_regression.txt`, `docs/logs/22_regression.txt` |
+| Kit & hasil playtest manusia | `docs/PLAYTEST_KIT.md`, `docs/HUMAN_CHECK.md` |
 | Penyerahan proyek | `docs/HANDOVER.md` |
 | Uji build Windows | `docs/TEST_WINDOWS.md` |
 | Log verifikasi per prompt | `docs/logs/` |

@@ -1,0 +1,539 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+[GameState] inventory siap (kapasitas 8)
+[GameState] reset_recklessness -> 0
+[GameState] reset_new_game -> state bersih (currency 0, inventory kosong, fase SIANG)
+ERROR: The object does not have any 'meta' values with the key 'l1_completed'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:52)
+       [2] _ready (res://qa_tmp/probe_22.gd:17)
+ERROR: The object does not have any 'meta' values with the key 'l1_wage_paid'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:52)
+       [2] _ready (res://qa_tmp/probe_22.gd:17)
+ERROR: The object does not have any 'meta' values with the key 'l1_supplies_given'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:52)
+       [2] _ready (res://qa_tmp/probe_22.gd:17)
+ERROR: The object does not have any 'meta' values with the key 'l2_completed'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:52)
+       [2] _ready (res://qa_tmp/probe_22.gd:17)
+ERROR: The object does not have any 'meta' values with the key 'l2_supplies_given'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:52)
+       [2] _ready (res://qa_tmp/probe_22.gd:17)
+ERROR: The object does not have any 'meta' values with the key 'last_fail_pending'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:52)
+       [2] _ready (res://qa_tmp/probe_22.gd:17)
+ERROR: The object does not have any 'meta' values with the key 'checkpoint'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:52)
+       [2] _ready (res://qa_tmp/probe_22.gd:17)
+ERROR: The object does not have any 'meta' values with the key 'fact_card_seen'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:52)
+       [2] _ready (res://qa_tmp/probe_22.gd:17)
+[22][PASS] A/currency reset 0
+[22][PASS] A/inventory kosong
+[22][PASS] A/fase SIANG & forest 0
+[22][PASS] A/sanity & hp penuh
+[22][PASS] A/retry path kosong
+[22][PASS] A/meta run bersih
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+WARNING: SceneManager: Player tidak ditemukan di scene UIMainMenu
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _place_player (res://autoload/scene_manager.gd:131)
+         [1] change_scene (res://autoload/scene_manager.gd:94)
+[22][PASS] A/menu utama dimuat
+[22][PASS] A/tombol Mulai ada & tidak pause
+[GameState] reset_recklessness -> 0
+[GameState] reset_new_game -> state bersih (currency 0, inventory kosong, fase SIANG)
+[AudioCue] stream 'phase_change' kosong (placeholder) -> dilewati
+[MainMenu] mulai -> prolog: res://scenes/lvl_prolog.tscn
+[Prolog] memutar prolog.dialogue
+WARNING: SceneManager: Player tidak ditemukan di scene LvlProlog
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _place_player (res://autoload/scene_manager.gd:131)
+         [1] change_scene (res://autoload/scene_manager.gd:94)
+[22][PASS] A/Mulai -> prolog
+[Prolog] selesai -> desa
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[22][PASS] B/prolog -> desa
+[22][PASS] B/Ibu & toko ada
+[22][PASS] B/FailHandler & inventory ada
+[22][PASS] B/pintu L1 & L2 ada
+[22][PASS] B/fase SIANG di desa
+[GameState] add_item bibit x1 -> total 1
+[GameState] add_item bibit x1 -> total 2
+[GameState] add_item bibit x1 -> total 3
+[GameState] add_item bibit x1 -> total 4
+[GameState] add_item bibit x1 -> total 5
+[GameState] add_currency(20) -> 20
+[CURRENCY] +20 → 20 | source=add_currency
+[GameState] set_phase -> MALAM
+[GameState] safe_snapshot -> currency=20, items=[[PLACEHOLDER — Game Research] Bibit x5]
+[GameState] safe_snapshot -> currency=20, items=[[PLACEHOLDER — Game Research] Bibit x5]
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[Guardian] kuntilanak siap (attack_enabled=false, speed=70.0, damage=8)
+[GuardianSpawner] spawn 'kuntilanak' (attack_enabled=false) di (-60.0, 60.0)
+[22][PASS] C/lvl_1 fase MALAM
+[22][PASS] C/L1 sawit & kamera
+[22][PASS] C/L1 guardian hanya tanda
+[22][PASS] C/L1 forest_recovery terpasang
+[LevelObjectives] camera -> 1
+[LevelObjectives] camera -> 2
+[GameState] checkpoint lvl_1: camera selesai (total 1)
+[LevelObjectives] evidence -> 1
+[LevelObjectives] evidence -> 2
+[GameState] checkpoint lvl_1: evidence selesai (total 2)
+[LevelObjectives] palm -> 1
+[LevelObjectives] palm -> 2
+[LevelObjectives] palm -> 3
+[LevelObjectives] palm -> 4
+[LevelObjectives] palm -> 5
+[LevelObjectives] sapling -> 1
+[LevelObjectives] sapling -> 2
+[LevelObjectives] sapling -> 3
+[LevelObjectives] sapling -> 4
+[LevelObjectives] sapling -> 5
+[LevelObjectives] semua objektif selesai
+[AudioCue] stream 'objectives_complete' kosong (placeholder) -> dilewati
+[LevelObjectives] kartu fakta 1 tampil setelah lvl_1
+[22][PASS] C/L1 objektif selesai & pintu aktif
+[22][PASS] C/L1 statistik sawit/bibit
+[22][PASS] C/L1 checkpoint kamera
+[GameState] set_phase -> PAGI
+[PhaseOverlay] phase_changed -> PAGI
+[AudioCue] stream 'phase_change' kosong (placeholder) -> dilewati
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[22][PASS] C/keluar L1 -> desa PAGI
+[22][PASS] C/meta l1_completed
+[GameState] add_item bibit x1 -> total 6
+[GameState] set_phase -> SIANG
+[GameState] safe_snapshot -> currency=20, items=[[PLACEHOLDER — Game Research] Bibit x5 [PLACEHOLDER — Game Research] Bibit x1]
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[Guardian] genderuwo siap (attack_enabled=true, speed=55.0, damage=12)
+[GuardianSpawner] spawn 'genderuwo' (attack_enabled=true) di (430.0, -280.0)
+[22][PASS] D/L2 sawit & guardian menyerang
+[LevelObjectives] gudang -> 1
+[LevelObjectives] gudang -> 2
+[GameState] checkpoint lvl_2: gudang selesai (total 1)
+[LevelObjectives] truck -> 1
+[GameState] checkpoint lvl_2: truck selesai (total 2)
+[LevelObjectives] aparat -> 1
+[LevelObjectives] aparat -> 2
+[GameState] checkpoint lvl_2: aparat selesai (total 3)
+[LevelObjectives] palm -> 1
+[LevelObjectives] palm -> 2
+[LevelObjectives] palm -> 3
+[LevelObjectives] palm -> 4
+[LevelObjectives] palm -> 5
+[LevelObjectives] palm -> 6
+[LevelObjectives] sapling -> 1
+[LevelObjectives] sapling -> 2
+[LevelObjectives] sapling -> 3
+[LevelObjectives] sapling -> 4
+[LevelObjectives] sapling -> 5
+[LevelObjectives] sapling -> 6
+[LevelObjectives] semua objektif selesai
+[AudioCue] stream 'objectives_complete' kosong (placeholder) -> dilewati
+[LevelObjectives] kartu fakta 2 tampil setelah lvl_2
+[22][PASS] D/L2 objektif selesai
+[22][PASS] D/L2 checkpoint bukti
+[GameState] set_phase -> PAGI
+[PhaseOverlay] phase_changed -> PAGI
+[AudioCue] stream 'phase_change' kosong (placeholder) -> dilewati
+[22][PASS] D/meta l2_completed
+[GameState] add_item sesajen x1 -> total 1
+[GameState] jaring pengaman: sesajen gratis diberikan karena pemain tidak punya sesajen
+[Altar] siap (ritual 6.0 dtk, jeda putus 110 px)
+[GameState] safe_snapshot -> currency=20, items=[[PLACEHOLDER — Game Research] Bibit x5 [PLACEHOLDER — Game Research] Bibit x1 [PLACEHOLDER — Game Research] Sesajen x1]
+[Boss] makelar siap (speed=95.0, damage=12, keberanian=100, waktu=180 dtk)
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[22][PASS] E/lvl_3 arena lengkap
+[GameState] remove_item sesajen x1 -> total 0
+[Altar] ritual dimulai: sesajen dikonsumsi, durasi 6.0 dtk
+[22][PASS] E/sesajen & ritual bisa dimulai
+[Altar] ritual selesai -> ritual_completed
+[BossGhost] lingkaran hantu dibuat di (-300.0, 160.0) (radius 150)
+[Guardian] boss_placeholder siap (attack_enabled=false, speed=60.0, damage=15)
+[BossGhost] spawn 'boss_placeholder' di (290.9479, -134.4506)
+[BossGhost] hantu 'boss_placeholder' muncul dan mengganggu makelar
+[AudioCue] stream 'ritual_completed' kosong (placeholder) -> dilewati
+[22][PASS] E/lingkaran & hantu muncul
+[22][PASS] E/keberanian turun di lingkaran
+[Boss] keberanian habis -> boss_defeated
+[BossGhost] gangguan hantu berhenti
+[FailHandler] boss tumbang -> epilog: res://scenes/lvl_epilog.tscn
+[AudioCue] stream 'boss_defeated' kosong (placeholder) -> dilewati
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[Epilog] memutar res://data/dialog/epilog_c.dialogue
+WARNING: SceneManager: Player tidak ditemukan di scene LvlEpilog
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _place_player (res://autoload/scene_manager.gd:131)
+         [1] change_scene (res://autoload/scene_manager.gd:94)
+[22][PASS] F/boss tumbang -> epilog
+[22][PASS] G/10 bibit -> epilog C
+[Epilog] kartu fakta epilog (1/1)
+[22][PASS] G/kartu fakta epilog
+[Epilog] selesai -> ringkasan run
+WARNING: SceneManager: Player tidak ditemukan di scene UIEndSummary
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _place_player (res://autoload/scene_manager.gd:131)
+         [1] change_scene (res://autoload/scene_manager.gd:94)
+[22][PASS] G/kartu -> ringkasan
+[22][PASS] G/ringkasan 7 baris
+[EndSummary] lanjut ke layar TAMAT
+WARNING: SceneManager: Player tidak ditemukan di scene UIEndScreen
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _place_player (res://autoload/scene_manager.gd:131)
+         [1] change_scene (res://autoload/scene_manager.gd:94)
+[22][PASS] G/layar TAMAT
+[EndScreen] kembali ke menu
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+WARNING: SceneManager: Player tidak ditemukan di scene UIMainMenu
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _place_player (res://autoload/scene_manager.gd:131)
+         [1] change_scene (res://autoload/scene_manager.gd:94)
+[22][PASS] G/tamat -> menu
+[GameState] add_currency(77) -> 97
+[CURRENCY] +77 → 97 | source=dirty
+[GameState] add_forest_health(40) -> 40
+[AudioCue] stream 'plant' kosong (placeholder) -> dilewati
+[AudioCue] stream 'forest_health' kosong (placeholder) -> dilewati
+ERROR: The object does not have any 'meta' values with the key 'l1_wage_paid'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:155)
+       [2] _wait_transition (res://qa_tmp/probe_22.gd:37)
+ERROR: The object does not have any 'meta' values with the key 'last_fail_pending'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:155)
+       [2] _wait_transition (res://qa_tmp/probe_22.gd:37)
+[22][PASS] B2/state setelah run berbeda dari state baru
+[GameState] reset_recklessness -> 0
+[GameState] reset_new_game -> state bersih (currency 0, inventory kosong, fase SIANG)
+[AudioCue] stream 'phase_change' kosong (placeholder) -> dilewati
+[MainMenu] mulai -> prolog: res://scenes/lvl_prolog.tscn
+[Prolog] memutar prolog.dialogue
+WARNING: SceneManager: Player tidak ditemukan di scene LvlProlog
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _place_player (res://autoload/scene_manager.gd:131)
+         [1] change_scene (res://autoload/scene_manager.gd:94)
+ERROR: The object does not have any 'meta' values with the key 'l1_completed'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:158)
+       [2] _wait_transition (res://qa_tmp/probe_22.gd:37)
+ERROR: The object does not have any 'meta' values with the key 'l1_wage_paid'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:158)
+       [2] _wait_transition (res://qa_tmp/probe_22.gd:37)
+ERROR: The object does not have any 'meta' values with the key 'l1_supplies_given'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:158)
+       [2] _wait_transition (res://qa_tmp/probe_22.gd:37)
+ERROR: The object does not have any 'meta' values with the key 'l2_completed'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:158)
+       [2] _wait_transition (res://qa_tmp/probe_22.gd:37)
+ERROR: The object does not have any 'meta' values with the key 'l2_supplies_given'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:158)
+       [2] _wait_transition (res://qa_tmp/probe_22.gd:37)
+ERROR: The object does not have any 'meta' values with the key 'last_fail_pending'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:158)
+       [2] _wait_transition (res://qa_tmp/probe_22.gd:37)
+ERROR: The object does not have any 'meta' values with the key 'checkpoint'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:158)
+       [2] _wait_transition (res://qa_tmp/probe_22.gd:37)
+ERROR: The object does not have any 'meta' values with the key 'fact_card_seen'.
+   at: get_meta (core/object/object.cpp:1053)
+   GDScript backtrace (most recent call first):
+       [0] _state_signature (res://qa_tmp/probe_22.gd:355)
+       [1] _run (res://qa_tmp/probe_22.gd:158)
+       [2] _wait_transition (res://qa_tmp/probe_22.gd:37)
+[22][PASS] B2/Mulai setelah run = state baru (diff kosong)
+[GameState] reset_recklessness -> 0
+[GameState] reset_new_game -> state bersih (currency 0, inventory kosong, fase SIANG)
+[22][PASS] B1/masuk arena tanpa sesajen
+[GameState] add_item sesajen x1 -> total 1
+[GameState] jaring pengaman: sesajen gratis diberikan karena pemain tidak punya sesajen
+[Altar] siap (ritual 6.0 dtk, jeda putus 110 px)
+[GameState] safe_snapshot -> currency=0, items=[[PLACEHOLDER — Game Research] Sesajen x1]
+[Boss] makelar siap (speed=95.0, damage=12, keberanian=100, waktu=180 dtk)
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[22][PASS] B1/altar memberi sesajen (tidak buntu)
+[Altar] siap (ritual 6.0 dtk, jeda putus 110 px)
+[GameState] safe_snapshot -> currency=0, items=[[PLACEHOLDER — Game Research] Sesajen x1]
+[Boss] makelar siap (speed=95.0, damage=12, keberanian=100, waktu=180 dtk)
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[GameState] restore_snapshot -> currency=0, items=1
+[GameState] reset_recklessness -> 0
+[GameState] reset_level_progress -> forest_health 0
+[GameState] restore_stats_full -> sanity 100, hp 100
+[FailHandler] Disa kalah di boss -> scene kalah
+WARNING: SceneManager: Player tidak ditemukan di scene LvlBossDefeat
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _place_player (res://autoload/scene_manager.gd:131)
+         [1] change_scene (res://autoload/scene_manager.gd:94)
+[Altar] siap (ritual 6.0 dtk, jeda putus 110 px)
+[GameState] safe_snapshot -> currency=0, items=[[PLACEHOLDER — Game Research] Sesajen x1]
+[Boss] makelar siap (speed=95.0, damage=12, keberanian=100, waktu=180 dtk)
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[GameState] restore_snapshot -> currency=0, items=1
+[GameState] reset_recklessness -> 0
+[GameState] reset_level_progress -> forest_health 0
+[GameState] restore_stats_full -> sanity 100, hp 100
+[FailHandler] Disa kalah di boss -> scene kalah
+WARNING: SceneManager: Player tidak ditemukan di scene LvlBossDefeat
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _place_player (res://autoload/scene_manager.gd:131)
+         [1] change_scene (res://autoload/scene_manager.gd:94)
+[Altar] siap (ritual 6.0 dtk, jeda putus 110 px)
+[GameState] safe_snapshot -> currency=0, items=[[PLACEHOLDER — Game Research] Sesajen x1]
+[Boss] makelar siap (speed=95.0, damage=12, keberanian=100, waktu=180 dtk)
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[GameState] restore_snapshot -> currency=0, items=1
+[GameState] reset_recklessness -> 0
+[GameState] reset_level_progress -> forest_health 0
+[GameState] restore_stats_full -> sanity 100, hp 100
+[FailHandler] Disa kalah di boss -> scene kalah
+WARNING: SceneManager: Player tidak ditemukan di scene LvlBossDefeat
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _place_player (res://autoload/scene_manager.gd:131)
+         [1] change_scene (res://autoload/scene_manager.gd:94)
+[22][PASS] B1/gagal 3x di L3 tetap punya sesajen & retry path
+[Altar] siap (ritual 6.0 dtk, jeda putus 110 px)
+[GameState] safe_snapshot -> currency=0, items=[[PLACEHOLDER — Game Research] Sesajen x1]
+[Boss] makelar siap (speed=95.0, damage=12, keberanian=100, waktu=180 dtk)
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[GameState] remove_item sesajen x1 -> total 0
+[Altar] ritual dimulai: sesajen dikonsumsi, durasi 6.0 dtk
+[22][PASS] B1/ritual masih bisa dimulai setelah 3x gagal
+[GameState] reset_recklessness -> 0
+[GameState] reset_new_game -> state bersih (currency 0, inventory kosong, fase SIANG)
+[AudioCue] stream 'phase_change' kosong (placeholder) -> dilewati
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[22][PASS] B3/Level3Door memakai gate_requires_meta
+[22][PASS] B3/L3 desa tertutup sebelum l2_completed (mode rilis)
+[GameState] add_item sesajen x1 -> total 1
+[GameState] jaring pengaman: sesajen gratis diberikan karena pemain tidak punya sesajen
+[Altar] siap (ritual 6.0 dtk, jeda putus 110 px)
+[GameState] safe_snapshot -> currency=0, items=[[PLACEHOLDER — Game Research] Sesajen x1]
+[Boss] makelar siap (speed=95.0, damage=12, keberanian=100, waktu=180 dtk)
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[22][PASS] B3/L3 desa terbuka setelah l2_completed
+[GameState] reset_recklessness -> 0
+[GameState] reset_new_game -> state bersih (currency 0, inventory kosong, fase SIANG)
+[AudioCue] stream 'phase_change' kosong (placeholder) -> dilewati
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[22][PASS] B3/DepartDoor ter-gate setelah l1_completed (AS-044)
+[22][PASS] B3/L1 tidak bisa diulang lewat pintu
+[GameState] reset_recklessness -> 0
+[GameState] reset_new_game -> state bersih (currency 0, inventory kosong, fase SIANG)
+[AudioCue] stream 'phase_change' kosong (placeholder) -> dilewati
+[GameState] add_item bibit x1 -> total 1
+[GameState] add_item bibit x1 -> total 2
+[GameState] add_item bibit x1 -> total 3
+[GameState] add_item bibit x1 -> total 4
+[GameState] add_item bibit x1 -> total 5
+[GameState] add_currency(20) -> 20
+[CURRENCY] +20 → 20 | source=add_currency
+[GameState] set_phase -> MALAM
+[GameState] safe_snapshot -> currency=20, items=[[PLACEHOLDER — Game Research] Bibit x5]
+[GameState] safe_snapshot -> currency=20, items=[[PLACEHOLDER — Game Research] Bibit x5]
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[Guardian] kuntilanak siap (attack_enabled=false, speed=70.0, damage=8)
+[GuardianSpawner] spawn 'kuntilanak' (attack_enabled=false) di (-60.0, 60.0)
+[LevelObjectives] camera -> 1
+[LevelObjectives] camera -> 2
+[GameState] checkpoint lvl_1: camera selesai (total 1)
+[GameState] add_currency(100) -> 120
+[CURRENCY] +100 → 120 | source=test
+[GameState] safe_snapshot -> currency=120, items=[[PLACEHOLDER — Game Research] Bibit x5]
+[GameState] apply_hp_damage(9999) dari 'fail_checkpoint' -> hp 0/100
+[GameState] restore_snapshot -> currency=120, items=1
+[GameState] reset_recklessness -> 0
+[GameState] reset_level_progress -> forest_health 0
+[GameState] set_phase -> SIANG
+[PhaseOverlay] phase_changed -> SIANG
+[AudioCue] stream 'phase_change' kosong (placeholder) -> dilewati
+[GameState] restore_stats_full -> sanity 100, hp 100
+[FailHandler] gagal -> desa; stage diulang: res://scenes/lvl_1.tscn
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[22][PASS] B4/gagal saat checkpoint: currency snapshot aman (D-012)
+[GameState] set_phase -> MALAM
+[GameState] safe_snapshot -> currency=120, items=[[PLACEHOLDER — Game Research] Bibit x5]
+[GameState] safe_snapshot -> currency=120, items=[[PLACEHOLDER — Game Research] Bibit x5]
+[LevelObjectives] checkpoint dipulihkan: camera
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[Guardian] kuntilanak siap (attack_enabled=false, speed=70.0, damage=8)
+[GuardianSpawner] spawn 'kuntilanak' (attack_enabled=false) di (-60.0, 60.0)
+[22][PASS] B4/retry hanya pertahankan bukti/kamera
+[GameState] apply_hp_damage(9999) dari 'fail_dialog' -> hp 0/100
+[GameState] restore_snapshot -> currency=120, items=1
+[GameState] reset_recklessness -> 0
+[GameState] reset_level_progress -> forest_health 0
+[GameState] set_phase -> SIANG
+[PhaseOverlay] phase_changed -> SIANG
+[AudioCue] stream 'phase_change' kosong (placeholder) -> dilewati
+[GameState] restore_stats_full -> sanity 100, hp 100
+[FailHandler] gagal -> desa; stage diulang: res://scenes/lvl_1.tscn
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[22][PASS] B4/gagal saat dialog -> desa tanpa crash
+[GameState] reset_recklessness -> 0
+[GameState] reset_new_game -> state bersih (currency 0, inventory kosong, fase SIANG)
+[AudioCue] stream 'phase_change' kosong (placeholder) -> dilewati
+[GameState] add_item sesajen x1 -> total 1
+[GameState] jaring pengaman: sesajen gratis diberikan karena pemain tidak punya sesajen
+[Altar] siap (ritual 6.0 dtk, jeda putus 110 px)
+[GameState] safe_snapshot -> currency=0, items=[[PLACEHOLDER — Game Research] Sesajen x1]
+[Boss] makelar siap (speed=95.0, damage=12, keberanian=100, waktu=180 dtk)
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[GameState] remove_item sesajen x1 -> total 0
+[Altar] ritual dimulai: sesajen dikonsumsi, durasi 6.0 dtk
+[GameState] apply_hp_damage(9999) dari 'fail_ritual' -> hp 0/100
+[GameState] restore_snapshot -> currency=0, items=1
+[GameState] reset_recklessness -> 0
+[GameState] reset_level_progress -> forest_health 0
+[GameState] restore_stats_full -> sanity 100, hp 100
+[FailHandler] Disa kalah di boss -> scene kalah
+WARNING: SceneManager: Player tidak ditemukan di scene LvlBossDefeat
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _place_player (res://autoload/scene_manager.gd:131)
+         [1] change_scene (res://autoload/scene_manager.gd:94)
+[Altar] siap (ritual 6.0 dtk, jeda putus 110 px)
+[GameState] safe_snapshot -> currency=0, items=[[PLACEHOLDER — Game Research] Sesajen x1]
+[Boss] makelar siap (speed=95.0, damage=12, keberanian=100, waktu=180 dtk)
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[22][PASS] B4/gagal di tengah ritual: ritual bisa diulang
+[GameState] reset_recklessness -> 0
+[GameState] reset_new_game -> state bersih (currency 0, inventory kosong, fase SIANG)
+[AudioCue] stream 'phase_change' kosong (placeholder) -> dilewati
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[22][PASS] B5/menu pause terpasang
+[22][PASS] B5/pause diizinkan saat normal
+[22][PASS] B5/pause diblokir saat dialog
+[22][PASS] B5/pause diblokir saat toko terbuka
+[22][PASS] B5/pause diblokir saat fade
+[22][PASS] B5/Tab diblokir saat dialog (inventory)
+[GameState] reset_recklessness -> 0
+[GameState] reset_new_game -> state bersih (currency 0, inventory kosong, fase SIANG)
+[AudioCue] stream 'phase_change' kosong (placeholder) -> dilewati
+[GameState] grant_wage(30)
+[GameState] add_currency(30) -> 30
+[CURRENCY] +30 → 30 | source=wage
+[22][PASS] B5/grant_wage tidak dobel (sekali)
+[22][PASS] B5/setelan dimuat ulang
+ERROR: ConfigFile parse error at user://settings.cfg:0: Unexpected EOF while parsing simple tag.
+   at: _parse (core/io/config_file.cpp:293)
+   GDScript backtrace (most recent call first):
+       [0] load_from_disk (res://scripts/settings_store.gd:102)
+       [1] _run (res://qa_tmp/probe_22.gd:301)
+       [2] _goto (res://qa_tmp/probe_22.gd:42)
+       [3] _wait_transition (res://qa_tmp/probe_22.gd:37)
+WARNING: [Settings] user://settings.cfg rusak/tidak terbaca (error 43); pakai default
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] load_from_disk (res://scripts/settings_store.gd:108)
+         [1] _run (res://qa_tmp/probe_22.gd:301)
+         [2] _goto (res://qa_tmp/probe_22.gd:42)
+         [3] _wait_transition (res://qa_tmp/probe_22.gd:37)
+[22][PASS] B5/settings.cfg rusak -> default tanpa crash
+[GameState] add_item bibit x1 -> total 1
+[GameState] add_item bibit x1 -> total 2
+[GameState] add_item bibit x1 -> total 3
+[GameState] add_item bibit x1 -> total 4
+[GameState] add_item bibit x1 -> total 5
+[GameState] add_currency(20) -> 50
+[CURRENCY] +20 → 50 | source=add_currency
+[GameState] set_phase -> MALAM
+[GameState] safe_snapshot -> currency=50, items=[[PLACEHOLDER — Game Research] Bibit x5]
+[GameState] safe_snapshot -> currency=50, items=[[PLACEHOLDER — Game Research] Bibit x5]
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[Guardian] kuntilanak siap (attack_enabled=false, speed=70.0, damage=8)
+[GuardianSpawner] spawn 'kuntilanak' (attack_enabled=false) di (-60.0, 60.0)
+[22][PASS] B6/AudioCues ada
+[AudioCue] stream 'guardian_sign' kosong (placeholder) -> dilewati
+[22][PASS] B6/guardian_sign memicu keterangan visual
+[EnemyPatrol] EnemyPatrol1 menyelidiki suara di (66.0, 30.0) (radius dengar 260)
+[EnemyPatrol] EnemyPatrol1 selesai investigasi; kembali patroli
+[22][PASS] B7/patroli kembali PATROL setelah investigasi
+[22][PASS] B7/posisi patroli wajar (tidak keluar map)
+[22][SUMMARY] PASS=66 FAIL=0
+WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

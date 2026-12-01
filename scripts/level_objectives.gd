@@ -13,6 +13,12 @@ extends Node2D
 
 const BALANCE_PATH := "res://data/balance.json"
 const SAPLING_SCRIPT := "res://scripts/env_tree_sapling.gd"
+## Kartu fakta (Prompt 21): data + scene overlay + pemetaan level -> indeks.
+const FACT_DATA_PATH := "res://data/facts/karhutla.json"
+const FACT_CARD_SCENE_PATH := "res://scenes/ui_fact_card.tscn"
+const FOREST_RECOVERY_SCENE_PATH := "res://scenes/forest_recovery.tscn"
+const FOREST_RECOVERY_GROUP := &"forest_recovery"
+const FACT_INDEX_BY_LEVEL := {"lvl_1": 0, "lvl_2": 1}
 
 @export var objectives_list: NodePath = ^"UIObjectives/Panel/List"
 @export var exit_door_path: NodePath = ^"../ExitDoor"
@@ -39,6 +45,10 @@ var _complete := false
 var _level: Dictionary = {}
 var _list: VBoxContainer = null
 var _door: Interactable = null
+## Id level dari JSON objektif ("lvl_1"/"lvl_2") untuk checkpoint & kartu fakta.
+var _level_id: String = ""
+## Overlay kartu fakta aktif (Prompt 21).
+var _fact_card: Node = null
 
 func _ready() -> void:
 	_list = get_node_or_null(objectives_list) as VBoxContainer
@@ -51,7 +61,9 @@ func _ready() -> void:
 		GameState.set_phase(_phase_from_index(start_phase))
 	# Snapshot level harus memuat perbekalan awal walau fase sudah MALAM.
 	GameState.safe_snapshot()
-	for entry: Variant in _read_json(objectives_path).get("objectives", []):
+	var objectives_data: Dictionary = _read_json(objectives_path)
+	_level_id = String(objectives_data.get("level", ""))
+	for entry: Variant in objectives_data.get("objectives", []):
 		if not (entry is Dictionary):
 			continue
 		entry["required"] = maxi(1, int(_level.get(String(entry.get("balance_key", "")), 1)))
@@ -64,7 +76,10 @@ func _ready() -> void:
 	if _door != null:
 		_door.set("enabled", false)
 		_door.interacted.connect(_on_exit)
+	_restore_checkpoint()
+	_ensure_forest_recovery()
 	_refresh_ui()
+	_check_complete()
 
 func _increment(objective_id: String) -> void:
 	if _complete:
@@ -79,8 +94,15 @@ func _increment(objective_id: String) -> void:
 			break
 	var count: int = int(_counts[objective_id])
 	print("[LevelObjectives] %s -> %d" % [objective_id, count])
+	# Statistik run (Prompt 21).
+	if objective_id == "palm":
+		GameState.add_run_stat("palms_removed", 1)
+	elif GameState.is_checkpoint_objective(objective_id):
+		GameState.add_run_stat("evidence_found", 1)
 	SignalBus.objective_progressed.emit(objective_id, count, required)
 	if count == required:
+		if GameState.is_checkpoint_objective(objective_id):
+			GameState.mark_objective_checkpoint(_level_id, objective_id)
 		SignalBus.objective_completed.emit(objective_label)
 	_refresh_ui()
 	_check_complete()
@@ -96,6 +118,7 @@ func _on_node_added(node: Node) -> void:
 		return
 	for obj: Dictionary in _objectives:
 		if String(obj.get("source", "")) == "sapling_node":
+			GameState.add_run_stat("saplings_planted", 1)
 			_increment(String(obj["id"]))
 
 func _check_complete() -> void:
@@ -109,6 +132,68 @@ func _check_complete() -> void:
 	if _door != null:
 		_door.set("enabled", true)
 	SignalBus.level_objectives_complete.emit()
+	_show_level_fact_card()
+
+## Memulihkan objektif bukti/kamera yang sudah selesai sebelum retry (D-019).
+func _restore_checkpoint() -> void:
+	if _level_id == "":
+		return
+	for id_value: Variant in GameState.get_checkpoint_objectives(_level_id):
+		var objective_id: String = String(id_value)
+		if not GameState.is_checkpoint_objective(objective_id):
+			continue
+		for obj: Dictionary in _objectives:
+			if String(obj.get("id", "")) != objective_id:
+				continue
+			_counts[objective_id] = int(obj.get("required", 1))
+			for node: Node in get_tree().get_nodes_in_group(String(obj.get("group", ""))):
+				if node is Interactable:
+					node.set("enabled", false)
+			print("[LevelObjectives] checkpoint dipulihkan: %s" % objective_id)
+			break
+
+## Menampilkan kartu fakta level (L1 -> kartu 1, L2 -> kartu 2) sekali per run.
+func _show_level_fact_card() -> void:
+	var index: int = int(FACT_INDEX_BY_LEVEL.get(_level_id, -1))
+	if index < 0 or GameState.is_fact_card_seen(index):
+		return
+	var cards: Variant = _read_json(FACT_DATA_PATH).get("cards", [])
+	if not (cards is Array) or index >= (cards as Array).size():
+		return
+	var fact: Variant = (cards as Array)[index]
+	if not (fact is Dictionary):
+		return
+	var scene: PackedScene = load(FACT_CARD_SCENE_PATH) as PackedScene
+	if scene == null:
+		return
+	GameState.mark_fact_card_seen(index)
+	_fact_card = scene.instantiate()
+	var host: Node = get_tree().current_scene
+	if host == null:
+		host = self
+	host.add_child(_fact_card)
+	if _fact_card.has_signal("advanced"):
+		_fact_card.connect(&"advanced", _on_fact_card_advanced)
+	if _fact_card.has_method("show_fact"):
+		_fact_card.call("show_fact", fact)
+	print("[LevelObjectives] kartu fakta %d tampil setelah %s" % [index + 1, _level_id])
+
+func _on_fact_card_advanced() -> void:
+	if _fact_card != null and is_instance_valid(_fact_card):
+		_fact_card.queue_free()
+	_fact_card = null
+
+## Menambahkan `forest_recovery` bila level belum memilikinya (Prompt 21).
+func _ensure_forest_recovery() -> void:
+	if get_tree().get_first_node_in_group(FOREST_RECOVERY_GROUP) != null:
+		return
+	var scene: Node = get_tree().current_scene
+	if scene == null or not ResourceLoader.exists(FOREST_RECOVERY_SCENE_PATH):
+		return
+	var packed: PackedScene = load(FOREST_RECOVERY_SCENE_PATH) as PackedScene
+	if packed == null:
+		return
+	scene.add_child(packed.instantiate())
 
 ## Keadaan objektif untuk `objective_hint` (Prompt 19): id, label, grup,
 ## sumber, jumlah, dan target tiap objektif.

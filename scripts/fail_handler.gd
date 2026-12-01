@@ -28,14 +28,20 @@ const BOSS_SCENE_PATH: String = "res://scenes/lvl_3.tscn"
 const EPILOG_LEVEL_ID: StringName = &"epilog"
 const EPILOG_FALLBACK_PATH: String = "res://scenes/lvl_epilog.tscn"
 const BOSS_DEFEAT_SCENE_PATH: String = "res://scenes/lvl_boss_defeat.tscn"
+const BALANCE_PATH: String = "res://data/balance.json"
+## Dialog Ibu otomatis pasca-gagal hanya tiap kelipatan ini (Prompt 21).
+const DEFAULT_DIALOG_EVERY_N: int = 3
 
 ## True selama transisi gagal/ulang agar alur tidak terpicu ganda.
 var _busy: bool = false
 ## True saat toast + dialog Ibu otomatis sedang berjalan di desa.
 var _fail_intro_started: bool = false
+## Throttle dialog Ibu otomatis (dari `data/balance.json` bagian `fail`).
+var dialog_every_n: int = DEFAULT_DIALOG_EVERY_N
 
 
 func _ready() -> void:
+	_load_balance()
 	SignalBus.stats_changed.connect(_on_stats_changed)
 	DialogueManager.dialogue_ended.connect(_on_dialogue_ended)
 	# Cabang boss (Prompt 14): menang -> epilog; mati di arena -> scene kalah.
@@ -63,6 +69,7 @@ func _on_stats_changed(sanity: int, hp: int) -> void:
 ## progres, fase SIANG, tandai `last_fail_pending`, lalu kembali ke desa.
 func _begin_fail() -> void:
 	_busy = true
+	GameState.add_run_stat("fails", 1)
 	var path: String = _current_scene_path()
 	if path != "" and path != VILLAGE_SCENE_PATH:
 		GameState.set_retry_level_path(path)
@@ -104,6 +111,7 @@ func _begin_boss_fail() -> void:
 	if _busy:
 		return
 	_busy = true
+	GameState.add_run_stat("fails", 1)
 	GameState.set_retry_level_path(BOSS_SCENE_PATH)
 	GameState.restore_snapshot()
 	GameState.reset_level_progress()
@@ -140,6 +148,12 @@ func _run_fail_intro() -> void:
 			await toast.finished
 	if is_instance_valid(toast) and not toast.is_queued_for_deletion():
 		toast.queue_free()
+	var fail_number: int = int(GameState.run_stats.get("fails", 0))
+	if not _should_auto_dialog(fail_number):
+		# Gagal ke-2, ke-4, ...: cukup toast; dialog Ibu tetap bisa dipicu manual
+		# (interaksi Ibu -> village_ibu_after_fail.dialogue -> ulang stage).
+		print("[FailHandler] gagal ke-%d: hanya toast (dialog Ibu manual)" % fail_number)
+		return
 	var ibu: Node = get_tree().get_first_node_in_group(IBU_GROUP)
 	if ibu != null and ibu.has_method("start_dialog"):
 		print("[FailHandler] auto-trigger dialog Ibu")
@@ -172,6 +186,28 @@ func _retry_level() -> void:
 	_busy = true
 	print("[FailHandler] ulang stage: %s" % retry_path)
 	SceneManager.change_scene(retry_path)
+
+
+## True bila dialog Ibu otomatis dimainkan pada kegagalan ke-`fail_number`:
+## gagal pertama dan tiap kelipatan `dialog_every_n` (Prompt 21).
+func _should_auto_dialog(fail_number: int) -> bool:
+	if fail_number <= 0:
+		return false
+	if fail_number == 1:
+		return true
+	return dialog_every_n > 0 and fail_number % dialog_every_n == 0
+
+
+func _load_balance() -> void:
+	dialog_every_n = DEFAULT_DIALOG_EVERY_N
+	if not FileAccess.file_exists(BALANCE_PATH):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(BALANCE_PATH))
+	if not (parsed is Dictionary):
+		return
+	var fail_section: Variant = parsed.get("fail")
+	if fail_section is Dictionary and fail_section.has("dialog_every_n"):
+		dialog_every_n = maxi(1, int(fail_section["dialog_every_n"]))
 
 
 func _is_village() -> bool:

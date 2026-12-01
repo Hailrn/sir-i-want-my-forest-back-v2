@@ -36,7 +36,26 @@
 		"spot_cooldown": 4.0,
 		"noise_look_duration": 1.5,
 		"detection_warn_threshold": 0.35,
-		"detection_alert_display": 1.5
+		"detection_alert_display": 1.5,
+		"hear_radius": 260.0,
+		"hear_radius_crouch_multiplier": 0.5,
+		"investigate_speed": 55.0,
+		"investigate_time": 2.0
+	},
+	"checkpoint": {
+		"enabled": true,
+		"objective_ids": ["camera", "evidence", "gudang", "truck", "aparat"]
+	},
+	"fail": {
+		"dialog_every_n": 3
+	},
+	"forest_recovery": {
+		"thresholds": [25, 50, 75],
+		"particle_amount": 16
+	},
+	"ending": {
+		"epilog_b_threshold": 6,
+		"epilog_c_threshold": 10
 	},
 	"hint": {
 		"idle_seconds": 12.0
@@ -99,11 +118,14 @@
 		"contact_sanity_damage": 3,
 		"contact_cooldown": 1.2,
 		"contact_radius": 44.0,
+		"windup": 0.65,
 		"ritual_duration": 6.0,
 		"ritual_interrupt_distance": 110.0,
 		"level_time_limit": 180.0,
 		"courage_max": 100,
 		"courage_drain_per_sec": 16.0,
+		"ghost_drain_per_sec": 4.0,
+		"ritual_circle_radius": 150.0,
 		"harass_radius": 280.0,
 		"slow_multiplier": 0.45,
 		"confuse_interval": 2.0,

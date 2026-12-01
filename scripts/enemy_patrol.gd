@@ -32,6 +32,11 @@ const DEFAULT_NOISE_LOOK_DURATION: float = 1.5
 const DEFAULT_DETECTION_WARN_THRESHOLD: float = 0.35
 ## Lama ikon "!" tampil setelah pemain terlihat (Prompt 19).
 const DEFAULT_DETECTION_ALERT_DISPLAY: float = 1.5
+## Pendengaran & investigasi suara (Prompt 21).
+const DEFAULT_HEAR_RADIUS: float = 260.0
+const DEFAULT_HEAR_RADIUS_CROUCH_MULTIPLIER: float = 0.5
+const DEFAULT_INVESTIGATE_SPEED: float = 55.0
+const DEFAULT_INVESTIGATE_TIME: float = 2.0
 
 ## Jumlah segmen busur pembentuk kerucut (polygon & visual).
 const CONE_SEGMENTS: int = 16
@@ -57,7 +62,7 @@ const CONE_COLOR_ALERT: Color = Color(1.0, 0.2, 0.15, 0.35)
 ## Jeda (detik) di tiap titik sebelum lanjut ke titik berikutnya.
 @export var waypoint_pause: float = 1.2
 
-enum State { PATROL, PAUSE, LOOK, COOLDOWN }
+enum State { PATROL, PAUSE, LOOK, COOLDOWN, INVESTIGATE }
 
 ## Parameter stealth (dibaca dari `data/balance.json` bagian `stealth`).
 var vision_angle_deg: float = DEFAULT_VISION_ANGLE_DEG
@@ -70,6 +75,11 @@ var spot_cooldown: float = DEFAULT_SPOT_COOLDOWN
 var noise_look_duration: float = DEFAULT_NOISE_LOOK_DURATION
 var detection_warn_threshold: float = DEFAULT_DETECTION_WARN_THRESHOLD
 var detection_alert_display: float = DEFAULT_DETECTION_ALERT_DISPLAY
+## Pendengaran & investigasi suara (Prompt 21).
+var hear_radius: float = DEFAULT_HEAR_RADIUS
+var hear_radius_crouch_multiplier: float = DEFAULT_HEAR_RADIUS_CROUCH_MULTIPLIER
+var investigate_speed: float = DEFAULT_INVESTIGATE_SPEED
+var investigate_time: float = DEFAULT_INVESTIGATE_TIME
 
 ## Meter deteksi 0–1 (1 = pemain tertangkap pandangan).
 var detection: float = 0.0
@@ -91,6 +101,12 @@ var _player: Node2D = null
 var _dialog_active: bool = false
 ## Sisa waktu tampil ikon "!" setelah pemain terlihat (Prompt 19).
 var _alert_timer: float = 0.0
+## Investigasi suara (Prompt 21): titik suara, fase menoleh, dan timer diam.
+var _investigate_target: Vector2 = Vector2.ZERO
+var _investigate_timer: float = 0.0
+var _investigate_reached: bool = false
+var _look_sweep_timer: float = 0.0
+var _investigate_look_base: Vector2 = Vector2.RIGHT
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var placeholder: Node2D = $Placeholder
@@ -145,6 +161,8 @@ func _physics_process(delta: float) -> void:
 			_cooldown_timer -= delta
 			if _cooldown_timer <= 0.0:
 				_state = State.PATROL
+		State.INVESTIGATE:
+			_process_investigate(delta)
 
 	_update_detection(delta)
 	_update_vision_visual()
@@ -190,6 +208,45 @@ func _face_first_waypoint() -> void:
 	var to_first: Vector2 = waypoints[0]
 	if to_first.length_squared() > 0.0001:
 		facing = to_first.normalized()
+
+
+# ---------------------------------------------------------------------------
+# Investigasi suara (Prompt 21)
+# ---------------------------------------------------------------------------
+
+## Berjalan ke titik suara, diam `investigate_time` sambil menoleh, lalu
+## kembali PATROL tanpa mengejar dan tanpa meninggalkan jalur patroli.
+func _process_investigate(delta: float) -> void:
+	if not _investigate_reached:
+		var to_target: Vector2 = _investigate_target - global_position
+		if to_target.length() <= WAYPOINT_REACH_DISTANCE:
+			_investigate_reached = true
+			_investigate_timer = investigate_time
+			_look_sweep_timer = 0.0
+			_investigate_look_base = facing
+			_stand_still()
+			return
+		facing = to_target.normalized()
+		velocity = facing * investigate_speed
+		move_and_slide()
+		return
+	_stand_still()
+	_look_sweep_timer += delta
+	facing = _investigate_look_base.rotated(sin(_look_sweep_timer * TAU * 0.4) * 0.7)
+	_investigate_timer -= delta
+	if _investigate_timer <= 0.0:
+		_investigate_reached = false
+		_state = State.PATROL
+		print("[EnemyPatrol] %s selesai investigasi; kembali patroli" % name)
+
+
+## Radius dengar efektif; pemain yang jongkok membuat suaranya lebih kecil.
+func _effective_hear_radius() -> float:
+	var factor: float = 1.0
+	var player: Node2D = _get_player()
+	if player != null and _player_crouching(player):
+		factor = hear_radius_crouch_multiplier
+	return hear_radius * factor
 
 
 # ---------------------------------------------------------------------------
@@ -284,20 +341,23 @@ func _on_dialog_ended() -> void:
 # Mendengar suara
 # ---------------------------------------------------------------------------
 
-## Menoleh ke arah suara yang berada dalam radius (tanpa mengejar).
-func _on_noise_emitted(sound_position: Vector2, radius: float) -> void:
-	if _state == State.COOLDOWN:
+## Menyelidiki suara dalam `stealth.hear_radius` (tanpa mengejar). Pemain
+## jongkok memperkecil radius dengar (Prompt 21).
+func _on_noise_emitted(sound_position: Vector2, _radius: float) -> void:
+	if _dialog_active or _state == State.COOLDOWN:
 		return
-	if global_position.distance_to(sound_position) > radius:
+	var effective: float = _effective_hear_radius()
+	if global_position.distance_to(sound_position) > effective:
 		return
-	var to_sound: Vector2 = sound_position - global_position
-	if to_sound.length_squared() < 0.0001:
+	if (sound_position - global_position).length_squared() < 0.0001:
 		return
-	facing = to_sound.normalized()
-	_state = State.LOOK
-	_look_timer = noise_look_duration
+	_investigate_target = sound_position
+	_investigate_reached = false
+	_investigate_timer = investigate_time
+	_look_sweep_timer = 0.0
+	_state = State.INVESTIGATE
 	velocity = Vector2.ZERO
-	print("[EnemyPatrol] %s menoleh ke arah suara di %s (radius %.0f)" % [name, sound_position, radius])
+	print("[EnemyPatrol] %s menyelidiki suara di %s (radius dengar %.0f)" % [name, sound_position, effective])
 
 
 # ---------------------------------------------------------------------------
@@ -355,7 +415,8 @@ func _init_detection_indicator() -> void:
 func _update_detection_indicator() -> void:
 	detection_meter.value = detection * 100.0
 	detection_meter.visible = detection > 0.01
-	warn_icon.visible = detection >= detection_warn_threshold and _alert_timer <= 0.0
+	var investigating: bool = _state == State.INVESTIGATE
+	warn_icon.visible = investigating or (detection >= detection_warn_threshold and _alert_timer <= 0.0)
 	alert_icon.visible = _alert_timer > 0.0
 
 
@@ -378,6 +439,10 @@ func _load_balance() -> void:
 	noise_look_duration = DEFAULT_NOISE_LOOK_DURATION
 	detection_warn_threshold = DEFAULT_DETECTION_WARN_THRESHOLD
 	detection_alert_display = DEFAULT_DETECTION_ALERT_DISPLAY
+	hear_radius = DEFAULT_HEAR_RADIUS
+	hear_radius_crouch_multiplier = DEFAULT_HEAR_RADIUS_CROUCH_MULTIPLIER
+	investigate_speed = DEFAULT_INVESTIGATE_SPEED
+	investigate_time = DEFAULT_INVESTIGATE_TIME
 	if not FileAccess.file_exists(BALANCE_PATH):
 		push_warning("[EnemyPatrol] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
 		return
@@ -406,3 +471,11 @@ func _load_balance() -> void:
 		detection_warn_threshold = float(stealth["detection_warn_threshold"])
 	if stealth.has("detection_alert_display"):
 		detection_alert_display = float(stealth["detection_alert_display"])
+	if stealth.has("hear_radius"):
+		hear_radius = maxf(0.0, float(stealth["hear_radius"]))
+	if stealth.has("hear_radius_crouch_multiplier"):
+		hear_radius_crouch_multiplier = clampf(float(stealth["hear_radius_crouch_multiplier"]), 0.0, 1.0)
+	if stealth.has("investigate_speed"):
+		investigate_speed = maxf(0.0, float(stealth["investigate_speed"]))
+	if stealth.has("investigate_time"):
+		investigate_time = maxf(0.0, float(stealth["investigate_time"]))

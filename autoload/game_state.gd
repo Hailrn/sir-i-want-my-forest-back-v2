@@ -41,7 +41,8 @@ const ITEM_SESAJEN: String = "sesajen"
 ## Nilai cadangan pemulihan sanity dari perbekalan (Prompt 18; dibaca dari
 ## `data/balance.json` bagian `stats.supplies_sanity_restore`).
 const DEFAULT_SUPPLIES_SANITY_RESTORE: int = 20
-## Meta run yang dibersihkan `reset_new_game()` (BUG-011, Prompt 18).
+## Meta run yang dibersihkan `reset_new_game()` (BUG-011, Prompt 18;
+## Prompt 21 menambah checkpoint & kartu fakta yang sudah dilihat).
 const RUN_META_KEYS: Array[StringName] = [
 	&"l1_completed",
 	&"l1_wage_paid",
@@ -49,6 +50,15 @@ const RUN_META_KEYS: Array[StringName] = [
 	&"l2_completed",
 	&"l2_supplies_given",
 	&"last_fail_pending",
+	&"checkpoint",
+	&"fact_card_seen",
+]
+## Meta checkpoint objektif (Prompt 21; lihat DECISIONS D-019).
+const CHECKPOINT_META: StringName = &"checkpoint"
+## Id objektif bertipe bukti/kamera yang dipertahankan saat retry (cadangan
+## bila `data/balance.json` tidak lengkap).
+const DEFAULT_CHECKPOINT_OBJECTIVE_IDS: Array[String] = [
+	"camera", "evidence", "gudang", "truck", "aparat",
 ]
 ## Nilai cadangan kericuhan/penjaga hutan bila `data/balance.json` tidak lengkap
 ## (Prompt 11; parameter final dibaca dari bagian `guardian`).
@@ -92,10 +102,19 @@ var retry_level_path: String = ""
 var phase: Phase = Phase.SIANG
 var current_level: int = 0
 
-## Statistik agregat satu run (Prompt 18). Kunci saat ini:
-##   cameras_placed (int) — jumlah titik kamera yang sudah dipasang.
-## Akan diperluas di Prompt 21.
-var run_stats: Dictionary = {"cameras_placed": 0}
+## Statistik agregat satu run (Prompt 18; diperluas Prompt 21). Kunci:
+##   cameras_placed (int) — jumlah titik kamera yang sudah dipasang,
+##   palms_removed (int) — jumlah sawit yang dicabut,
+##   saplings_planted (int) — jumlah pohon muda yang ditanam,
+##   times_spotted (int) — berapa kali pemain terlihat patroli,
+##   fails (int) — berapa kali pemain gagal (termasuk gagal boss),
+##   evidence_found (int) — jumlah bukti/kamera yang ditemukan,
+##   play_seconds (float) — lama bermain sejak "Mulai".
+var run_stats: Dictionary = _default_run_stats()
+## Checkpoint objektif bukti/kamera dipertahankan saat retry (Prompt 21, D-019).
+var checkpoint_enabled: bool = true
+## Daftar id objektif yang dianggap bertipe bukti/kamera.
+var checkpoint_objective_ids: Array = DEFAULT_CHECKPOINT_OBJECTIVE_IDS.duplicate()
 
 ## Inventory GLoot pemain (dibuat di `_ready`). Diganti dari `seed_count` stub
 ## Prompt 06 — jumlah `bibit` kini dibaca dari sini.
@@ -140,11 +159,14 @@ func _ready() -> void:
 	SignalBus.sapling_trampled.connect(_on_sapling_trampled)
 	SignalBus.dialog_started.connect(_on_dialog_started)
 	SignalBus.dialog_ended.connect(_on_dialog_ended)
+	SignalBus.player_spotted.connect(_on_player_spotted)
 
 
 ## Meluruhkan kericuhan saat pemain tenang (tidak menimbulkan suara/menginjak
 ## bibit selama `recklessness_calm_delay`). Dibekukan saat dialog aktif (D-017).
+## Prompt 21: waktu bermain dihitung di sini (kecuali saat menu utama).
 func _process(delta: float) -> void:
+	_accumulate_play_time(delta)
 	if _dialog_active:
 		return
 	_calm_timer += delta
@@ -245,6 +267,75 @@ func _on_dialog_started() -> void:
 
 func _on_dialog_ended() -> void:
 	_dialog_active = false
+
+
+# ---------------------------------------------------------------------------
+# Statistik run & checkpoint objektif (Prompt 21)
+# ---------------------------------------------------------------------------
+
+## Menambah satu statistik run (dibuat bila belum ada). `amount` boleh pecahan.
+func add_run_stat(key: String, amount: float = 1.0) -> void:
+	run_stats[key] = float(run_stats.get(key, 0.0)) + amount
+
+
+## Menghitung waktu bermain selama bukan di menu utama.
+func _accumulate_play_time(delta: float) -> void:
+	var scene: Node = get_tree().current_scene
+	if scene != null and scene.scene_file_path.ends_with("ui_main_menu.tscn"):
+		return
+	run_stats["play_seconds"] = float(run_stats.get("play_seconds", 0.0)) + delta
+
+
+## Pemain terlihat patroli -> `times_spotted` bertambah (Prompt 21).
+func _on_player_spotted() -> void:
+	add_run_stat("times_spotted", 1)
+
+
+## Menyimpan id objektif bukti/kamera yang sudah selesai untuk `level_id`
+## (dipakai saat retry; D-019).
+func mark_objective_checkpoint(level_id: String, objective_id: String) -> void:
+	if not checkpoint_enabled or level_id == "":
+		return
+	var data: Dictionary = get_meta(CHECKPOINT_META, {})
+	var completed: Array = data.get(level_id, []) if data.get(level_id) is Array else []
+	if completed.has(objective_id):
+		return
+	completed = completed.duplicate()
+	completed.append(objective_id)
+	data[level_id] = completed
+	set_meta(CHECKPOINT_META, data)
+	print("[GameState] checkpoint %s: %s selesai (total %d)" % [level_id, objective_id, completed.size()])
+
+
+## Daftar id objektif bukti/kamera yang harus dipulihkan untuk `level_id`.
+func get_checkpoint_objectives(level_id: String) -> Array:
+	var data: Dictionary = get_meta(CHECKPOINT_META, {})
+	var completed: Variant = data.get(level_id, [])
+	return completed if completed is Array else []
+
+
+## True bila id objektif termasuk kategori dipertahankan saat retry.
+func is_checkpoint_objective(objective_id: String) -> bool:
+	return checkpoint_objective_ids.has(objective_id)
+
+
+## Menghapus seluruh checkpoint (dipakai saat game baru).
+func clear_checkpoint() -> void:
+	if has_meta(CHECKPOINT_META):
+		remove_meta(CHECKPOINT_META)
+
+
+## True bila kartu fakta indeks `index` sudah pernah ditampilkan pada run ini.
+func is_fact_card_seen(index: int) -> bool:
+	var seen: Dictionary = get_meta(&"fact_card_seen", {})
+	return bool(seen.get(index, false))
+
+
+## Menandai kartu fakta indeks `index` sudah ditampilkan.
+func mark_fact_card_seen(index: int) -> void:
+	var seen: Dictionary = get_meta(&"fact_card_seen", {})
+	seen[index] = true
+	set_meta(&"fact_card_seen", seen)
 
 
 # ---------------------------------------------------------------------------
@@ -487,9 +578,17 @@ func reset_level_progress() -> void:
 # New game (BUG-011, Prompt 18)
 # ---------------------------------------------------------------------------
 
-## Nilai awal `run_stats` (dipakai `reset_new_game()`).
+## Nilai awal `run_stats` (dipakai `reset_new_game()`; Prompt 21 memperluas).
 func _default_run_stats() -> Dictionary:
-	return {"cameras_placed": 0}
+	return {
+		"cameras_placed": 0,
+		"palms_removed": 0,
+		"saplings_planted": 0,
+		"times_spotted": 0,
+		"fails": 0,
+		"evidence_found": 0,
+		"play_seconds": 0.0,
+	}
 
 
 ## Mengembalikan **seluruh** state run ke kondisi permainan baru (BUG-011).
@@ -595,6 +694,8 @@ func _load_balance() -> void:
 	recklessness_trample_gain = DEFAULT_RECKLESSNESS_TRAMPLE_GAIN
 	recklessness_calm_delay = DEFAULT_RECKLESSNESS_CALM_DELAY
 	recklessness_decay_per_sec = DEFAULT_RECKLESSNESS_DECAY_PER_SEC
+	checkpoint_enabled = true
+	checkpoint_objective_ids = DEFAULT_CHECKPOINT_OBJECTIVE_IDS.duplicate()
 	if not FileAccess.file_exists(BALANCE_PATH):
 		push_warning("[GameState] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
 		return
@@ -622,6 +723,12 @@ func _load_balance() -> void:
 			debug_sanity_damage = maxi(1, int(stats["debug_sanity_damage"]))
 		if stats.has("supplies_sanity_restore"):
 			supplies_sanity_restore = maxi(1, int(stats["supplies_sanity_restore"]))
+	var checkpoint: Variant = data.get("checkpoint")
+	if checkpoint is Dictionary:
+		if checkpoint.has("enabled"):
+			checkpoint_enabled = bool(checkpoint["enabled"])
+		if checkpoint.get("objective_ids") is Array:
+			checkpoint_objective_ids = (checkpoint["objective_ids"] as Array).duplicate()
 	var boss: Variant = data.get("boss")
 	if boss is Dictionary and boss.has("free_sesajen_if_missing"):
 		free_sesajen_if_missing = bool(boss["free_sesajen_if_missing"])

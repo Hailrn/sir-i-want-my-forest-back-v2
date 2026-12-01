@@ -36,12 +36,15 @@ const DEV_ONLY_FILES: Array[String] = [
 
 @onready var title_label: Label = $Center/VBox/Title
 @onready var start_button: Button = $Center/VBox/StartButton
+@onready var options_button: Button = $Center/VBox/OptionsButton
 @onready var quit_button: Button = $Center/VBox/QuitButton
+@onready var options_menu: CanvasLayer = $UIOptions
 
 
 func _ready() -> void:
 	title_label.text = "Sir I want my forest back"
 	start_button.pressed.connect(_on_start_pressed)
+	options_button.pressed.connect(_on_options_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	start_button.grab_focus()
 	# Menu utama tidak pernah dalam keadaan pause.
@@ -63,6 +66,11 @@ func _on_start_pressed() -> void:
 func _on_quit_pressed() -> void:
 	print("[MainMenu] keluar")
 	get_tree().quit()
+
+
+## Tombol "Opsi": menu opsi/aksesibilitas (Prompt 20).
+func _on_options_pressed() -> void:
+	options_menu.open_options()
 
 
 # ---------------------------------------------------------------------------

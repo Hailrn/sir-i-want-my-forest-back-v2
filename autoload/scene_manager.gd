@@ -28,8 +28,23 @@ var _is_transitioning: bool = false
 
 
 func _ready() -> void:
+	# Setelan pemain (Prompt 20): muat dari `user://settings.cfg` lalu terapkan
+	# volume bus, fullscreen, skala UI, dan meta aksesibilitas. Berkas rusak
+	# otomatis jatuh ke default (`Settings.load_from_disk`).
+	Settings.apply_all()
+	# F11 harus bekerja juga saat game di-pause (menu pause), jadi autoload ini
+	# tetap memproses input saat tree di-pause.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_load_levels()
 	_setup_fade_overlay()
+
+
+## Aksi input global `fullscreen` (F11), tersedia di semua scene (Prompt 20).
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("fullscreen"):
+		var enabled: bool = Settings.toggle_fullscreen()
+		print("[SceneManager] fullscreen -> %s" % enabled)
+		get_viewport().set_input_as_handled()
 
 
 func _load_levels() -> void:

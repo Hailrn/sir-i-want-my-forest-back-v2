@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui_main_menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui_options.tscn" id="2_options"]
+[ext_resource type="PackedScene" path="res://scenes/audio_cues.tscn" id="3_audio"]
 
 [node name="UIMainMenu" type="Control"]
 layout_mode = 3
@@ -44,7 +46,16 @@ custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 text = "Mulai"
 
+[node name="OptionsButton" type="Button" parent="Center/VBox"]
+custom_minimum_size = Vector2(280, 48)
+layout_mode = 2
+text = "Opsi"
+
 [node name="QuitButton" type="Button" parent="Center/VBox"]
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 text = "Keluar"
+
+[node name="AudioCues" parent="." instance=ExtResource("3_audio")]
+
+[node name="UIOptions" parent="." instance=ExtResource("2_options")]

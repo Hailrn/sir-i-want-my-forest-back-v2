@@ -131,11 +131,11 @@ func _show_arrow(target: Node2D) -> void:
 		direction = Vector2.DOWN
 	direction = direction.normalized()
 	var edge: Vector2 = center + direction * minf(viewport_size.x, viewport_size.y) * 0.42
-	var position: Vector2 = Vector2(
+	var edge_position: Vector2 = Vector2(
 		clampf(edge.x, EDGE_MARGIN, viewport_size.x - EDGE_MARGIN),
 		clampf(edge.y, EDGE_MARGIN, viewport_size.y - EDGE_MARGIN)
 	)
-	_arrow.position = position - _arrow.custom_minimum_size * 0.5
+	_arrow.position = edge_position - _arrow.custom_minimum_size * 0.5
 	_arrow.rotation = direction.angle()
 	_arrow.visible = true
 

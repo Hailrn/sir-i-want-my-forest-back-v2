@@ -195,6 +195,7 @@ func _enter_sign() -> void:
 	_play_sign_sfx()
 	print("[Guardian] %s fase TANDA (recklessness %d)" % [variant_id, GameState.recklessness])
 	SignalBus.guardian_sign_phase.emit()
+	SignalBus.guardian_sign.emit(global_position, variant_id)
 
 
 func _enter_attack() -> void:

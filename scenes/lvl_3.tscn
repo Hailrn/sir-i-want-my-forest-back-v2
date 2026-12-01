@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/boss_makelar.tscn" id="2_boss"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui_inventory.tscn" id="6_inventory"]
 [ext_resource type="PackedScene" path="res://scenes/ui_tutorial_hint.tscn" id="7_tutorial"]
 [ext_resource type="PackedScene" path="res://scenes/occluder_fade.tscn" id="8_occluder"]
+[ext_resource type="PackedScene" path="res://scenes/audio_cues.tscn" id="9_audio"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_obstacle_wide"]
 size = Vector2(120, 50)
@@ -122,3 +123,5 @@ boss_path = NodePath("../Boss")
 [node name="OccluderFade" parent="PillarB" instance=ExtResource("8_occluder")]
 
 [node name="OccluderFade" parent="PillarC" instance=ExtResource("8_occluder")]
+
+[node name="AudioCues" parent="." instance=ExtResource("9_audio")]

@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/env_evidence.tscn" id="2_evidence"]
@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui_tutorial_hint.tscn" id="20_tutorial"]
 [ext_resource type="PackedScene" path="res://scenes/occluder_fade.tscn" id="21_occluder"]
 [ext_resource type="Script" path="res://scripts/objective_hint.gd" id="22_objective_hint"]
+[ext_resource type="PackedScene" path="res://scenes/audio_cues.tscn" id="23_audio"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_npc"]
 radius = 40.0
@@ -326,3 +327,5 @@ exit_scene_path = ""
 
 [node name="ObjectiveHint" type="Node2D" parent="LevelObjectives"]
 script = ExtResource("22_objective_hint")
+
+[node name="AudioCues" parent="." instance=ExtResource("23_audio")]

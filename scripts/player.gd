@@ -36,6 +36,16 @@ const DEFAULT_SHAKE_DURATION: float = 0.25
 ## Radius suara saat jongkok.
 @export var noise_radius_crouch: float = 16.0
 
+@export_group("Audio")
+## SFX langkah kaki (Prompt 20C). Kosong = tanpa suara (tanpa error).
+@export var footstep_sfx: AudioStream
+## Bus audio langkah kaki.
+@export var footstep_bus: StringName = &"SFX"
+
+## Interval langkah cadangan (detik); nilai asli dari `data/balance.json` §audio.
+const DEFAULT_FOOTSTEP_WALK: float = 0.45
+const DEFAULT_FOOTSTEP_CROUCH: float = 0.75
+
 @export_group("Camera")
 @export var camera_position_smoothing_enabled: bool = true
 @export_range(0.1, 20.0, 0.1) var camera_position_smoothing_speed: float = 6.0
@@ -59,6 +69,13 @@ var _shake_time: float = 0.0
 var _last_sanity: int = 0
 var _last_hp: int = 0
 
+## Langkah kaki (Prompt 20C): pemutar dibuat runtime agar `player.tscn` tidak
+## perlu diubah (di luar daftar berkas prompt).
+var _footstep_player: AudioStreamPlayer = null
+var _footstep_timer: float = 0.0
+var _footstep_walk_interval: float = DEFAULT_FOOTSTEP_WALK
+var _footstep_crouch_interval: float = DEFAULT_FOOTSTEP_CROUCH
+
 @onready var sprite: Sprite2D = $Sprite
 @onready var placeholder: Node2D = $Placeholder
 @onready var camera: Camera2D = $Camera2D
@@ -68,6 +85,7 @@ func _ready() -> void:
 	_update_visual()
 	_apply_camera_settings()
 	_load_feedback()
+	_setup_footsteps()
 	_last_sanity = GameState.sanity
 	_last_hp = GameState.hp
 	noise_radius = noise_radius_walk
@@ -109,6 +127,7 @@ func _physics_process(delta: float) -> void:
 		velocity = target_velocity
 
 	move_and_slide()
+	_tick_footsteps(delta)
 
 
 func _update_visual() -> void:
@@ -148,6 +167,41 @@ func _on_stats_changed(sanity: int, hp: int) -> void:
 	if bool(GameState.get_meta(&"reduce_shake", false)):
 		return
 	_shake_time = _shake_duration
+
+
+## Langkah kaki: timer berjalan hanya saat bergerak; jongkok = interval lebih
+## panjang (lebih pelan). SFX kosong = no-op tanpa error.
+func _tick_footsteps(delta: float) -> void:
+	if _footstep_player == null or footstep_sfx == null or _dialog_active:
+		return
+	if velocity.length() < 8.0:
+		_footstep_timer = 0.0
+		return
+	_footstep_timer -= delta
+	if _footstep_timer > 0.0:
+		return
+	_footstep_timer = _footstep_crouch_interval if is_crouching else _footstep_walk_interval
+	_footstep_player.stream = footstep_sfx
+	_footstep_player.play()
+
+
+func _setup_footsteps() -> void:
+	_footstep_player = AudioStreamPlayer.new()
+	_footstep_player.name = "FootstepPlayer"
+	_footstep_player.bus = footstep_bus
+	_footstep_player.stream = footstep_sfx
+	add_child(_footstep_player)
+	if not FileAccess.file_exists(BALANCE_PATH):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(BALANCE_PATH))
+	if not (parsed is Dictionary):
+		return
+	var audio: Variant = (parsed as Dictionary).get("audio", {})
+	if audio is Dictionary:
+		_footstep_walk_interval = maxf(0.1, float(audio.get(
+			"footstep_interval_walk", DEFAULT_FOOTSTEP_WALK)))
+		_footstep_crouch_interval = maxf(0.1, float(audio.get(
+			"footstep_interval_crouch", DEFAULT_FOOTSTEP_CROUCH)))
 
 
 func _load_feedback() -> void:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/npc_ibu.tscn" id="2_ibu"]
@@ -10,6 +10,7 @@
 [ext_resource type="DialogueResource" path="res://data/dialog/lvl1_wage.dialogue" id="10_wage"]
 [ext_resource type="PackedScene" path="res://scenes/env_level_exit.tscn" id="12_exit"]
 [ext_resource type="PackedScene" path="res://scenes/ui_inventory.tscn" id="13_inventory"]
+[ext_resource type="PackedScene" path="res://scenes/audio_cues.tscn" id="14_audio"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_village_npc"]
 radius = 40.0
@@ -127,3 +128,5 @@ gate_requires_meta = true
 debug_bypass_gate = true
 
 [node name="InventoryUI" parent="." instance=ExtResource("13_inventory")]
+
+[node name="AudioCues" parent="." instance=ExtResource("14_audio")]

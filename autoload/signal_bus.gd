@@ -52,6 +52,11 @@ signal recklessness_changed(value: int)
 ## Dipancarkan `enemy_guardian` saat masuk fase tanda (Prompt 11, ambang rendah).
 @warning_ignore("unused_signal")
 signal guardian_sign_phase
+## Dipancarkan `enemy_guardian` pada fase tanda (Prompt 20C) dengan posisi
+## sumber suara (global) dan id varian hantu. Konsumen: `audio_cue` (SFX +
+## keterangan visual arah suara) dan sistem isyarat visual lain.
+@warning_ignore("unused_signal")
+signal guardian_sign(position: Vector2, variant_id: String)
 ## Dipancarkan `enemy_guardian` saat masuk fase serang (Prompt 11, ambang tinggi).
 @warning_ignore("unused_signal")
 signal guardian_attack_phase

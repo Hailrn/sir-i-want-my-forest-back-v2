@@ -26,6 +26,9 @@ var noise_radius: float = DEFAULT_NOISE_RADIUS
 
 var _hold_display: float = 0.0
 var _interaction_area: Area2D = null
+## Petunjuk "tahan [E]" hanya dipancarkan sekali saat sawit ini pertama menjadi
+## target interaksi (Prompt 19; tanpa polling tambahan).
+var _hint_sent: bool = false
 
 @onready var progress_bar: ProgressBar = $ProgressBar
 
@@ -45,6 +48,9 @@ func _process(delta: float) -> void:
 		_hold_display = 0.0
 	progress_bar.value = _hold_display
 	progress_bar.visible = _hold_display > 0.0
+	if not _hint_sent and enabled and _is_current_target():
+		_hint_sent = true
+		SignalBus.tutorial_event.emit("hold_interact")
 
 
 func interact(player: Node) -> void:

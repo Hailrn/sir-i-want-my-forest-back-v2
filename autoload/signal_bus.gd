@@ -67,3 +67,10 @@ signal boss_defeated
 ## Scene kalah khusus dibuat di Prompt 14; untuk sekarang fail-handler biasa.
 @warning_ignore("unused_signal")
 signal boss_player_defeated
+
+## Pemicu petunjuk kontekstual (Prompt 19). `hint_id` mengacu ke kunci di
+## `data/tutorial.json`; `ui_tutorial_hint` menampilkannya sekali per run.
+## Pemancar: `env_palm_oil` ("hold_interact"), `enemy_patrol`
+## ("crouch_near_patrol"), dan sistem lain yang relevan.
+@warning_ignore("unused_signal")
+signal tutorial_event(hint_id: String)

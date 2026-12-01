@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/boss_makelar.tscn" id="2_boss"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/boss_ghost_effects.gd" id="4_ghost"]
 [ext_resource type="PackedScene" path="res://scenes/ui_hud.tscn" id="5_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui_inventory.tscn" id="6_inventory"]
+[ext_resource type="PackedScene" path="res://scenes/ui_tutorial_hint.tscn" id="7_tutorial"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_obstacle_wide"]
 size = Vector2(120, 50)
@@ -112,3 +113,5 @@ boss_path = NodePath("../Boss")
 [node name="HUD" parent="." instance=ExtResource("5_hud")]
 
 [node name="InventoryUI" parent="." instance=ExtResource("6_inventory")]
+
+[node name="TutorialHint" parent="." instance=ExtResource("7_tutorial")]

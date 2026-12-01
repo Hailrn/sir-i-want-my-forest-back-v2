@@ -13,12 +13,28 @@ offset_top = 108.0
 offset_right = 260.0
 offset_bottom = 288.0
 
-[node name="SanityTitle" type="Label" parent="Panel"]
+[node name="SanityIcon" type="ColorRect" parent="Panel"]
 offset_left = 8.0
+offset_top = 8.0
+offset_right = 24.0
+offset_bottom = 24.0
+color = Color(0.509804, 0.439216, 0.831373, 1)
+
+[node name="SanityIconLabel" type="Label" parent="Panel"]
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 24.0
+offset_bottom = 26.0
+theme_override_font_sizes/font_size = 13
+text = "M"
+horizontal_alignment = 1
+
+[node name="SanityTitle" type="Label" parent="Panel"]
+offset_left = 30.0
 offset_top = 6.0
 offset_right = 240.0
 offset_bottom = 28.0
-text = "Sanity"
+text = "Mental"
 
 [node name="SanityBar" type="ProgressBar" parent="Panel"]
 offset_left = 8.0
@@ -33,8 +49,24 @@ offset_right = 240.0
 offset_bottom = 72.0
 text = "100 / 100"
 
-[node name="HpTitle" type="Label" parent="Panel"]
+[node name="HpIcon" type="ColorRect" parent="Panel"]
 offset_left = 8.0
+offset_top = 84.0
+offset_right = 24.0
+offset_bottom = 100.0
+color = Color(0.8, 0.290196, 0.290196, 1)
+
+[node name="HpIconLabel" type="Label" parent="Panel"]
+offset_left = 8.0
+offset_top = 82.0
+offset_right = 24.0
+offset_bottom = 102.0
+theme_override_font_sizes/font_size = 12
+text = "+"
+horizontal_alignment = 1
+
+[node name="HpTitle" type="Label" parent="Panel"]
+offset_left = 30.0
 offset_top = 82.0
 offset_right = 240.0
 offset_bottom = 104.0

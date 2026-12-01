@@ -22,6 +22,10 @@
 		"supplies_sanity_restore": 20,
 		"debug_sanity_damage": 25
 	},
+	"tutorial": {
+		"low_sanity_threshold": 40,
+		"low_hp_threshold": 40
+	},
 	"stealth": {
 		"vision_angle_deg": 70.0,
 		"vision_distance": 220.0,

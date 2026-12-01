@@ -199,6 +199,7 @@ func _update_detection(delta: float) -> void:
 		detection = minf(detection + rate * delta, 1.0)
 		if not _was_seeing:
 			print("[EnemyPatrol] %s melihat pemain; meter deteksi mulai naik" % name)
+			SignalBus.tutorial_event.emit("crouch_near_patrol")
 		_was_seeing = true
 		if detection >= 1.0:
 			_on_player_spotted()

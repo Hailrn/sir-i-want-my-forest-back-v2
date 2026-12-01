@@ -108,7 +108,7 @@ prompt_text = "[PLACEHOLDER — Game Research] Berangkat ke hutan (Level 1)"
 target_level_id = &"lvl_1"
 spawn_id = &"default"
 gate_meta = &"l1_completed"
-gate_message = "[PLACEHOLDER — Game Research] Level 1 sudah selesai. Level 2 segera hadir."
+gate_message = "[PLACEHOLDER — Game Research] Level 1 sudah selesai. Lanjutkan misi lewat pintu Level 2."
 
 [node name="Level2Door" parent="." instance=ExtResource("12_exit")]
 position = Vector2(260, 60)
@@ -121,5 +121,9 @@ position = Vector2(320, 160)
 prompt_text = "[PLACEHOLDER — Game Research] Menuju arena makelar (Level 3)"
 target_level_id = &"lvl_3"
 spawn_id = &"default"
+gate_meta = &"l2_completed"
+gate_message = "[PLACEHOLDER — Game Research] Selesaikan Level 2 dulu sebelum menghadapi makelar."
+gate_requires_meta = true
+debug_bypass_gate = true
 
 [node name="InventoryUI" parent="." instance=ExtResource("13_inventory")]

@@ -34,6 +34,22 @@ const DEFAULT_MEDICINE_RESTORE: int = 30
 const DEFAULT_DEBUG_SANITY_DAMAGE: int = 25
 ## Id prototipe obat (dipakai tombol `use_medicine`, GDD §4.2).
 const ITEM_MEDICINE: String = "obat"
+## Id prototipe perbekalan (dipakai tombol `use_supplies`, Prompt 18).
+const ITEM_SUPPLIES: String = "perbekalan"
+## Id prototipe sesajen (ritual Level 3; jaring pengaman Prompt 18).
+const ITEM_SESAJEN: String = "sesajen"
+## Nilai cadangan pemulihan sanity dari perbekalan (Prompt 18; dibaca dari
+## `data/balance.json` bagian `stats.supplies_sanity_restore`).
+const DEFAULT_SUPPLIES_SANITY_RESTORE: int = 20
+## Meta run yang dibersihkan `reset_new_game()` (BUG-011, Prompt 18).
+const RUN_META_KEYS: Array[StringName] = [
+	&"l1_completed",
+	&"l1_wage_paid",
+	&"l1_supplies_given",
+	&"l2_completed",
+	&"l2_supplies_given",
+	&"last_fail_pending",
+]
 ## Nilai cadangan kericuhan/penjaga hutan bila `data/balance.json` tidak lengkap
 ## (Prompt 11; parameter final dibaca dari bagian `guardian`).
 const DEFAULT_RECKLESSNESS_MAX: int = 100
@@ -61,6 +77,12 @@ var sanity_max: int = DEFAULT_SANITY_MAX
 var hp_max: int = DEFAULT_HP_MAX
 ## Pemulihan sanity/HP saat memakai satu obat; dari `stats.medicine_restore`.
 var medicine_restore: int = DEFAULT_MEDICINE_RESTORE
+## Pemulihan sanity saat memakai satu perbekalan; dari
+## `stats.supplies_sanity_restore` (Prompt 18).
+var supplies_sanity_restore: int = DEFAULT_SUPPLIES_SANITY_RESTORE
+## Jaring pengaman ritual Level 3: bila true, altar memberi 1 sesajen gratis
+## saat pemain datang tanpa sesajen (dari `boss.free_sesajen_if_missing`).
+var free_sesajen_if_missing: bool = true
 ## Besarnya sanity yang dikurangi tombol debug F9; dari `stats.debug_sanity_damage`.
 var debug_sanity_damage: int = DEFAULT_DEBUG_SANITY_DAMAGE
 ## Path scene level yang harus diulang setelah gagal (Prompt 08). Diisi
@@ -69,6 +91,11 @@ var retry_level_path: String = ""
 ## Fase hari aktif. Default SIANG sesuai GDD §4.1 (bicara dengan NPC dulu).
 var phase: Phase = Phase.SIANG
 var current_level: int = 0
+
+## Statistik agregat satu run (Prompt 18). Kunci saat ini:
+##   cameras_placed (int) — jumlah titik kamera yang sudah dipasang.
+## Akan diperluas di Prompt 21.
+var run_stats: Dictionary = {"cameras_placed": 0}
 
 ## Inventory GLoot pemain (dibuat di `_ready`). Diganti dari `seed_count` stub
 ## Prompt 06 — jumlah `bibit` kini dibaca dari sini.
@@ -417,6 +444,36 @@ func use_medicine() -> bool:
 	return true
 
 
+## Memakai satu `perbekalan` untuk memulihkan **sanity** saja (Prompt 18;
+## aksi input `use_supplies`). Mengembalikan false bila tidak ada perbekalan.
+func use_supplies() -> bool:
+	if get_item_count(ITEM_SUPPLIES) <= 0:
+		print("[GameState] use_supplies: tidak ada perbekalan")
+		return false
+	if not remove_item(ITEM_SUPPLIES, 1):
+		return false
+	sanity = clampi(sanity + supplies_sanity_restore, 0, sanity_max)
+	print("[GameState] use_supplies: perbekalan dipakai -> sanity %d/%d" % [sanity, sanity_max])
+	_emit_stats_changed()
+	return true
+
+
+## Jaring pengaman ritual Level 3 (Prompt 18): bila pemain tiba di altar tanpa
+## sesajen, beri 1 sesajen gratis agar stage tidak pernah buntu. Dikendalikan
+## `data/balance.json` bagian `boss.free_sesajen_if_missing` (default true).
+## Mengembalikan true bila sesajen diberikan.
+func ensure_ritual_supply() -> bool:
+	if not free_sesajen_if_missing:
+		return false
+	if get_item_count(ITEM_SESAJEN) > 0:
+		return false
+	if not add_item(ITEM_SESAJEN, 1):
+		push_warning("[GameState] jaring pengaman sesajen gagal (inventory penuh?)")
+		return false
+	print("[GameState] jaring pengaman: sesajen gratis diberikan karena pemain tidak punya sesajen")
+	return true
+
+
 ## Mengosongkan Forest Health untuk pengulangan level setelah gagal (Prompt 08).
 ## Progres di dalam level sendiri ter-reset karena scene dimuat ulang.
 func reset_level_progress() -> void:
@@ -424,6 +481,41 @@ func reset_level_progress() -> void:
 	reset_recklessness()
 	print("[GameState] reset_level_progress -> forest_health 0")
 	SignalBus.forest_health_changed.emit(forest_health)
+
+
+# ---------------------------------------------------------------------------
+# New game (BUG-011, Prompt 18)
+# ---------------------------------------------------------------------------
+
+## Nilai awal `run_stats` (dipakai `reset_new_game()`).
+func _default_run_stats() -> Dictionary:
+	return {"cameras_placed": 0}
+
+
+## Mengembalikan **seluruh** state run ke kondisi permainan baru (BUG-011).
+## Dipanggil tombol "Mulai" di menu utama. Tidak menyentuh parameter balancing.
+func reset_new_game() -> void:
+	currency = 0
+	forest_health = 0
+	phase = Phase.SIANG
+	current_level = 0
+	retry_level_path = ""
+	sanity = sanity_max
+	hp = hp_max
+	run_stats = _default_run_stats()
+	_safe_snapshot.clear()
+	reset_recklessness()
+	if inventory != null:
+		inventory.clear()
+	for key: StringName in RUN_META_KEYS:
+		if has_meta(key):
+			remove_meta(key)
+	print("[GameState] reset_new_game -> state bersih (currency 0, inventory kosong, fase SIANG)")
+	currency_changed.emit(currency)
+	inventory_changed.emit()
+	SignalBus.forest_health_changed.emit(forest_health)
+	SignalBus.phase_changed.emit(phase)
+	_emit_stats_changed()
 
 
 ## Menyimpan path scene level yang harus diulang setelah gagal (fail_handler).
@@ -493,6 +585,8 @@ func _load_balance() -> void:
 	hp_max = DEFAULT_HP_MAX
 	medicine_restore = DEFAULT_MEDICINE_RESTORE
 	debug_sanity_damage = DEFAULT_DEBUG_SANITY_DAMAGE
+	supplies_sanity_restore = DEFAULT_SUPPLIES_SANITY_RESTORE
+	free_sesajen_if_missing = true
 	recklessness_max = DEFAULT_RECKLESSNESS_MAX
 	guardian_sign_threshold = DEFAULT_GUARDIAN_SIGN_THRESHOLD
 	guardian_attack_threshold = DEFAULT_GUARDIAN_ATTACK_THRESHOLD
@@ -526,6 +620,11 @@ func _load_balance() -> void:
 			medicine_restore = maxi(1, int(stats["medicine_restore"]))
 		if stats.has("debug_sanity_damage"):
 			debug_sanity_damage = maxi(1, int(stats["debug_sanity_damage"]))
+		if stats.has("supplies_sanity_restore"):
+			supplies_sanity_restore = maxi(1, int(stats["supplies_sanity_restore"]))
+	var boss: Variant = data.get("boss")
+	if boss is Dictionary and boss.has("free_sesajen_if_missing"):
+		free_sesajen_if_missing = bool(boss["free_sesajen_if_missing"])
 	var guardian: Variant = data.get("guardian")
 	if guardian is Dictionary:
 		if guardian.has("recklessness_max"):

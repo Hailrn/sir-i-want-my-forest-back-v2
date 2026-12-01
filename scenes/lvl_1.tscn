@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/env_camera_spot.tscn" id="2_camera"]
@@ -16,6 +16,8 @@
 [ext_resource type="Texture2D" path="res://assets/placeholders/tile_iso_64x32.png" id="14_tiles"]
 [ext_resource type="Script" path="res://scripts/guardian_spawner.gd" id="15_guardian_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/ui_tutorial_hint.tscn" id="20_tutorial"]
+[ext_resource type="PackedScene" path="res://scenes/occluder_fade.tscn" id="21_occluder"]
+[ext_resource type="Script" path="res://scripts/objective_hint.gd" id="22_objective_hint"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lvl1"]
 texture = ExtResource("14_tiles")
@@ -205,3 +207,24 @@ script = ExtResource("13_level_objectives")
 [node name="PhaseOverlay" parent="." instance=ExtResource("11_phase")]
 
 [node name="TutorialHint" parent="." instance=ExtResource("20_tutorial")]
+
+[node name="OccluderFade" parent="Tree1" instance=ExtResource("21_occluder")]
+
+[node name="OccluderFade" parent="Tree2" instance=ExtResource("21_occluder")]
+
+[node name="OccluderFade" parent="Tree3" instance=ExtResource("21_occluder")]
+
+[node name="OccluderFade" parent="PalmOil1" instance=ExtResource("21_occluder")]
+
+[node name="OccluderFade" parent="PalmOil2" instance=ExtResource("21_occluder")]
+
+[node name="OccluderFade" parent="PalmOil3" instance=ExtResource("21_occluder")]
+
+[node name="OccluderFade" parent="PalmOil4" instance=ExtResource("21_occluder")]
+
+[node name="OccluderFade" parent="PalmOil5" instance=ExtResource("21_occluder")]
+
+[node name="OccluderFade" parent="PalmOil6" instance=ExtResource("21_occluder")]
+
+[node name="ObjectiveHint" type="Node2D" parent="LevelObjectives"]
+script = ExtResource("22_objective_hint")

@@ -70,7 +70,18 @@ func _increment(objective_id: String) -> void:
 	if _complete:
 		return
 	_counts[objective_id] = int(_counts.get(objective_id, 0)) + 1
-	print("[LevelObjectives] %s -> %d" % [objective_id, _counts[objective_id]])
+	var required: int = 1
+	var objective_label: String = objective_id
+	for obj: Dictionary in _objectives:
+		if String(obj.get("id", "")) == objective_id:
+			required = int(obj.get("required", 1))
+			objective_label = String(obj.get("label", objective_id))
+			break
+	var count: int = int(_counts[objective_id])
+	print("[LevelObjectives] %s -> %d" % [objective_id, count])
+	SignalBus.objective_progressed.emit(objective_id, count, required)
+	if count == required:
+		SignalBus.objective_completed.emit(objective_label)
 	_refresh_ui()
 	_check_complete()
 
@@ -98,6 +109,22 @@ func _check_complete() -> void:
 	if _door != null:
 		_door.set("enabled", true)
 	SignalBus.level_objectives_complete.emit()
+
+## Keadaan objektif untuk `objective_hint` (Prompt 19): id, label, grup,
+## sumber, jumlah, dan target tiap objektif.
+func get_objectives_state() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for obj: Dictionary in _objectives:
+		var objective_id: String = String(obj.get("id", ""))
+		result.append({
+			"id": objective_id,
+			"label": String(obj.get("label", "")),
+			"group": String(obj.get("group", "")),
+			"source": String(obj.get("source", "")),
+			"count": int(_counts.get(objective_id, 0)),
+			"required": int(obj.get("required", 1)),
+		})
+	return result
 
 func _refresh_ui() -> void:
 	if _list == null:

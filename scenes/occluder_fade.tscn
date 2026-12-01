@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/occluder_fade.gd" id="1_occluder"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_occluder"]
+size = Vector2(110, 170)
+
+[node name="OccluderFade" type="Area2D" groups=["occluders"]]
+collision_layer = 4
+collision_mask = 1
+monitorable = false
+script = ExtResource("1_occluder")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -40)
+shape = SubResource("RectangleShape2D_occluder")

@@ -28,6 +28,10 @@ const DEFAULT_DETECTION_DECAY: float = 0.5
 const DEFAULT_SPOT_SANITY_DAMAGE: int = 15
 const DEFAULT_SPOT_COOLDOWN: float = 4.0
 const DEFAULT_NOISE_LOOK_DURATION: float = 1.5
+## Ambang meter deteksi untuk ikon "?" (Prompt 19).
+const DEFAULT_DETECTION_WARN_THRESHOLD: float = 0.35
+## Lama ikon "!" tampil setelah pemain terlihat (Prompt 19).
+const DEFAULT_DETECTION_ALERT_DISPLAY: float = 1.5
 
 ## Jumlah segmen busur pembentuk kerucut (polygon & visual).
 const CONE_SEGMENTS: int = 16
@@ -64,6 +68,8 @@ var detection_decay: float = DEFAULT_DETECTION_DECAY
 var spot_sanity_damage: int = DEFAULT_SPOT_SANITY_DAMAGE
 var spot_cooldown: float = DEFAULT_SPOT_COOLDOWN
 var noise_look_duration: float = DEFAULT_NOISE_LOOK_DURATION
+var detection_warn_threshold: float = DEFAULT_DETECTION_WARN_THRESHOLD
+var detection_alert_display: float = DEFAULT_DETECTION_ALERT_DISPLAY
 
 ## Meter deteksi 0–1 (1 = pemain tertangkap pandangan).
 var detection: float = 0.0
@@ -83,6 +89,8 @@ var _was_seeing: bool = false
 var _player: Node2D = null
 ## D-017: dialog aktif membekukan patroli, deteksi, dan membunyikan sinyal.
 var _dialog_active: bool = false
+## Sisa waktu tampil ikon "!" setelah pemain terlihat (Prompt 19).
+var _alert_timer: float = 0.0
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var placeholder: Node2D = $Placeholder
@@ -90,6 +98,9 @@ var _dialog_active: bool = false
 @onready var vision_polygon: CollisionPolygon2D = $VisionArea/CollisionPolygon2D
 @onready var vision_visual: Polygon2D = $VisionArea/VisionCone
 @onready var ray: RayCast2D = $VisionArea/RayCast2D
+@onready var alert_icon: Label = $DetectionIndicator/AlertIcon
+@onready var warn_icon: Label = $DetectionIndicator/WarnIcon
+@onready var detection_meter: ProgressBar = $DetectionIndicator/Meter
 
 
 func _ready() -> void:
@@ -102,6 +113,7 @@ func _ready() -> void:
 	ray.collision_mask = 1
 	_update_visual()
 	_update_vision_visual()
+	_init_detection_indicator()
 	_face_first_waypoint()
 	SignalBus.noise_emitted.connect(_on_noise_emitted)
 	SignalBus.dialog_started.connect(_on_dialog_started)
@@ -136,6 +148,10 @@ func _physics_process(delta: float) -> void:
 
 	_update_detection(delta)
 	_update_vision_visual()
+	alert_icon.visible = _alert_timer > 0.0
+	if _alert_timer > 0.0:
+		_alert_timer = maxf(_alert_timer - delta, 0.0)
+	_update_detection_indicator()
 
 
 # ---------------------------------------------------------------------------
@@ -241,6 +257,7 @@ func _on_player_spotted() -> void:
 	print("[EnemyPatrol] %s TERDETEKSI: player_spotted; sanity -%d" % [name, spot_sanity_damage])
 	SignalBus.player_spotted.emit()
 	GameState.apply_sanity_damage(spot_sanity_damage, "enemy_patrol")
+	_alert_timer = detection_alert_display
 	detection = 0.0
 	_was_seeing = false
 	_state = State.COOLDOWN
@@ -326,6 +343,22 @@ func _update_vision_visual() -> void:
 	vision_visual.color = CONE_COLOR_IDLE.lerp(CONE_COLOR_ALERT, clampf(detection, 0.0, 1.0))
 
 
+## Indikator deteksi (Prompt 19): "?" saat meter melewati ambang, "!" saat
+## pemain terlihat, plus bar kecil. Dibedakan lewat bentuk/teks, bukan warna saja.
+func _init_detection_indicator() -> void:
+	alert_icon.visible = false
+	warn_icon.visible = false
+	detection_meter.visible = false
+	detection_meter.show_percentage = false
+
+
+func _update_detection_indicator() -> void:
+	detection_meter.value = detection * 100.0
+	detection_meter.visible = detection > 0.01
+	warn_icon.visible = detection >= detection_warn_threshold and _alert_timer <= 0.0
+	alert_icon.visible = _alert_timer > 0.0
+
+
 func _update_visual() -> void:
 	if not is_node_ready():
 		return
@@ -343,6 +376,8 @@ func _load_balance() -> void:
 	spot_sanity_damage = DEFAULT_SPOT_SANITY_DAMAGE
 	spot_cooldown = DEFAULT_SPOT_COOLDOWN
 	noise_look_duration = DEFAULT_NOISE_LOOK_DURATION
+	detection_warn_threshold = DEFAULT_DETECTION_WARN_THRESHOLD
+	detection_alert_display = DEFAULT_DETECTION_ALERT_DISPLAY
 	if not FileAccess.file_exists(BALANCE_PATH):
 		push_warning("[EnemyPatrol] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
 		return
@@ -367,3 +402,7 @@ func _load_balance() -> void:
 		spot_cooldown = float(stealth["spot_cooldown"])
 	if stealth.has("noise_look_duration"):
 		noise_look_duration = float(stealth["noise_look_duration"])
+	if stealth.has("detection_warn_threshold"):
+		detection_warn_threshold = float(stealth["detection_warn_threshold"])
+	if stealth.has("detection_alert_display"):
+		detection_alert_display = float(stealth["detection_alert_display"])

@@ -74,3 +74,12 @@ signal boss_player_defeated
 ## ("crouch_near_patrol"), dan sistem lain yang relevan.
 @warning_ignore("unused_signal")
 signal tutorial_event(hint_id: String)
+
+## Dipancarkan `level_objectives` setiap progres objektif (Prompt 19).
+## `objective_hint` memakainya untuk mereset timer idle dan menyembunyikan panah.
+@warning_ignore("unused_signal")
+signal objective_progressed(objective_id: String, count: int, required: int)
+## Dipancarkan `level_objectives` saat satu objektif mencapai target (Prompt 19);
+## `ui_hud` menampilkannya sebagai toast.
+@warning_ignore("unused_signal")
+signal objective_completed(objective_label: String)

@@ -34,7 +34,16 @@
 		"detection_decay": 0.5,
 		"spot_sanity_damage": 15,
 		"spot_cooldown": 4.0,
-		"noise_look_duration": 1.5
+		"noise_look_duration": 1.5,
+		"detection_warn_threshold": 0.35,
+		"detection_alert_display": 1.5
+	},
+	"hint": {
+		"idle_seconds": 12.0
+	},
+	"feedback": {
+		"occluder_fade_alpha": 0.45,
+		"occluder_fade_speed": 6.0
 	},
 	"level_1": {
 		"cameras_required": 2,

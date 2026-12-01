@@ -152,9 +152,14 @@ func _restore_checkpoint() -> void:
 			print("[LevelObjectives] checkpoint dipulihkan: %s" % objective_id)
 			break
 
+## Indeks kartu fakta untuk sebuah level (L1 -> 0, L2 -> 1; -1 = tidak ada).
+func get_level_fact_index(level_id: String) -> int:
+	return int(FACT_INDEX_BY_LEVEL.get(level_id, -1))
+
+
 ## Menampilkan kartu fakta level (L1 -> kartu 1, L2 -> kartu 2) sekali per run.
 func _show_level_fact_card() -> void:
-	var index: int = int(FACT_INDEX_BY_LEVEL.get(_level_id, -1))
+	var index: int = get_level_fact_index(_level_id)
 	if index < 0 or GameState.is_fact_card_seen(index):
 		return
 	var cards: Variant = _read_json(FACT_DATA_PATH).get("cards", [])
@@ -193,7 +198,9 @@ func _ensure_forest_recovery() -> void:
 	var packed: PackedScene = load(FOREST_RECOVERY_SCENE_PATH) as PackedScene
 	if packed == null:
 		return
-	scene.add_child(packed.instantiate())
+	# `_ready` berjalan saat scene masih menyiapkan anak-anaknya; `add_child`
+	# langsung akan gagal ("Parent node is busy setting up children").
+	scene.add_child.call_deferred(packed.instantiate())
 
 ## Keadaan objektif untuk `objective_hint` (Prompt 19): id, label, grup,
 ## sumber, jumlah, dan target tiap objektif.

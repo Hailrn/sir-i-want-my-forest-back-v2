@@ -36,3 +36,9 @@ tetap menunggu mata manusia.
 | H-22 | Skip dialog terasa benar: X menyelesaikan teks, "Lewati semua" berhenti di pilihan respons dan tidak melewatkan efek `do` | Dialog upah warga L1: tekan X lalu "Lewati semua"; uang hanya bertambah 30 | ⏳ MANUSIA |
 | H-23 | Kejelasan suara & isyarat hantu: SFX tanda + keterangan arah + denyut tepi layar tidak mengganggu dialog; volume bus seimbang | Buat recklessness ≥30 di L1/L2, dengar & lihat isyarat; uji slider volume | ⏳ MANUSIA |
 | H-24 | Konfirmasi "Menu Utama" di pause jelas & tidak salah klik; pause tidak muncul saat dialog/toko/fade | Buka pause → Menu Utama (Batal & Ya); coba pause saat dialog & toko | ⏳ MANUSIA |
+| H-25 | Telegraf serangan boss terbaca sebagai **bentuk cincin** (bukan hanya warna) dan memberi waktu menghindar yang adil | `lvl_3`: dekat bos, amati cincin sebelum kontak; coba menjauh saat cincin muncul | ⏳ MANUSIA |
+| H-26 | Fase lingkaran hantu terasa pas: boss cukup mudah digiring ke lingkaran, keberanian turun ±25 dtk murni, timer 180 dtk tidak terlalu ketat/longgar | `lvl_3`: selesaikan ritual, giring bos ke lingkaran, ukur waktu sampai tumbang | ⏳ MANUSIA |
+| H-27 | Retry terasa adil: bukti/kamera yang sudah didapat tetap, sawit/bibit diulang, dan checkpoint terlihat di panel objektif | Gagal di `lvl_1` setelah memasang 2 kamera, lalu retry | ⏳ MANUSIA |
+| H-28 | Dialog Ibu otomatis saat gagal tidak mengulang terus: gagal ke-2/4 hanya toast, Ibu tetap bisa diajak bicara untuk retry | Sengaja gagal 3–4 kali di level yang sama | ⏳ MANUSIA |
+| H-29 | Patroli investigasi suara terasa masuk akal: menoleh/berjalan ke sumber suara, tidak mengejar, lalu kembali patroli; jongkok membantu | Cabut sawit di dekat patroli, jongkok vs berdiri | ⏳ MANUSIA |
+| H-30 | Ringkasan run & peringkat terbaca; tiga varian epilog A/B/C berbeda jelas; kartu fakta L1/L2/epilog tidak menumpuk aneh | Tamatkan run dengan 0/6/10+ bibit (atau atur `run_stats` di debug) | ⏳ MANUSIA |

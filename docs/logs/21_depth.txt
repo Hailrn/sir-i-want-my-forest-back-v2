@@ -1,0 +1,67 @@
+# Prompt 21 — Kedalaman Gameplay (checkpoint, telegraf boss, ending)
+
+- Tanggal: 2026-12-01
+- Branch: `feat/depth` (dibuat dari `feat/options-audio`)
+- Commit:
+  - `1e888d1` feat(l1l2): objective checkpoint, noise investigation, fail dialog throttle
+  - `12ef73f` feat(boss): attack telegraph and ritual circle
+  - `353ecbf` feat(ending): run stats, forest recovery, ending variants, fact cards
+- Harness SEMENTARA: `qa_tmp/probe_21a/b/c.gd`, `qa_tmp/probe_21_reg.gd` + runner scene
+  (dihapus sebelum commit; AS-006). Probe regresi dijalankan sebagai node yang dilepas dari
+  `current_scene` agar tidak ter-`free` saat `SceneManager.change_scene`;
+  `SceneManager.fade_duration = 0.0`.
+- Perintah:
+  - `flatpak run org.godotengine.Godot --headless --path . res://qa_tmp/probe_21a_runner.tscn`
+  - idem `_21b`, `_21c`, `_21_reg`.
+
+## A. Probe headless
+
+| Probe | Fokus | Hasil |
+|---|---|---|
+| 21A | run_stats, throttle dialog gagal, checkpoint bukti/kamera, investigasi suara patroli | **25 PASS / 0 FAIL** |
+| 21B | telegraf serangan + jalur menang/kalah boss + lingkaran hantu + anggaran waktu | **15 PASS / 0 FAIL** |
+| 21C | pemilihan epilog A/B/C, forest recovery, ringkasan run, sebaran kartu fakta | **23 PASS / 0 FAIL** |
+| 21REG | regresi alur penuh Menu→Prolog→Desa→L1→L2→L3→Epilog→Ringkasan→Tamat + gagal/retry | **68 PASS / 0 FAIL** |
+| **Total** | | **131 PASS / 0 FAIL** |
+
+## B. `run_project` (MCP) + debug output
+
+| Scene | errors |
+|---|---|
+| `res://scenes/lvl_1.tscn` | `[]` |
+| `res://scenes/lvl_2.tscn` | `[]` |
+| `res://scenes/lvl_3.tscn` | `[]` |
+| `res://scenes/lvl_epilog.tscn` | `[]` |
+
+Tidak ada parse error / runtime error. Warning `SceneManager: Player tidak ditemukan` hanya muncul
+di scene non-gameplay (AS-065); artefak shutdown headless `ObjectDB leaked`/`resources still in use`
+bukan script error.
+
+## C. Temuan yang diperbaiki sebelum commit
+
+- **BUG-015 (Minor, Fixed):** `level_objectives._ensure_forest_recovery()` memanggil `add_child`
+  sinkron saat `_ready` masih menyiapkan anak scene → `ERROR: Parent node is busy setting up
+  children`. Diperbaiki memakai `add_child.call_deferred`. Diverifikasi ulang probe regresi
+  (C/L1 forest_recovery terpasang) + probe C.
+
+## D. Catatan implementasi
+
+- **A (checkpoint/noise/throttle):** kategori objektif checkpoint dibaca dari `balance.json`
+  §`checkpoint` (id camera/evidence/gudang/truck/aparat); checkpoint disimpan meta `GameState`
+  dan dipulihkan `level_objectives._restore_checkpoint()` (D-019, perluasan terbatas D-012).
+  Patroli `INVESTIGATE` memakai `stealth.hear_radius` (jongkok × 0.5), diam `investigate_time`,
+  kembali patroli. Dialog Ibu otomatis hanya gagal ke-1 & kelipatan `fail.dialog_every_n`=3.
+- **B (boss):** `Line2D` cincin `AttackTelegraph` mengembang selama `boss.windup`=0.65 dtk lalu
+  damage/cooldown lama. `boss_ghost_effects` membuat `ritual_circle` di `altar_path`; keberanian
+  hanya turun bila boss di dalam (`ghost_drain_per_sec`=4.0, 100/4 = 25 dtk murni). Kedua jalur
+  (boss menang / pemain kalah) memicu sinyal yang benar.
+- **C (ending):** `run_stats` diperluas + `play_seconds`; `forest_recovery` (tint + partikel pada
+  ambang 25/50/75); epilog dipilih dari `saplings_planted` (ambang 6/10); alur
+  epilog → kartu fakta 3 → `ui_end_summary` → `ui_end_screen`. Kartu fakta 1/2 tampil di L1/L2
+  sekali per run.
+
+## E. Catatan timebox
+
+Seluruh DoD Prompt 21 lolos dalam batas timebox. Butir rasa yang butuh manusia (pacing boss,
+ambang ending, teks final) dicatat di `docs/HUMAN_CHECK.md` (H-25..H-30) dan `OPEN_QUESTIONS.md`,
+bukan blocker.

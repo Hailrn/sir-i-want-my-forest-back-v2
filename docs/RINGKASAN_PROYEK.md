@@ -8,15 +8,15 @@ progress, bug, dan keputusan yang sudah diterapkan.
 | Tanggal dokumen | 2026-12-01 |
 | Sumber kebenaran desain | `docs/GDD.md` |
 | Aturan kerja agent | `AGENTS.md` |
-| Status proyek | **Fitur selesai (Sprint 0–3)** · regresi 59/59 PASS · **build/export ditunda** menunggu feature freeze |
+| Status proyek | **Fitur selesai (Sprint 0–3 + Prompt 18–21)** · regresi Prompt 21 **131/131 PASS** (regresi alur 68) · **build/export ditunda** menunggu feature freeze |
 | Versi kandidat | v1.0.0 (tag dibuat manusia) |
 | Engine | Godot **4.7.2 stable** (Flatpak `org.godotengine.Godot`, build `4.7.2.stable.flathub.ed1daf0bf`) |
-| Renderer / resolusi | Forward+ (Vulkan) · 1280×720 · stretch `canvas_items` |
+| Renderer / resolusi | **Compatibility** (`gl_compatibility`, D-018) · 1280×720 · stretch `canvas_items`/`keep` |
 | Bahasa | Teks game: Indonesia · Kode/nama variabel/node: Inggris |
 | Target platform | Windows 10/11 x86_64 · Linux x86_64 |
-| Ukuran kode | 33 skrip gameplay/UI + 4 autoload · ±4.335 baris GDScript · 42 scene · 12 berkas dialog |
-| Jumlah commit | 46 (6 branch fitur + `main`) |
-| Branch aktif | `feat/build` (belum di-merge ke `main`) |
+| Ukuran kode | ±43 skrip gameplay/UI + 4 autoload · ±7.300 baris GDScript · 49 scene · 15 berkas dialog |
+| Jumlah commit | 63 (11 branch lokal) |
+| Branch aktif | `feat/depth` (belum di-merge ke `main`) |
 
 ---
 
@@ -624,6 +624,8 @@ ditulis & diverifikasi sumbernya** (KLHK/BNPB) sebelum rilis (AGENTS §4.7).
 | Audio belum ada | Tanpa SFX/musik/ambient | Slot `AudioStreamPlayer` (bus `Music`/`SFX`/`Ambient`) disiapkan di `ASSETS.md` |
 | Kamera pengintai & alert meter (GDD Should) | Fitur potong | Butuh persetujuan user bila ingin dikerjakan |
 | Balancing belum diuji pemain luar | Kesulitan mungkin belum pas | GDD §10 mitigasi risiko; parameter terpusat di `balance.json` |
+| Pacing boss & lingkaran hantu belum dirasakan manusia | Telegraf 0.65 dtk / drain 4.0/dtk (±25 dtk) bisa terlalu ketat/longgar | Uji H-25/H-26 di `docs/HUMAN_CHECK.md`; angka di `balance.json` §`boss` |
+| Ambang varian ending (6/10 bibit) masih placeholder | Ending B/C bisa terlalu mudah/sulit | `balance.json` §`ending`; perlu playtest penuh |
 | Scene uji Sprint 0–2 masih ada (`lvl_hello`, `lvl_test_iso`, `lvl_test_a/b`, `lvl_sprint1_demo`, `env_interact_dummy`) | Referensi saja, tidak dipakai alur utama | `data/levels.json` masih memuat id uji demi pintu scene uji (AS-013/AS-039, TODO PROGRESS.md) |
 | 1 warning `add_child` sinkron pernah muncul | Sudah diperbaiki (`call_deferred`) | BUG-009, Prompt 14 |
 

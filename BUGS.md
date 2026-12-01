@@ -365,3 +365,20 @@ _(bug lama: tidak ada)_
 > `autoload/game_state.gd` di luar daftar berkas Prompt 20. Audio final belum ada (slot kosong =
 > no-op), jadi kejelasan suara dicatat di `docs/HUMAN_CHECK.md` (H-20..H-24).
 
+### BUG-015 — `add_child` forest_recovery gagal saat scene dimuat ("Parent node is busy setting up children")
+- Status: ✅ Fixed (Prompt 21)
+- Severity: Minor
+- Ditemukan di prompt: 21        Branch/commit: feat/depth (`353ecbf`)
+- Langkah reproduksi: muat `lvl_1`/`lvl_2`; `level_objectives._ready()` menambahkan node
+  `ForestRecovery` ke `current_scene` saat scene masih menyiapkan anak-anaknya.
+- Hasil aktual: `ERROR: Parent node is busy setting up children, add_child() failed`; node
+  `forest_recovery` tidak terpasang sehingga tint/partikel pemulihan hutan tidak muncul di L1/L2.
+- Perbaikan: `level_objectives._ensure_forest_recovery()` memakai
+  `scene.add_child.call_deferred(packed.instantiate())`. Diverifikasi ulang probe regresi
+  (C/L1 forest_recovery terpasang) + probe C.
+
+> Prompt 21 (`docs/logs/21_depth.txt`) — probe headless **131 PASS / 0 FAIL** (A checkpoint/noise/
+> throttle 25, B telegraf/lingkaran/dua jalur boss 15, C ending/forest recovery/ringkasan/kartu 23,
+> regresi alur penuh 68) + `run_project` `lvl_1`/`lvl_2`/`lvl_3`/`lvl_epilog` `errors=[]`.
+> BUG-015 ditemukan & diperbaiki sebelum commit. **BUG-014 tetap terbuka** (di luar scope Prompt 21).
+

@@ -59,6 +59,11 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | Menu opsi/aksesibilitas (`scenes/ui_options.tscn`, UI runtime: TabContainer + slider/toggle) | Skin menu opsi + ikon aksesibilitas | runtime `scripts/ui_options.gd` → `assets/final/ui/options_menu.png` | ⬜ |
 | Slot audio `scenes/audio_cues.tscn` (music menu/boss, ambient per level, 10 slot SFX) | Musik menu/boss, ambient 3 level + desa, SFX cabut/tanam/langkah/luka/fase/tujuan/ritual/boss/tanda hantu | `assets/placeholders/audio/` → `assets/final/audio/{music,ambient,sfx}/` | ⬜ |
 | Keterangan suara penjaga hutan (`audio_cue.gd`: Label teks arah + denyut tepi layar `ColorRect`) | Ikon arah suara + efek tepi final | runtime `scripts/audio_cue.gd` → `assets/final/ui/sound_caption.png` | ⬜ |
+| Lingkaran hantu ritual (`scenes/ritual_circle.tscn`: `Line2D` cincin + `Polygon2D` isi) | Efek lingkaran sihir/hantu final (animasi) | runtime `scripts/ritual_circle.gd` → `assets/final/env/ritual_circle.png` | ⬜ |
+| Pemulihan hutan (`scenes/forest_recovery.tscn`: tint tanah + `CPUParticles2D`) | Partikel daun/benih + tekstur tanah pulih per ambang | runtime `scripts/forest_recovery.gd` → `assets/final/env/forest_recovery_*.png` | ⬜ |
+| Telegraf serangan boss (`Line2D` cincin runtime di `boss_makelar.gd`) | Efek telegraf serangan final | runtime `scripts/boss_makelar.gd` → `assets/final/ui/boss_telegraph.png` | ⬜ |
+| Ringkasan run (`scenes/ui_end_summary.tscn`: ColorRect + Label/Button) | Skin layar ringkasan + ikon statistik | inline `scenes/ui_end_summary.tscn` → `assets/final/ui/end_summary.png` | ⬜ |
+| Varian teks epilog A/B/C (`data/dialog/epilog_{a,b,c}.dialogue`) | Teks epilog final (3 tingkat pemulihan) | `data/dialog/` (Game Research) | ⬜ |
 
 ## Catatan Prompt 17
 - **Ikon export** `icon.svg` di root dibuat sebagai **placeholder** (SVG 128×128: pohon + tanah + siluet) untuk `export_presets.cfg` (`application/icon="res://icon.svg"`, `modify_resources=true`). Ikon final menyusul dengan nama berkas sama; tidak perlu mengubah preset.
@@ -185,3 +190,12 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **Hint HUD** `scenes/ui_hud.tscn`/"Label" hint kini "[PLACEHOLDER — Game Research] Q: pakai obat · R: pakai perbekalan"; teks final milik Game Research.
 - **Pesan gating & jaring pengaman** (pesan pintu Level 1/Level 3, pesan sesajen cadangan) masih placeholder di `scenes/lvl_village.tscn`, `scripts/env_altar.gd`, dan `scripts/env_level_exit.gd`.
 - Tidak ada berkas gambar/audio baru (AGENTS.md §2); semua visual tetap kontrol bawaan.
+
+## Catatan Prompt 21
+- **Lingkaran hantu** `scenes/ritual_circle.tscn` (`Area2D` + `Line2D` cincin + `Polygon2D` isi) dibuat runtime oleh `boss_ghost_effects` setelah ritual; warna/radius dari `balance.json` §`boss` (`ritual_circle_radius`). Baris aset baru di atas; tidak ada berkas gambar baru.
+- **Pemulihan hutan** `scenes/forest_recovery.tscn` (`Node` + `CPUParticles2D` runtime + tint `self_modulate` pada `TileMapLayer`/`ColorRect` tanah) memakai kontrol/partikel bawaan; ambang 25/50/75 dari `balance.json` §`forest_recovery`. Baris aset baru di atas.
+- **Telegraf boss** adalah `Line2D` cincin yang dibuat `boss_makelar.gd` (bentuk, bukan warna saja) — baris aset baru di atas.
+- **Ringkasan run** `scenes/ui_end_summary.tscn` (ColorRect + Label/Button) memakai kontrol bawaan; baris aset baru di atas.
+- **Epilog** memilih `data/dialog/epilog_a.dialogue` / `_b` / `_c` berdasarkan `saplings_planted`; semuanya masih `[PLACEHOLDER — Game Research]`. `data/dialog/epilog.dialogue` lama dibiarkan (tidak dipakai) menunggu keputusan Game Research.
+- **Kartu fakta** kini disebar: kartu 1 setelah L1, kartu 2 setelah L2, kartu 3 di epilog (`ui_fact_card.tscn`, teks `data/facts/karhutla.json` — wajib diverifikasi Game Research).
+- Tidak ada berkas gambar/audio baru (AGENTS.md §2).

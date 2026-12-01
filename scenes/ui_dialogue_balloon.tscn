@@ -130,6 +130,12 @@ layout_mode = 2
 size_flags_horizontal = 8
 text = "Lanjut ▸"
 
+[node name="SkipAllButton" type="Button" parent="Balloon/Panel/HBox/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Lewati semua"
+
 [node name="ResponsesCenter" type="CenterContainer" parent="Balloon"]
 layout_mode = 1
 anchors_preset = 15

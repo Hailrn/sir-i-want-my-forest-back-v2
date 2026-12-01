@@ -51,11 +51,22 @@ Bila ada alias `godot` (Flatpak) bisa dipakai: `godot --path .`.
 | Interaksi / cabut / tanam / ritual | **E** (tahan untuk aksi berdurasi) |
 | Inventory | **Tab** |
 | Pakai obat | **Q** |
+| Pakai perbekalan | **R** |
 | Pause | **ESC** |
+| Layar penuh (semua scene) | **F11** |
+| Lewati teks dialog | **X** (atau klik saat teks berjalan) |
+| Lewati semua dialog | tombol **"Lewati semua"** di balon dialog |
+| Opsi & aksesibilitas | tombol **"Opsi"** di menu utama / menu pause |
 | Lanjut dialog | **E** / klik / **Enter** |
 | Pilih respons dialog | klik / **Enter** / **W**/**S** + **Enter** |
 
 Debug (hanya build **debug**, tidak ada di build rilis): **F9** = kurangi sanity.
+
+Setelan pemain (volume Master/Music/SFX/Ambient, layar penuh, skala UI 100/125/150, kurangi getar
+kamera, petunjuk kontekstual, keterangan suara, kecepatan teks dialog) disimpan di
+`user://settings.cfg` dan dimuat saat boot (`SceneManager._ready`). Berkas rusak/hilang otomatis
+kembali ke default. Menu pause meminta konfirmasi sebelum kembali ke menu utama (progres run hilang);
+pause diblokir selama dialog, toko terbuka, atau transisi fade berjalan.
 
 ---
 

@@ -31,3 +31,8 @@ Catatan: hasil otomatis yang **sudah** lulus ada di `docs/logs/18_flow.txt`,
 script error, smoke build Linux `[SMOKE] OK` dengan `debug_build=false`). Prompt 19 menambah
 `docs/logs/19_onboarding.txt` (probe 70/70, `run_project` lvl_1/2/3 `errors=[]`); butir H-13..H-19
 tetap menunggu mata manusia.
+| H-20 | Menu Opsi terbaca & nyaman: 5 tab, slider/toggle berfungsi, "Kontrol" menampilkan tombol nyata | Menu utama → "Opsi"; ubah volume/skala UI, buka tab Kontrol | ⏳ MANUSIA |
+| H-21 | F11 mengganti layar penuh di menu, desa, level, dan saat pause | Tekan F11 di beberapa scene, restart game (setelan tersimpan) | ⏳ MANUSIA |
+| H-22 | Skip dialog terasa benar: X menyelesaikan teks, "Lewati semua" berhenti di pilihan respons dan tidak melewatkan efek `do` | Dialog upah warga L1: tekan X lalu "Lewati semua"; uang hanya bertambah 30 | ⏳ MANUSIA |
+| H-23 | Kejelasan suara & isyarat hantu: SFX tanda + keterangan arah + denyut tepi layar tidak mengganggu dialog; volume bus seimbang | Buat recklessness ≥30 di L1/L2, dengar & lihat isyarat; uji slider volume | ⏳ MANUSIA |
+| H-24 | Konfirmasi "Menu Utama" di pause jelas & tidak salah klik; pause tidak muncul saat dialog/toko/fade | Buka pause → Menu Utama (Batal & Ya); coba pause saat dialog & toko | ⏳ MANUSIA |

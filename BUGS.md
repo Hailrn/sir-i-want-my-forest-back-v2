@@ -355,3 +355,13 @@ _(bug lama: tidak ada)_
 > `run_project` `lvl_1`/`lvl_2`/`lvl_3` `errors=[]`. Satu warning ditemukan & diperbaiki sebelum
 > commit: variabel lokal `position` di `objective_hint.gd` membayangi properti `Node2D.position`.
 > BUG-014 (Minor) dicatat terbuka; tampilan visual dicatat di `docs/HUMAN_CHECK.md`.
+
+> Prompt 20 (`docs/logs/20_options_audio.txt`) — probe headless **35 PASS / 0 FAIL** (20A setelan
+> simpan/muat, berkas rusak, F11, bus audio, menu opsi, meta aksesibilitas 20; 20B skip `do`
+> tepat sekali + pause/konfirmasi 6; 20C cue/penjelasan suara 5). `run_project` headless
+> `ui_main_menu`, `lvl_village`, `lvl_1`–`lvl_3`, `lvl_epilog`: tidak ada script/parse error
+> (satu `ERROR: 1 resources still in use at exit` juga muncul di scene uji yang tidak diubah —
+> artefak keluar headless, bukan regresi). Tidak ada bug baru; **BUG-014 tetap terbuka** karena
+> `autoload/game_state.gd` di luar daftar berkas Prompt 20. Audio final belum ada (slot kosong =
+> no-op), jadi kejelasan suara dicatat di `docs/HUMAN_CHECK.md` (H-20..H-24).
+

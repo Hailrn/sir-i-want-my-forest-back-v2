@@ -56,6 +56,9 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | Teks melayang "+10 Hutan" (`Label` runtime) | Font/animasi final | runtime `scripts/env_soil_patch.gd` | ⬜ |
 | Toast objektif (Panel + Label di `ui_hud.tscn`) | Skin toast final | inline `scenes/ui_hud.tscn` → `assets/final/ui/toast.png` | ⬜ |
 | Objek memudar saat Disa di belakang (`scenes/occluder_fade.tscn`) | — (logika tanpa aset) | `scenes/occluder_fade.tscn` | ⬜ |
+| Menu opsi/aksesibilitas (`scenes/ui_options.tscn`, UI runtime: TabContainer + slider/toggle) | Skin menu opsi + ikon aksesibilitas | runtime `scripts/ui_options.gd` → `assets/final/ui/options_menu.png` | ⬜ |
+| Slot audio `scenes/audio_cues.tscn` (music menu/boss, ambient per level, 10 slot SFX) | Musik menu/boss, ambient 3 level + desa, SFX cabut/tanam/langkah/luka/fase/tujuan/ritual/boss/tanda hantu | `assets/placeholders/audio/` → `assets/final/audio/{music,ambient,sfx}/` | ⬜ |
+| Keterangan suara penjaga hutan (`audio_cue.gd`: Label teks arah + denyut tepi layar `ColorRect`) | Ikon arah suara + efek tepi final | runtime `scripts/audio_cue.gd` → `assets/final/ui/sound_caption.png` | ⬜ |
 
 ## Catatan Prompt 17
 - **Ikon export** `icon.svg` di root dibuat sebagai **placeholder** (SVG 128×128: pohon + tanah + siluet) untuk `export_presets.cfg` (`application/icon="res://icon.svg"`, `modify_resources=true`). Ikon final menyusul dengan nama berkas sama; tidak perlu mengubah preset.
@@ -64,6 +67,15 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - Tidak ada berkas gambar/audio baru selain `icon.svg`.
 
 > Agent: tambah baris baru di sini setiap membuat placeholder baru.
+
+## Catatan Prompt 20
+- **Bus audio** `default_bus_layout.tres` dibuat: Master (bawaan), **Music**, **SFX**, **Ambient** (semua `send = Master`). Semua `AudioStreamPlayer` baru memakai bus ini.
+- **`scenes/audio_cues.tscn`** dipasang sebagai anak di `ui_main_menu`, `lvl_village`, `lvl_1`, `lvl_2`, `lvl_3`, `lvl_epilog`. Slot `music_stream`/`ambient_stream` + 10 slot SFX masih **kosong** (no-op + log sekali) sampai ilustrator/komposer mengisi `assets/final/audio/`.
+- **Menu opsi** `scenes/ui_options.tscn`: UI dibangun runtime (TabContainer: Audio, Tampilan, Aksesibilitas, Dialog, Kontrol); tanpa berkas gambar. Tab Kontrol membaca `InputMap`.
+- **Keterangan suara hantu**: Label (teks arah, `[PLACEHOLDER — Game Research]`) + 4 `ColorRect` tepi layar tipis yang berdenyut; dibuat runtime oleh `scripts/audio_cue.gd`.
+- **Langkah kaki**: `AudioStreamPlayer` dibuat runtime di `player.gd` (tanpa node baru di `player.tscn`); slot SFX = `@export var footstep_sfx` (kosong = tanpa suara).
+- **Slot SFX penjaga hutan lama** (`enemy_guardian.sign_sfx`) tetap ada; cue baru memakai `SignalBus.guardian_sign`. Isi salah satu (atau keduanya) saat audio final tersedia — hindari dua SFX berbunyi bersamaan.
+- Tidak ada berkas gambar/audio baru di Prompt 20 (audio sintetis opsional tidak dikerjakan karena timebox).
 
 ## Catatan Prompt 19
 - **Petunjuk kontekstual** `scenes/ui_tutorial_hint.tscn` (CanvasLayer layer 20, Panel + Label). Semua teks dari `data/tutorial.json` dan bertanda `[PLACEHOLDER — Game Research]`; Game Research menulis isi final (termasuk `whisper`).

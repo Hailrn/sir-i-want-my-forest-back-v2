@@ -201,12 +201,12 @@ sir-i-want-my-forest-back/
 | `scripts/env_bush.gd` | Semak: pemain di dalamnya → `is_hidden = true` sehingga kerucut pandang musuh mengabaikannya. |
 | `scripts/env_level_exit.gd` | Pintu pindah level: `target_level_id` (kunci `data/levels.json`, bukan path langsung), `spawn_id`, `gate_meta`/`gate_message` (gating, AS-044). |
 | `scripts/env_phase_trigger.gd` | Memindahkan fase hari lewat pilihan pemain (dialog konfirmasi ya/tidak `phase_choice.dialogue` → `GameState.set_phase()`). |
-| `scripts/env_altar.gd` | Altar sesajen: `hold_duration` = `boss.ritual_duration`; menolak tanpa sesajen, mengonsumsi sesajen saat ritual **dimulai**, terputus + reset bila pemain menjauh `ritual_interrupt_distance`, selesai → `ritual_completed` (AS-057). |
+| `scripts/env_altar.gd` | Altar sesajen: `hold_duration` = `boss.ritual_duration`; menolak tanpa sesajen, mengonsumsi sesajen saat ritual **dimulai**, terputus + reset bila pemain menjauh `ritual_interrupt_distance`, selesai → `ritual_completed` (AS-057); `_ready` memanggil `GameState.ensure_ritual_supply()` (jaring pengaman sesajen, Prompt 18). |
+| `scripts/env_camera_spot.gd` | Titik pasang kamera (Prompt 18): sekali pakai, `Body` hijau + label "Terpasang" + toast, menaikkan `GameState.run_stats.cameras_placed`. Fitur rekaman tetap dipotong (AS-038). |
 
-> Catatan: `env_camera_spot.tscn` (titik pasang kamera) dan `env_evidence.tscn` (titik bukti) memakai
-> `scripts/interactable.gd` **langsung** — tidak punya skrip khusus. Progresnya dihitung
-> `level_objectives.gd` dari grup node + sinyal `interacted`. Fitur rekaman kamera (GDD §6 Should)
-> **tidak** dikerjakan (AS-038).
+> Catatan: `env_evidence.tscn` (titik bukti) memakai `scripts/interactable.gd` **langsung** — tidak
+> punya skrip khusus. Progresnya dihitung `level_objectives.gd` dari grup node + sinyal `interacted`.
+> Sejak Prompt 18 hanya `env_camera_spot` yang punya skrip sendiri.
 
 ### 4.4 Skrip UI
 
@@ -454,11 +454,11 @@ Pintu `Level3Door` di **desa** juga ada dan **tanpa gating** (jalur cepat/uji, A
 | BUG-008 | Minor | ✅ Fixed (16c) | Tab inventory tetap berfungsi saat dialog aktif → `_dialog_active` |
 | BUG-009 | Major | ✅ Fixed (11) | `guardian_spawner` gagal `add_child` saat scene dimuat → `call_deferred` |
 | BUG-010 | Major | ✅ Fixed (12) | Grup bukti truk tidak cocok (`l2_evidence_truk` vs `l2_evidence_truck`) → Level 2 tak bisa tamat |
-| BUG-011 | Minor | 🔴 **Open** | Tombol "Mulai" tidak me-reset `GameState` (mewarisi currency/item/meta run sebelumnya). Butuh keputusan user; usulan: `GameState.reset_new_game()` |
+| BUG-011 | **Major** | ✅ Fixed (18) | Tombol "Mulai" tidak me-reset `GameState` (mewarisi currency/item/meta run sebelumnya) → `GameState.reset_new_game()` dipanggil dari tombol "Mulai"; severity dinaikkan atas persetujuan user 2026-12-01 |
 | BUG-012 | **Critical** | ✅ Fixed (17) | Level 2 tamat tetapi `Level3Door` hanya dialog "Level 3 segera hadir" → alur L2→L3 terputus, pemain terkurung. Diperbaiki jadi `env_level_exit` → `lvl_3` (disetujui user 2026-11-30) |
-| BUG-013 | Minor | 🔴 **Open** | Pesan gating `DepartDoor` masih "Level 1 sudah selesai. Level 2 segera hadir." padahal L2/L3 sudah ada. Butuh keputusan desain/teks |
+| BUG-013 | Minor | ✅ Fixed (18) | Pesan gating `DepartDoor` masih "Level 1 sudah selesai. Level 2 segera hadir." → kini mengarahkan ke pintu Level 2 |
 
-**Tidak ada bug Critical/Major yang terbuka.** Sisa terbuka: 2 bug Minor (keduanya butuh keputusan user).
+**Tidak ada bug terbuka.** BUG-011 (naik ke Major) dan BUG-013 diperbaiki di Prompt 18.
 
 ### 7.2 Non-bug yang diketahui (bukan kegagalan)
 
@@ -523,12 +523,14 @@ Pintu `Level3Door` di **desa** juga ada dan **tanpa gating** (jalur cepat/uji, A
 
 ### 8.3 Butuh keputusan user (belum diterapkan)
 
-1. **BUG-011** — tambah `GameState.reset_new_game()` + panggil dari tombol "Mulai" (menyentuh autoload).
-2. **BUG-013** — (a) ubah teks gating `DepartDoor` menjadi arahan ke Level 2, atau (b) hapus gating
-   AS-044 agar Level 1 bisa diulang. Teks final milik Game Research.
-3. **Pintu `Level3Door` desa tanpa gating** (AS-056) — sengaja sebagai jalur cepat; bila ingin alur
-   ketat, perlu gating meta `l2_completed`.
-4. **Feature freeze** → lanjut export build Windows + Linux.
+Tidak ada lagi butir alur yang menunggu keputusan (BUG-011, BUG-013, dan gating `Level3Door`
+desa diselesaikan Prompt 18). Sisa:
+
+1. **Teks final** — semua `[PLACEHOLDER — Game Research]` (dialog, item, gating, kartu fakta
+   karhutla) masih menunggu Game Research.
+2. **Uji tangan manusia** — lihat `docs/HUMAN_CHECK.md` (12 butir ⏳ MANUSIA: tampilan kamera,
+   toast sesajen, tombol R, pesan gating, "Mulai" dua kali, build Windows).
+3. **Merge `feat/integrity-fix` → `main`** oleh manusia setelah review + tag rilis.
 
 ---
 
@@ -541,7 +543,8 @@ Pintu `Level3Door` di **desa** juga ada dan **tanpa gating** (jalur cepat/uji, A
 | Import headless (`--editor --quit`) | tanpa parse error |
 | QA Sprint 1 (Prompt 15) | 44 PASS / 0 FAIL (driver) + 3× run demo scene tanpa error |
 | QA Sprint 2 (Prompt 16) | 99 PASS / 0 FAIL (3 putaran penuh, stealth, shop, fail/retry, D-012, edge) |
-| Probe per prompt | 06: 14/14 · 07: 58/58 · 08: 31/31 · 09: 22/22 · 11: 25/25 · 12: 20/20 + fail 6/6 · 13: 43/43 · 14: 28/28 |
+| Probe per prompt | 06: 14/14 · 07: 58/58 · 08: 31/31 · 09: 22/22 · 11: 25/25 · 12: 20/20 + fail 6/6 · 13: 43/43 · 14: 28/28 · 18: 30/30 |
+| Build Linux Prompt 18 (Compatibility) | 7 scene `script_errors=0`; smoke build `[SMOKE] OK` dengan `debug_build=false`; scene uji & `docs/`/`prompts/` tidak terekspor |
 | Log | `docs/logs/00…17_*.txt`, laporan `docs/QA_SPRINT1.md`, `QA_SPRINT2.md`, `QA_FINAL.md` |
 
 **Batasan yang jujur** (dicatat di `docs/QA_FINAL.md` §1):
@@ -571,11 +574,13 @@ Pintu `Level3Door` di **desa** juga ada dan **tanpa gating** (jalur cepat/uji, A
 | Item | Status |
 |---|---|
 | Export templates Godot 4.7.2 | ✅ **Terpasang** di `~/.var/app/org.godotengine.Godot/data/godot/export_templates/4.7.2.stable/` (2,0 GB) |
-| `export_presets.cfg` | ✅ Preset "Windows Desktop" + "Linux", x86_64, `embed_pck=true`, ikon `res://icon.svg`, nama produk "Sir I want my forest back", output `builds/` |
+| `export_presets.cfg` | ✅ Preset "Windows Desktop" + "Linux", x86_64, `embed_pck=true`, ikon `res://icon.svg`, nama produk "Sir I want my forest back", output `builds/`; `exclude_filter` membuang scene uji + `docs/*` + `prompts/*` (Prompt 18) |
 | `icon.svg` | ✅ Placeholder 128×128 (pohon + tanah); wajib di-swap ilustrator dengan nama berkas sama |
-| Export build Windows/Linux | ⏸ **Belum dijalankan** (menunggu feature freeze) |
-| Uji build Linux di mesin ini | ⏸ Menunggu export |
-| Uji build Windows oleh manusia | ⏸ Menunggu export (`docs/TEST_WINDOWS.md`) |
+| Renderer | ✅ **Compatibility** (`gl_compatibility`, D-018) sejak Prompt 18; 7 scene utama tanpa script error |
+| Export build Linux | ✅ **Selesai** (Prompt 18) — `builds/linux/sir_i_want_my_forest_back.x86_64` (74 MB), smoke `[SMOKE] OK`, `debug_build=false` |
+| Export build Windows | ✅ **Selesai** (Prompt 18, **belum diuji**) — `builds/windows/sir_i_want_my_forest_back.exe` (110 MB) |
+| Uji build Linux di mesin ini (layar) | ⏳ MANUSIA (`docs/HUMAN_CHECK.md` H-10) |
+| Uji build Windows oleh manusia | ⏳ MANUSIA (`docs/TEST_WINDOWS.md`) |
 
 Perintah export (siap dijalankan saat freeze):
 
@@ -602,13 +607,10 @@ ditulis & diverifikasi sumbernya** (KLHK/BNPB) sebelum rilis (AGENTS §4.7).
 
 ### 10.3 Langkah yang tersisa
 
-1. Keputusan user atas BUG-011, BUG-013, gating pintu L3 desa.
-2. Pengumuman **feature freeze**.
-3. Export build Windows + Linux, uji build Linux, simpan log `docs/logs/17_build.txt`.
-4. Uji build Windows oleh manusia (`docs/TEST_WINDOWS.md`).
-5. Swap aset final + verifikasi teks/fakta oleh Game Research.
-6. Review & merge `feat/build` → `main` oleh manusia; tag `v1.0.0`.
-7. Arsip submission (source + build).
+1. Uji build Linux & Windows oleh manusia (`docs/HUMAN_CHECK.md`, `docs/TEST_WINDOWS.md`).
+2. Swap aset final + verifikasi teks/fakta oleh Game Research.
+3. Review & merge `feat/integrity-fix` → `main` oleh manusia; tag `v1.0.0`.
+4. Arsip submission (source + build).
 
 ---
 
@@ -617,8 +619,8 @@ ditulis & diverifikasi sumbernya** (KLHK/BNPB) sebelum rilis (AGENTS §4.7).
 | Item | Dampak | Catatan |
 |---|---|---|
 | `SaveManager` stub | Tidak ada save/load | Sengaja; permainan dirancang 1 sesi |
-| BUG-011 (reset new game) | Run kedua mewarisi state | Minor, usulan perbaikan siap |
-| BUG-013 + gating L3 desa | Alur tidak ketat, teks usang | Menunggu keputusan desain/Game Research |
+| Ekonomi tanpa income setelah upah pertama | Pemain bisa masuk L3 tanpa uang | Jaring pengaman sesajen menutup kasus terburuk; audit lengkap `docs/ECONOMY.md` |
+| Restore snapshot mengembalikan uang belanja | Celah eksploitasi D-012 | Dicatat `docs/ECONOMY.md` §5/§7; tidak diubah tanpa persetujuan user |
 | Audio belum ada | Tanpa SFX/musik/ambient | Slot `AudioStreamPlayer` (bus `Music`/`SFX`/`Ambient`) disiapkan di `ASSETS.md` |
 | Kamera pengintai & alert meter (GDD Should) | Fitur potong | Butuh persetujuan user bila ingin dikerjakan |
 | Balancing belum diuji pemain luar | Kesulitan mungkin belum pas | GDD §10 mitigasi risiko; parameter terpusat di `balance.json` |

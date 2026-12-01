@@ -244,8 +244,8 @@ _(bug lama: tidak ada)_
 > bukan error game. Tidak ada bug baru terbuka.
 
 ### BUG-011 — "Mulai" dari menu tidak me-reset state permainan
-- Status: 🔴
-- Severity: Minor
+- Status: ✅ Fixed (Prompt 18)
+- Severity: **Major** (dinaikkan dari Minor atas persetujuan user 2026-12-01)
 - Ditemukan di prompt: 14        Branch/commit: feat/boss-ending
 - Langkah reproduksi:
   1. Selesaikan permainan sampai layar akhir, lalu kembali ke menu utama.
@@ -262,6 +262,12 @@ _(bug lama: tidak ada)_
   baru dari proses baru, sehingga dampak BUG-011 tidak terlihat di harness. Usulan perbaikan:
   tambah `GameState.reset_new_game()` (reset currency/inventory/meta/fase) dan panggil dari
   `ui_main_menu._on_start_pressed()`; butuh persetujuan karena menyentuh autoload.
+- Perbaikan (Prompt 18): `GameState.reset_new_game()` ditambahkan (currency, inventory,
+  fase SIANG, Forest Health, kericuhan, sanity/HP, `retry_level_path`, `run_stats`, snapshot aman,
+  meta run `l1_completed`/`l1_wage_paid`/`l1_supplies_given`/`l2_completed`/`l2_supplies_given`/
+  `last_fail_pending`) dan dipanggil dari `ui_main_menu._on_start_pressed()`.
+- Verifikasi: probe Prompt 18 cek `A1/*` + `A1b/*` (state kotor sebelum, bersih sesudah tombol
+  "Mulai") → PASS; `docs/logs/18_flow.txt`.
 
 ### BUG-012 — Level 2 tamat tetapi alur ke Level 3 terputus (pemain terkurung di Level 2)
 - Status: ✅ Fixed (Prompt 17)
@@ -287,7 +293,7 @@ _(bug lama: tidak ada)_
 - Perlu keputusan user? ya — **disetujui user 2026-11-30** sebelum perbaikan dikerjakan.
 
 ### BUG-013 — Pesan gating pintu Level 1 di desa sudah usang
-- Status: 🔴
+- Status: ✅ Fixed (Prompt 18)
 - Severity: Minor
 - Ditemukan di prompt: 17        Branch/commit: feat/build
 - Langkah reproduksi:
@@ -302,6 +308,11 @@ _(bug lama: tidak ada)_
   Level 2 belum ada.
 - Perlu keputusan user? ya — pilih salah satu: (a) ubah teks menjadi arahan ke Level 2, atau
   (b) hapus gating (AS-044) agar Level 1 bisa diulang. Teks final milik Game Research.
+- Perbaikan (Prompt 18): opsi (a) dipilih — `gate_message` menjadi
+  `[PLACEHOLDER — Game Research] Level 1 sudah selesai. Lanjutkan misi lewat pintu Level 2.`
+  Gating tetap ada (Level 1 tidak bisa diulang lewat pintu; teks final tetap milik Game Research).
+- Verifikasi: probe Prompt 18 cek `A2/*` ("pesan gating menyebut Level 2", pintu tetap ter-gate)
+  → PASS; `docs/logs/18_flow.txt`.
 
 > Prompt 17 (`docs/logs/17_qa_regression.txt`, `docs/QA_FINAL.md`) — regresi penuh
 > **59 PASS / 0 FAIL** (Menu → Prolog → Desa → L1 → Desa → L2 → L3 → Epilog + jalur kalah boss),
@@ -314,3 +325,9 @@ _(bug lama: tidak ada)_
 > `lvl_village` `errors=[]`. Satu error ditemukan & diperbaiki sebelum commit: `add_child` sinkron
 > menu pause dari `_ready` `ui_inventory` ("Parent node is busy") → `add_child.call_deferred`.
 > BUG-011 (reset new game saat "Mulai") dicatat terbuka, butuh keputusan user. Tidak ada bug lain.
+
+> Prompt 18 (`docs/logs/18_flow.txt`, `18_renderer.txt`, `18_build_linux.txt`) — probe headless
+> **30 PASS / 0 FAIL** (reset new game, gating desa, jaring pengaman sesajen, kamera, perbekalan),
+> 7 scene utama `script_errors=0` di renderer Compatibility, build Linux `[SMOKE] OK` dengan
+> `debug_build=false`. **BUG-011** (naik ke Major) dan **BUG-013** diperbaiki. Tidak ada bug baru
+> yang ditemukan; butir yang butuh mata manusia dicatat di `docs/HUMAN_CHECK.md` (⏳ MANUSIA).

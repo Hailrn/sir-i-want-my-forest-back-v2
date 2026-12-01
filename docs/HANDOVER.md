@@ -7,15 +7,16 @@ Dokumen penyerahan proyek (Prompt 17). Terakhir diperbarui: 2026-11-30.
 | Judul | **Sir I want my forest back** |
 | Versi kandidat | **v1.0.0** (tag rilis hanya dibuat manusia) |
 | Engine | **Godot 4.7.2 stable** (Flatpak `org.godotengine.Godot`, build `4.7.2.stable.flathub.ed1daf0bf`) |
-| Renderer | Forward+ (Vulkan) |
+| Renderer | Compatibility (`gl_compatibility`, D-018) |
 | Resolusi dasar | 1280×720, stretch `canvas_items` |
 | Platform target | Windows 10/11 x86_64, Linux x86_64 |
 | Bahasa game | Indonesia (kode & nama variabel: Inggris) |
 | Durasi | ±25–30 menit (prolog + 3 level + epilog) |
 | Repo | branch rilis: `feat/build` → merge ke `main` oleh manusia |
 
-Status build: **export belum dijalankan** (menunggu feature freeze). Preset export, ikon, dan
-checklist uji Windows sudah siap; lihat §6.
+Status build: **sudah diekspor** (Prompt 18) — Linux diuji smoke (`[SMOKE] OK`,
+`debug_build=false`), Windows diekspor tetapi belum dijalankan. Uji tampilan/Windows oleh manusia:
+`docs/HUMAN_CHECK.md` + `docs/TEST_WINDOWS.md`.
 
 ---
 
@@ -109,7 +110,7 @@ Pintu Level 2 dan Level 3 juga tersedia di desa; pintu Level 3 di desa **tidak d
 | Tileset | `assets/placeholders/tile_iso_64x32.png` (2 tile) | `assets/final/tiles/forest_tileset.png` |
 | UI | HUD (sanity/HP, Forest Health), inventory, shop, dialog, objektif, menu, pause, bar boss, kartu fakta, layar akhir | `assets/final/ui/*` |
 | Ilustrasi | prolog, epilog, scene kalah boss | `assets/final/ui/story_*.png` |
-| Item | ikon bibit/obat/perbekalan/baterai/sesajen (belum ada gambar) | `assets/final/items/*.png` |
+| Item | ikon bibit/obat/perbekalan/sesajen (belum ada gambar) | `assets/final/items/*.png` |
 | Audio | SFX langkah/cabut-tanam/UI/hantu/jumpscare, ambient hutan malam, 3 trek musik | `assets/final/audio/{sfx,ambient,music}/` |
 
 Prosedur swap: **AGENTS.md §7** (isi `@export var texture: Texture2D` lewat Inspector, jangan ubah
@@ -128,8 +129,8 @@ dengan nama berkas sama; tidak perlu mengubah `export_presets.cfg`.
 
 | ID | Severity | Status | Ringkas |
 |---|---|---|---|
-| BUG-011 | Minor | 🔴 Open (butuh keputusan user) | Tombol **Mulai** di menu tidak me-reset `GameState`; memulai ulang setelah ending mewarisi uang/item/meta run sebelumnya |
-| BUG-013 | Minor | 🔴 Open (konten Game Research) | Pesan gating pintu Level 1 di desa masih "Level 1 sudah selesai. Level 2 segera hadir." padahal Level 2 sudah ada |
+| BUG-011 | **Major** | ✅ Fixed (18) | Tombol **Mulai** kini memanggil `GameState.reset_new_game()`; run baru selalu bersih |
+| BUG-013 | Minor | ✅ Fixed (18) | Pesan gating pintu Level 1 di desa kini mengarahkan ke pintu Level 2 |
 
 Tidak ada bug **Critical** yang terbuka: BUG-012 (alur Level 2 → Level 3 terputus) ditemukan pada
 regresi Prompt 17 dan **sudah diperbaiki** (lihat `docs/QA_FINAL.md` §5).

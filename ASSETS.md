@@ -19,14 +19,14 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | Bar Forest Health (HUD) | Skin HUD final | `assets/placeholders/ui_*` → `assets/final/ui/hud_forest_health.png` | ⬜ |
 | Bar Sanity & HP (HUD) | Skin HUD final | `assets/placeholders/ui_*` → `assets/final/ui/hud_stats.png` | ⬜ |
 | Altar sesajen | Sprite altar | `assets/placeholders/env_altar.svg` → `assets/final/env/altar.png` | ⬜ |
-| Ikon item (bibit, obat, perbekalan, baterai, sesajen) | Ikon final | `assets/placeholders/item_*.svg` → `assets/final/items/*.png` | ⬜ |
+| Ikon item (bibit, obat, perbekalan, sesajen) | Ikon final | `assets/placeholders/item_*.svg` → `assets/final/items/*.png` | ⬜ |
 | UI: HUD, dialog, shop, menu | Skin UI final | `assets/placeholders/ui_*` → `assets/final/ui/*` | ⬜ |
 | Ilustrasi cerita (2–3) & scene kalah boss | Ilustrasi | `assets/placeholders/story_*.svg` → `assets/final/ui/story_*.png` | ⬜ |
 | SFX langkah, cabut/tanam, UI, hantu, jumpscare | SFX final | `assets/placeholders/audio/` → `assets/final/audio/sfx/` | ⬜ |
 | Ambient hutan malam | Audio loop | `assets/placeholders/audio/` → `assets/final/audio/ambient/` | ⬜ |
 | Musik (menu, eksplorasi malam, boss) | 3 trek | `assets/placeholders/audio/` → `assets/final/audio/music/` | ⬜ |
 
-| Titik pasang kamera (ColorRect + Label "KAMERA") | Sprite kamera pengintai | inline `scenes/env_camera_spot.tscn` → `assets/final/env/camera_spot.png` | ⬜ |
+| Titik pasang kamera (ColorRect + Label "KAMERA", berubah hijau + "Terpasang" + toast setelah dipakai) | Sprite kamera pengintai (+ sprite kamera terpasang) | inline `scenes/env_camera_spot.tscn` → `assets/final/env/camera_spot.png` | ⬜ |
 | Titik bukti (ColorRect + Label "BUKTI") | Sprite barang bukti | inline `scenes/env_evidence.tscn` → `assets/final/env/evidence.png` | ⬜ |
 | Panel UI objektif (`ui_objectives.tscn`) | Skin HUD objektif final | inline `scenes/ui_objectives.tscn` → `assets/final/ui/objectives_panel.png` | ⬜ |
 | NPC desa Level 1 (Misi/Upah, ColorRect + Label "WARGA") | Sprite + potret NPC warga | inline di `scenes/lvl_village.tscn` → `assets/final/npc/warga.png` | ⬜ |
@@ -145,3 +145,10 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **Layar akhir** `scenes/ui_end_screen.tscn` ("TAMAT" + tombol menu) dan **scene kalah boss** `scenes/lvl_boss_defeat.tscn` ("oknum menang") memakai kontrol/ColorRect bawaan; baris aset baru di atas.
 - Teks `data/dialog/epilog.dialogue` masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
 - Tidak ada berkas gambar baru (AGENTS.md §2).
+
+## Catatan Prompt 18
+- **Titik pasang kamera** `scenes/env_camera_spot.tscn` kini memakai `scripts/env_camera_spot.gd` (bukan `interactable.gd` langsung). Placeholder bertambah: node `Toast` (Label, tersembunyi) untuk pesan "[PLACEHOLDER — Game Research] Kamera terpasang", warna `Body` berubah ke `installed_color` (hijau), dan label berubah jadi "[PLACEHOLDER — Game Research] Terpasang". Ilustrator perlu 2 state sprite (belum/sudah terpasang) — baris tabel kamera sudah diperbarui.
+- **Ikon item**: `baterai` dihapus dari `data/items/items.json` (item tanpa efek, Prompt 18 Bagian B); daftar ikon final tinggal bibit, obat, perbekalan, sesajen.
+- **Hint HUD** `scenes/ui_hud.tscn`/"Label" hint kini "[PLACEHOLDER — Game Research] Q: pakai obat · R: pakai perbekalan"; teks final milik Game Research.
+- **Pesan gating & jaring pengaman** (pesan pintu Level 1/Level 3, pesan sesajen cadangan) masih placeholder di `scenes/lvl_village.tscn`, `scripts/env_altar.gd`, dan `scripts/env_level_exit.gd`.
+- Tidak ada berkas gambar/audio baru (AGENTS.md §2); semua visual tetap kontrol bawaan.

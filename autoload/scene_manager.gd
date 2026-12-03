@@ -66,6 +66,11 @@ func get_level_path(level_id: StringName) -> String:
 	return ""
 
 
+## True saat transisi pergantian scene (fade/muat) sedang berjalan.
+func is_transitioning() -> bool:
+	return _is_transitioning
+
+
 ## Memuat scene `path` dengan fade, lalu menempatkan Player di spawn `spawn_id`.
 ## Aman dipanggil tanpa `await` (fire-and-forget); panggilan saat transisi
 ## berlangsung diabaikan.

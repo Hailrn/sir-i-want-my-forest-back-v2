@@ -104,6 +104,7 @@ func _ready() -> void:
 	_load_balance()
 	courage = courage_max
 	time_remaining = level_time_limit
+	_apply_persisted()
 	# Snapshot aman Level 3 (D-012): item/currency yang dibawa pemain (termasuk
 	# sesajen) dipertahankan saat gagal, sehingga ritual bisa dicoba ulang.
 	GameState.safe_snapshot()
@@ -379,6 +380,34 @@ func get_courage() -> int:
 
 func get_time_remaining() -> float:
 	return time_remaining
+
+
+# ---------------------------------------------------------------------------
+# Simpan/Muat (Prompt 24)
+# ---------------------------------------------------------------------------
+
+## State boss untuk disimpan SaveManager (keberanian & sisa waktu ritual).
+func save_state() -> Dictionary:
+	return {
+		"type": "boss",
+		"courage": courage,
+		"time_remaining": time_remaining,
+		"defeated": defeated,
+	}
+
+
+## Menerapkan state boss yang tersimpan (bila memuat save di arena).
+func _apply_persisted() -> void:
+	var state: Dictionary = GameState.get_world_state(
+		GameState.current_scene_path(), GameState.persist_id(self)
+	)
+	if state.is_empty():
+		return
+	courage = clampi(int(state.get("courage", courage)), 0, courage_max)
+	time_remaining = clampf(float(state.get("time_remaining", time_remaining)), 0.0, level_time_limit)
+	if bool(state.get("defeated", false)):
+		defeated = true
+	print("[Boss] state dipulihkan: keberanian=%d, waktu=%.0f" % [courage, time_remaining])
 
 
 # ---------------------------------------------------------------------------

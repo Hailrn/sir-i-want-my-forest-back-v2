@@ -37,6 +37,7 @@ func _ready() -> void:
 		_message_label.visible = false
 	SignalBus.dialog_started.connect(_on_dialog_changed.bind(true))
 	SignalBus.dialog_ended.connect(_on_dialog_changed.bind(false))
+	_apply_persisted.call_deferred()
 
 
 func interact(player: Node) -> void:
@@ -49,6 +50,10 @@ func interact(player: Node) -> void:
 	interacted.emit(player)
 	GameState.add_forest_health(forest_health_gain)
 	print("[SoilPatch] tanam pohon di %s (+%d Forest Health)" % [global_position, forest_health_gain])
+	GameState.set_world_state(GameState.current_scene_path(), GameState.persist_id(self), {
+		"type": "palm",
+		"mode": "planted",
+	})
 	_spawn_particles()
 	_spawn_float_text("+%d Hutan" % forest_health_gain)
 	_spawn_sapling()
@@ -120,15 +125,32 @@ func _on_dialog_changed(active: bool) -> void:
 	_dialog_active = active
 
 
-func _spawn_sapling() -> void:
+func _spawn_sapling(restored: bool = false) -> void:
 	if sapling_scene == null:
 		push_warning("[SoilPatch] sapling_scene belum diisi pada %s" % name)
 		return
 	var sapling: Node2D = sapling_scene.instantiate() as Node2D
 	if sapling == null:
 		return
+	# Pohon hasil pemulihan save ditandai agar tidak menambah progres objektif /
+	# statistik lagi (sudah ikut tersimpan di progres level).
+	if restored:
+		sapling.set_meta("restored_from_save", true)
 	get_parent().add_child(sapling)
 	sapling.global_position = global_position
+
+
+## Menerapkan state tersimpan (save/load): petak yang sudah ditanam langsung
+## menjadi pohon muda tanpa memakai bibit / menambah Forest Health lagi.
+func _apply_persisted() -> void:
+	if not is_inside_tree():
+		return
+	var state: Dictionary = GameState.get_world_state(
+		GameState.current_scene_path(), GameState.persist_id(self)
+	)
+	if String(state.get("mode", "present")) == "planted":
+		_spawn_sapling(true)
+		queue_free()
 
 
 func _load_balance() -> void:

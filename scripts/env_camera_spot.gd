@@ -30,6 +30,7 @@ var _toast_timer: float = 0.0
 func _ready() -> void:
 	if toast_label != null:
 		toast_label.visible = false
+	_apply_persisted.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -45,14 +46,7 @@ func _process(delta: float) -> void:
 func interact(player: Node) -> void:
 	if not enabled or _installed:
 		return
-	_installed = true
-	# Kunci objek agar sistem interaksi mengabaikannya setelah dipasang.
-	enabled = false
-	prompt_text = "[PLACEHOLDER — Game Research] Kamera sudah terpasang"
-	if body != null:
-		body.color = installed_color
-	if name_label != null:
-		name_label.text = "[PLACEHOLDER — Game Research] Terpasang"
+	_set_installed_visual()
 	if toast_label != null:
 		toast_label.text = "[PLACEHOLDER — Game Research] Kamera terpasang"
 		toast_label.visible = true
@@ -60,5 +54,32 @@ func interact(player: Node) -> void:
 	var stats: Dictionary = GameState.run_stats
 	stats[RUN_STATS_KEY] = int(stats.get(RUN_STATS_KEY, 0)) + 1
 	GameState.run_stats = stats
+	GameState.set_world_state(GameState.current_scene_path(), GameState.persist_id(self), {
+		"type": "camera",
+		"installed": true,
+	})
 	print("[CameraSpot] %s dipasang -> run_stats.%s=%d" % [name, RUN_STATS_KEY, int(stats[RUN_STATS_KEY])])
 	interacted.emit(player)
+
+
+## Mengubah visual & mengunci objek setelah terpasang (tanpa statistik/toast).
+func _set_installed_visual() -> void:
+	_installed = true
+	enabled = false
+	prompt_text = "[PLACEHOLDER — Game Research] Kamera sudah terpasang"
+	if body != null:
+		body.color = installed_color
+	if name_label != null:
+		name_label.text = "[PLACEHOLDER — Game Research] Terpasang"
+
+
+## Menerapkan state tersimpan (save/load): kamera yang sudah terpasang tetap
+## terpasang, tanpa menambah statistik lagi.
+func _apply_persisted() -> void:
+	if not is_inside_tree():
+		return
+	var state: Dictionary = GameState.get_world_state(
+		GameState.current_scene_path(), GameState.persist_id(self)
+	)
+	if bool(state.get("installed", false)):
+		_set_installed_visual()

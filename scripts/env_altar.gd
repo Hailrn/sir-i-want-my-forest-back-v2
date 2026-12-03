@@ -47,8 +47,11 @@ var _interaction_area: Area2D = null
 func _ready() -> void:
 	_load_balance()
 	# Jaring pengaman Prompt 18: jangan pernah biarkan arena buntu tanpa sesajen.
-	if GameState.ensure_ritual_supply():
-		_show_message("[PLACEHOLDER — Game Research] Sesajen cadangan diberikan agar ritual bisa dilakukan")
+	# Saat memuat save yang ritualnya sudah selesai, tidak perlu memberi sesajen.
+	var persisted_completed: bool = _is_persisted_completed()
+	if not persisted_completed:
+		if GameState.ensure_ritual_supply():
+			_show_message("[PLACEHOLDER — Game Research] Sesajen cadangan diberikan agar ritual bisa dilakukan")
 	hold_duration = ritual_duration
 	progress_bar.max_value = ritual_duration
 	progress_bar.value = 0.0
@@ -56,6 +59,8 @@ func _ready() -> void:
 	message_label.visible = false
 	SignalBus.dialog_started.connect(_on_dialog_started)
 	SignalBus.dialog_ended.connect(_on_dialog_ended)
+	if persisted_completed:
+		_apply_completed_visual()
 	print("[Altar] siap (ritual %.1f dtk, jeda putus %.0f px)" % [ritual_duration, interrupt_distance])
 
 
@@ -137,9 +142,31 @@ func _complete_ritual() -> void:
 	_progress = ritual_duration
 	progress_bar.value = ritual_duration
 	progress_bar.visible = false
+	GameState.set_world_state(GameState.current_scene_path(), GameState.persist_id(self), {
+		"type": "altar",
+		"completed": true,
+	})
 	print("[Altar] ritual selesai -> ritual_completed")
 	_show_message("[PLACEHOLDER — Game Research] Penjaga hutan dipanggil")
 	SignalBus.ritual_completed.emit()
+
+
+## True bila state tersimpan menyatakan ritual sudah selesai (save/load).
+func _is_persisted_completed() -> bool:
+	var state: Dictionary = GameState.get_world_state(
+		GameState.current_scene_path(), GameState.persist_id(self)
+	)
+	return bool(state.get("completed", false))
+
+
+## Menampilkan altar sebagai "sudah selesai" tanpa memancarkan sinyal lagi.
+func _apply_completed_visual() -> void:
+	_completed = true
+	_ritual_active = false
+	enabled = false
+	_progress = ritual_duration
+	progress_bar.value = ritual_duration
+	progress_bar.visible = false
 
 
 # ---------------------------------------------------------------------------

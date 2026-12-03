@@ -1,0 +1,74 @@
+37 — Simpan/Muat (save & load) — Prompt 24
+Tanggal: 2026-12-03
+Branch: adjustment (tidak di-push; merge ke main oleh manusia)
+
+## Ringkasan fitur
+- `SaveManager` (autoload, sebelumnya stub) diimplementasikan penuh:
+  - 1 slot otomatis `auto` (ditimpa tiap 300 detik / 5 menit) + 3 slot manual
+    `slot1`..`slot3`; berkas JSON di `user://saves/`.
+  - Autosave ditunda saat jeda, dialog aktif, toko terbuka, atau sedang transisi.
+  - Tulis atomik: berkas `.tmp` lalu `rename` (tidak korup bila gagal).
+  - Baca aman: JSON rusak / versi lebih baru -> slot dianggap kosong.
+- Menu pause (`ui_pause`) mendapat tombol **Simpan** dan **Muat** yang membuka
+  panel `ui_save_menu` (3 slot simpan; 4 slot muat = otomatis + 3 manual,
+  konfirmasi timpa, tombol hapus slot manual).
+- Menu utama (`ui_main_menu`) mendapat tombol **Lanjutkan** yang memuat slot
+  dengan stempel waktu terbaru (otomatis/manual); nonaktif bila belum ada save.
+- Cakupan restore: state run penuh (uang, inventory GLoot, sanity/HP, fase,
+  senter, kericuhan, statistik, meta cerita) **dan** state dunia per level
+  (sawit dicabut, bibit ditanam, kamera terpasang, bukti diambil, altar selesai,
+  keberanian/sisa waktu boss), progres objektif per level, path scene, posisi
+  pemain.
+
+## Keamanan anti-bug
+- Nilai run dipulihkan dengan **set** (bukan tambah) -> tidak ada duplikasi uang.
+- Inventory GLoot `deserialize()` mengosongkan dulu -> tidak ada duplikasi item.
+- `GameState.loading_save` mematikan `level_objectives._grant_supplies()` dan
+  penghitungan pohon hasil restore (`restored_from_save`) selama muat -> bibit
+  tidak dikembalikan dan objektif tidak dihitung dua kali.
+- Objek dunia yang sudah berubah dicatat di `GameState.world_state` memakai id
+  stabil (path relatif node; tanah/bibit runtime mewarisi id sawit asal).
+- `fact_card_seen` memakai kunci String agar tetap sama setelah JSON (kunci int
+  berubah menjadi String saat diurai).
+
+## Berkas diubah/ditambah
+- `autoload/save_manager.gd` (implementasi), `autoload/game_state.gd`
+  (serialisasi run + world_state + level_progress + `loading_save` +
+  `refresh_ui_signals`), `autoload/scene_manager.gd` (`is_transitioning`).
+- `scripts/env_palm_oil.gd`, `scripts/env_soil_patch.gd`,
+  `scripts/env_camera_spot.gd`, `scripts/env_evidence.gd` (baru),
+  `scenes/items/env_evidence.tscn`, `scripts/level_objectives.gd`,
+  `scripts/env_altar.gd`, `scripts/boss_makelar.gd`,
+  `scripts/boss_ghost_effects.gd`.
+- `scripts/ui_save_menu.gd` (baru) + `scenes/ui/ui_save_menu.tscn` (baru),
+  `scripts/ui_pause.gd` + `scenes/ui/ui_pause.tscn`,
+  `scripts/ui_main_menu.gd` + `scenes/ui/ui_main_menu.tscn`.
+
+## Verifikasi
+1. Level berjalan headless tanpa parse/runtime error:
+   `lvl_1`, `lvl_2`, `lvl_3`, `lvl_village` -> `errors=[]`
+   (hanya "ObjectDB instances leaked"/"resources still in use at exit" bawaan
+   `--quit-after`, bukan error skrip).
+2. Menu utama headless -> tanpa error.
+3. Uji round-trip save/load otomatis (scene uji sementara, lalu dihapus):
+   - simpan saat currency 1254 + bibit 7 + PalmOil1 "removed" + progres palm 1
+   - rusak state memori (currency 0, inventory kosong, world_state kosong)
+   - muat -> currency 1254, bibit 7, world_state & progres pulih
+   - PalmOil1 hilang, 1 node tanah ber-`persist_id` PalmOil1 muncul
+   - simpan+muat kedua kali -> tetap currency 1254 / bibit 7 (tidak ganda)
+   - hasil: **PASS**
+4. Uji UI panel (scene uji sementara, lalu dihapus):
+   - mode simpan = 3 slot, mode muat = 4 slot -> **PASS**
+5. `git diff --check` bersih.
+
+## Catatan / asumsi
+- Save/load hanya untuk scene gameplay (`lvl_village`, `lvl_1`..`lvl_3`); menu,
+  prolog, epilog tidak disimpan.
+- Memulai game baru **tidak** menghapus slot manual maupun slot otomatis lama;
+  slot otomatis akan tertimpa autosave berikutnya. Timer autosave direset saat
+  "Mulai".
+- Jaring pengaman sesajen (`ensure_ritual_supply`) tetap berjalan saat muat
+  bila pemain tidak punya sesajen (perilaku lama, mencegah Level 3 buntu).
+- Teks UI fungsional berbahasa Indonesia; tidak ada teks cerita baru
+  (placeholder `[PLACEHOLDER — Game Research]` dipertahankan).
+- Screenshot tidak tersedia (verifikasi headless).

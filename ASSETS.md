@@ -42,6 +42,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Bar keberanian boss (`scenes/hud/ui_boss_bar.tscn`) | Skin HUD boss | inline di `scenes/hud/ui_boss_bar.tscn` → `assets/final/ui/boss_bar.png` | ⬜ |
 | Menu utama (`scenes/ui/ui_main_menu.tscn`, ColorRect + Label/Button) | Skin menu + ilustrasi latar | inline di `scenes/ui/ui_main_menu.tscn` → `assets/final/ui/main_menu.png` | ⬜ |
 | Menu pause (`scenes/ui/ui_pause.tscn`, Panel + Button) | Skin pause final | inline di `scenes/ui/ui_pause.tscn` → `assets/final/ui/pause_menu.png` | ⬜ |
+| Menu simpan/muat (`scenes/ui/ui_save_menu.tscn`, Panel + Label + Button + ConfirmationDialog; daftar slot dibangun runtime) | Skin panel simpan/muat | inline `scenes/ui/ui_save_menu.tscn` → `assets/final/ui/save_menu.png` | ⬜ |
 | Cutscene prolog isometrik (`scenes/levels/lvl_prolog.tscn`: `TileMapLayer` rumput + jalan/terminal/bus/rumah/pohon `Polygon2D`, `player.tscn`, `npc_ibu.tscn`) | Latar isometrik final + bus/terminal/rumah + sprite masuk Disa & Ibu | inline di `scenes/levels/lvl_prolog.tscn` → `assets/final/ui/story_prolog.png` (+ aset env final) | ⬜ |
 | Ilustrasi epilog (`scenes/levels/lvl_epilog.tscn`, ColorRect + Label) | Ilustrasi cerita epilog/pemulihan hutan | inline di `scenes/levels/lvl_epilog.tscn` → `assets/final/ui/story_epilog.png` | ⬜ |
 | Kartu fakta karhutla (`scenes/ui/ui_fact_card.tscn`, Panel + Label) | Skin kartu fakta | inline di `scenes/ui/ui_fact_card.tscn` → `assets/final/ui/fact_card.png` | ⬜ |

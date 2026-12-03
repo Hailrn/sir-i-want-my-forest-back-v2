@@ -21,8 +21,11 @@ const FADE_RECT_PATH: String = "SceneManagerFade/FadeRect"
 
 @onready var resume_button: Button = $Center/Panel/VBox/ResumeButton
 @onready var options_button: Button = $Center/Panel/VBox/OptionsButton
+@onready var save_button: Button = $Center/Panel/VBox/SaveButton
+@onready var load_button: Button = $Center/Panel/VBox/LoadButton
 @onready var menu_button: Button = $Center/Panel/VBox/MenuButton
 @onready var options_menu: CanvasLayer = $UIOptions
+@onready var save_menu: CanvasLayer = $SaveMenu
 @onready var confirm_dialog: ConfirmationDialog = $MainMenuConfirm
 
 ## True selama dialog aktif; aksi `pause` diabaikan (D-017).
@@ -35,8 +38,12 @@ func _ready() -> void:
 	visible = false
 	resume_button.pressed.connect(_on_resume_pressed)
 	options_button.pressed.connect(_on_options_pressed)
+	save_button.pressed.connect(_on_save_pressed)
+	load_button.pressed.connect(_on_load_pressed)
 	menu_button.pressed.connect(_on_menu_pressed)
 	confirm_dialog.confirmed.connect(_on_menu_confirmed)
+	save_menu.closed.connect(_on_save_menu_closed)
+	save_menu.load_requested.connect(_on_load_requested)
 	SignalBus.dialog_started.connect(_on_dialog_started)
 	SignalBus.dialog_ended.connect(_on_dialog_ended)
 
@@ -44,8 +51,8 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _dialog_active:
 		return
-	# Menu opsi menangani ESC sendiri saat terbuka.
-	if is_options_open() or confirm_dialog.visible:
+	# Menu opsi / simpan-muat / konfirmasi menangani ESC sendiri saat terbuka.
+	if is_options_open() or is_save_menu_open() or confirm_dialog.visible:
 		return
 	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
@@ -63,6 +70,11 @@ func is_open() -> bool:
 ## True bila menu opsi sedang terbuka.
 func is_options_open() -> bool:
 	return options_menu != null and options_menu.visible
+
+
+## True bila panel simpan/muat sedang terbuka.
+func is_save_menu_open() -> bool:
+	return save_menu != null and save_menu.visible
 
 
 ## Pause diblokir selama dialog, toko terbuka, atau fade berjalan.
@@ -105,12 +117,14 @@ func open() -> void:
 	print("[UIPause] pause")
 
 
-## Melanjutkan game dan menyembunyikan menu (termasuk menu opsi).
+## Melanjutkan game dan menyembunyikan menu (termasuk menu opsi / simpan-muat).
 func close() -> void:
 	if not visible:
 		return
 	if is_options_open():
 		options_menu.close_options()
+	if is_save_menu_open():
+		save_menu.close_menu()
 	visible = false
 	get_tree().paused = false
 	print("[UIPause] lanjut")
@@ -122,6 +136,30 @@ func _on_resume_pressed() -> void:
 
 func _on_options_pressed() -> void:
 	options_menu.open_options()
+
+
+## Tombol "Simpan": buka panel slot manual. Hanya bila kondisi bisa disimpan.
+func _on_save_pressed() -> void:
+	if not SaveManager.can_save_now():
+		return
+	save_menu.open_save()
+
+
+## Tombol "Muat": buka panel daftar slot. Tidak apa-apa bila belum ada save.
+func _on_load_pressed() -> void:
+	save_menu.open_load()
+
+
+## Panel simpan/muat tutup sendiri; kembalikan fokus ke tombol "Lanjut".
+func _on_save_menu_closed() -> void:
+	if is_open():
+		resume_button.grab_focus()
+
+
+## Panel meminta memuat slot: lepas jeda dulu, baru panggil SaveManager.
+func _on_load_requested(slot_id: String) -> void:
+	close()
+	SaveManager.load_from_slot(slot_id)
 
 
 func _on_menu_pressed() -> void:

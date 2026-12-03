@@ -77,6 +77,7 @@ func _ready() -> void:
 		_door.set("enabled", false)
 		_door.interacted.connect(_on_exit)
 	_restore_checkpoint()
+	_restore_progress()
 	_ensure_forest_recovery()
 	_refresh_ui()
 	_check_complete()
@@ -106,6 +107,7 @@ func _increment(objective_id: String) -> void:
 		SignalBus.objective_completed.emit(objective_label)
 	_refresh_ui()
 	_check_complete()
+	_save_progress()
 
 func _on_objective(_player: Node, objective_id: String, node: Node) -> void:
 	_increment(objective_id)
@@ -113,6 +115,9 @@ func _on_objective(_player: Node, objective_id: String, node: Node) -> void:
 		node.set("enabled", false)
 
 func _on_node_added(node: Node) -> void:
+	# Saat memuat save, pohon hasil pemulihan tidak boleh menambah progres lagi.
+	if GameState.loading_save or node.has_meta("restored_from_save"):
+		return
 	var script := node.get_script() as Script
 	if script == null or script.resource_path != SAPLING_SCRIPT:
 		return
@@ -151,6 +156,30 @@ func _restore_checkpoint() -> void:
 					node.set("enabled", false)
 			print("[LevelObjectives] checkpoint dipulihkan: %s" % objective_id)
 			break
+
+## Memulihkan progres objektif dari save (save/load di tengah level). Dipanggil
+## setelah checkpoint; nilai tersimpan dianggap sumber kebenaran.
+func _restore_progress() -> void:
+	if _level_id == "":
+		return
+	var saved: Dictionary = GameState.get_level_progress(_level_id)
+	if saved.is_empty():
+		return
+	var counts: Variant = saved.get("counts", {})
+	if counts is Dictionary:
+		for key: Variant in (counts as Dictionary).keys():
+			_counts[String(key)] = int((counts as Dictionary)[key])
+	_complete = bool(saved.get("complete", false))
+	if _complete and _door != null:
+		_door.set("enabled", true)
+	print("[LevelObjectives] progres dipulihkan: %s (selesai=%s)" % [_level_id, _complete])
+
+
+## Menyimpan progres objektif level ini (dipakai SaveManager).
+func _save_progress() -> void:
+	if _level_id == "":
+		return
+	GameState.set_level_progress(_level_id, _counts, _complete)
 
 ## Indeks kartu fakta untuk sebuah level (L1 -> 0, L2 -> 1; -1 = tidak ada).
 func get_level_fact_index(level_id: String) -> int:
@@ -241,6 +270,10 @@ func _on_exit(_player: Node) -> void:
 		SceneManager.change_scene(exit_scene_path)
 
 func _grant_supplies() -> void:
+	# Saat memuat save, inventory & meta sudah dipulihkan; jangan beri bibit awal
+	# atau menambah bibit sampai target (bisa menduplikasi bibit yang terpakai).
+	if GameState.loading_save:
+		return
 	if not GameState.has_meta(supplies_meta):
 		GameState.set_meta(supplies_meta, true)
 		var bibit := int(_level.get("start_bibit", 5))

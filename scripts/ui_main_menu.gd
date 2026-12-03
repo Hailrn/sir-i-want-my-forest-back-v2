@@ -36,6 +36,7 @@ const DEV_ONLY_FILES: Array[String] = [
 
 @onready var title_label: Label = $Center/VBox/Title
 @onready var start_button: Button = $Center/VBox/StartButton
+@onready var continue_button: Button = $Center/VBox/ContinueButton
 @onready var options_button: Button = $Center/VBox/OptionsButton
 @onready var quit_button: Button = $Center/VBox/QuitButton
 @onready var options_menu: CanvasLayer = $UIOptions
@@ -44,18 +45,38 @@ const DEV_ONLY_FILES: Array[String] = [
 func _ready() -> void:
 	title_label.text = "Sir I want my forest back"
 	start_button.pressed.connect(_on_start_pressed)
+	continue_button.pressed.connect(_on_continue_pressed)
 	options_button.pressed.connect(_on_options_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	start_button.grab_focus()
 	# Menu utama tidak pernah dalam keadaan pause.
 	get_tree().paused = false
+	_refresh_continue_button()
+	SaveManager.slots_changed.connect(_refresh_continue_button)
 	if "--smoke" in OS.get_cmdline_user_args():
 		_run_smoke.call_deferred()
+
+
+## Tombol "Lanjutkan" hanya aktif bila ada berkas save (otomatis atau manual).
+func _refresh_continue_button() -> void:
+	if continue_button == null:
+		return
+	continue_button.disabled = SaveManager.get_latest_slot() == ""
+
+
+## Memuat slot tersimpan dengan stempel waktu terbaru (otomatis/manual).
+func _on_continue_pressed() -> void:
+	var slot_id: String = SaveManager.get_latest_slot()
+	if slot_id == "":
+		return
+	print("[MainMenu] lanjutkan -> slot '%s'" % slot_id)
+	SaveManager.load_from_slot(slot_id)
 
 
 func _on_start_pressed() -> void:
 	# Run baru selalu bersih (BUG-011): currency, inventory, meta, fase, stats.
 	GameState.reset_new_game()
+	SaveManager.reset_autosave_timer()
 	var path: String = SceneManager.get_level_path(PROLOG_LEVEL_ID)
 	if path.is_empty():
 		path = PROLOG_DEFAULT_PATH

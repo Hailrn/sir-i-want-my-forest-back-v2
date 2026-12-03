@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://scripts/interactable.gd" id="1_evidence"]
+[ext_resource type="Script" path="res://scripts/env_evidence.gd" id="1_evidence"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_evidence"]
 size = Vector2(28, 24)

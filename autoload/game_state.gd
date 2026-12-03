@@ -174,6 +174,17 @@ var _dialog_active: bool = false
 ## fase MALAM dimulai.
 var _safe_snapshot: Dictionary = {}
 
+## State dunia per scene level (path scene -> { id node -> Dictionary state }).
+## Diisi objek yang benar-benar berubah karena aksi pemain (sawit dicabut, bibit
+## ditanam, kamera terpasang, bukti diambil, altar selesai). Dipakai SaveManager
+## agar load di tengah level memulihkan objek dunia, bukan hanya stat global.
+var world_state: Dictionary = {}
+## Progres objektif per id level (id level -> { "counts": {...}, "complete": bool }).
+var level_progress: Dictionary = {}
+## True selama SaveManager memuat save. `level_objectives` membacanya untuk
+## mencegah pemberian bibit / penghitungan ganda saat scene dimuat ulang.
+var loading_save: bool = false
+
 
 func _ready() -> void:
 	_load_balance()
@@ -352,15 +363,17 @@ func clear_checkpoint() -> void:
 
 
 ## True bila kartu fakta indeks `index` sudah pernah ditampilkan pada run ini.
+## Kunci memakai String agar tetap sama setelah save/load lewat JSON (kunci
+## integer berubah menjadi String saat JSON diurai).
 func is_fact_card_seen(index: int) -> bool:
 	var seen: Dictionary = get_meta(&"fact_card_seen", {})
-	return bool(seen.get(index, false))
+	return bool(seen.get(str(index), false))
 
 
 ## Menandai kartu fakta indeks `index` sudah ditampilkan.
 func mark_fact_card_seen(index: int) -> void:
 	var seen: Dictionary = get_meta(&"fact_card_seen", {})
-	seen[index] = true
+	seen[str(index)] = true
 	set_meta(&"fact_card_seen", seen)
 
 
@@ -752,6 +765,8 @@ func reset_new_game() -> void:
 	clear_flashlight()
 	if inventory != null:
 		inventory.clear()
+	clear_world_state()
+	loading_save = false
 	for key: StringName in RUN_META_KEYS:
 		if has_meta(key):
 			remove_meta(key)
@@ -817,6 +832,166 @@ func restore_snapshot() -> void:
 ## True bila sudah ada snapshot aman.
 func has_safe_snapshot() -> bool:
 	return not _safe_snapshot.is_empty()
+
+
+# ---------------------------------------------------------------------------
+# Simpan/Muat: state run & state dunia (Prompt 24)
+# ---------------------------------------------------------------------------
+
+## Path scene level yang sedang aktif (kunci `world_state`). "" bila tak ada.
+func current_scene_path() -> String:
+	var scene: Node = get_tree().current_scene if get_tree() != null else null
+	if scene != null and scene.scene_file_path != "":
+		return scene.scene_file_path
+	return ""
+
+
+## Id stabil sebuah node di dalam scene-nya (path relatif dari root scene).
+## Node yang dibuat runtime dapat mengeset meta `persist_id` agar id-nya tetap
+## mengikuti objek asal (mis. tanah bekas sawit memakai id sawitnya).
+func persist_id(node: Node) -> String:
+	if node == null:
+		return ""
+	if node.has_meta("persist_id"):
+		return String(node.get_meta("persist_id"))
+	var scene: Node = get_tree().current_scene if get_tree() != null else null
+	if scene != null and (scene == node or scene.is_ancestor_of(node)):
+		return String(scene.get_path_to(node))
+	return String(node.name)
+
+
+## State dunia tersimpan untuk satu objek (kosong bila belum ada).
+func get_world_state(scene_key: String, id: String) -> Dictionary:
+	if scene_key == "" or id == "":
+		return {}
+	var level: Variant = world_state.get(scene_key, null)
+	if level is Dictionary:
+		var state: Variant = (level as Dictionary).get(id, null)
+		if state is Dictionary:
+			return state
+	return {}
+
+
+## Menyimpan state dunia satu objek (menyalin `state` agar tidak ikut berubah).
+func set_world_state(scene_key: String, id: String, state: Dictionary) -> void:
+	if scene_key == "" or id == "":
+		return
+	var level: Variant = world_state.get(scene_key, null)
+	if not (level is Dictionary):
+		level = {}
+		world_state[scene_key] = level
+	(level as Dictionary)[id] = state.duplicate(true)
+
+
+## Menghapus state dunia satu objek (mis. bila objek kembali ke kondisi awal).
+func clear_world_state_entry(scene_key: String, id: String) -> void:
+	if scene_key == "" or id == "":
+		return
+	var level: Variant = world_state.get(scene_key, null)
+	if level is Dictionary:
+		(level as Dictionary).erase(id)
+
+
+## Progres objektif tersimpan untuk satu id level (kosong bila belum ada).
+func get_level_progress(level_id: String) -> Dictionary:
+	if level_id == "":
+		return {}
+	var data: Variant = level_progress.get(level_id, null)
+	return data if data is Dictionary else {}
+
+
+## Menyimpan progres objektif satu level.
+func set_level_progress(level_id: String, counts: Dictionary, complete: bool) -> void:
+	if level_id == "":
+		return
+	level_progress[level_id] = {"counts": counts.duplicate(true), "complete": complete}
+
+
+## Menghapus seluruh state dunia & progres level (dipakai saat game baru).
+func clear_world_state() -> void:
+	world_state.clear()
+	level_progress.clear()
+
+
+## Mengemas seluruh state run (lintas scene) untuk disimpan SaveManager.
+func serialize_run() -> Dictionary:
+	var meta: Dictionary = {}
+	for key: StringName in RUN_META_KEYS:
+		if has_meta(key):
+			meta[String(key)] = get_meta(key)
+	return {
+		"currency": currency,
+		"forest_health": forest_health,
+		"phase": int(phase),
+		"current_level": current_level,
+		"retry_level_path": retry_level_path,
+		"sanity": sanity,
+		"hp": hp,
+		"run_stats": run_stats.duplicate(true),
+		"flashlight_on": flashlight_on,
+		"flashlight_charge": flashlight_charge,
+		"recklessness": recklessness,
+		"hotbar_order": hotbar_order.duplicate(),
+		"meta": meta,
+		"inventory": inventory.serialize() if inventory != null else {},
+		"safe_snapshot": _safe_snapshot.duplicate(true),
+	}
+
+
+## Menerapkan state run dari save. Nilai langsung di-*set* (bukan ditambah)
+## sehingga tidak ada duplikasi uang/item. Memancarkan sinyal UI terkait.
+func apply_run(data: Dictionary) -> void:
+	if data.is_empty():
+		return
+	currency = int(data.get("currency", currency))
+	forest_health = clampi(int(data.get("forest_health", forest_health)), 0, FOREST_HEALTH_MAX)
+	phase = clampi(int(data.get("phase", int(phase))), 0, Phase.size() - 1)
+	current_level = int(data.get("current_level", current_level))
+	retry_level_path = String(data.get("retry_level_path", ""))
+	sanity = clampi(int(data.get("sanity", sanity)), 0, sanity_max)
+	hp = clampi(int(data.get("hp", hp)), 0, hp_max)
+	var stats: Variant = data.get("run_stats", null)
+	if stats is Dictionary:
+		run_stats = (stats as Dictionary).duplicate(true)
+	flashlight_on = bool(data.get("flashlight_on", false))
+	flashlight_charge = clampf(float(data.get("flashlight_charge", 0.0)), 0.0, flashlight_charge_max)
+	recklessness = clampi(int(data.get("recklessness", 0)), 0, recklessness_max)
+	var hotbar: Variant = data.get("hotbar_order", null)
+	if hotbar is Array:
+		hotbar_order = []
+		for entry: Variant in hotbar:
+			hotbar_order.append(String(entry))
+	for key: StringName in RUN_META_KEYS:
+		if has_meta(key):
+			remove_meta(key)
+	var meta: Variant = data.get("meta", null)
+	if meta is Dictionary:
+		for key: Variant in (meta as Dictionary).keys():
+			set_meta(StringName(String(key)), (meta as Dictionary)[key])
+	var inv: Variant = data.get("inventory", null)
+	if inventory != null and inv is Dictionary:
+		inventory.deserialize(inv)
+	var snapshot: Variant = data.get("safe_snapshot", null)
+	_safe_snapshot = (snapshot as Dictionary).duplicate(true) if snapshot is Dictionary else {}
+	_calm_timer = 0.0
+	_decay_accum = 0.0
+	print("[GameState] apply_run -> currency=%d, health=%d, fase=%s, items=%d" % [
+		currency, forest_health, get_phase_name(phase),
+		inventory.get_item_count() if inventory != null else 0
+	])
+	refresh_ui_signals()
+
+
+## Memancarkan ulang sinyal UI dari nilai GameState saat ini. Dipakai setelah
+## memuat save (HUD scene baru menyegarkan bar/angka) dan oleh `apply_run`.
+func refresh_ui_signals() -> void:
+	currency_changed.emit(currency)
+	inventory_changed.emit()
+	flashlight_changed.emit(flashlight_on, flashlight_charge, flashlight_charge_max)
+	SignalBus.forest_health_changed.emit(forest_health)
+	SignalBus.phase_changed.emit(phase)
+	SignalBus.recklessness_changed.emit(recklessness)
+	_emit_stats_changed()
 
 
 # ---------------------------------------------------------------------------

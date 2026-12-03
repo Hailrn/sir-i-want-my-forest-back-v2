@@ -76,6 +76,7 @@ func _ready() -> void:
 	SignalBus.ritual_completed.connect(_on_ritual_completed)
 	SignalBus.boss_defeated.connect(_on_boss_ended)
 	SignalBus.boss_player_defeated.connect(_on_boss_ended)
+	_apply_persisted.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -145,6 +146,21 @@ func _on_ritual_completed() -> void:
 	_orbit_angle = 0.0
 	_drain_accum = 0.0
 	print("[BossGhost] hantu '%s' muncul dan mengganggu makelar" % variant_id)
+
+
+## Menerapkan state tersimpan (save/load): bila ritual sudah selesai saat save,
+## hantu langsung aktif lagi tanpa memancarkan ulang `ritual_completed`.
+func _apply_persisted() -> void:
+	if not is_inside_tree() or _active:
+		return
+	var altar: Node = get_node_or_null(altar_path)
+	var altar_id: String = GameState.persist_id(altar) if altar != null else "Altar"
+	var state: Dictionary = GameState.get_world_state(GameState.current_scene_path(), altar_id)
+	if not bool(state.get("completed", false)):
+		return
+	if _boss != null and _boss.has_method("is_defeated") and _boss.is_defeated():
+		return
+	_on_ritual_completed()
 
 
 ## Membuat lingkaran hantu di sekitar altar (Prompt 21). Keberanian boss hanya

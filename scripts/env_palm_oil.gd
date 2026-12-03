@@ -46,6 +46,7 @@ func _ready() -> void:
 	progress_bar.visible = false
 	SignalBus.dialog_started.connect(_on_dialog_changed.bind(true))
 	SignalBus.dialog_ended.connect(_on_dialog_changed.bind(false))
+	_apply_persisted.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -67,6 +68,10 @@ func interact(player: Node) -> void:
 	enabled = false
 	interacted.emit(player)
 	print("[PalmOil] cabut sawit di %s; noise radius %.1f" % [global_position, noise_radius])
+	GameState.set_world_state(GameState.current_scene_path(), GameState.persist_id(self), {
+		"type": "palm",
+		"mode": "removed",
+	})
 	SignalBus.noise_emitted.emit(global_position, noise_radius)
 	_spawn_particles()
 	_spawn_soil_patch()
@@ -131,8 +136,25 @@ func _spawn_soil_patch() -> void:
 	var soil: Node2D = soil_patch_scene.instantiate() as Node2D
 	if soil == null:
 		return
+	# Tanah mewarisi id sawit agar status "ditanam" tetap tercatat pada objek asal
+	# (dipakai saat memuat save).
+	soil.set_meta("persist_id", GameState.persist_id(self))
 	get_parent().add_child(soil)
 	soil.global_position = global_position
+
+
+## Menerapkan state tersimpan (save/load): sawit yang sudah dicabut/ditanam
+## langsung diganti tanah (tanah menuntaskan sendiri bila statusnya "planted").
+func _apply_persisted() -> void:
+	if not is_inside_tree():
+		return
+	var state: Dictionary = GameState.get_world_state(
+		GameState.current_scene_path(), GameState.persist_id(self)
+	)
+	var mode: String = String(state.get("mode", "present"))
+	if mode == "removed" or mode == "planted":
+		_spawn_soil_patch()
+		queue_free()
 
 
 func _load_balance() -> void:

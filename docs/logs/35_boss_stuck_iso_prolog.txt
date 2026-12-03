@@ -1,0 +1,86 @@
+# Log 35 — Makelar anti-tersangkut + prolog isometrik (revisi 23l)
+
+Tanggal: 2026-12-03 · Branch: `adjustment` · Prasyarat: commit `ad667d3` (23l)
+
+## Permintaan user
+1. Makelar Level 3 "masih kadang bisa ngestuck" di balik penghalang.
+2. Prolog harus berupa cutscene isometrik sungguhan: bus datang, Disa turun,
+   berjalan pelan ke desa, menghampiri Ibu, lalu berbicara; bus pergi setelahnya.
+
+## A. Makelar — anti-tersangkut
+
+Perubahan:
+- `scenes/enemies/boss_makelar.tscn`: `NavAgent` `radius` 24, `path_desired_distance` 10,
+  `target_desired_distance` 16, `path_max_distance` 40; collision badan menjadi
+  `RectangleShape2D` 26x18 di `(0,-9)` (collider kaki, tidak lagi 36x46 di `(0,-23)`
+  yang menyangkut di tepi pilar).
+- `scenes/levels/lvl_3.tscn`: `NavRegion.obstacle_margin` 22 -> 34.
+- `scripts/boss_makelar.gd`: deteksi tertahan (`STUCK_TRIGGER_TIME`=0.35 dtk) ->
+  dorongan tegak lurus ke sisi pemain selama `UNSTICK_DURATION`=0.4 dtk + repath;
+  bila jalur nav habis tetapi pemain masih > `contact_radius`, arahkan langsung.
+  `stun()`/dialog mematikan dorongan.
+
+Probe `_probe_boss_stuck` (10 posisi sembunyi, 260 frame, `Engine.time_scale`=2.5,
+`contact_radius`=0 agar scene tidak berpindah):
+
+```
+[BS] below PillarB        min_dist=11.0 reached=true max_stuck=9
+[BS] left of PillarB      min_dist=11.1 reached=true max_stuck=9
+[BS] right of PillarB     min_dist=11.1 reached=true max_stuck=9
+[BS] far side PillarA     min_dist=18.2 reached=true max_stuck=9
+[BS] below PillarA        min_dist=18.1 reached=true max_stuck=9
+[BS] below PillarC        min_dist=11.4 reached=true max_stuck=9
+[BS] corner A/C           min_dist=18.3 reached=true max_stuck=9
+[BS] altar area           min_dist=11.0 reached=true max_stuck=9
+[BS] bottom-right         min_dist=11.0 reached=true max_stuck=9
+[BS] from bottom-left     min_dist=11.2 reached=true max_stuck=9
+errors=0
+```
+
+`max_stuck=9` frame (~0.15 dtk) hanya jeda repath 0.2 dtk, di bawah ambang 0.35 dtk;
+tidak ada lagi stall permanen. Sebelum perbaikan, dua kasus berhenti total
+(`far side PillarA` 219 px, `below PillarC` 262 px).
+
+## B. Prolog isometrik
+
+File:
+- `scenes/levels/lvl_prolog.tscn` ditulis ulang: `TileMapLayer` "Ground" memakai
+  `assets/isometric_tiles/grass/grass_tileset.tres` (source 0, 3325 sel, data
+  di-embed sebagai `tile_map_data`), jalan `Polygon2D`, terminal, bus kotak
+  isometrik (badan/atap/sisi/jendela/roda/lampu), rumah Ibu, 5 pohon, `Player`
+  (`player.tscn`), `Ibu` (`npc_ibu.tscn`), `CutsceneCamera` (zoom 1), label PROLOG.
+- `scripts/ui_prolog.gd` ditulis ulang: kamera player dimatikan, Disa disembunyikan
+  sampai bus berhenti (tween 900 px @380 px/dtk), lalu berjalan pelan 90 px/dtk
+  lewat 4 titik, menghadap Ibu, dialog `prolog.dialogue`, lalu berjalan ke
+  `exit_point` sambil bus berangkat, akhirnya `SceneManager.change_scene` ke desa.
+
+Probe `_probe_prolog_iso`:
+```
+[PP] ground cells=3325 tileset=true
+[PP] awal: player_visible=false player=(-200.0, -79.0) bus=(-1280.0, -140.0)
+[Prolog] memutar prolog.dialogue (cutscene isometrik)
+[PP] dialog: waited=10.8s balloon=true player_visible=true
+[PP] player=(455.0, 40.0) dist_ke_ibu=66.7 bus=(-380.0, -140.0)
+[Prolog] selesai -> desa
+[PP] setelah dialog: finished=true
+[PP] pergi: bus (-380.0, -140.0) -> (-1280.0, -140.0),
+     player (455.0, 40.0) -> (650.0, 240.0), transisi=true (3.1s)
+errors=0
+```
+
+## C. Verifikasi
+- Import `flatpak run org.godotengine.Godot --headless --path "$PWD" --editor --quit`
+  -> exit 0, 0 SCRIPT/PARSE ERROR. Error tersisa hanya tileset dari WIP user
+  `scenes/maps/village_map.tscn` (BUG-018).
+- `--quit-after 240` untuk `ui_main_menu`, `lvl_prolog`, `lvl_3` -> exit 0,
+  0 script/parse error.
+- Screenshot window nyata (3072x1728, diperkecil ke 1600x900):
+  `docs/logs/35_prolog_bus.png` (bus berhenti di terminal, Disa berjalan),
+  `docs/logs/35_prolog_dialog.png` (Disa & Ibu terlihat di atas balon dialog).
+- Probe/helper sementara dihapus setelah verifikasi.
+
+## Catatan / asumsi
+- Bus, terminal, rumah, pohon masih placeholder `Polygon2D` (AGENTS §2, D-008);
+  penggantian aset final mengikuti prosedur ASSETS.md.
+- Semua teks cerita tetap `[PLACEHOLDER — Game Research]`.
+- Layout pilar Level 3 tidak diubah (user menyusun sendiri); hanya margin nav.

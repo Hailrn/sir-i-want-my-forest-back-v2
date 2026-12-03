@@ -446,3 +446,17 @@ _(bug lama: tidak ada)_
 - Log/screenshot: `/tmp/opencode/import.log` (sesi 2026-12-03).
 - Dugaan penyebab: deklarasi tile di `TileSetAtlasSource` melebihi ukuran tekstur (pola BUG-017) atau `texture_region_size`/grid tidak cocok dengan spritesheet. Berkas **untracked** dan sedang disusun user (`git status`: `?? scenes/maps/`), jadi agent tidak mengubahnya.
 - Perlu keputusan user? ya (user sedang menyusun map sendiri)
+
+### BUG-019 — Makelar Level 3 tersangkut di balik pilar (laporan user)
+- Status: ✅ Fixed (23m)
+- Severity: Major
+- Ditemukan di prompt: 23l (laporan user 2026-12-03)   Branch/commit: `adjustment` (sebelum revisi 23m)
+- Langkah reproduksi:
+  1. Jalankan `lvl_3`, sembunyi di sisi jauh PillarA (`(-260,-60)`) atau di balik PillarC (`(-300,-80)`).
+  2. Biarkan makelar mengejar.
+- Hasil aktual: dengan probe sebelum perbaikan, boss berhenti permanen pada jarak 219 px (PillarA) dan 262 px (PillarC) — tersangkut di sudut/tepi pilar. Pada permainan nyata user melaporkan "masih kadang bisa ngestuck".
+- Hasil diharapkan: boss memutar pilar dan mencapai pemain di semua posisi sembunyi.
+- Dugaan penyebab: collider badan 36×46 di `(0,-23)` menyangkut tepi pilar, clearance nav terlalu sempit (`radius` 18, `obstacle_margin` 22), dan tidak ada mekanisme lepas bila jalur mentok.
+- Perbaikan: collider kaki 26×18 di `(0,-9)`; `NavAgent.radius` 24 / `path_desired_distance` 10 / `target_desired_distance` 16 / `path_max_distance` 40; `lvl_3.obstacle_margin` 34; deteksi tertahan 0.35 dtk → dorongan tegak lurus 0.4 dtk + repath; fallback arah langsung bila jalur nav habis (AS-112).
+- Verifikasi: probe 10 posisi sembunyi (PillarA/B/C, sudut, altar, pojok arena) — **semua reached** (jarak minimum 11–18 px), `max_stuck` 9 frame hanya jeda repath; log `docs/logs/35_boss_stuck_iso_prolog.txt`.
+- Perlu keputusan user? tidak (atas permintaan user "iya perbaiki")

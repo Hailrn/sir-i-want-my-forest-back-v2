@@ -34,6 +34,10 @@ const DEFAULT_LEVEL_TIME_LIMIT: float = 180.0
 const DEFAULT_COURAGE_MAX: int = 100
 ## Interval menghitung ulang jalur ke posisi pemain (dtk).
 const DEFAULT_REPATH_INTERVAL: float = 0.2
+## Lama boss "tertahan" (tidak berpindah) sebelum dilepas menyamping (dtk).
+const STUCK_TRIGGER_TIME: float = 0.35
+## Lama dorongan menyamping saat lepas dari sudut penghalang (dtk).
+const UNSTICK_DURATION: float = 0.4
 ## Jumlah segmen cincin telegraf serangan (bentuk, bukan hanya warna).
 const TELEGRAPH_SEGMENTS: int = 24
 
@@ -75,6 +79,11 @@ var _player: Node2D = null
 ## Timer pathfinding: hitung ulang target ke posisi pemain tiap
 ## `repath_interval` detik (bukan tiap frame).
 var _repath_timer: float = 0.0
+## Deteksi "tersangkut di sudut penghalang": akumulasi waktu tanpa perpindahan.
+var _stuck_time: float = 0.0
+## Sisa waktu dorongan menyamping untuk melepas dari sudut.
+var _unstick_timer: float = 0.0
+var _unstick_dir: Vector2 = Vector2.ZERO
 ## Telegraf serangan (Prompt 21): cincin yang mengembang sebelum kontak.
 var _telegraph: Line2D = null
 var _windup_active: bool = false
@@ -147,25 +156,62 @@ func _physics_process(delta: float) -> void:
 		var to_next: Vector2 = next - global_position
 		if to_next.length_squared() > 0.0001:
 			direction = to_next.normalized()
+		elif nav_agent.is_navigation_finished() and distance > contact_radius:
+			# Jalur habis tetapi pemain masih jauh (target di tepi nav mesh):
+			# mendekat langsung, andalkan `move_and_slide` + pelepasan sudut.
+			direction = to_player.normalized()
 	# Arah kacau berkala dari hantu (bagian C).
 	if _confuse_timer > 0.0 and _confuse_dir != Vector2.ZERO:
 		direction = _confuse_dir
+	# Pelepasan sudut: bila jalur mentok di sudut pilar, geser menyamping
+	# sebentar agar tidak tersangkut permanen di belakang penghalang.
+	if _unstick_timer > 0.0:
+		_unstick_timer = maxf(_unstick_timer - delta, 0.0)
+		direction = _unstick_dir
 	var speed: float = maxf(chase_speed * _slow_multiplier, 0.0)
 	velocity = direction * speed
+	var before: Vector2 = global_position
 	move_and_slide()
+	_update_stuck(delta, global_position.distance_to(before), direction, to_player, distance)
 
 	if distance <= contact_radius:
 		_try_contact_hit()
+
+
+## Melepas boss dari sudut penghalang: bila hampir tidak berpindah padahal masih
+## jauh dari pemain, dorong menyamping (tegak lurus arah jalur, ke sisi pemain)
+## lalu minta jalur baru. Mencegah boss tersangkut permanen di tepi pilar.
+func _update_stuck(delta: float, moved: float, direction: Vector2,
+		to_player: Vector2, distance: float) -> void:
+	if _unstick_timer > 0.0:
+		return
+	if distance <= contact_radius + 6.0 or direction == Vector2.ZERO:
+		_stuck_time = 0.0
+		return
+	if moved < 0.25:
+		_stuck_time += delta
+	else:
+		_stuck_time = 0.0
+	if _stuck_time < STUCK_TRIGGER_TIME:
+		return
+	_stuck_time = 0.0
+	var side: Vector2 = direction.orthogonal()
+	if side.dot(to_player) < (-side).dot(to_player):
+		side = -side
+	_unstick_dir = side.normalized()
+	_unstick_timer = UNSTICK_DURATION
+	if nav_agent != null:
+		_repath_timer = 0.0
 
 
 ## Menyiapkan `NavigationAgent2D` (radius badan makelar, tanpa avoidance).
 func _configure_nav_agent() -> void:
 	if nav_agent == null:
 		return
-	nav_agent.path_desired_distance = 8.0
-	nav_agent.target_desired_distance = 12.0
-	nav_agent.path_max_distance = 60.0
-	nav_agent.radius = 18.0
+	nav_agent.path_desired_distance = 10.0
+	nav_agent.target_desired_distance = 16.0
+	nav_agent.path_max_distance = 40.0
+	nav_agent.radius = 24.0
 	nav_agent.avoidance_enabled = false
 
 
@@ -293,6 +339,8 @@ func stun(duration: float) -> void:
 	if duration <= 0.0:
 		return
 	_stun_timer = maxf(_stun_timer, duration)
+	_unstick_timer = 0.0
+	_stuck_time = 0.0
 	velocity = Vector2.ZERO
 
 
@@ -339,6 +387,8 @@ func get_time_remaining() -> float:
 
 func _on_dialog_started() -> void:
 	_dialog_active = true
+	_unstick_timer = 0.0
+	_stuck_time = 0.0
 	velocity = Vector2.ZERO
 
 

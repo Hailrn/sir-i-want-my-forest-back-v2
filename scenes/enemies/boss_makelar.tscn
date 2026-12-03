@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/hud/ui_boss_bar.tscn" id="2_bar"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_boss"]
-size = Vector2(36, 46)
+size = Vector2(26, 18)
 
 [node name="BossMakelar" type="CharacterBody2D"]
 motion_mode = 1
@@ -32,14 +32,14 @@ text = "MAKELAR"
 horizontal_alignment = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -23)
+position = Vector2(0, -9)
 shape = SubResource("RectangleShape2D_boss")
 
 [node name="NavAgent" type="NavigationAgent2D" parent="."]
-path_desired_distance = 8.0
-target_desired_distance = 12.0
-path_max_distance = 60.0
+path_desired_distance = 10.0
+target_desired_distance = 16.0
+path_max_distance = 40.0
 avoidance_enabled = false
-radius = 18.0
+radius = 24.0
 
 [node name="BossBar" parent="." instance=ExtResource("2_bar")]

@@ -42,7 +42,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | Bar keberanian boss (`scenes/hud/ui_boss_bar.tscn`) | Skin HUD boss | inline di `scenes/hud/ui_boss_bar.tscn` → `assets/final/ui/boss_bar.png` | ⬜ |
 | Menu utama (`scenes/ui/ui_main_menu.tscn`, ColorRect + Label/Button) | Skin menu + ilustrasi latar | inline di `scenes/ui/ui_main_menu.tscn` → `assets/final/ui/main_menu.png` | ⬜ |
 | Menu pause (`scenes/ui/ui_pause.tscn`, Panel + Button) | Skin pause final | inline di `scenes/ui/ui_pause.tscn` → `assets/final/ui/pause_menu.png` | ⬜ |
-| Cutscene prolog (`scenes/levels/lvl_prolog.tscn`: ColorRect/Polygon2D latar, `player.tscn`, `npc_ibu.tscn`) | Latar desa/rumah + sprite masuk Disa & Ibu | inline di `scenes/levels/lvl_prolog.tscn` → `assets/final/ui/story_prolog.png` | ⬜ |
+| Cutscene prolog isometrik (`scenes/levels/lvl_prolog.tscn`: `TileMapLayer` rumput + jalan/terminal/bus/rumah/pohon `Polygon2D`, `player.tscn`, `npc_ibu.tscn`) | Latar isometrik final + bus/terminal/rumah + sprite masuk Disa & Ibu | inline di `scenes/levels/lvl_prolog.tscn` → `assets/final/ui/story_prolog.png` (+ aset env final) | ⬜ |
 | Ilustrasi epilog (`scenes/levels/lvl_epilog.tscn`, ColorRect + Label) | Ilustrasi cerita epilog/pemulihan hutan | inline di `scenes/levels/lvl_epilog.tscn` → `assets/final/ui/story_epilog.png` | ⬜ |
 | Kartu fakta karhutla (`scenes/ui/ui_fact_card.tscn`, Panel + Label) | Skin kartu fakta | inline di `scenes/ui/ui_fact_card.tscn` → `assets/final/ui/fact_card.png` | ⬜ |
 | Layar akhir "TAMAT" (`scenes/ui/ui_end_screen.tscn`) | Skin layar akhir | inline di `scenes/ui/ui_end_screen.tscn` → `assets/final/ui/end_screen.png` | ⬜ |
@@ -214,3 +214,10 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **Collision NPC** memakai `StaticBody2D` + `CollisionShape2D` bawaan (tanpa aset gambar baru).
 - **Cutscene pembuka** (`scenes/levels/lvl_prolog.tscn` + `scripts/ui_prolog.gd`, 23l): layar ilustrasi statis diganti **scene sungguhan** — latar desa/hutan dibuat dari `ColorRect` + `Polygon2D` (inline, tanpa berkas gambar), Disa (`player.tscn`) berjalan masuk lalu berdialog dengan Ibu (`npc_ibu.tscn`) memakai `data/dialog/prolog.dialogue`. Semua teks cerita tetap `[PLACEHOLDER — Game Research]`; latar final menyusul di `assets/final/ui/story_prolog.png` (baris tabel diperbarui).
 - **Makelar (boss Level 3)** memakai `NavigationAgent2D` bawaan (tanpa aset baru) untuk memutar pilar.
+
+## Catatan Prompt 23m (revisi cutscene prolog & makelar)
+- **Prolog isometrik**: `scenes/levels/lvl_prolog.tscn` sekarang memakai `TileMapLayer` dengan tileset yang sudah ada `assets/isometric_tiles/grass/grass_tileset.tres` (source 0 — rumput polos; 3325 sel, `tile_map_data` di-embed) sebagai tanah. Jalan, terminal, bus, rumah Ibu, dan 5 pohon masih **placeholder `Polygon2D` inline** (tanpa berkas gambar baru), digambar bergaya kotak isometrik. Baris tabel "Cutscene prolog" diperbarui.
+- **Bus placeholder** terdiri dari `Front`/`Top`/`Side`/jendela/roda/lampu; label teks `[PLACEHOLDER — Game Research] BUS DESA`. Animasi datang/pergi adalah tween posisi (bukan sprite), jadi penggantian aset final cukup mengganti bentuk polygon atau menambah slot tekstur bila diminta user.
+- **Kamera cutscene**: `CutsceneCamera` (`Camera2D` zoom 1) menggantikan kamera player (zoom 3) selama prolog. Tidak ada aset baru.
+- **Makelar**: perubahan hanya angka nav/collider dan logika anti-tersangkut; tidak ada aset baru. Collider badan menjadi 26×18 di `(0,-9)` (collider kaki).
+- Semua teks cerita tetap `[PLACEHOLDER — Game Research]`; latar final menyusul (baris tabel prolog masih ⬜).

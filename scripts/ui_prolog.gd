@@ -17,28 +17,47 @@ extends Node2D
 
 const PROLOG_DIALOGUE_PATH: String = "res://data/dialog/prolog.dialogue"
 const BALLOON_SCENE_PATH: String = "res://scenes/ui/ui_dialogue_balloon.tscn"
-const VILLAGE_PATH: String = "res://scenes/levels/lvl_village.tscn"
-## Jumlah frame tunggu agar SceneManager selesai menempatkan Player + fade masuk.
-const SETTLE_FRAMES: int = 4
 ## Urutan oktan (45°) untuk pemetaan arah -> nama animasi 8 arah.
 const FACING_OCTANTS: Array[StringName] = [
 	&"right", &"down_right", &"down", &"down_left",
 	&"left", &"up_left", &"up", &"up_right",
 ]
 
+@export_group("Movement")
 ## Kecepatan jalan Disa di cutscene (px/dtk); lebih pelan dari jalan biasa.
 @export var walk_speed: float = 90.0
-## Kecepatan bus datang/pergi (px/dtk).
-@export var bus_speed: float = 380.0
-## Jarak bus datang/pergi dari posisi parkir (px, sumbu X).
-@export var bus_travel: float = 900.0
 ## Titik-titik jalan dari terminal menuju Ibu (koordinat dunia).
 @export var walk_points: Array[Vector2] = [
 	Vector2(-60, -31), Vector2(90, 20), Vector2(230, 68), Vector2(455, 40),
 ]
 ## Titik Disa berjalan pergi ke desa setelah dialog selesai.
 @export var exit_point: Vector2 = Vector2(650, 240)
+## Arah hadap Disa saat muncul dari bus (sebelum mulai berjalan).
+@export_enum("right", "down_right", "down", "down_left", "left", "up_left", "up", "up_right") var spawn_facing: String = "down"
 
+@export_group("Bus")
+## Kecepatan bus datang/pergi (px/dtk).
+@export var bus_speed: float = 380.0
+## Offset posisi awal bus dari titik parkir saat **datang** (mis. dari kiri
+## `(-900, 0)`, dari kanan `(900, 0)`).
+@export var bus_entry_offset: Vector2 = Vector2(-900, 0)
+## Offset tujuan bus dari titik parkir saat **pergi/despawn** (boleh sama atau
+## berbeda dari `bus_entry_offset`, mis. keluar ke kanan `(900, 0)`).
+@export var bus_exit_offset: Vector2 = Vector2(-900, 0)
+
+@export_group("Pacing")
+## Jumlah frame tunggu agar SceneManager selesai menempatkan Player + fade masuk.
+@export var settle_frames: int = 4
+## Jeda (dtk) setelah bus berhenti sebelum Disa mulai berjalan.
+@export var delay_before_walk: float = 0.35
+## Jeda (dtk) setelah Disa sampai di depan Ibu sebelum dialog dimulai.
+@export var delay_before_dialog: float = 0.25
+
+@export_group("Actors & Scene")
+## Arah hadap Ibu selama cutscene (nama sufiks animasi `idle_*`).
+@export_enum("right", "down_right", "down", "down_left", "left", "up_left", "up", "up_right") var ibu_facing: String = "left"
+## Scene tujuan setelah cutscene prolog selesai.
+@export_file("*.tscn") var village_scene_path: String = "res://scenes/levels/lvl_village.tscn"
 @export var player_path: NodePath = ^"Player"
 @export var ibu_path: NodePath = ^"Ibu"
 @export var bus_path: NodePath = ^"Bus"
@@ -84,34 +103,33 @@ func _prepare_cutscene() -> void:
 		(_ibu as Interactable).enabled = false
 	var ibu_sprite: AnimatedSprite2D = _get_ibu_sprite()
 	if ibu_sprite != null:
-		ibu_sprite.play(&"idle_left")
+		ibu_sprite.play(StringName("idle_%s" % ibu_facing))
 	if _bus != null:
 		_bus_home = _bus.position
-		_bus.position = _bus_home + Vector2(-bus_travel, 0.0)
+		_bus.position = _bus_home + bus_entry_offset
 
 
 func _begin() -> void:
 	# Beri SceneManager waktu menempatkan Player di spawn point & fade masuk.
-	for i: int in SETTLE_FRAMES:
+	for i: int in settle_frames:
 		await get_tree().process_frame
 	if _bus != null:
 		await _bus_arrive()
 	if _player != null:
 		_player.visible = true
-		_player.set("facing", &"down")
+		_player.set("facing", StringName(spawn_facing))
 		_player.set("_is_moving", false)
 		_player.call("_update_animation")
-	await _wait(0.35)
+	await _wait(delay_before_walk)
 	await _walk_path(walk_points, walk_speed)
 	_face_toward_ibu()
-	await _wait(0.25)
+	await _wait(delay_before_dialog)
 	_start_prolog()
 
 
 ## Animasi bus datang dari luar layar lalu berhenti di terminal.
 func _bus_arrive() -> void:
-	var travel: float = (Vector2(-bus_travel, 0.0)).length()
-	var duration: float = maxf(travel / maxf(bus_speed, 1.0), 0.1)
+	var duration: float = maxf(bus_entry_offset.length() / maxf(bus_speed, 1.0), 0.1)
 	var tween: Tween = create_tween()
 	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_bus, "position", _bus_home, duration)
@@ -184,15 +202,14 @@ func _finish_sequence() -> void:
 	print("[Prolog] selesai -> desa")
 	var bus_tween: Tween = null
 	if _bus != null:
-		var travel: float = (Vector2(bus_travel, 0.0)).length()
-		var duration: float = maxf(travel / maxf(bus_speed, 1.0), 0.1)
+		var duration: float = maxf(bus_exit_offset.length() / maxf(bus_speed, 1.0), 0.1)
 		bus_tween = create_tween()
 		bus_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-		bus_tween.tween_property(_bus, "position", _bus_home + Vector2(-bus_travel, 0.0), duration)
+		bus_tween.tween_property(_bus, "position", _bus_home + bus_exit_offset, duration)
 	await _walk_path([exit_point], walk_speed)
 	if bus_tween != null and bus_tween.is_running():
 		await bus_tween.finished
-	SceneManager.change_scene(VILLAGE_PATH)
+	SceneManager.change_scene(village_scene_path)
 
 
 func _get_ibu_sprite() -> AnimatedSprite2D:

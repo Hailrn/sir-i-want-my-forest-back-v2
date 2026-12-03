@@ -90,6 +90,14 @@ Harga `baterai` = **12** (tetap, dipilih agent; dapat diubah user) di
   sprint di aset).
 - **Senter** bukan `PointLight2D` (renderer Compatibility, D-018) — hanya mengganti set
   animasi + indikator HUD hingga aset pencahayaan final ada.
+- **Visual sinar senter:** node `Player/FlashlightLight` (`Node2D`, `z_index = -1`) berisi
+  `Beam` (`Sprite2D`, **slot tekstur** — taruh tekstur lampu/sinar di sini) dan
+  `PlaceholderCone` (`Polygon2D`, cone kuning transparan). `player.gd` menampilkan/
+  menyembunyikan mengikuti `GameState.flashlight_on`, lalu memposisikan + memutar ke arah
+  hadap. Cone tampil selama `Beam.texture` kosong; begitu tekstur diisi, `Beam` yang
+  tampil. Tuning lewat `@export` grup **Flashlight** pada node Player
+  (`flashlight_forward_offset`, `flashlight_rotation_offset_deg`, `flashlight_beam_scale`,
+  `flashlight_placeholder_color`).
 - Semua teks baru memakai penanda `[PLACEHOLDER — Game Research]`.
 - **WIP user** (`project.godot`, `scenes/characters/player.tscn`, `assets/Disa/`,
   `scenes/levels/lvl_sprint1_demo.tscn`, `scenes/levels/lvl_village.tscn`, `assets/isometric tiles/`)

@@ -58,6 +58,7 @@ Semua referensi sudah disesuaikan: `res://scenes/...` di `.tscn`/`.gd`, `data/le
 | Elemen | Scene | Node tempat pasang | Placeholder sekarang | Target final (ASSETS.md) | Mekanisme |
 |---|---|---|---|---|---|
 | Player Disa | `scenes/characters/player.tscn` | `AnimatedSprite2D` (BARU, lihat §7) **atau** `Sprite` via `texture` | `Placeholder/Body` + `Placeholder/NameLabel` (keduanya `visible=false`) | `assets/final/characters/disa.png` | 1 atau 2 |
+| Sinar senter | `scenes/characters/player.tscn` | `FlashlightLight/Beam` (Sprite2D) — taruh tekstur di properti **Texture**; `FlashlightLight/PlaceholderCone` (Polygon2D) tampil selama `Beam` kosong | cone kuning transparan (`PlaceholderCone`) | `assets/final/effects/flashlight_beam.png` | 1 (tanpa kode; tampil otomatis saat senter menyala, mengarah ke arah hadap) |
 | NPC Ibu | `scenes/characters/npc_ibu.tscn` | `Body` (ColorRect) + `NameLabel` | ColorRect rose + "IBU" | `assets/final/npc/ibu.png` | 2 |
 | Potret dialog | `scenes/ui/ui_dialogue_balloon.tscn` | `%Portrait` (TextureRect) via `@export var portrait` | `%PortraitPlaceholder` (ColorRect) | `assets/final/npc/*.png` | 1 |
 | NPC Shop (Rasman) | `scenes/characters/npc_shop.tscn` | `Body` + `NameLabel` | ColorRect biru + "RASMAN" | `assets/final/npc/rasman.png` | 2 |

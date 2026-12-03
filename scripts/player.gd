@@ -32,6 +32,16 @@ extends CharacterBody2D
 ## karakter lebih besar daripada sisi belakang.
 @export var interaction_forward_offset: float = 20.0
 
+@export_group("Flashlight")
+## Jarak titik awal sinar dari kaki karakter (px), mengikuti arah hadap.
+@export var flashlight_forward_offset: float = 6.0
+## Koreksi rotasi tekstur sinar (derajat) bila orientasi aset tidak searah hadap.
+@export_range(-180.0, 180.0, 1.0) var flashlight_rotation_offset_deg: float = 0.0
+## Skala tekstur sinar (node `FlashlightLight/Beam`).
+@export var flashlight_beam_scale: float = 1.0
+## Warna cone placeholder (dipakai selama tekstur `FlashlightLight/Beam` kosong).
+@export var flashlight_placeholder_color: Color = Color(1.0, 0.95, 0.6, 0.3)
+
 ## Feedback kamera (Prompt 19): getar kecil saat menerima damage. Angka dibaca
 ## dari `data/balance.json` §`feedback`; meta `reduce_shake` mematikannya.
 const BALANCE_PATH: String = "res://data/balance.json"
@@ -94,6 +104,9 @@ var _is_moving: bool = false
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var camera: Camera2D = $Camera2D
 @onready var interaction_area: Area2D = $InteractionArea
+@onready var flashlight_light: Node2D = $FlashlightLight
+@onready var flashlight_beam: Sprite2D = $FlashlightLight/Beam
+@onready var flashlight_cone: Polygon2D = $FlashlightLight/PlaceholderCone
 
 
 func _ready() -> void:
@@ -104,6 +117,7 @@ func _ready() -> void:
 	GameState.flashlight_changed.connect(_on_flashlight_changed)
 	_update_animation()
 	_update_interaction_area()
+	_update_flashlight_light()
 	_last_sanity = GameState.sanity
 	_last_hp = GameState.hp
 	noise_radius = noise_radius_walk
@@ -152,6 +166,7 @@ func _physics_process(delta: float) -> void:
 		GameState.toggle_flashlight()
 	_update_animation()
 	_update_interaction_area()
+	_update_flashlight_light()
 	_tick_footsteps(delta)
 
 
@@ -203,9 +218,31 @@ func _update_interaction_area() -> void:
 	interaction_area.position = _facing_vector() * interaction_forward_offset
 
 
-## Senter dinyalakan/dimatikan -> ganti set animasi seketika.
+## Menampilkan sinar senter (`FlashlightLight`) saat `GameState.flashlight_on`, lalu
+## mengarahkannya searah hadap. Bila tekstur `Beam` belum diisi, dipakai cone
+## placeholder. Dipanggil tiap frame + saat status senter berubah.
+func _update_flashlight_light() -> void:
+	if flashlight_light == null:
+		return
+	flashlight_light.visible = GameState.flashlight_on
+	if not GameState.flashlight_on:
+		return
+	var dir: Vector2 = _facing_vector()
+	flashlight_light.position = dir * flashlight_forward_offset
+	flashlight_light.rotation = dir.angle() + deg_to_rad(flashlight_rotation_offset_deg)
+	var has_texture: bool = flashlight_beam != null and flashlight_beam.texture != null
+	if flashlight_beam != null:
+		flashlight_beam.visible = has_texture
+		flashlight_beam.scale = Vector2.ONE * flashlight_beam_scale
+	if flashlight_cone != null:
+		flashlight_cone.visible = not has_texture
+		flashlight_cone.color = flashlight_placeholder_color
+
+
+## Senter dinyalakan/dimatikan -> ganti set animasi + tampilkan/sembunyikan sinar.
 func _on_flashlight_changed(_on: bool, _charge: float, _charge_max: float) -> void:
 	_update_animation()
+	_update_flashlight_light()
 
 
 func _update_visual() -> void:

@@ -77,5 +77,7 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 
 | Reorganisasi folder `scenes/` per tipe elemen | ✅ | 23b | 2026-12-03 · branch `adjustment` · 49 scene dipindah ke `characters/`, `enemies/`, `environment/`, `items/`, `hud/`, `ui/`, `levels/`, `system/` (nama/prefix tidak berubah, D-009); seluruh referensi path diperbarui (`.tscn`/`.gd`, `data/levels.json`, `project.godot`, `export_presets.cfg`, `AGENTS.md` §2, `docs/*.md`); verifikasi import `exit 0` + `run_project` lvl_1/lvl_3/lvl_village/menu `errors=[]` · log `docs/logs/24_scene_reorg.txt` |
 
-> Rincian keputusan/implementasi: `docs/PLAYER_FLASHLIGHT_HOTBAR.md` (D-020..D-022, AS-091..AS-098).
+| Slot visual sinar senter (FlashlightLight/Beam) + tampil saat menyala | ✅ | 23c | 2026-12-03 · branch `adjustment` · node `FlashlightLight` (`Beam` Sprite2D = slot tekstur, `PlaceholderCone` Polygon2D) di `scenes/characters/player.tscn`; `player.gd` tampil/sembunyi ikut `GameState.flashlight_on` + arah hadap; `@export` grup Flashlight; probe sementara OK (OFF hidden, ON visible rot mengikuti hadap) · log `docs/logs/25_flashlight_light.txt` |
+
+> Rincian keputusan/implementasi: `docs/PLAYER_FLASHLIGHT_HOTBAR.md` (D-020..D-022, AS-091..AS-100).
 > Panduan swap aset: `docs/ASSET_SWAP_GUIDE.md`.

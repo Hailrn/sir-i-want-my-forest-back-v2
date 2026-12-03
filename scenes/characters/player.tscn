@@ -606,7 +606,7 @@ position = Vector2(0, -5.5)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=206032873]
-zoom = Vector2(5.465, 5.465)
+zoom = Vector2(3, 3)
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
 
@@ -616,3 +616,15 @@ prompt_ui_scene = ExtResource("3_prompt_ui")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea" unique_id=1397054477]
 shape = SubResource("CircleShape2D_interaction")
+
+[node name="FlashlightLight" type="Node2D" parent="."]
+visible = false
+z_index = -1
+
+[node name="PlaceholderCone" type="Polygon2D" parent="FlashlightLight"]
+color = Color(1, 0.94902, 0.6, 0.3)
+polygon = PackedVector2Array(0, 0, 72, -24, 72, 24)
+
+[node name="Beam" type="Sprite2D" parent="FlashlightLight"]
+visible = false
+

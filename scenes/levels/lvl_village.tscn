@@ -17,17 +17,10 @@
 texture = ExtResource("1_r4ykp")
 texture_region_size = Vector2i(64, 32)
 0:0/0 = 0
-1:0/0 = 0
-2:0/0 = 0
-3:0/0 = 0
-0:1/0 = 0
-1:1/0 = 0
-2:1/0 = 0
-3:1/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_48jqd"]
 tile_shape = 1
-tile_size = Vector2i(62, 30)
+tile_size = Vector2i(64, 32)
 sources/0 = SubResource("TileSetAtlasSource_1rqwc")
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_village_npc"]

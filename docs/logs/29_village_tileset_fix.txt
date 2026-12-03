@@ -1,0 +1,47 @@
+# Log Prompt 23g — Perbaikan tileset `lvl_village` (error TileSetAtlasSource)
+
+Tanggal: 2026-12-03 · Branch: adjustment · Agent
+
+## Laporan user
+"yang soal lvl_village itu kenapa?" → dijelaskan → "iya perbaiki".
+
+## Diagnosis (BUG-017)
+`scenes/levels/lvl_village.tscn`, sub_resource `TileSetAtlasSource_1rqwc`:
+- `texture_region_size = Vector2i(64, 32)`
+- tekstur `assets/isometric tiles/Grass2.png` = **64 × 32 px** (hanya satu tile).
+- tetapi dideklarasikan 8 tile: `0:0`, `1:0`, `2:0`, `3:0`, `0:1`, `1:1`, `2:1`, `3:1`
+  → grid 4×2 butuh gambar ≥ 256×64 px.
+
+Akibatnya Godot gagal membuat tile di luar area tekstur:
+```
+ERROR: Cannot create tile. The tile is outside the texture ...
+ERROR: The TileSetAtlasSource atlas has no tile at (1, 0). (2, 0) (3, 0)
+ERROR: TileSetAtlasSource has no tile at (1, 0). ... create_alternative_tile
+```
+
+Dekode `tile_map_data` (393 sel yang dilukis) membuktikan semua sel memakai tile
+`(0,0)` saja:
+```
+source_id dipakai : {0: 393}
+atlas coord dipakai: {(0,0): 393}
+alternative dipakai: {0: 393}
+```
+→ 7 deklarasi tile sisanya tidak pernah dipakai (kemungkinan terbawa dari tileset lain
+yang spritesheet-nya lebih besar, lalu teksturnya ditukar ke `Grass2.png`).
+
+## Perbaikan
+- Hapus baris `1:0/0`, `2:0/0`, `3:0/0`, `0:1/0`, `1:1/0`, `2:1/0`, `3:1/0`
+  (sisakan `0:0/0 = 0`).
+- `TileSet.tile_size`: `Vector2i(62, 30)` → `Vector2i(64, 32)` (selaras D-004 &
+  `texture_region_size`).
+
+## Verifikasi
+1. Import/parse (`--headless --editor --quit`): exit 0, **tanpa** error TileSetAtlasSource.
+2. `run_project` `res://scenes/levels/lvl_village.tscn` → `get_debug_output` `errors=[]`
+   (`stop_project` setelahnya).
+3. Screenshot window nyata: 393 ubin rumput tampil mulus tanpa celah, label zona
+   (DESA/IBU/RASMAN) & NPC terlihat → `docs/logs/29_village_grass.png`.
+
+## Catatan
+- Kalau nanti ingin variasi rumput (`Grass3.png` dan seterusnya), gabungkan dulu menjadi
+  satu spritesheet (mis. 4×2 petak 64×32 = 256×64 px) baru daftarkan beberapa tile.

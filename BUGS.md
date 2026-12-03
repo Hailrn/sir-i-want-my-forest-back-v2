@@ -410,3 +410,27 @@ _(bug lama: tidak ada)_
   `scenes/ui/ui_dialogue_balloon.tscn`. Diverifikasi di window nyata: klik tombol
   `pressed_fired=true`; tombol pilihan respons tetap bisa diklik (hover = `Response0`).
 - Perlu keputusan user? tidak
+
+### BUG-017 — `lvl_village` error `TileSetAtlasSource` (tile di luar tekstur)
+- Status: ✅ Fixed (Prompt 23g, permintaan user 2026-12-03)
+- Severity: Minor
+- Ditemukan di prompt: 23        Branch/commit: adjustment (WIP user)
+- Langkah reproduksi:
+  1. Jalankan `res://scenes/levels/lvl_village.tscn`.
+- Hasil aktual: berulang
+  `ERROR: Cannot create tile. The tile is outside the texture...`,
+  `The TileSetAtlasSource atlas has no tile at (1, 0). (2, 0) (3, 0)`,
+  `create_alternative_tile`.
+- Hasil diharapkan: tidak ada error; rumput desa tampil.
+- Log/screenshot: `docs/logs/29_village_tileset_fix.txt`, `docs/logs/29_village_grass.png`
+- Dugaan penyebab / yang sudah dicoba: `TileSetAtlasSource` memakai
+  `texture_region_size = Vector2i(64, 32)` dengan tekstur `assets/isometric tiles/Grass2.png`
+  yang hanya **64×32 px** (satu tile), tetapi mendeklarasikan 8 tile
+  (`0:0`..`3:0`, `0:1`..`3:1`) yang butuh gambar ≥256×64. Dekode `tile_map_data`
+  (393 sel) menunjukkan **semua** sel memakai tile `(0,0)` saja, jadi 7 deklarasi
+  sisanya tidak terpakai.
+- Perbaikan: hapus baris `1:0/0`, `2:0/0`, `3:0/0`, `0:1/0`..`3:1/0` (sisakan `0:0/0 = 0`);
+  samakan `TileSet.tile_size` `Vector2i(62, 30)` → `Vector2i(64, 32)` (D-004).
+  Diverifikasi: import `exit 0` tanpa error tileset; `run_project` `lvl_village`
+  `errors=[]`; screenshot rumput mulus (`docs/logs/29_village_grass.png`).
+- Perlu keputusan user? tidak (atas permintaan user "iya perbaiki")

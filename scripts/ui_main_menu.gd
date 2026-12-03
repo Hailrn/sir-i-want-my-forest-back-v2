@@ -1,9 +1,10 @@
 extends Control
 ## ui_main_menu — menu utama (Sprint 3, Prompt 14; GDD §6 Must).
 ##
-## Judul game + tombol "Mulai" (memulai Prolog) dan "Keluar". "Mulai" memuat
-## scene prolog dari `data/levels.json` (id `prolog`); bila id belum diisi,
-## jatuh ke path default `res://scenes/levels/lvl_prolog.tscn` (Prompt 14 bag. A).
+## Judul game + tombol "Mulai" (memulai Prolog), "Lanjutkan" (slot terbaru),
+## "Muat Permainan" (pilih slot mana pun lewat `ui_save_menu`), dan "Keluar".
+## "Mulai" memuat scene prolog dari `data/levels.json` (id `prolog`); bila id
+## belum diisi, jatuh ke path default `res://scenes/levels/lvl_prolog.tscn`.
 ##
 ## Prompt 18: "Mulai" memanggil `GameState.reset_new_game()` agar run baru
 ## bersih (BUG-011), dan `--smoke` (cmdline user args) menjalankan smoke check
@@ -37,9 +38,11 @@ const DEV_ONLY_FILES: Array[String] = [
 @onready var title_label: Label = $Center/VBox/Title
 @onready var start_button: Button = $Center/VBox/StartButton
 @onready var continue_button: Button = $Center/VBox/ContinueButton
+@onready var load_button: Button = $Center/VBox/LoadButton
 @onready var options_button: Button = $Center/VBox/OptionsButton
 @onready var quit_button: Button = $Center/VBox/QuitButton
 @onready var options_menu: CanvasLayer = $UIOptions
+@onready var save_menu: CanvasLayer = $SaveMenu
 @onready var continue_confirm: ConfirmationDialog = $ContinueConfirm
 
 ## Slot terbaru yang menunggu konfirmasi "Lanjutkan".
@@ -50,9 +53,12 @@ func _ready() -> void:
 	title_label.text = "Sir I want my forest back"
 	start_button.pressed.connect(_on_start_pressed)
 	continue_button.pressed.connect(_on_continue_pressed)
+	load_button.pressed.connect(_on_load_pressed)
 	options_button.pressed.connect(_on_options_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	continue_confirm.confirmed.connect(_on_continue_confirmed)
+	save_menu.load_requested.connect(_on_load_requested)
+	save_menu.closed.connect(_on_save_menu_closed)
 	start_button.grab_focus()
 	# Menu utama tidak pernah dalam keadaan pause.
 	get_tree().paused = false
@@ -62,11 +68,13 @@ func _ready() -> void:
 		_run_smoke.call_deferred()
 
 
-## Tombol "Lanjutkan" hanya aktif bila ada berkas save (otomatis atau manual).
+## "Lanjutkan" dan "Muat" hanya aktif bila ada berkas save (otomatis/manual).
 func _refresh_continue_button() -> void:
-	if continue_button == null:
+	if continue_button == null or load_button == null:
 		return
-	continue_button.disabled = SaveManager.get_latest_slot() == ""
+	var has_any: bool = SaveManager.get_latest_slot() != ""
+	continue_button.disabled = not has_any
+	load_button.disabled = not has_any
 
 
 ## Memuat slot tersimpan dengan stempel waktu terbaru (otomatis/manual).
@@ -86,6 +94,24 @@ func _on_continue_confirmed() -> void:
 	_pending_continue_slot = ""
 	print("[MainMenu] lanjutkan -> slot '%s'" % slot_id)
 	SaveManager.load_from_slot(slot_id)
+
+
+## Tombol "Muat": buka daftar slot (otomatis + manual) agar pemain memilih
+## simpanan mana yang dimuat, bukan langsung ke yang terbaru.
+func _on_load_pressed() -> void:
+	save_menu.open_load()
+
+
+## Panel slot meminta memuat slot tertentu (sudah dikonfirmasi di dalam panel).
+func _on_load_requested(slot_id: String) -> void:
+	print("[MainMenu] muat -> slot '%s'" % slot_id)
+	SaveManager.load_from_slot(slot_id)
+
+
+## Panel slot ditutup: kembalikan fokus ke tombol "Muat".
+func _on_save_menu_closed() -> void:
+	if load_button != null and not load_button.disabled:
+		load_button.grab_focus()
 
 
 func _on_start_pressed() -> void:

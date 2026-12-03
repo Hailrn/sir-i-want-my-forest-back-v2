@@ -24,6 +24,9 @@ const SPAWN_GROUP: StringName = &"spawn_points"
 var levels: Dictionary = {}
 
 var _fade_rect: ColorRect = null
+## Label "Memuat…" yang tampil di atas overlay hitam selama muat save yang
+## ditahan (`change_scene(..., fade_in=false)` sampai `fade_in()` dipanggil).
+var _loading_label: Label = null
 var _is_transitioning: bool = false
 
 
@@ -74,7 +77,11 @@ func is_transitioning() -> bool:
 ## Memuat scene `path` dengan fade, lalu menempatkan Player di spawn `spawn_id`.
 ## Aman dipanggil tanpa `await` (fire-and-forget); panggilan saat transisi
 ## berlangsung diabaikan.
-func change_scene(path: String, spawn_id: StringName = DEFAULT_SPAWN_ID) -> void:
+##
+## `fade_in=false` menahan layar tetap hitam setelah scene terpasang (transisi
+## belum dianggap selesai) sehingga pemanggil dapat memulihkan state dulu
+## (mis. posisi pemain) sebelum memanggil `fade_in()`.
+func change_scene(path: String, spawn_id: StringName = DEFAULT_SPAWN_ID, fade_in: bool = true) -> void:
 	if _is_transitioning:
 		return
 	if not ResourceLoader.exists(path):
@@ -83,11 +90,15 @@ func change_scene(path: String, spawn_id: StringName = DEFAULT_SPAWN_ID) -> void
 
 	_is_transitioning = true
 	await _fade_to(1.0)
+	if not fade_in and _loading_label != null:
+		_loading_label.visible = true
 
 	var err: Error = get_tree().change_scene_to_file(path)
 	if err != OK:
 		push_error("SceneManager: gagal memuat %s (error %d)" % [path, err])
 		await _fade_to(0.0)
+		if _loading_label != null:
+			_loading_label.visible = false
 		_is_transitioning = false
 		return
 
@@ -98,6 +109,18 @@ func change_scene(path: String, spawn_id: StringName = DEFAULT_SPAWN_ID) -> void
 
 	_place_player(spawn_id)
 
+	if not fade_in:
+		return
+
+	await _fade_to(0.0)
+	_is_transitioning = false
+
+
+## Memudarkan layar masuk setelah transisi yang ditahan (`change_scene` dengan
+## `fade_in=false`). Menyembunyikan label "Memuat…" lalu menutup overlay.
+func fade_in() -> void:
+	if _loading_label != null:
+		_loading_label.visible = false
 	await _fade_to(0.0)
 	_is_transitioning = false
 
@@ -114,6 +137,19 @@ func _setup_fade_overlay() -> void:
 	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_fade_rect)
+
+	# Teks "Memuat…" di atas overlay hitam (hanya tampil selama muat save).
+	_loading_label = Label.new()
+	_loading_label.name = "LoadingLabel"
+	_loading_label.text = "Memuat…"
+	_loading_label.visible = false
+	_loading_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_loading_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_loading_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_loading_label.add_theme_font_size_override("font_size", 28)
+	_loading_label.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9))
+	layer.add_child(_loading_label)
 
 
 func _fade_to(target_alpha: float) -> void:

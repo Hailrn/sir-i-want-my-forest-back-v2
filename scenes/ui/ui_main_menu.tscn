@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui_main_menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ui_options.tscn" id="2_options"]
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="3_audio"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ui_save_menu.tscn" id="4_savemenu"]
 
 [node name="UIMainMenu" type="Control"]
 layout_mode = 3
@@ -51,6 +52,11 @@ custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 text = "Lanjutkan"
 
+[node name="LoadButton" type="Button" parent="Center/VBox"]
+custom_minimum_size = Vector2(280, 48)
+layout_mode = 2
+text = "Muat Permainan"
+
 [node name="OptionsButton" type="Button" parent="Center/VBox"]
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
@@ -64,6 +70,8 @@ text = "Keluar"
 [node name="AudioCues" parent="." instance=ExtResource("3_audio")]
 
 [node name="UIOptions" parent="." instance=ExtResource("2_options")]
+
+[node name="SaveMenu" parent="." instance=ExtResource("4_savemenu")]
 
 [node name="ContinueConfirm" type="ConfirmationDialog" parent="."]
 title = "Lanjutkan Permainan?"

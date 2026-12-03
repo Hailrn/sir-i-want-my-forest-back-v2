@@ -67,10 +67,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_autosave_elapsed += delta
+	if _autosave_elapsed < AUTOSAVE_INTERVAL:
+		_autosave_elapsed += delta
 	if _autosave_elapsed < AUTOSAVE_INTERVAL:
 		return
-	_autosave_elapsed = 0.0
+	# Cap di ambang, jangan menumpuk: begitu kondisi mengizinkan (tidak
+	# pause/dialog/toko/transisi, di scene yang bisa disimpan) autosave langsung
+	# terjadi. Tidak mereset timer saat tertunda agar progres tidak hilang.
+	_autosave_elapsed = AUTOSAVE_INTERVAL
 	if autosave_allowed():
 		save_to_slot(AUTOSAVE_SLOT)
 
@@ -118,7 +122,11 @@ func save_to_slot(slot_id: String) -> bool:
 		return false
 	var ok: bool = _write_slot(slot_id, data)
 	if ok:
-		_autosave_elapsed = 0.0
+		# Hanya autosave yang mereset penghitungnya; simpan manual tidak, agar
+		# autosave tetap muncul tiap `AUTOSAVE_INTERVAL` walau pemain sering
+		# menyimpan sendiri.
+		if slot_id == AUTOSAVE_SLOT:
+			_autosave_elapsed = 0.0
 		print("[SaveManager] tersimpan ke '%s' (%s)" % [slot_id, data.get("scene_label", "?")])
 		save_completed.emit(slot_id, true)
 		slots_changed.emit()
@@ -190,19 +198,22 @@ func load_from_slot(slot_id: String) -> bool:
 	GameState.world_state = (world as Dictionary).duplicate(true) if world is Dictionary else {}
 	var progress: Variant = data.get("level_progress", {})
 	GameState.level_progress = (progress as Dictionary).duplicate(true) if progress is Dictionary else {}
-	_autosave_elapsed = 0.0
 	get_tree().paused = false
 
-	await SceneManager.change_scene(scene_path)
+	# Layar ditahan hitam (`fade_in=false`) sampai seluruh state dipulihkan, agar
+	# pemain tidak melihat scene muncul di spawn lalu ter-teleport.
+	await SceneManager.change_scene(scene_path, SceneManager.DEFAULT_SPAWN_ID, false)
 
 	# Fase & posisi pemain dipulihkan setelah scene siap (scene mengeset fase awal).
 	var phase_value: int = int(run_data.get("phase", -1)) if not run_data.is_empty() else -1
 	if phase_value >= 0:
 		GameState.set_phase(phase_value)
 	_restore_player_position(data)
+	# Beri satu frame agar perubahan posisi/kamera diterapkan sebelum tampil.
 	await get_tree().process_frame
 	GameState.loading_save = false
 	GameState.refresh_ui_signals()
+	await SceneManager.fade_in()
 	print("[SaveManager] selesai memuat '%s'" % slot_id)
 	return true
 
@@ -218,6 +229,11 @@ func _restore_player_position(data: Dictionary) -> void:
 	if player == null:
 		return
 	player.global_position = Vector2(float((position as Array)[0]), float((position as Array)[1]))
+	# Snap kamera agar tidak meluncur dari spawn ke posisi tersimpan saat layar
+	# memudar masuk (player Camera2D memakai position smoothing).
+	var camera: Node = player.get_node_or_null("Camera2D")
+	if camera is Camera2D:
+		(camera as Camera2D).reset_smoothing()
 
 
 # ---------------------------------------------------------------------------

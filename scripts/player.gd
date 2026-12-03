@@ -82,6 +82,9 @@ var is_sprinting: bool = false
 var noise_radius: float = 0.0
 ## Arah hadap 8 arah (untuk animasi & geser area interaksi depan).
 var facing: StringName = &"down"
+## True saat pemain melakukan interaksi berdurasi (progress bar) seperti mencabut
+## sawit atau ritual; memutar animasi "working" (penyesuaian pasca-handover).
+var is_working: bool = false
 ## True saat dialog terbuka; input gerak dibekukan (Prompt 03).
 var _dialog_active: bool = false
 ## True saat pemain berada di dalam semak tempat bersembunyi (stealth, Prompt 09).
@@ -190,9 +193,23 @@ func _update_facing(input_dir: Vector2) -> void:
 	facing = FACING_OCTANTS[octant]
 
 
+## Menyalakan/mematikan animasi "working" selama interaksi berdurasi berlangsung
+## (progress bar). Dipanggil `InteractionArea` tiap frame.
+func set_working(value: bool) -> void:
+	if is_working == value:
+		return
+	is_working = value
+	_update_animation()
+
+
 ## Memutar animasi idle/walk sesuai arah hadap; set `flashlight_*` bila menyala.
+## Saat `is_working`, animasi "working" (satu set, tanpa arah) diprioritaskan.
 func _update_animation() -> void:
 	if animated_sprite == null or animated_sprite.sprite_frames == null:
+		return
+	if is_working and animated_sprite.sprite_frames.has_animation("working"):
+		if animated_sprite.animation != "working":
+			animated_sprite.play("working")
 		return
 	var prefix: String = "flashlight_" if GameState.flashlight_on else ""
 	var mode: String = "walk_" if _is_moving else "idle_"

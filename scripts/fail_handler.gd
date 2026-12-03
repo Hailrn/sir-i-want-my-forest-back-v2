@@ -8,7 +8,9 @@ class_name FailHandler
 ##   - Di level: saat `SignalBus.stats_changed` menunjukkan sanity atau HP
 ##     mencapai 0, mulai alur gagal -> `GameState.restore_snapshot()` (D-012:
 ##     currency & item terakhir dibeli aman), `reset_level_progress()` (Forest
-##     Health), fase kembali SIANG, lalu pindah ke desa.
+##     Health), fase kembali SIANG, lalu **menampilkan pilihan** `ui_death_choice`:
+##     "ulang sekarang" (langsung muat ulang stage) atau "diam di desa dulu"
+##     (kembali ke desa lewat alur toast + dialog Ibu).
 ##   - Di desa: setelah pemain sampai dari level, tampilkan toast singkat
 ##     (`ui_fail_toast`), lalu picu dialog Ibu otomatis; setelah dialog selesai,
 ##     muat ulang stage yang tadi gagal ("ulang stage", Prompt 16c).
@@ -21,6 +23,8 @@ const FAIL_DIALOGUE_PATH: String = "res://data/dialog/fail.dialogue"
 const IBU_AFTER_FAIL_PATH: String = "res://data/dialog/village_ibu_after_fail.dialogue"
 const IBU_AFTER_L1_PATH: String = "res://data/dialog/village_ibu_after_l1.dialogue"
 const FAIL_TOAST_SCENE_PATH: String = "res://scenes/hud/ui_fail_toast.tscn"
+## Pilihan saat mati di level (penyesuaian pasca-handover): ulang / diam di desa.
+const DEATH_CHOICE_SCENE_PATH: String = "res://scenes/ui/ui_death_choice.tscn"
 const LAST_FAIL_META: StringName = &"last_fail_pending"
 const IBU_GROUP: StringName = &"npc_ibu"
 ## Cabang boss (Prompt 14 bag. B): arena Level 3, epilog, scene kalah boss.
@@ -66,18 +70,64 @@ func _on_stats_changed(sanity: int, hp: int) -> void:
 
 
 ## Alur gagal: simpan stage untuk diulang, pulihkan snapshot aman, reset
-## progres, fase SIANG, tandai `last_fail_pending`, lalu kembali ke desa.
+## progres, fase SIANG, lalu tampilkan pilihan (ulang / diam di desa).
 func _begin_fail() -> void:
 	_busy = true
 	GameState.add_run_stat("fails", 1)
 	var path: String = _current_scene_path()
 	if path != "" and path != VILLAGE_SCENE_PATH:
 		GameState.set_retry_level_path(path)
+	_prepare_recovery()
+	print("[FailHandler] gagal; tampilkan pilihan (ulang / diam di desa)")
+	_show_death_choice()
+
+
+## Pemulihan umum sebelum alur lanjut: snapshot aman (D-012), progres level,
+## fase SIANG, dan stats penuh.
+func _prepare_recovery() -> void:
 	GameState.restore_snapshot()
 	GameState.reset_level_progress()
 	GameState.set_phase(GameState.Phase.SIANG)
 	GameState.restore_stats_full()
-	# Desa akan menampilkan toast + dialog Ibu setelah scene dimuat (16c).
+
+
+## Menampilkan `ui_death_choice` dan menjeda game sampai pemain memilih.
+## Fallback ke desa bila scene UI tidak tersedia.
+func _show_death_choice() -> void:
+	var packed: PackedScene = load(DEATH_CHOICE_SCENE_PATH) as PackedScene
+	if packed == null:
+		push_warning("[FailHandler] %s tidak ditemukan; langsung ke desa" % DEATH_CHOICE_SCENE_PATH)
+		_go_to_village_after_fail()
+		return
+	var ui: Node = packed.instantiate()
+	if ui == null:
+		_go_to_village_after_fail()
+		return
+	var host: Node = get_tree().current_scene
+	if host == null:
+		host = get_parent()
+	host.add_child(ui)
+	ui.connect("retry_chosen", _on_retry_chosen)
+	ui.connect("village_chosen", _on_village_chosen)
+	if ui.has_method("open"):
+		ui.open()
+	get_tree().paused = true
+
+
+## Pemain memilih mengulang stage langsung.
+func _on_retry_chosen() -> void:
+	get_tree().paused = false
+	_retry_level()
+
+
+## Pemain memilih kembali ke desa dulu (alur toast + dialog Ibu seperti biasa).
+func _on_village_chosen() -> void:
+	get_tree().paused = false
+	_go_to_village_after_fail()
+
+
+## Kembali ke desa pasca-gagal; desa menampilkan toast + dialog Ibu (16c).
+func _go_to_village_after_fail() -> void:
 	GameState.set_meta(LAST_FAIL_META, true)
 	print("[FailHandler] gagal -> desa; stage diulang: %s" % GameState.get_retry_level_path())
 	SceneManager.change_scene(VILLAGE_SCENE_PATH)

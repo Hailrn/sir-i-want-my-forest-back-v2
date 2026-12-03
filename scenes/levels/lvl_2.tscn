@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/items/env_evidence.tscn" id="2_evidence"]
@@ -26,6 +26,9 @@
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_npc"]
 radius = 40.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_npc_solid"]
+size = Vector2(26, 18)
 
 [node name="Lvl2" type="Node2D"]
 y_sort_enabled = true
@@ -189,6 +192,12 @@ horizontal_alignment = 1
 [node name="CollisionShape2D" type="CollisionShape2D" parent="NpcBriefing"]
 position = Vector2(0, -16)
 shape = SubResource("CircleShape2D_npc")
+
+[node name="SolidBody" type="StaticBody2D" parent="NpcBriefing"]
+position = Vector2(0, -9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NpcBriefing/SolidBody"]
+shape = SubResource("RectangleShape2D_npc_solid")
 
 [node name="PhaseTriggerMalam" parent="." instance=ExtResource("12_phase_trigger")]
 position = Vector2(90, 250)

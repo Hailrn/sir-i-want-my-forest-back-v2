@@ -5,7 +5,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | Placeholder | Target Final | Path | Status |
 |---|---|---|---|
 | Label hello (ColorRect latar + Label teks) di `scenes/levels/lvl_hello.tscn` | — (scene uji Sprint 0, tak perlu aset final) | inline di `scenes/levels/lvl_hello.tscn` | ⬜ |
-| Player Disa (ColorRect + Label "DISA") | Sprite Disa idle/jalan/sprint, 8 arah, dengan/tanpa senter (32 animasi) | `assets/Disa/Idle.png`, `Movements.png`, `Idle-Flashlight.png`, `Movements-flashlight.png` (+ `Dialog-Portrait.png`) | ✅ |
+| Player Disa (ColorRect + Label "DISA") | Sprite Disa idle/jalan/sprint + animasi bekerja, 8 arah, dengan/tanpa senter (32 animasi + 1 "working") | `assets/Disa/Idle.png`, `Movements.png`, `Idle-Flashlight.png`, `Movements-flashlight.png`, `Working.png` (+ `Dialog-Portrait.png`, varian `*-fixed`) | ✅ |
 | NPC Ibu | Sprite + potret dialog Ibu | `assets/placeholders/npc_ibu.svg` → `assets/final/npc/ibu.png` | ⬜ |
 | NPC Penyedia/Shop (Pak/Bu Rasman) | Sprite + potret | `assets/placeholders/npc_shop.svg` → `assets/final/npc/rasman.png` | ⬜ |
 | Musuh patroli | Sprite anak buah | `assets/placeholders/enemy_patrol.svg` → `assets/final/enemies/patrol.png` | ⬜ |
@@ -208,3 +208,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **Hint HUD** berubah menjadi "[PLACEHOLDER — Game Research] 1-6: pilih slot · R: pakai · F: senter · Q: obat cepat"; indikator daya senter muncul setelah pemain mendapat item `senter`.
 - **Dialog Rasman** baru: `data/dialog/rasman_first.dialogue` (teks `[PLACEHOLDER — Game Research]`).
 - Tidak ada berkas gambar/audio baru (AGENTS.md §2); placeholder visual lain tetap seperti semula.
+- **Animasi "working"** (penyesuaian pasca-handover 2026-12-03): set 3 frame dari `assets/Disa/Working.png` (atlas user) ditambahkan ke `SpriteFrames` `scenes/characters/player.tscn` dan diputar saat interaksi berdurasi (`hold_duration > 0`) ditahan — lihat AS-105. Baris tabel Player Disa diperbarui (33 animasi).
+- **Sprite Ibu** (penyesuaian pasca-handover 2026-12-03): `scenes/characters/npc_ibu.tscn` kini memakai `assets/Ibu/StepMom.png` (8 arah idle, atlas user) menggantikan ColorRect/Label placeholder; potret dialog final & pemindahan ke `assets/final/npc/` masih menunggu keputusan user (baris "NPC Ibu" tetap ⬜).
+- **Pilihan mati** `scenes/ui/ui_death_choice.tscn` memakai `Panel`/`Label`/`Button` bawaan + `ColorRect` redup (placeholder, AGENTS.md §2); teks judul `[PLACEHOLDER — Game Research]`.
+- **Collision NPC** memakai `StaticBody2D` + `CollisionShape2D` bawaan (tanpa aset gambar baru).

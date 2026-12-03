@@ -434,3 +434,15 @@ _(bug lama: tidak ada)_
   Diverifikasi: import `exit 0` tanpa error tileset; `run_project` `lvl_village`
   `errors=[]`; screenshot rumput mulus (`docs/logs/29_village_grass.png`).
 - Perlu keputusan user? tidak (atas permintaan user "iya perbaiki")
+
+### BUG-018 — `scenes/maps/village_map.tscn` (WIP user) error `TileSetAtlasSource`
+- Status: ⬜ Open (WIP user; tidak disentuh agent)
+- Severity: Minor
+- Ditemukan di prompt: 23h        Branch/commit: adjustment (WIP user, belum di-commit)
+- Langkah reproduksi:
+  1. Import/parse (`flatpak run org.godotengine.Godot --headless --editor --quit`) atau buka `scenes/maps/village_map.tscn`.
+- Hasil aktual: 30 baris error berulang `TileSetAtlasSource has no tile at (x, y)` dan `Cannot create tile. The tile is outside the texture...` (mis. `(1, 3)`, `(2, 3)`, `(3, 3)`, `(0, 4)`..`(2, 4)`).
+- Hasil diharapkan: tidak ada error; ubin map tampil.
+- Log/screenshot: `/tmp/opencode/import.log` (sesi 2026-12-03).
+- Dugaan penyebab: deklarasi tile di `TileSetAtlasSource` melebihi ukuran tekstur (pola BUG-017) atau `texture_region_size`/grid tidak cocok dengan spritesheet. Berkas **untracked** dan sedang disusun user (`git status`: `?? scenes/maps/`), jadi agent tidak mengubahnya.
+- Perlu keputusan user? ya (user sedang menyusun map sendiri)

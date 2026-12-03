@@ -1,0 +1,58 @@
+# Log Prompt 23h — Animasi "working" + pilihan mati + collision NPC
+
+Tanggal: 2026-12-03 · Branch: `adjustment` · Agent
+Permintaan user (batch pasca-handover): (1) putar animasi "working" saat interaksi
+ber-progress, (2) pilihan saat mati (ulang / diam di desa), (3) collision NPC
+(Ibu sudah dicoba tetapi pemain masih lewat), (4) collision semua NPC.
+
+## Perubahan
+### A. Animasi "working" saat interaksi berdurasi
+- `scripts/player.gd`: tambah `is_working`, `set_working(value)`, dan prioritas
+  animasi `working` di `_update_animation()` (di atas idle/walk/flashlight).
+- `scripts/interaction_area.gd`: tiap `_process`, bila `current_target.hold_duration
+  > 0` dan aksi `interact` ditahan → `player.set_working(true)`, selain itu `false`.
+- Animasi `working` (3 frame) sudah ada di `scenes/characters/player.tscn` (WIP user,
+  `assets/Disa/Working.png`), jadi tidak perlu menambah frame.
+
+### B. Pilihan saat mati
+- `scenes/ui/ui_death_choice.tscn` + `scripts/ui_death_choice.gd` (baru):
+  CanvasLayer `process_mode=ALWAYS`, panel + judul placeholder + dua tombol.
+- `scripts/fail_handler.gd`: `_begin_fail()` kini memulihkan snapshot/progres/fase/
+  stats (`_prepare_recovery()`) lalu `_show_death_choice()` (mem-pause tree).
+  - `retry_chosen` → `_retry_level()` (langsung muat ulang stage gagal).
+  - `village_chosen` → `_go_to_village_after_fail()` (alur desa lama: toast + dialog
+    Ibu → kembali ke stage).
+- Boss tetap memakai `lvl_boss_defeat` (tidak diubah).
+
+### C. Collision semua NPC
+- `Area2D` NPC tidak pernah menghalangi `CharacterBody2D`; ditambah anak
+  `StaticBody2D` bernama `SolidBody` + `RectangleShape2D` 26×18 di `(0,-9)`:
+  - `scenes/characters/npc_ibu.tscn` (Ibu)
+  - `scenes/characters/npc_shop.tscn` (Rasman/Shop)
+  - `scenes/levels/lvl_village.tscn` (NpcMission, NpcWage)
+  - `scenes/levels/lvl_2.tscn` (NpcBriefing)
+- `InteractionArea` tetap mendeteksi NPC (Area2D) lewat `get_overlapping_areas()`.
+
+## Verifikasi
+1. Import/parse (`flatpak run org.godotengine.Godot --headless --editor --quit`):
+   exit 0. 30 baris `ERROR: TileSetAtlasSource...` berasal dari WIP user
+   `scenes/maps/village_map.tscn` (BUG-018), **bukan** dari berkas yang diubah.
+2. Probe scene sementara (`Player` + `UIHud`, dihapus setelah uji):
+   - Collision: pemain didorong ke kanan menuju Ibu di x=40 → berhenti di
+     `player_x=22.0`, `passed=false`.
+   - Working: sawit di posisi pemain + tahan E → `target=PalmOil`,
+     `is_working=true`, `anim=working`; lepas E → `is_working=false`, `anim=idle_*`.
+   - Mati: `SignalBus.stats_changed.emit(0,0)` → `[FailHandler] gagal; tampilkan
+     pilihan`, `paused=true`, `UIDeathChoice` ditemukan & `visible=true`.
+3. `run_project`/CLI `res://scenes/levels/lvl_village.tscn` dan `lvl_2.tscn`:
+   tanpa SCRIPT ERROR/parse error (timeout = dihentikan manual, normal).
+4. Screenshot pilihan mati: `docs/logs/30_death_choice.png`.
+
+## Catatan
+- Asumsi "diam di desa" = alur desa lama (otomatis kembali setelah dialog Ibu);
+  lihat AS-106. Bila maksud user adalah bebas menjelajah desa dulu, alur
+  `_on_dialogue_ended` perlu diubah (tanya user).
+- Collision hanya di NPC scene utama; NPC di scene uji (`lvl_test_iso`,
+  `lvl_sprint1_demo`) belum disentuh.
+- WIP user (`scenes/maps/village_map.tscn`) menghasilkan error TileSet (BUG-018)
+  dan tidak diubah agent.

@@ -26,6 +26,9 @@ sources/0 = SubResource("TileSetAtlasSource_1rqwc")
 [sub_resource type="CircleShape2D" id="CircleShape2D_village_npc"]
 radius = 40.0
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_npc_solid"]
+size = Vector2(26, 18)
+
 [node name="LvlVillage" type="Node2D" unique_id=1916842083]
 y_sort_enabled = true
 
@@ -88,6 +91,12 @@ horizontal_alignment = 1
 position = Vector2(0, -16)
 shape = SubResource("CircleShape2D_village_npc")
 
+[node name="SolidBody" type="StaticBody2D" parent="NpcMission"]
+position = Vector2(0, -9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NpcMission/SolidBody"]
+shape = SubResource("RectangleShape2D_npc_solid")
+
 [node name="NpcWage" type="Area2D" parent="." unique_id=2146535458]
 position = Vector2(-260, 120)
 script = ExtResource("7_npc")
@@ -112,6 +121,12 @@ horizontal_alignment = 1
 [node name="CollisionShape2D" type="CollisionShape2D" parent="NpcWage" unique_id=611949688]
 position = Vector2(0, -16)
 shape = SubResource("CircleShape2D_village_npc")
+
+[node name="SolidBody" type="StaticBody2D" parent="NpcWage"]
+position = Vector2(0, -9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NpcWage/SolidBody"]
+shape = SubResource("RectangleShape2D_npc_solid")
 
 [node name="DepartDoor" parent="." unique_id=1674031164 instance=ExtResource("12_exit")]
 position = Vector2(200, -150)

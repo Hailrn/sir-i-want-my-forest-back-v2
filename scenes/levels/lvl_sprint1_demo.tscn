@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://c8xuvxy6cofk0" path="res://assets/placeholders/tile_iso_64x32.png" id="1_tile"]
 [ext_resource type="PackedScene" uid="uid://du0x7b8t8uv4m" path="res://scenes/characters/player.tscn" id="2_player"]
-[ext_resource type="Texture2D" uid="uid://c4e1puxu5ihk7" path="res://assets/isometric tiles/Grass (1).png" id="2_veyo2"]
+[ext_resource type="Texture2D" uid="uid://dajbbwvceghnx" path="res://assets/isometric_tiles/grass/plain.png" id="2_veyo2"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npc_ibu.tscn" id="3_ibu"]
 [ext_resource type="PackedScene" path="res://scenes/environment/env_level_exit.tscn" id="4_exit"]
 [ext_resource type="PackedScene" path="res://scenes/environment/env_phase_trigger.tscn" id="5_phase"]

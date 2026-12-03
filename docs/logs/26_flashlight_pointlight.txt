@@ -30,9 +30,9 @@ PointLight2D → lingkaran cahaya terang).
 ## Verifikasi
 1. Import/parse proyek (`--headless --editor --quit`): exit 0, tanpa SCRIPT/Parse Error.
 2. Probe screenshot (window nyata, dengan `CanvasModulate` gelap):
-   - OFF → `FlashlightLight.visible=false` → layar gelap (file `shot_off`).
+   - OFF → `FlashlightLight.visible=false` → layar gelap (`docs/logs/26_pointlight_off.png`).
    - ON  → `visible=true`, `energy≈1.198`, `color=(1, 0.949, 0.78)`, `texture_scale=1.6`
-     → karakter + area sekitar terang (file `shot_on`).
+     → karakter + area sekitar terang (`docs/logs/26_pointlight_on.png`).
 3. `run_project` + `get_debug_output`:
    | Scene | errors |
    |---|---|

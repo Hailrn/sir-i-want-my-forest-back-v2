@@ -2,5 +2,12 @@
 
 Ibu: [PLACEHOLDER — Game Research] Syukurlah kau siuman. Ibu menemukanmu tergeletak di tepi hutan.
 Disa: [PLACEHOLDER — Game Research] Aku terlalu jauh masuk, Bu. Aku akan lebih hati-hati.
-Ibu: [PLACEHOLDER — Game Research] Istirahatlah sebentar, lalu coba lagi kalau kau sudah siap.
-=> END
+Ibu: [PLACEHOLDER — Game Research] Kau mau langsung lanjut lagi sekarang, atau istirahat dulu di desa?
+
+- [PLACEHOLDER — Game Research] Lanjut sekarang.
+	do GameState.set_meta("ibu_after_fail_continue", true)
+	=> END
+
+- [PLACEHOLDER — Game Research] Istirahat dulu.
+	do GameState.set_meta("ibu_after_fail_continue", false)
+	=> END

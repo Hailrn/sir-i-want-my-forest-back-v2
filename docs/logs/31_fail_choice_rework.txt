@@ -1,0 +1,53 @@
+# Log Prompt 23i — Pilihan setelah mati dipindah ke dialog Ibu
+
+Tanggal: 2026-12-03 · Branch: `adjustment` · Agent
+Permintaan user (koreksi atas Prompt 23h):
+1. Panel pilihan saat mati **tidak perlu** (batalkan `ui_death_choice`).
+2. Pilihan hanya muncul **setelah dialog Ibu**: Ibu menawarkan mau **langsung
+   lanjut** atau **istirahat dulu** di desa.
+3. Bila memilih istirahat, pemain **tetap di desa** dan baru kembali ke level
+   saat ia sendiri masuk ke gate.
+
+## Perubahan
+- **Hapus** `scenes/ui/ui_death_choice.tscn` + `scripts/ui_death_choice.gd(.uid)`.
+- `scripts/fail_handler.gd`:
+  - `_begin_fail()` kini langsung `_go_to_village_after_fail()` (tanpa panel,
+    tanpa `get_tree().paused`).
+  - `_show_death_choice()`, `_on_retry_chosen()`, `_on_village_chosen()`,
+    `DEATH_CHOICE_SCENE_PATH` dihapus.
+  - `_on_dialogue_ended()` membaca meta `ibu_after_fail_continue` hasil respons
+    dialog: true = `_retry_level()`, false = tetap di desa.
+  - `_maybe_run_fail_intro()` membersihkan `last_fail_pending` saat pemain sudah
+    masuk kembali ke level (lewat retry atau gate).
+- `data/dialog/village_ibu_after_fail.dialogue`: diberi dua respons
+  `[PLACEHOLDER — Game Research] Lanjut sekarang.` / `Istirahat dulu.` dengan
+  mutasi `do GameState.set_meta("ibu_after_fail_continue", true/false)`.
+- `scripts/npc_dialog.gd`: Ibu mendahulukan `last_fail_pending` di atas
+  `l1_completed` agar pilihan pasca-gagal tetap muncul saat gagal di Level 2/3.
+- Gate keluar desa (`DepartDoor`/`Level2Door`/`Level3Door`) tidak diubah; sudah
+  bisa dipakai untuk kembali ke level yang sesuai.
+
+## Verifikasi (probe sementara, dihapus setelah uji)
+1. **Dialog + mutasi**: dialog pasca-gagal menghasilkan 2 respons;
+   pilih[0] "Lanjut" → `ibu_after_fail_continue=true`; pilih[1] "Istirahat" →
+   `false`; kedua respons berakhir `=> END`.
+2. **Integrasi fail_handler** (berada di `lvl_village`):
+   - Istirahat → `[FailHandler] Ibu: istirahat dulu -> tetap di desa`, scene
+     tetap `lvl_village`.
+   - Lanjut → `[FailHandler] Ibu: lanjut sekarang -> ulang stage`, scene menjadi
+     `lvl_1`.
+3. **Alur mati penuh** (mulai `lvl_1`, `stats_changed(0,0)`):
+   `[FailHandler] gagal -> desa`, scene menjadi `lvl_village`,
+   `retry_path=lvl_1`, **tidak ada** node `UIDeathChoice`.
+4. **Bersihkan meta**: masuk kembali ke level setelah gagal → `last_fail_pending`
+   = false (Ibu kembali memakai dialog sesuai state).
+5. Import (`--headless --editor --quit`) `exit 0`; `lvl_village` tanpa
+   SCRIPT ERROR/parse error (timeout = dihentikan manual, normal).
+
+## Catatan
+- `docs/logs/30_death_choice.png` adalah tangkapan panel lama yang kini dihapus;
+  disimpan sebagai riwayat commit sebelumnya.
+- Error `TileSetAtlasSource` dari WIP user `scenes/maps/village_map.tscn` masih
+  ada (BUG-018) dan tidak disentuh.
+- Teks pilihan masih placeholder `[PLACEHOLDER — Game Research]` untuk tim
+  Game Research.

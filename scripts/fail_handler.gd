@@ -8,23 +8,23 @@ class_name FailHandler
 ##   - Di level: saat `SignalBus.stats_changed` menunjukkan sanity atau HP
 ##     mencapai 0, mulai alur gagal -> `GameState.restore_snapshot()` (D-012:
 ##     currency & item terakhir dibeli aman), `reset_level_progress()` (Forest
-##     Health), fase kembali SIANG, lalu **menampilkan pilihan** `ui_death_choice`:
-##     "ulang sekarang" (langsung muat ulang stage) atau "diam di desa dulu"
-##     (kembali ke desa lewat alur toast + dialog Ibu).
+##     Health), fase kembali SIANG, lalu **kembali ke desa**.
 ##   - Di desa: setelah pemain sampai dari level, tampilkan toast singkat
-##     (`ui_fail_toast`), lalu picu dialog Ibu otomatis; setelah dialog selesai,
-##     muat ulang stage yang tadi gagal ("ulang stage", Prompt 16c).
+##     (`ui_fail_toast`), lalu picu dialog Ibu otomatis. Dialog Ibu menawarkan
+##     dua pilihan: **lanjut sekarang** (muat ulang stage yang tadi gagal) atau
+##     **istirahat dulu** (tetap di desa; pemain kembali ke level lewat gate
+##     kapan pun ia mau).
 ##
 ## Tidak menambah autoload baru (D-010); memakai autoload yang sudah ada
 ## (`GameState`, `SignalBus`, `SceneManager`, `DialogueManager`).
 
 const VILLAGE_SCENE_PATH: String = "res://scenes/levels/lvl_village.tscn"
-const FAIL_DIALOGUE_PATH: String = "res://data/dialog/fail.dialogue"
 const IBU_AFTER_FAIL_PATH: String = "res://data/dialog/village_ibu_after_fail.dialogue"
-const IBU_AFTER_L1_PATH: String = "res://data/dialog/village_ibu_after_l1.dialogue"
 const FAIL_TOAST_SCENE_PATH: String = "res://scenes/hud/ui_fail_toast.tscn"
-## Pilihan saat mati di level (penyesuaian pasca-handover): ulang / diam di desa.
-const DEATH_CHOICE_SCENE_PATH: String = "res://scenes/ui/ui_death_choice.tscn"
+## Meta hasil pilihan dalam dialog Ibu pasca-gagal (lihat
+## `data/dialog/village_ibu_after_fail.dialogue`): true = lanjut ke stage,
+## false/tidak ada = istirahat dulu di desa.
+const CHOICE_CONTINUE_META: StringName = &"ibu_after_fail_continue"
 const LAST_FAIL_META: StringName = &"last_fail_pending"
 const IBU_GROUP: StringName = &"npc_ibu"
 ## Cabang boss (Prompt 14 bag. B): arena Level 3, epilog, scene kalah boss.
@@ -70,7 +70,8 @@ func _on_stats_changed(sanity: int, hp: int) -> void:
 
 
 ## Alur gagal: simpan stage untuk diulang, pulihkan snapshot aman, reset
-## progres, fase SIANG, lalu tampilkan pilihan (ulang / diam di desa).
+## progres, fase SIANG, lalu kembali ke desa (dialog Ibu menawarkan lanjut /
+## istirahat).
 func _begin_fail() -> void:
 	_busy = true
 	GameState.add_run_stat("fails", 1)
@@ -78,8 +79,8 @@ func _begin_fail() -> void:
 	if path != "" and path != VILLAGE_SCENE_PATH:
 		GameState.set_retry_level_path(path)
 	_prepare_recovery()
-	print("[FailHandler] gagal; tampilkan pilihan (ulang / diam di desa)")
-	_show_death_choice()
+	print("[FailHandler] gagal -> desa (Ibu menawarkan lanjut / istirahat)")
+	_go_to_village_after_fail()
 
 
 ## Pemulihan umum sebelum alur lanjut: snapshot aman (D-012), progres level,
@@ -89,41 +90,6 @@ func _prepare_recovery() -> void:
 	GameState.reset_level_progress()
 	GameState.set_phase(GameState.Phase.SIANG)
 	GameState.restore_stats_full()
-
-
-## Menampilkan `ui_death_choice` dan menjeda game sampai pemain memilih.
-## Fallback ke desa bila scene UI tidak tersedia.
-func _show_death_choice() -> void:
-	var packed: PackedScene = load(DEATH_CHOICE_SCENE_PATH) as PackedScene
-	if packed == null:
-		push_warning("[FailHandler] %s tidak ditemukan; langsung ke desa" % DEATH_CHOICE_SCENE_PATH)
-		_go_to_village_after_fail()
-		return
-	var ui: Node = packed.instantiate()
-	if ui == null:
-		_go_to_village_after_fail()
-		return
-	var host: Node = get_tree().current_scene
-	if host == null:
-		host = get_parent()
-	host.add_child(ui)
-	ui.connect("retry_chosen", _on_retry_chosen)
-	ui.connect("village_chosen", _on_village_chosen)
-	if ui.has_method("open"):
-		ui.open()
-	get_tree().paused = true
-
-
-## Pemain memilih mengulang stage langsung.
-func _on_retry_chosen() -> void:
-	get_tree().paused = false
-	_retry_level()
-
-
-## Pemain memilih kembali ke desa dulu (alur toast + dialog Ibu seperti biasa).
-func _on_village_chosen() -> void:
-	get_tree().paused = false
-	_go_to_village_after_fail()
 
 
 ## Kembali ke desa pasca-gagal; desa menampilkan toast + dialog Ibu (16c).
@@ -171,10 +137,14 @@ func _begin_boss_fail() -> void:
 	SceneManager.change_scene(BOSS_DEFEAT_SCENE_PATH)
 
 
-## Dipanggil deferred di desa; pastikan scene sudah benar sebelum memulai.
+## Dipanggil deferred setelah ganti scene; pastikan scene sudah benar sebelum
+## memulai. Bila pemain sudah masuk kembali ke level (lewat retry / gate),
+## alur gagal dianggap selesai dan meta dibersihkan.
 func _maybe_run_fail_intro() -> void:
 	if _is_village():
 		_run_fail_intro()
+	else:
+		GameState.set_meta(LAST_FAIL_META, false)
 
 
 ## Toast ~3 detik lalu auto-trigger dialog Ibu (`start_dialog()`), tanpa
@@ -214,17 +184,25 @@ func _run_fail_intro() -> void:
 		_retry_level()
 
 
-## Setelah dialog Ibu setelah-gagal selesai, bersihkan meta lalu ulang stage.
+## Setelah dialog Ibu pasca-gagal selesai, baca pilihan pemain: lanjut sekarang
+## -> muat ulang stage yang gagal; istirahat -> tetap di desa (meta
+## `last_fail_pending` dipertahankan agar Ibu tetap menawarkan pilihan dan
+## pemain bisa kembali lewat gate kapan pun).
 func _on_dialogue_ended(resource: DialogueResource) -> void:
 	if _busy or not _is_village():
 		return
 	var path: String = resource.resource_path if resource != null else ""
-	if path != IBU_AFTER_FAIL_PATH and path != IBU_AFTER_L1_PATH and path != FAIL_DIALOGUE_PATH:
+	if path != IBU_AFTER_FAIL_PATH:
 		return
 	if not GameState.get_meta(LAST_FAIL_META, false):
 		return
-	GameState.set_meta(LAST_FAIL_META, false)
-	_retry_level()
+	var continue_now: bool = bool(GameState.get_meta(CHOICE_CONTINUE_META, false))
+	GameState.set_meta(CHOICE_CONTINUE_META, false)
+	if continue_now:
+		print("[FailHandler] Ibu: lanjut sekarang -> ulang stage")
+		_retry_level()
+	else:
+		print("[FailHandler] Ibu: istirahat dulu -> tetap di desa (kembali lewat gate)")
 
 
 ## Muat ulang stage yang tadi gagal (perilaku AS-030, jalur langsung).

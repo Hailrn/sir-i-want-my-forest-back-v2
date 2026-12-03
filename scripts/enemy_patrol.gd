@@ -7,7 +7,7 @@ extends CharacterBody2D
 ##   - Melihat pemain: bila pemain berada di dalam kerucut pandang (`VisionArea` +
 ##     `CollisionPolygon2D`), garis pandang tidak terhalang (`RayCast2D`), dan
 ##     pemain tidak bersembunyi (`is_hidden`), meter `detection` (0–1) naik. Meter
-##     naik lebih lambat bila pemain jongkok.
+##     naik lebih cepat bila pemain sprint.
 ##   - Meter penuh -> `SignalBus.player_spotted`, `GameState.apply_sanity_damage`,
 ##     lalu kembali patroli setelah cooldown (belum ada kejaran).
 ##   - Mendengar `SignalBus.noise_emitted` dalam radius -> menoleh ke arah suara
@@ -23,7 +23,7 @@ const BALANCE_PATH: String = "res://data/balance.json"
 const DEFAULT_VISION_ANGLE_DEG: float = 70.0
 const DEFAULT_VISION_DISTANCE: float = 220.0
 const DEFAULT_DETECTION_RATE: float = 0.6
-const DEFAULT_DETECTION_CROUCH_MULTIPLIER: float = 0.4
+const DEFAULT_DETECTION_SPRINT_MULTIPLIER: float = 1.5
 const DEFAULT_DETECTION_DECAY: float = 0.5
 const DEFAULT_SPOT_SANITY_DAMAGE: int = 15
 const DEFAULT_SPOT_COOLDOWN: float = 4.0
@@ -34,7 +34,7 @@ const DEFAULT_DETECTION_WARN_THRESHOLD: float = 0.35
 const DEFAULT_DETECTION_ALERT_DISPLAY: float = 1.5
 ## Pendengaran & investigasi suara (Prompt 21).
 const DEFAULT_HEAR_RADIUS: float = 260.0
-const DEFAULT_HEAR_RADIUS_CROUCH_MULTIPLIER: float = 0.5
+const DEFAULT_HEAR_RADIUS_SPRINT_MULTIPLIER: float = 1.4
 const DEFAULT_INVESTIGATE_SPEED: float = 55.0
 const DEFAULT_INVESTIGATE_TIME: float = 2.0
 
@@ -68,7 +68,7 @@ enum State { PATROL, PAUSE, LOOK, COOLDOWN, INVESTIGATE }
 var vision_angle_deg: float = DEFAULT_VISION_ANGLE_DEG
 var vision_distance: float = DEFAULT_VISION_DISTANCE
 var detection_rate: float = DEFAULT_DETECTION_RATE
-var detection_crouch_multiplier: float = DEFAULT_DETECTION_CROUCH_MULTIPLIER
+var detection_sprint_multiplier: float = DEFAULT_DETECTION_SPRINT_MULTIPLIER
 var detection_decay: float = DEFAULT_DETECTION_DECAY
 var spot_sanity_damage: int = DEFAULT_SPOT_SANITY_DAMAGE
 var spot_cooldown: float = DEFAULT_SPOT_COOLDOWN
@@ -77,7 +77,7 @@ var detection_warn_threshold: float = DEFAULT_DETECTION_WARN_THRESHOLD
 var detection_alert_display: float = DEFAULT_DETECTION_ALERT_DISPLAY
 ## Pendengaran & investigasi suara (Prompt 21).
 var hear_radius: float = DEFAULT_HEAR_RADIUS
-var hear_radius_crouch_multiplier: float = DEFAULT_HEAR_RADIUS_CROUCH_MULTIPLIER
+var hear_radius_sprint_multiplier: float = DEFAULT_HEAR_RADIUS_SPRINT_MULTIPLIER
 var investigate_speed: float = DEFAULT_INVESTIGATE_SPEED
 var investigate_time: float = DEFAULT_INVESTIGATE_TIME
 
@@ -240,12 +240,12 @@ func _process_investigate(delta: float) -> void:
 		print("[EnemyPatrol] %s selesai investigasi; kembali patroli" % name)
 
 
-## Radius dengar efektif; pemain yang jongkok membuat suaranya lebih kecil.
+## Radius dengar efektif; pemain yang sprint membuat suaranya lebih besar.
 func _effective_hear_radius() -> float:
 	var factor: float = 1.0
 	var player: Node2D = _get_player()
-	if player != null and _player_crouching(player):
-		factor = hear_radius_crouch_multiplier
+	if player != null and _player_sprinting(player):
+		factor = hear_radius_sprint_multiplier
 	return hear_radius * factor
 
 
@@ -267,12 +267,12 @@ func _update_detection(delta: float) -> void:
 
 	if seeing:
 		var rate: float = detection_rate
-		if _player_crouching(player):
-			rate *= detection_crouch_multiplier
+		if _player_sprinting(player):
+			rate *= detection_sprint_multiplier
 		detection = minf(detection + rate * delta, 1.0)
 		if not _was_seeing:
 			print("[EnemyPatrol] %s melihat pemain; meter deteksi mulai naik" % name)
-			SignalBus.tutorial_event.emit("crouch_near_patrol")
+			SignalBus.tutorial_event.emit("sprint_near_patrol")
 		_was_seeing = true
 		if detection >= 1.0:
 			_on_player_spotted()
@@ -378,8 +378,8 @@ func _player_hidden(player: Node2D) -> bool:
 	return player.get("is_hidden") == true
 
 
-func _player_crouching(player: Node2D) -> bool:
-	return player.get("is_crouching") == true
+func _player_sprinting(player: Node2D) -> bool:
+	return player.get("is_sprinting") == true
 
 
 # ---------------------------------------------------------------------------
@@ -432,7 +432,7 @@ func _load_balance() -> void:
 	vision_angle_deg = DEFAULT_VISION_ANGLE_DEG
 	vision_distance = DEFAULT_VISION_DISTANCE
 	detection_rate = DEFAULT_DETECTION_RATE
-	detection_crouch_multiplier = DEFAULT_DETECTION_CROUCH_MULTIPLIER
+	detection_sprint_multiplier = DEFAULT_DETECTION_SPRINT_MULTIPLIER
 	detection_decay = DEFAULT_DETECTION_DECAY
 	spot_sanity_damage = DEFAULT_SPOT_SANITY_DAMAGE
 	spot_cooldown = DEFAULT_SPOT_COOLDOWN
@@ -440,7 +440,7 @@ func _load_balance() -> void:
 	detection_warn_threshold = DEFAULT_DETECTION_WARN_THRESHOLD
 	detection_alert_display = DEFAULT_DETECTION_ALERT_DISPLAY
 	hear_radius = DEFAULT_HEAR_RADIUS
-	hear_radius_crouch_multiplier = DEFAULT_HEAR_RADIUS_CROUCH_MULTIPLIER
+	hear_radius_sprint_multiplier = DEFAULT_HEAR_RADIUS_SPRINT_MULTIPLIER
 	investigate_speed = DEFAULT_INVESTIGATE_SPEED
 	investigate_time = DEFAULT_INVESTIGATE_TIME
 	if not FileAccess.file_exists(BALANCE_PATH):
@@ -457,8 +457,8 @@ func _load_balance() -> void:
 		vision_distance = float(stealth["vision_distance"])
 	if stealth.has("detection_rate"):
 		detection_rate = float(stealth["detection_rate"])
-	if stealth.has("detection_crouch_multiplier"):
-		detection_crouch_multiplier = float(stealth["detection_crouch_multiplier"])
+	if stealth.has("detection_sprint_multiplier"):
+		detection_sprint_multiplier = float(stealth["detection_sprint_multiplier"])
 	if stealth.has("detection_decay"):
 		detection_decay = float(stealth["detection_decay"])
 	if stealth.has("spot_sanity_damage"):
@@ -473,8 +473,8 @@ func _load_balance() -> void:
 		detection_alert_display = float(stealth["detection_alert_display"])
 	if stealth.has("hear_radius"):
 		hear_radius = maxf(0.0, float(stealth["hear_radius"]))
-	if stealth.has("hear_radius_crouch_multiplier"):
-		hear_radius_crouch_multiplier = clampf(float(stealth["hear_radius_crouch_multiplier"]), 0.0, 1.0)
+	if stealth.has("hear_radius_sprint_multiplier"):
+		hear_radius_sprint_multiplier = maxf(0.0, float(stealth["hear_radius_sprint_multiplier"]))
 	if stealth.has("investigate_speed"):
 		investigate_speed = maxf(0.0, float(stealth["investigate_speed"]))
 	if stealth.has("investigate_time"):

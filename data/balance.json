@@ -15,6 +15,12 @@
 	"wage": {
 		"amount": 30
 	},
+	"flashlight": {
+		"charge_max": 100.0,
+		"drain_per_sec": 1.5,
+		"battery_restore": 50.0,
+		"recharge_duration": 3.0
+	},
 	"stats": {
 		"sanity_max": 100,
 		"hp_max": 100,
@@ -30,7 +36,7 @@
 		"vision_angle_deg": 70.0,
 		"vision_distance": 220.0,
 		"detection_rate": 0.6,
-		"detection_crouch_multiplier": 0.4,
+		"detection_sprint_multiplier": 1.5,
 		"detection_decay": 0.5,
 		"spot_sanity_damage": 15,
 		"spot_cooldown": 4.0,
@@ -38,7 +44,7 @@
 		"detection_warn_threshold": 0.35,
 		"detection_alert_display": 1.5,
 		"hear_radius": 260.0,
-		"hear_radius_crouch_multiplier": 0.5,
+		"hear_radius_sprint_multiplier": 1.4,
 		"investigate_speed": 55.0,
 		"investigate_time": 2.0
 	},
@@ -62,7 +68,7 @@
 	},
 	"audio": {
 		"footstep_interval_walk": 0.45,
-		"footstep_interval_crouch": 0.75,
+		"footstep_interval_sprint": 0.3,
 		"caption_duration": 2.5,
 		"edge_pulse_alpha": 0.55,
 		"edge_pulse_duration": 0.5
@@ -97,7 +103,7 @@
 		"sign_threshold": 30,
 		"attack_threshold": 70,
 		"noise_gain": 12,
-		"noise_crouch_gain": 3,
+		"noise_sprint_gain": 20,
 		"trample_gain": 20,
 		"calm_delay": 4.0,
 		"decay_per_sec": 2.0,

@@ -20,6 +20,16 @@ extends CanvasLayer
 
 const BALANCE_PATH: String = "res://data/balance.json"
 const TUTORIAL_PATH: String = "res://data/tutorial.json"
+const ITEMS_PATH: String = "res://data/items/items.json"
+## Item yang bisa dipakai langsung dari hotbar.
+const ITEM_MEDICINE: String = "obat"
+const ITEM_SUPPLIES: String = "perbekalan"
+const ITEM_BATTERY: String = "baterai"
+const HOTBAR_SIZE: int = 6
+const HOTBAR_ACTIONS: Array[StringName] = [
+	&"hotbar_1", &"hotbar_2", &"hotbar_3",
+	&"hotbar_4", &"hotbar_5", &"hotbar_6",
+]
 
 const DEFAULT_SANITY_WARN: int = 50
 const DEFAULT_SANITY_CRITICAL: int = 25
@@ -30,6 +40,7 @@ const DEFAULT_FLASH_DURATION: float = 0.3
 const DEFAULT_TOAST_DURATION: float = 2.5
 
 @onready var sanity_bar: ProgressBar = $Panel/SanityBar
+@onready var panel: Panel = $Panel
 @onready var sanity_value: Label = $Panel/SanityValue
 @onready var hp_bar: ProgressBar = $Panel/HpBar
 @onready var hp_value: Label = $Panel/HpValue
@@ -53,13 +64,27 @@ var _last_hp: int = 0
 var _dialog_active: bool = false
 var _flash_tween: Tween = null
 var _toast_tween: Tween = null
+## Hotbar 6 slot (dibangun runtime) & slot terpilih (0..5).
+var _hotbar: HBoxContainer = null
+var _hotbar_slots: Array[Panel] = []
+var _hotbar_labels: Array[Label] = []
+var _selected_slot: int = 0
+var _item_names: Dictionary = {}
+## Progress isi ulang baterai (tahan `use_item`) + bar di atas karakter.
+var _recharge_bar: ProgressBar = null
+var _recharge_progress: float = 0.0
+var _recharge_active: bool = false
+## Indikator daya senter di panel kiri.
+var _flashlight_title: Label = null
+var _flashlight_bar: ProgressBar = null
 
 
 func _ready() -> void:
 	_load_feedback()
+	_load_item_names()
 	sanity_bar.max_value = GameState.sanity_max
 	hp_bar.max_value = GameState.hp_max
-	hint.text = "[PLACEHOLDER — Game Research] Q: pakai obat · R: pakai perbekalan"
+	hint.text = "[PLACEHOLDER — Game Research] 1-6: pilih slot · R: pakai · F: senter · Q: obat cepat"
 	damage_flash.color.a = 0.0
 	vignette.modulate.a = 0.0
 	whisper.visible = false
@@ -70,26 +95,58 @@ func _ready() -> void:
 	SignalBus.objective_completed.connect(_on_objective_completed)
 	SignalBus.dialog_started.connect(_on_dialog_changed.bind(true))
 	SignalBus.dialog_ended.connect(_on_dialog_changed.bind(false))
+	GameState.inventory_changed.connect(_refresh_hotbar)
+	GameState.flashlight_changed.connect(_refresh_flashlight)
+	_build_hotbar()
+	_build_flashlight_indicator()
+	_build_recharge_bar()
+	_refresh_hotbar()
+	_refresh_flashlight(GameState.flashlight_on, GameState.flashlight_charge, GameState.flashlight_charge_max)
 	_refresh(GameState.sanity, GameState.hp)
+
+
+## Isi ulang baterai berjalan selama `use_item` ditahan pada slot baterai.
+func _process(delta: float) -> void:
+	_update_recharge(delta)
+	_update_recharge_bar_position()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("use_medicine"):
 		get_viewport().set_input_as_handled()
 		_use_medicine()
-	elif event.is_action_pressed("use_supplies"):
+		return
+	if _dialog_active:
+		return
+	if event.is_action_pressed("use_item"):
 		get_viewport().set_input_as_handled()
-		_use_supplies()
-	elif OS.is_debug_build() and event.is_action_pressed("debug_sanity"):
+		# Baterai ditangani sebagai tahan (progress bar) di `_process`.
+		if _selected_prototype() != ITEM_BATTERY:
+			_use_selected_item()
+		return
+	for i: int in HOTBAR_SIZE:
+		if event.is_action_pressed(HOTBAR_ACTIONS[i]):
+			get_viewport().set_input_as_handled()
+			_selected_slot = i
+			_refresh_hotbar()
+			return
+	if OS.is_debug_build() and event.is_action_pressed("debug_sanity"):
 		get_viewport().set_input_as_handled()
 		GameState.apply_sanity_damage(GameState.debug_sanity_damage, "debug F9")
 
 
-func _use_supplies() -> void:
-	if GameState.use_supplies():
-		print("[UIHud] perbekalan dipakai -> sanity %d/%d" % [GameState.sanity, GameState.sanity_max])
-	else:
-		print("[UIHud] tidak ada perbekalan untuk dipakai")
+## Memakai item pada slot hotbar terpilih (R). Baterai ditangani tahan di `_process`.
+func _use_selected_item() -> void:
+	var proto: String = _selected_prototype()
+	if proto == "":
+		return
+	if proto == ITEM_MEDICINE:
+		_use_medicine()
+	elif proto == ITEM_SUPPLIES:
+		if GameState.use_supplies():
+			print("[UIHud] perbekalan dipakai -> sanity %d/%d" % [GameState.sanity, GameState.sanity_max])
+		else:
+			print("[UIHud] tidak ada perbekalan untuk dipakai")
 
 
 func _use_medicine() -> void:
@@ -165,8 +222,177 @@ func _on_dialog_changed(active: bool) -> void:
 		damage_flash.color.a = 0.0
 		toast.visible = false
 		whisper.visible = false
+		_recharge_active = false
+		_recharge_progress = 0.0
+		_update_recharge_bar()
 	else:
 		_update_vignette(GameState.sanity)
+
+
+# ---------------------------------------------------------------------------
+# Hotbar 6 slot & isi ulang baterai
+# ---------------------------------------------------------------------------
+
+## Id prototipe pada slot hotbar terpilih ("" bila slot kosong).
+func _selected_prototype() -> String:
+	var slots: Array[String] = GameState.get_hotbar_slots()
+	if _selected_slot < 0 or _selected_slot >= slots.size():
+		return ""
+	return slots[_selected_slot]
+
+
+## Membangun bilah 6 slot di bawah-tengah layar (tombol 1-6).
+func _build_hotbar() -> void:
+	if _hotbar != null:
+		return
+	_hotbar = HBoxContainer.new()
+	_hotbar.name = "Hotbar"
+	_hotbar.add_theme_constant_override("separation", 6)
+	_hotbar.anchor_left = 0.5
+	_hotbar.anchor_right = 0.5
+	_hotbar.anchor_top = 1.0
+	_hotbar.anchor_bottom = 1.0
+	_hotbar.offset_left = -171.0
+	_hotbar.offset_right = 171.0
+	_hotbar.offset_top = -94.0
+	_hotbar.offset_bottom = -14.0
+	_hotbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_hotbar)
+	for i: int in HOTBAR_SIZE:
+		var slot: Panel = Panel.new()
+		slot.custom_minimum_size = Vector2(52, 80)
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var label: Label = Label.new()
+		label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(label)
+		_hotbar.add_child(slot)
+		_hotbar_slots.append(slot)
+		_hotbar_labels.append(label)
+
+
+## Menyegarkan isi & penanda slot terpilih.
+func _refresh_hotbar() -> void:
+	if _hotbar_labels.is_empty():
+		return
+	var slots: Array[String] = GameState.get_hotbar_slots()
+	for i: int in _hotbar_labels.size():
+		var proto: String = slots[i] if i < slots.size() else ""
+		var count: int = GameState.get_item_count(proto) if proto != "" else 0
+		var item_text: String = "-" if proto == "" else "%s\nx%d" % [_short_name(proto), count]
+		_hotbar_labels[i].text = "%d\n%s" % [i + 1, item_text]
+		_hotbar_slots[i].modulate = Color(1.0, 1.0, 0.45) if i == _selected_slot else Color.WHITE
+
+
+func _short_name(prototype_id: String) -> String:
+	return String(_item_names.get(prototype_id, prototype_id))
+
+
+## Tahan `use_item` pada slot baterai -> progress terisi; tuntas = 1 baterai dipakai.
+func _update_recharge(delta: float) -> void:
+	var selected: String = _selected_prototype()
+	var can_recharge: bool = selected == ITEM_BATTERY and GameState.can_recharge_battery()
+	if not can_recharge or _dialog_active or not Input.is_action_pressed("use_item"):
+		if _recharge_active:
+			_recharge_active = false
+			_recharge_progress = 0.0
+			_update_recharge_bar()
+		return
+	_recharge_active = true
+	_recharge_progress += delta / maxf(GameState.flashlight_recharge_duration, 0.01)
+	if _recharge_progress >= 1.0:
+		_recharge_progress = 0.0
+		_recharge_active = false
+		if GameState.use_battery():
+			print("[UIHud] baterai dipakai -> daya %.0f/%.0f" % [
+				GameState.flashlight_charge, GameState.flashlight_charge_max
+			])
+	_update_recharge_bar()
+
+
+func _build_recharge_bar() -> void:
+	if _recharge_bar != null:
+		return
+	_recharge_bar = ProgressBar.new()
+	_recharge_bar.name = "RechargeBar"
+	_recharge_bar.min_value = 0.0
+	_recharge_bar.max_value = 1.0
+	_recharge_bar.value = 0.0
+	_recharge_bar.size = Vector2(64, 10)
+	_recharge_bar.visible = false
+	_recharge_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_recharge_bar)
+
+
+func _update_recharge_bar() -> void:
+	if _recharge_bar == null:
+		return
+	_recharge_bar.visible = _recharge_active
+	_recharge_bar.value = _recharge_progress
+
+
+## Progress bar mengikuti posisi karakter (dunia -> layar).
+func _update_recharge_bar_position() -> void:
+	if _recharge_bar == null or not _recharge_bar.visible:
+		return
+	var player: Node2D = _get_player()
+	if player == null:
+		return
+	var screen_pos: Vector2 = get_viewport().get_canvas_transform() * player.global_position
+	_recharge_bar.position = screen_pos + Vector2(-_recharge_bar.size.x * 0.5, -72.0)
+
+
+func _get_player() -> Node2D:
+	var scene: Node = get_tree().current_scene
+	if scene == null:
+		return null
+	return scene.find_child("Player", true, false) as Node2D
+
+
+## Indikator daya senter (hanya tampil setelah punya item senter).
+func _build_flashlight_indicator() -> void:
+	if _flashlight_bar != null:
+		return
+	panel.offset_bottom = 336.0
+	_flashlight_title = Label.new()
+	_flashlight_title.text = "Senter"
+	_flashlight_title.position = Vector2(8, 176)
+	_flashlight_title.size = Vector2(232, 20)
+	_flashlight_title.add_theme_font_size_override("font_size", 14)
+	panel.add_child(_flashlight_title)
+	_flashlight_bar = ProgressBar.new()
+	_flashlight_bar.position = Vector2(8, 198)
+	_flashlight_bar.size = Vector2(232, 14)
+	_flashlight_bar.min_value = 0.0
+	_flashlight_bar.max_value = GameState.flashlight_charge_max
+	_flashlight_bar.value = GameState.flashlight_charge
+	panel.add_child(_flashlight_bar)
+
+
+func _refresh_flashlight(on: bool, charge: float, charge_max: float) -> void:
+	if _flashlight_bar == null:
+		return
+	var has_flashlight: bool = GameState.has_flashlight()
+	_flashlight_title.visible = has_flashlight
+	_flashlight_bar.visible = has_flashlight
+	_flashlight_bar.max_value = maxf(charge_max, 1.0)
+	_flashlight_bar.value = charge
+	var percent: int = int(round(charge / maxf(charge_max, 1.0) * 100.0))
+	_flashlight_title.text = "Senter: %s %d%%" % ["ON" if on else "OFF", percent]
+
+
+## Nama item untuk label hotbar (placeholder prefix dibuang agar ringkas).
+func _load_item_names() -> void:
+	var data: Variant = _read_json(ITEMS_PATH)
+	if data is Dictionary:
+		for id: String in (data as Dictionary).keys():
+			var prototype: Variant = (data as Dictionary)[id]
+			if prototype is Dictionary and prototype.has("name"):
+				_item_names[id] = String(prototype["name"]).replace(
+					"[PLACEHOLDER — Game Research] ", "")
 
 
 func _load_feedback() -> void:

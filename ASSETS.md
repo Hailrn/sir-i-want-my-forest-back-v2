@@ -5,7 +5,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | Placeholder | Target Final | Path | Status |
 |---|---|---|---|
 | Label hello (ColorRect latar + Label teks) di `scenes/lvl_hello.tscn` | — (scene uji Sprint 0, tak perlu aset final) | inline di `scenes/lvl_hello.tscn` | ⬜ |
-| Player Disa (ColorRect + Label "DISA") | Sprite Disa idle/jalan/jongkok | `assets/placeholders/player_disa.svg` → `assets/final/characters/disa.png` | ⬜ |
+| Player Disa (ColorRect + Label "DISA") | Sprite Disa idle/jalan/sprint, 8 arah, dengan/tanpa senter (32 animasi) | `assets/Disa/Idle.png`, `Movements.png`, `Idle-Flashlight.png`, `Movements-flashlight.png` (+ `Dialog-Portrait.png`) | ✅ |
 | NPC Ibu | Sprite + potret dialog Ibu | `assets/placeholders/npc_ibu.svg` → `assets/final/npc/ibu.png` | ⬜ |
 | NPC Penyedia/Shop (Pak/Bu Rasman) | Sprite + potret | `assets/placeholders/npc_shop.svg` → `assets/final/npc/rasman.png` | ⬜ |
 | Musuh patroli | Sprite anak buah | `assets/placeholders/enemy_patrol.svg` → `assets/final/enemies/patrol.png` | ⬜ |
@@ -19,7 +19,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | Bar Forest Health (HUD) | Skin HUD final | `assets/placeholders/ui_*` → `assets/final/ui/hud_forest_health.png` | ⬜ |
 | Bar Sanity & HP (HUD) | Skin HUD final | `assets/placeholders/ui_*` → `assets/final/ui/hud_stats.png` | ⬜ |
 | Altar sesajen | Sprite altar | `assets/placeholders/env_altar.svg` → `assets/final/env/altar.png` | ⬜ |
-| Ikon item (bibit, obat, perbekalan, sesajen) | Ikon final | `assets/placeholders/item_*.svg` → `assets/final/items/*.png` | ⬜ |
+| Ikon item (bibit, obat, perbekalan, baterai, senter, sesajen) | Ikon final | `assets/placeholders/item_*.svg` → `assets/final/items/*.png` | ⬜ |
 | UI: HUD, dialog, shop, menu | Skin UI final | `assets/placeholders/ui_*` → `assets/final/ui/*` | ⬜ |
 | Ilustrasi cerita (2–3) & scene kalah boss | Ilustrasi | `assets/placeholders/story_*.svg` → `assets/final/ui/story_*.png` | ⬜ |
 | SFX langkah, cabut/tanam, UI, hantu, jumpscare | SFX final | `assets/placeholders/audio/` → `assets/final/audio/sfx/` | ⬜ |
@@ -199,3 +199,11 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **Epilog** memilih `data/dialog/epilog_a.dialogue` / `_b` / `_c` berdasarkan `saplings_planted`; semuanya masih `[PLACEHOLDER — Game Research]`. `data/dialog/epilog.dialogue` lama dibiarkan (tidak dipakai) menunggu keputusan Game Research.
 - **Kartu fakta** kini disebar: kartu 1 setelah L1, kartu 2 setelah L2, kartu 3 di epilog (`ui_fact_card.tscn`, teks `data/facts/karhutla.json` — wajib diverifikasi Game Research).
 - Tidak ada berkas gambar/audio baru (AGENTS.md §2).
+
+## Catatan Prompt 23 (pasca-handover — aset player & mekanik baru)
+- **Player Disa**: `scenes/player.tscn` memakai `AnimatedSprite2D` + `SpriteFrames` dengan **32 animasi** dari aset **final** user `assets/Disa/` — `Idle.png`, `Movements.png` (tanpa senter) dan `Idle-Flashlight.png`, `Movements-flashlight.png` (dengan senter), masing-masing 8 arah (idle/walk). `Dialog-Portrait.png` disediakan untuk potret dialog (belum dipakai scene). `Sprite2D`/`Placeholder` lama disembunyikan (`visible=false`). Baris tabel Player Disa di atas ditandai ✅.
+- **Ikon item** bertambah **senter** (item baru); daftar ikon final: bibit, obat, perbekalan, baterai, senter, sesajen. Baris tabel diperbarui.
+- **Hotbar & bar isi ulang** dibangun runtime di `scripts/ui_hud.gd` (`HBoxContainer` + 6 `Panel`/`Label`, `ProgressBar` isi ulang) memakai kontrol bawaan; tidak ada berkas gambar baru.
+- **Hint HUD** berubah menjadi "[PLACEHOLDER — Game Research] 1-6: pilih slot · R: pakai · F: senter · Q: obat cepat"; indikator daya senter muncul setelah pemain mendapat item `senter`.
+- **Dialog Rasman** baru: `data/dialog/rasman_first.dialogue` (teks `[PLACEHOLDER — Game Research]`).
+- Tidak ada berkas gambar/audio baru (AGENTS.md §2); placeholder visual lain tetap seperti semula.

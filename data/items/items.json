@@ -26,5 +26,18 @@
 		"max_stack_size": 2,
 		"price": 25,
 		"image": ""
+	},
+	"senter": {
+		"name": "[PLACEHOLDER — Game Research] Senter",
+		"description": "[PLACEHOLDER — Game Research] Senter tua pemberian Rasman; menyala dengan tombol F.",
+		"max_stack_size": 1,
+		"image": ""
+	},
+	"baterai": {
+		"name": "[PLACEHOLDER — Game Research] Baterai",
+		"description": "[PLACEHOLDER — Game Research] Mengisi ulang daya senter (tahan R saat slot terpilih).",
+		"max_stack_size": 5,
+		"price": 12,
+		"image": ""
 	}
 }

@@ -69,3 +69,11 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 - [ ] Export build Windows + Linux via CLI (ditunda: menunggu feature freeze dari manusia)
 - [ ] Uji build Linux di mesin ini (setelah export) + simpan log `docs/logs/17_build.txt`
 - [ ] Uji build Windows oleh manusia (`docs/TEST_WINDOWS.md`)
+
+## Pasca-handover — Penyesuaian aset & mekanik (permintaan user 2026-12-03)
+| Fitur | Status | Prompt | Catatan |
+|---|---|---|---|
+| Animasi 8 arah + sprint + senter/baterai + hotbar | ✅ | 23 | 2026-12-03 · branch `adjustment` · aset final `assets/Disa/` (Idle/Movements ±Flashlight, 32 animasi); `player.gd` animasi `idle_*`/`walk_*`/`flashlight_*` per arah + `InteractionArea` digeser `interaction_forward_offset`=20 px (depan lebih besar); **jongkok→sprint** (`sprint`=Ctrl/Shift; `detection_sprint_multiplier`=1.5, `hear_radius_sprint_multiplier`=1.4, `footstep_interval_sprint`=0.3, `noise_sprint_gain`=20); senter item `senter` pemberian Rasman (`rasman_first.dialogue`, toggle F, daya via `balance.json` §`flashlight`) + `baterai` (harga tetap 12) tahan R + progress bar di atas karakter / tombol Pakai di inventory; hotbar 6 slot (tombol 1–6, `use_item`=R, urutan diatur di inventory); verifikasi import `exit 0` + `run_project` lvl_1/village/menu `errors=[]` · log `docs/logs/23_player_flashlight_hotbar.txt` · di-commit di branch `adjustment` bersama WIP user (aset `assets/Disa/`) |
+
+> Rincian keputusan/implementasi: `docs/PLAYER_FLASHLIGHT_HOTBAR.md` (D-020..D-022, AS-091..AS-098).
+> Panduan swap aset: `docs/ASSET_SWAP_GUIDE.md`.

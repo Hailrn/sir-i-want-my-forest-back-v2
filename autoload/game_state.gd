@@ -38,6 +38,14 @@ const ITEM_MEDICINE: String = "obat"
 const ITEM_SUPPLIES: String = "perbekalan"
 ## Id prototipe sesajen (ritual Level 3; jaring pengaman Prompt 18).
 const ITEM_SESAJEN: String = "sesajen"
+## Id prototipe senter (equipment permanen, pemberian Rasman) & baterai.
+const ITEM_FLASHLIGHT: String = "senter"
+const ITEM_BATTERY: String = "baterai"
+## Nilai cadangan senter/baterai bila `data/balance.json` tidak lengkap.
+const DEFAULT_FLASHLIGHT_CHARGE_MAX: float = 100.0
+const DEFAULT_FLASHLIGHT_DRAIN_PER_SEC: float = 1.5
+const DEFAULT_BATTERY_RESTORE: float = 50.0
+const DEFAULT_FLASHLIGHT_RECHARGE_DURATION: float = 3.0
 ## Nilai cadangan pemulihan sanity dari perbekalan (Prompt 18; dibaca dari
 ## `data/balance.json` bagian `stats.supplies_sanity_restore`).
 const DEFAULT_SUPPLIES_SANITY_RESTORE: int = 20
@@ -52,6 +60,7 @@ const RUN_META_KEYS: Array[StringName] = [
 	&"last_fail_pending",
 	&"checkpoint",
 	&"fact_card_seen",
+	&"rasman_flashlight_given",
 ]
 ## Meta checkpoint objektif (Prompt 21; lihat DECISIONS D-019).
 const CHECKPOINT_META: StringName = &"checkpoint"
@@ -66,7 +75,7 @@ const DEFAULT_RECKLESSNESS_MAX: int = 100
 const DEFAULT_GUARDIAN_SIGN_THRESHOLD: int = 30
 const DEFAULT_GUARDIAN_ATTACK_THRESHOLD: int = 70
 const DEFAULT_RECKLESSNESS_NOISE_GAIN: int = 12
-const DEFAULT_RECKLESSNESS_NOISE_CROUCH_GAIN: int = 3
+const DEFAULT_RECKLESSNESS_NOISE_SPRINT_GAIN: int = 20
 const DEFAULT_RECKLESSNESS_TRAMPLE_GAIN: int = 20
 const DEFAULT_RECKLESSNESS_CALM_DELAY: float = 4.0
 const DEFAULT_RECKLESSNESS_DECAY_PER_SEC: float = 2.0
@@ -76,6 +85,10 @@ const DEFAULT_RECKLESSNESS_DECAY_PER_SEC: float = 2.0
 signal inventory_changed
 ## Dipancarkan saat `currency` berubah (beli, upah, pulih snapshot).
 signal currency_changed(value: int)
+## Dipancarkan saat status senter berubah (on/off atau daya berubah).
+signal flashlight_changed(on: bool, charge: float, charge_max: float)
+## Dipancarkan saat urutan slot hotbar berubah (diatur di layar inventory).
+signal hotbar_changed
 
 var forest_health: int = 0
 ## Uang pemain (upah dari NPC, dipakai untuk belanja). GDD §4.1/§4.2.
@@ -124,6 +137,18 @@ var inventory_capacity: int = DEFAULT_INVENTORY_CAPACITY
 ## Nominal upah pagi; dari `data/balance.json` (tombol uji `grant_wage`).
 var wage_amount: int = DEFAULT_WAGE
 
+## Senter & baterai (equipment permanen; GDD §4.2). Daya `flashlight_charge`
+## terkuras saat `flashlight_on`; baterai memulihkan `battery_restore` saat isi
+## ulang tuntas (`flashlight_recharge_duration` detik tahan aksi `use_item`).
+var flashlight_on: bool = false
+var flashlight_charge: float = 0.0
+var flashlight_charge_max: float = DEFAULT_FLASHLIGHT_CHARGE_MAX
+var flashlight_drain_per_sec: float = DEFAULT_FLASHLIGHT_DRAIN_PER_SEC
+var battery_restore: float = DEFAULT_BATTERY_RESTORE
+var flashlight_recharge_duration: float = DEFAULT_FLASHLIGHT_RECHARGE_DURATION
+## Urutan slot hotbar HUD (id prototipe, maks 6); dapat diubah di inventory.
+var hotbar_order: Array[String] = []
+
 ## Kericuhan pemain 0..`recklessness_max` (Prompt 11; GDD §2.2 pilar 4, §4.2).
 ## Naik dari suara (terutama mencabut tanpa jongkok) dan bibit terinjak; turun
 ## pelan saat tenang. Penjaga hutan membaca nilai ini untuk fase tanda/serang.
@@ -132,7 +157,7 @@ var recklessness_max: int = DEFAULT_RECKLESSNESS_MAX
 var guardian_sign_threshold: int = DEFAULT_GUARDIAN_SIGN_THRESHOLD
 var guardian_attack_threshold: int = DEFAULT_GUARDIAN_ATTACK_THRESHOLD
 var recklessness_noise_gain: int = DEFAULT_RECKLESSNESS_NOISE_GAIN
-var recklessness_noise_crouch_gain: int = DEFAULT_RECKLESSNESS_NOISE_CROUCH_GAIN
+var recklessness_noise_sprint_gain: int = DEFAULT_RECKLESSNESS_NOISE_SPRINT_GAIN
 var recklessness_trample_gain: int = DEFAULT_RECKLESSNESS_TRAMPLE_GAIN
 var recklessness_calm_delay: float = DEFAULT_RECKLESSNESS_CALM_DELAY
 var recklessness_decay_per_sec: float = DEFAULT_RECKLESSNESS_DECAY_PER_SEC
@@ -169,6 +194,7 @@ func _process(delta: float) -> void:
 	_accumulate_play_time(delta)
 	if _dialog_active:
 		return
+	_drain_flashlight(delta)
 	_calm_timer += delta
 	if _calm_timer < recklessness_calm_delay or recklessness <= 0:
 		return
@@ -236,12 +262,12 @@ func reset_recklessness() -> void:
 	SignalBus.recklessness_changed.emit(recklessness)
 
 
-## Suara (mis. mencabut sawit) menaikkan kericuhan; mencabut sambil jongkok
-## tetap berisik tetapi jauh lebih kecil (GDD §4.2 "lebih senyap").
+## Suara (mis. mencabut sawit) menaikkan kericuhan; mencabut sambil sprint tetap
+## berisik, kali ini **lebih besar** (sprint tidak senyap — GDD §4.2).
 func _on_noise_emitted(_position: Vector2, _radius: float) -> void:
 	var gain: int = recklessness_noise_gain
-	if _player_is_crouching():
-		gain = recklessness_noise_crouch_gain
+	if _player_is_sprinting():
+		gain = recklessness_noise_sprint_gain
 	add_recklessness(gain, "noise")
 
 
@@ -250,14 +276,14 @@ func _on_sapling_trampled(_position: Vector2) -> void:
 	add_recklessness(recklessness_trample_gain, "bibit terinjak")
 
 
-## True bila node Player di scene aktif sedang jongkok. Dipakai untuk
-## membedakan suara cabut jongkok vs berdiri tanpa mengubah `env_palm_oil`.
-func _player_is_crouching() -> bool:
+## True bila node Player di scene aktif sedang sprint. Dipakai untuk
+## membedakan suara cabut sprint vs berjalan biasa tanpa mengubah `env_palm_oil`.
+func _player_is_sprinting() -> bool:
 	var scene: Node = get_tree().current_scene
 	if scene == null:
 		return false
 	var player: Node = scene.find_child("Player", true, false)
-	return player != null and player.get("is_crouching") == true
+	return player != null and player.get("is_sprinting") == true
 
 
 ## D-017: peluruhan kericuhan ikut dibekukan selama dialog aktif.
@@ -354,6 +380,7 @@ func _setup_inventory() -> void:
 	inventory = Inventory.new()
 	inventory.name = "PlayerInventory"
 	inventory.protoset = protoset
+	_init_hotbar_order(protoset)
 	var constraint: ItemCountConstraint = ItemCountConstraint.new()
 	constraint.name = "CapacityConstraint"
 	constraint.capacity = inventory_capacity
@@ -362,6 +389,18 @@ func _setup_inventory() -> void:
 	inventory.item_added.connect(_on_inventory_item_added)
 	inventory.item_removed.connect(_on_inventory_item_removed)
 	print("[GameState] inventory siap (kapasitas %d)" % inventory_capacity)
+
+
+## Mengisi urutan slot hotbar dari urutan prototipe di `data/items/items.json`
+## (maks 6). Urutan boleh diubah pemain lewat layar inventory.
+func _init_hotbar_order(protoset: JSON) -> void:
+	hotbar_order.clear()
+	var data: Variant = protoset.data
+	if data is Dictionary:
+		for id: String in (data as Dictionary).keys():
+			if hotbar_order.size() >= HOTBAR_SLOT_COUNT:
+				break
+			hotbar_order.append(id)
 
 
 ## Jumlah total satu prototipe, menjumlahkan seluruh stack (mis. "bibit").
@@ -435,6 +474,112 @@ func _on_inventory_item_added(_item: InventoryItem) -> void:
 
 func _on_inventory_item_removed(_item: InventoryItem) -> void:
 	inventory_changed.emit()
+
+
+# ---------------------------------------------------------------------------
+# Senter & baterai (equipment permanen; GDD §4.2)
+# ---------------------------------------------------------------------------
+
+## True bila pemain memegang item `senter` di inventory.
+func has_flashlight() -> bool:
+	return get_item_count(ITEM_FLASHLIGHT) > 0
+
+
+## True bila senter benar-benar bisa menyala (punya senter & daya > 0).
+func can_use_flashlight() -> bool:
+	return has_flashlight() and flashlight_charge > 0.0
+
+
+## Menyalakan/mematikan senter bila memungkinkan. Mengembalikan status akhir.
+func toggle_flashlight() -> bool:
+	if flashlight_on:
+		flashlight_on = false
+	elif can_use_flashlight():
+		flashlight_on = true
+	else:
+		print("[GameState] toggle_flashlight: senter belum ada / daya habis")
+	_flashlight_changed()
+	return flashlight_on
+
+
+## Mengisi ulang daya senter sebesar `amount` (dipakai isi ulang tuntas).
+func recharge_flashlight(amount: float) -> void:
+	flashlight_charge = clampf(flashlight_charge + amount, 0.0, flashlight_charge_max)
+	_flashlight_changed()
+
+
+## Mengisi penuh daya senter (dipakai jaring pengaman/reset).
+func refill_flashlight() -> void:
+	flashlight_charge = flashlight_charge_max
+	_flashlight_changed()
+
+
+## Mengosongkan daya & mematikan senter (dipakai saat run baru).
+func clear_flashlight() -> void:
+	flashlight_on = false
+	flashlight_charge = 0.0
+	_flashlight_changed()
+
+
+## Memakai satu baterai untuk mengisi ulang daya (instan; dari layar inventory).
+func use_battery() -> bool:
+	if not has_flashlight() or flashlight_charge >= flashlight_charge_max:
+		return false
+	if get_item_count(ITEM_BATTERY) <= 0:
+		return false
+	if not remove_item(ITEM_BATTERY, 1):
+		return false
+	recharge_flashlight(battery_restore)
+	print("[GameState] use_battery -> daya %.0f/%.0f" % [flashlight_charge, flashlight_charge_max])
+	return true
+
+
+## True bila masih bisa mengisi ulang (punya senter, ada baterai, daya belum penuh).
+func can_recharge_battery() -> bool:
+	return has_flashlight() and get_item_count(ITEM_BATTERY) > 0 and flashlight_charge < flashlight_charge_max
+
+
+## Menguras daya senter saat menyala; otomatis mati bila daya habis.
+func _drain_flashlight(delta: float) -> void:
+	if not flashlight_on:
+		return
+	flashlight_charge = maxf(flashlight_charge - flashlight_drain_per_sec * delta, 0.0)
+	if flashlight_charge <= 0.0:
+		flashlight_on = false
+		print("[GameState] senter mati: daya habis")
+	_flashlight_changed()
+
+
+func _flashlight_changed() -> void:
+	flashlight_changed.emit(flashlight_on, flashlight_charge, flashlight_charge_max)
+
+
+# ---------------------------------------------------------------------------
+# Hotbar (6 slot; urutan dapat diatur di layar inventory)
+# ---------------------------------------------------------------------------
+
+## Jumlah slot hotbar HUD.
+const HOTBAR_SLOT_COUNT: int = 6
+
+
+## Daftar id prototipe per slot hotbar (maks 6); slot kosong = "".
+func get_hotbar_slots() -> Array[String]:
+	var slots: Array[String] = []
+	for i: int in HOTBAR_SLOT_COUNT:
+		slots.append(hotbar_order[i] if i < hotbar_order.size() else "")
+	return slots
+
+
+## Menggeser satu slot hotbar searah (`direction` -1 naik / +1 turun).
+func move_hotbar_slot(index: int, direction: int) -> bool:
+	var j: int = index + direction
+	if index < 0 or index >= hotbar_order.size() or j < 0 or j >= hotbar_order.size():
+		return false
+	var tmp: String = hotbar_order[index]
+	hotbar_order[index] = hotbar_order[j]
+	hotbar_order[j] = tmp
+	hotbar_changed.emit()
+	return true
 
 
 # ---------------------------------------------------------------------------
@@ -604,6 +749,7 @@ func reset_new_game() -> void:
 	run_stats = _default_run_stats()
 	_safe_snapshot.clear()
 	reset_recklessness()
+	clear_flashlight()
 	if inventory != null:
 		inventory.clear()
 	for key: StringName in RUN_META_KEYS:
@@ -685,12 +831,16 @@ func _load_balance() -> void:
 	medicine_restore = DEFAULT_MEDICINE_RESTORE
 	debug_sanity_damage = DEFAULT_DEBUG_SANITY_DAMAGE
 	supplies_sanity_restore = DEFAULT_SUPPLIES_SANITY_RESTORE
+	flashlight_charge_max = DEFAULT_FLASHLIGHT_CHARGE_MAX
+	flashlight_drain_per_sec = DEFAULT_FLASHLIGHT_DRAIN_PER_SEC
+	battery_restore = DEFAULT_BATTERY_RESTORE
+	flashlight_recharge_duration = DEFAULT_FLASHLIGHT_RECHARGE_DURATION
 	free_sesajen_if_missing = true
 	recklessness_max = DEFAULT_RECKLESSNESS_MAX
 	guardian_sign_threshold = DEFAULT_GUARDIAN_SIGN_THRESHOLD
 	guardian_attack_threshold = DEFAULT_GUARDIAN_ATTACK_THRESHOLD
 	recklessness_noise_gain = DEFAULT_RECKLESSNESS_NOISE_GAIN
-	recklessness_noise_crouch_gain = DEFAULT_RECKLESSNESS_NOISE_CROUCH_GAIN
+	recklessness_noise_sprint_gain = DEFAULT_RECKLESSNESS_NOISE_SPRINT_GAIN
 	recklessness_trample_gain = DEFAULT_RECKLESSNESS_TRAMPLE_GAIN
 	recklessness_calm_delay = DEFAULT_RECKLESSNESS_CALM_DELAY
 	recklessness_decay_per_sec = DEFAULT_RECKLESSNESS_DECAY_PER_SEC
@@ -711,6 +861,16 @@ func _load_balance() -> void:
 	var wage: Variant = data.get("wage")
 	if wage is Dictionary and wage.has("amount"):
 		wage_amount = int(wage["amount"])
+	var flashlight: Variant = data.get("flashlight")
+	if flashlight is Dictionary:
+		if flashlight.has("charge_max"):
+			flashlight_charge_max = maxf(1.0, float(flashlight["charge_max"]))
+		if flashlight.has("drain_per_sec"):
+			flashlight_drain_per_sec = maxf(0.0, float(flashlight["drain_per_sec"]))
+		if flashlight.has("battery_restore"):
+			battery_restore = maxf(1.0, float(flashlight["battery_restore"]))
+		if flashlight.has("recharge_duration"):
+			flashlight_recharge_duration = maxf(0.1, float(flashlight["recharge_duration"]))
 	var stats: Variant = data.get("stats")
 	if stats is Dictionary:
 		if stats.has("sanity_max"):
@@ -742,8 +902,8 @@ func _load_balance() -> void:
 			guardian_attack_threshold = maxi(0, int(guardian["attack_threshold"]))
 		if guardian.has("noise_gain"):
 			recklessness_noise_gain = maxi(0, int(guardian["noise_gain"]))
-		if guardian.has("noise_crouch_gain"):
-			recklessness_noise_crouch_gain = maxi(0, int(guardian["noise_crouch_gain"]))
+		if guardian.has("noise_sprint_gain"):
+			recklessness_noise_sprint_gain = maxi(0, int(guardian["noise_sprint_gain"]))
 		if guardian.has("trample_gain"):
 			recklessness_trample_gain = maxi(0, int(guardian["trample_gain"]))
 		if guardian.has("calm_delay"):

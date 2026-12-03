@@ -40,6 +40,10 @@ const DEV_ONLY_FILES: Array[String] = [
 @onready var options_button: Button = $Center/VBox/OptionsButton
 @onready var quit_button: Button = $Center/VBox/QuitButton
 @onready var options_menu: CanvasLayer = $UIOptions
+@onready var continue_confirm: ConfirmationDialog = $ContinueConfirm
+
+## Slot terbaru yang menunggu konfirmasi "Lanjutkan".
+var _pending_continue_slot: String = ""
 
 
 func _ready() -> void:
@@ -48,6 +52,7 @@ func _ready() -> void:
 	continue_button.pressed.connect(_on_continue_pressed)
 	options_button.pressed.connect(_on_options_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
+	continue_confirm.confirmed.connect(_on_continue_confirmed)
 	start_button.grab_focus()
 	# Menu utama tidak pernah dalam keadaan pause.
 	get_tree().paused = false
@@ -65,10 +70,20 @@ func _refresh_continue_button() -> void:
 
 
 ## Memuat slot tersimpan dengan stempel waktu terbaru (otomatis/manual).
+## Konfirmasi dulu karena memuat akan membuang progres run yang belum disimpan.
 func _on_continue_pressed() -> void:
 	var slot_id: String = SaveManager.get_latest_slot()
 	if slot_id == "":
 		return
+	_pending_continue_slot = slot_id
+	continue_confirm.popup_centered()
+
+
+func _on_continue_confirmed() -> void:
+	if _pending_continue_slot == "":
+		return
+	var slot_id: String = _pending_continue_slot
+	_pending_continue_slot = ""
 	print("[MainMenu] lanjutkan -> slot '%s'" % slot_id)
 	SaveManager.load_from_slot(slot_id)
 

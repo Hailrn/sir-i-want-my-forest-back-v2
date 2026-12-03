@@ -1,17 +1,19 @@
 ~ start
 
-Ibu: [PLACEHOLDER — Game Research] Disa, kau sudah pulang? Dari tadi Ibu menunggu di depan rumah.
-Disa: [PLACEHOLDER — Game Research] Ibu, kenapa langit di atas hutan gelap sekali? Ada asap.
+Ibu: ...
+do GameState.ask_player_name()
+Ibu: [PLACEHOLDER — Game Research] {{GameState.player_name}} kamu akhirnya pulang!
+{{GameState.player_name}}: [PLACEHOLDER — Game Research] Ibu, kenapa langit di atas hutan gelap sekali? Ada asap.
 Ibu: [PLACEHOLDER — Game Research] Hutan kita dibakar sejak semalam. Jangan kau lihat-lihat ke sana.
-Disa: [PLACEHOLDER — Game Research] Siapa yang berani membakar hutan kita, Bu?
+{{GameState.player_name}}: [PLACEHOLDER — Game Research] Siapa yang berani membakar hutan kita, Bu?
 Ibu: [PLACEHOLDER — Game Research] Sudah, jangan dibahas di sini. Nanti ada yang mendengar.
 
 - [PLACEHOLDER — Game Research] Aku akan menyelidikinya diam-diam.
-	Disa: [PLACEHOLDER — Game Research] Tenang, Bu. Aku akan cari tahu tanpa membuat keributan.
+	{{GameState.player_name}}: [PLACEHOLDER — Game Research] Tenang, Bu. Aku akan cari tahu tanpa membuat keributan.
 	Ibu: [PLACEHOLDER — Game Research] Hati-hati, Nak. Hutan di malam hari tidak seperti dulu lagi.
 	=> END
 
 - [PLACEHOLDER — Game Research] Aku hanya sebentar saja, Bu.
-	Disa: [PLACEHOLDER — Game Research] Aku cuma mampir, tidak akan pergi ke mana-mana.
+	{{GameState.player_name}}: [PLACEHOLDER — Game Research] Aku cuma mampir, tidak akan pergi ke mana-mana.
 	Ibu: [PLACEHOLDER — Game Research] Baiklah. Tapi jangan pergi saat gelap, Nak.
 	=> END

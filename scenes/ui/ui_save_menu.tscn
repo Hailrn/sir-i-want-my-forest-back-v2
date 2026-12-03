@@ -70,3 +70,10 @@ title = "Timpa Simpanan?"
 dialog_text = "[PLACEHOLDER — Game Research] Slot ini sudah berisi simpanan. Timpa dengan kondisi sekarang?"
 ok_button_text = "Ya, timpa"
 cancel_button_text = "Batal"
+
+[node name="LoadConfirm" type="ConfirmationDialog" parent="."]
+process_mode = 3
+title = "Muat Simpanan?"
+dialog_text = "[PLACEHOLDER — Game Research] Muat simpanan ini? Progres yang belum disimpan akan hilang."
+ok_button_text = "Ya, muat"
+cancel_button_text = "Batal"

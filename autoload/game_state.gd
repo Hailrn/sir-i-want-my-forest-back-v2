@@ -32,6 +32,12 @@ const DEFAULT_SANITY_MAX: int = 100
 const DEFAULT_HP_MAX: int = 100
 const DEFAULT_MEDICINE_RESTORE: int = 30
 const DEFAULT_DEBUG_SANITY_DAMAGE: int = 25
+## Nama pemain (Prompt 25): diisi lewat popup di awal prolog, lalu dipakai di
+## seluruh dialog lewat penanda `{{GameState.player_name}}`. Nama kanonik
+## "Disa" tetap menjadi nilai awal/prefill, tetapi pemain boleh menggantinya.
+const NAME_INPUT_SCENE_PATH: String = "res://scenes/ui/ui_name_input.tscn"
+const DEFAULT_PLAYER_NAME: String = "Disa"
+const PLAYER_NAME_MAX_LENGTH: int = 20
 ## Id prototipe obat (dipakai tombol `use_medicine`, GDD §4.2).
 const ITEM_MEDICINE: String = "obat"
 ## Id prototipe perbekalan (dipakai tombol `use_supplies`, Prompt 18).
@@ -114,6 +120,11 @@ var retry_level_path: String = ""
 ## Fase hari aktif. Default SIANG sesuai GDD §4.1 (bicara dengan NPC dulu).
 var phase: Phase = Phase.SIANG
 var current_level: int = 0
+## Nama pemain yang diinputkan di awal prolog (Prompt 25). Serialisasi ikut
+## disimpan agar dialog setelah muat tetap memakai nama yang sama.
+var player_name: String = DEFAULT_PLAYER_NAME
+## True selama popup input nama terbuka (mencegah popup ganda).
+var _name_prompt_active: bool = false
 
 ## Statistik agregat satu run (Prompt 18; diperluas Prompt 21). Kunci:
 ##   cameras_placed (int) — jumlah titik kamera yang sudah dipasang,
@@ -756,6 +767,7 @@ func reset_new_game() -> void:
 	forest_health = 0
 	phase = Phase.SIANG
 	current_level = 0
+	player_name = DEFAULT_PLAYER_NAME
 	retry_level_path = ""
 	sanity = sanity_max
 	hp = hp_max
@@ -786,6 +798,71 @@ func set_retry_level_path(path: String) -> void:
 ## Path scene level yang harus diulang; "" bila tidak ada.
 func get_retry_level_path() -> String:
 	return retry_level_path
+
+
+# ---------------------------------------------------------------------------
+# Nama pemain (Prompt 25)
+# ---------------------------------------------------------------------------
+
+## Membersihkan nama pemain. Mengembalikan "" bila nama tidak valid (kosong
+## atau hanya simbol), sehingga pemanggil bisa menampilkan pesan galat.
+## Aturan: buang spasi tepi & karakter kontrol, buang `< > { }` (penanda
+## dialog), rapatkan spasi ganda, batasi `PLAYER_NAME_MAX_LENGTH` karakter,
+## dan wajib mengandung minimal satu huruf atau angka.
+func sanitize_player_name(raw: String) -> String:
+	var filtered: String = ""
+	var text: String = raw.strip_edges()
+	for i: int in text.length():
+		var code: int = text.unicode_at(i)
+		if code < 0x20 or code == 0x7F:
+			continue
+		var character: String = char(code)
+		if character in ["<", ">", "{", "}"]:
+			continue
+		filtered += character
+	filtered = filtered.strip_edges()
+	while filtered.contains("  "):
+		filtered = filtered.replace("  ", " ")
+	if filtered.length() > PLAYER_NAME_MAX_LENGTH:
+		filtered = filtered.substr(0, PLAYER_NAME_MAX_LENGTH).strip_edges()
+	if filtered.is_empty():
+		return ""
+	var letter_number: RegEx = RegEx.new()
+	if letter_number.compile("[\\p{L}\\p{N}]") != OK:
+		return filtered
+	if letter_number.search(filtered) == null:
+		return ""
+	return filtered
+
+
+## Menyimpan nama pemain yang sudah dibersihkan; nama tidak valid -> default.
+func set_player_name(value: String) -> void:
+	var cleaned: String = sanitize_player_name(value)
+	player_name = cleaned if not cleaned.is_empty() else DEFAULT_PLAYER_NAME
+	print("[GameState] player_name -> '%s'" % player_name)
+
+
+## Membuka popup input nama di tengah layar dan menunggu pemain menekan
+## "Lanjut". Dipanggil dari dialog prolog lewat mutasi `do
+## GameState.ask_player_name()` sehingga dialog berhenti sejenak di baris
+## "..." sampai nama diisi. Bila scene popup hilang, pakai nama saat ini.
+func ask_player_name() -> void:
+	if _name_prompt_active:
+		return
+	if not ResourceLoader.exists(NAME_INPUT_SCENE_PATH):
+		push_warning("[GameState] popup nama tidak ditemukan: %s" % NAME_INPUT_SCENE_PATH)
+		return
+	var packed: PackedScene = load(NAME_INPUT_SCENE_PATH) as PackedScene
+	if packed == null:
+		push_warning("[GameState] popup nama gagal dimuat: %s" % NAME_INPUT_SCENE_PATH)
+		return
+	_name_prompt_active = true
+	var popup: CanvasLayer = packed.instantiate() as CanvasLayer
+	# Ditambahkan ke root agar tampil di atas balon dialog (layer lebih tinggi).
+	get_tree().root.add_child(popup)
+	var chosen: String = await popup.submitted
+	_name_prompt_active = false
+	set_player_name(chosen)
 
 
 func _emit_stats_changed() -> void:
@@ -921,6 +998,7 @@ func serialize_run() -> Dictionary:
 			meta[String(key)] = get_meta(key)
 	return {
 		"currency": currency,
+		"player_name": player_name,
 		"forest_health": forest_health,
 		"phase": int(phase),
 		"current_level": current_level,
@@ -944,6 +1022,9 @@ func apply_run(data: Dictionary) -> void:
 	if data.is_empty():
 		return
 	currency = int(data.get("currency", currency))
+	player_name = sanitize_player_name(String(data.get("player_name", player_name)))
+	if player_name.is_empty():
+		player_name = DEFAULT_PLAYER_NAME
 	forest_health = clampi(int(data.get("forest_health", forest_health)), 0, FOREST_HEALTH_MAX)
 	phase = clampi(int(data.get("phase", int(phase))), 0, Phase.size() - 1)
 	current_level = int(data.get("current_level", current_level))

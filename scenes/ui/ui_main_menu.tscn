@@ -64,3 +64,9 @@ text = "Keluar"
 [node name="AudioCues" parent="." instance=ExtResource("3_audio")]
 
 [node name="UIOptions" parent="." instance=ExtResource("2_options")]
+
+[node name="ContinueConfirm" type="ConfirmationDialog" parent="."]
+title = "Lanjutkan Permainan?"
+dialog_text = "[PLACEHOLDER — Game Research] Muat simpanan terakhir? Progres yang belum disimpan akan hilang."
+ok_button_text = "Ya, lanjutkan"
+cancel_button_text = "Batal"

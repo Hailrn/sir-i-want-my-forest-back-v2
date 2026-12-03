@@ -29,11 +29,14 @@ signal load_requested(slot_id: String)
 @onready var status_label: Label = $Center/Panel/VBox/Status
 @onready var back_button: Button = $Center/Panel/VBox/BackButton
 @onready var overwrite_confirm: ConfirmationDialog = $OverwriteConfirm
+@onready var load_confirm: ConfirmationDialog = $LoadConfirm
 
 ## Mode aktif saat panel terbuka.
 var _mode: Mode = Mode.SAVE
 ## Slot yang menunggu konfirmasi timpa.
 var _pending_slot: String = ""
+## Slot yang menunggu konfirmasi muat.
+var _pending_load_slot: String = ""
 
 
 func _ready() -> void:
@@ -41,6 +44,7 @@ func _ready() -> void:
 	visible = false
 	back_button.pressed.connect(_on_back_pressed)
 	overwrite_confirm.confirmed.connect(_on_overwrite_confirmed)
+	load_confirm.confirmed.connect(_on_load_confirmed)
 	SaveManager.slots_changed.connect(_on_slots_changed)
 
 
@@ -67,6 +71,10 @@ func close_menu() -> void:
 		return
 	visible = false
 	status_label.text = ""
+	_pending_slot = ""
+	_pending_load_slot = ""
+	overwrite_confirm.hide()
+	load_confirm.hide()
 	print("[UISaveMenu] tutup")
 	closed.emit()
 
@@ -88,7 +96,7 @@ func _open(title: String, hint: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if overwrite_confirm.visible:
+	if overwrite_confirm.visible or load_confirm.visible:
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
@@ -185,6 +193,16 @@ func _on_load_slot_pressed(slot_id: String) -> void:
 	if not SaveManager.has_slot(slot_id):
 		status_label.text = "%s kosong." % SaveManager.slot_display_name(slot_id)
 		return
+	# Konfirmasi dulu: memuat akan membuang progres run yang belum disimpan.
+	_pending_load_slot = slot_id
+	load_confirm.popup_centered()
+
+
+func _on_load_confirmed() -> void:
+	if _pending_load_slot == "":
+		return
+	var slot_id: String = _pending_load_slot
+	_pending_load_slot = ""
 	load_requested.emit(slot_id)
 	close_menu()
 

@@ -1,0 +1,54 @@
+# Log 36 — Panduan swap aset untuk developer manusia
+
+Tanggal: 2026-12-03 · Branch: `adjustment` · Dokumentasi saja (tidak ada perubahan kode/scene)
+
+## Permintaan user
+`docs/ASSET_SWAP_GUIDE.md` sebelumnya terasa seperti instruksi untuk agen AI
+(menyebut MCP, `run_project`, "tanya user"). User minta revisi menjadi panduan
+untuk dirinya sebagai developer, ramah pengguna Godot baru.
+
+## Yang diubah
+- `docs/ASSET_SWAP_GUIDE.md` ditulis ulang total (254 -> ±360 baris) dengan gaya
+  manual manusia:
+  - §1 pengenalan editor Godot: panel, istilah (scene/node/resource/pivot),
+    cara buka scene, F6/F5, Ctrl+S, cek Output.
+  - §2 hal wajib sebelum mulai: arti placeholder, 3 mekanisme swap, folder &
+    penamaan, aturan emas (collision, jangan hardcode path, tile 64×32, kaki
+    `y=0`, Filter Nearest), Git singkat, cara import pixel art.
+  - §3 Cara A (isi slot Texture/Portrait/Audio) langkah demi langkah.
+  - §4 peta aset per elemen + node yang diubah + cara + catatan.
+  - §5 enam resep praktis (SpriteFrames Disa/Ibu, NPC toko, musuh patroli,
+    tileset, potret dialog, audio ambient).
+  - §6 daftar aset yang butuh perubahan kode (bukan sekadar ganti gambar).
+  - §7 persiapan file: ukuran, perhitungan skala, titik kaki, format audio.
+  - §8 verifikasi + commit, §9 troubleshooting, §10 rujukan + folder final.
+  - Bagian MCP dan "status kerja belum di-commit" yang sudah basi dihapus.
+- `ASSETS.md`: baris Status kini menunjuk ke panduan ini untuk manusia, dan
+  AGENTS.md §7 disebut sebagai versi singkat untuk asisten AI.
+- `PROGRESS.md`: baris 23n.
+
+## Verifikasi fakta (dicek ke scene, bukan salin dokumen lama)
+- `player.tscn`: `AnimatedSprite2D` (SpriteFrames dari `assets/Disa/`), `Sprite`/
+  `Placeholder` tersembunyi, `FlashlightLight/Light` (PointLight2D).
+- `npc_ibu.tscn`: `AnimatedSprite2D` dari `assets/Ibu/StepMom.png`; `npc_shop.tscn`
+  masih `Body` ColorRect + `NameLabel`.
+- `enemy_patrol`/`enemy_guardian`/`boss_makelar`: node `Sprite` + `@export texture`.
+- Tileset: `lvl_village` -> `assets/isometric_tiles/grass/plain.png` (64×32);
+  `lvl_1` & `lvl_test_iso` -> `assets/placeholders/tile_iso_64x32.png` (64×32);
+  `lvl_prolog` -> `grass_tileset.tres` (8 sumber, 64×32).
+- Audio: node `AudioCues` di menu/desa/lvl_1–3/epilog; slot `music_stream`/
+  `ambient_stream` + 9 SFX di `scripts/audio_cue.gd`.
+- Dialog: root `DialogueBalloon`, properti `portrait`, placeholder
+  `PortraitPlaceholder`; ikon item dari `image` di `data/items/items.json`.
+- UI: `ui_interact_prompt` (`PromptLabel`), `ui_forest_health_bar` (`Bar`),
+  `ui_boss_bar` (`CourageBar`) sesuai nama node.
+- Folder final: `assets/final/{characters,npc,enemies,env,tiles,ui,items,audio}`.
+
+## Verifikasi
+- Tidak ada perubahan `.gd`/`.tscn`; tidak perlu menjalankan scene.
+- `git diff --check` bersih (tidak ada whitespace error).
+- Tidak ada referensi MCP/tool agen tersisa di panduan.
+
+## Catatan
+- Prosedur resmi untuk asisten AI tetap `AGENTS.md` §7 (tidak diubah).
+- Panduan ini perlu diperbarui bila struktur scene/aset berubah.

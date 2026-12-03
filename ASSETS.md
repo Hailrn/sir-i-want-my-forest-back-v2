@@ -1,6 +1,6 @@
 # ASSETS.md — Placeholder → Aset Final
 
-Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara swap: AGENTS.md §7. Referensi daftar aset: GDD §11.
+Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara swap untuk developer (manusia): `docs/ASSET_SWAP_GUIDE.md`** (langkah demi langkah, ramah pemula Godot). Versi singkat untuk asisten AI: AGENTS.md §7. Referensi daftar aset: GDD §11.
 
 | Placeholder | Target Final | Path | Status |
 |---|---|---|---|

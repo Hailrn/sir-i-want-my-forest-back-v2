@@ -1,254 +1,437 @@
-# ASSET_SWAP_GUIDE.md — Cara Ganti Aset Placeholder → Final
+# Panduan Ganti Aset — Placeholder ke Aset Final
 
-Status: dokumen panduan (⚠️ belum tentu terbarui otomatis). Pemilik kebenaran prosedur tetap **AGENTS.md §7**; daftar baris placeholder tetap **ASSETS.md**; keputusan arsitektur tetap **DECISIONS.md** (D-004 tile 64×32, D-008 `@export var texture`).
+> **Untuk siapa dokumen ini?** Untuk **developer (manusia)** — termasuk yang baru
+> pertama kali pakai Godot. Semua langkah dibilang seperti mengklik di editor
+> Godot. Tidak perlu bisa menulis kode untuk mengganti sebagian besar aset.
+>
+> Versi: 2026-12-03 · Engine: Godot **4.7.2** (dites lewat Flatpak di Fedora).
+> Dokumen ini menggantikan versi lama yang ditulis dengan gaya instruksi agen.
 
-> Tujuan dokumen ini: menjawab "aset X ada di node mana, dan caranya bagaimana" untuk **setiap elemen** game. Verifikasi terakhir: Godot `4.7.2.stable.flathub` (via godot-mcp), `run_project` menu + `lvl_1` → `errors=[]`.
-
----
-
-## 0. TL;DR — hanya ada 4 mekanisme ganti aset
-
-| # | Mekanisme | Dipakai oleh | Cara |
-|---|---|---|---|
-| 1 | **Slot `@export var texture: Texture2D`** (atau `portrait`, `sign_sfx`, dll.) | Player, Patroli, Penjaga hutan, Boss, Potret dialog, semua SFX/musik | Isi lewat Inspector (atau via scene `.tscn`). **Tanpa ubah kode.** |
-| 2 | **Node inline `ColorRect` + `Label`** | NPC, semua objek `env_*`, latar/ilustrasi level, pintu | Tambah/ganti jadi `Sprite2D`/`AnimatedSprite2D`/`TextureRect`. **Butuh persetujuan user** (AGENTS §7 langkah 4). |
-| 3 | **Data-driven** | Tileset atlas, ikon item (`items.json`), warna/variant hantu (`guardians.json`), tint fase (`balance.json`) | Ubah nilai di resource/data, bukan scene. |
-| 4 | **Skin UI via `Theme`** | Semua layar `ui_*` (Panel/Button/ProgressBar) | Buat `Theme` + `StyleBoxTexture`, pasang di root scene. **Belum ada** — perlu dibuat lebih dulu. |
-
-> ⚠️ Hanya **1** file placeholder gambar yang benar-benar ada: `assets/placeholders/tile_iso_64x32.png`. Sisanya placeholder **inline** (`ColorRect`/`Label` di dalam `.tscn`). Jadi kolom "Path" di `ASSETS.md` (mis. `assets/placeholders/npc_ibu.svg`) itu **rencana**, bukan file nyata.
-
----
-
-## 0b. Struktur folder `scenes/` (reorganisasi 2026-12-03)
-
-Semua scene dipindah ke subfolder per tipe elemen; **nama berkas tidak berubah** (prefix `ui_`/`lvl_`/`env_`/`npc_`/`enemy_`/`boss_` tetap, D-009).
-
-| Folder | Isi |
-|---|---|
-| `scenes/characters/` | Player & NPC (`player`, `npc_*`) |
-| `scenes/enemies/` | Musuh (`enemy_*`, `boss_*`) |
-| `scenes/environment/` | Objek dunia (`env_altar`, `env_bush`, `env_level_exit`, `env_palm_oil`, `env_phase_trigger`, `env_soil_patch`, `env_tree_sapling`, `env_interact_dummy`) |
-| `scenes/items/` | Objek interaktif/bisa diambil/dipasang (`env_camera_spot`, `env_evidence`) |
-| `scenes/hud/` | Overlay in-game (`ui_hud`, `ui_forest_health_bar`, `ui_objectives`, `ui_boss_bar`, `ui_phase_overlay`, `ui_fail_toast`, `ui_interact_prompt`, `ui_tutorial_hint`) |
-| `scenes/ui/` | Layar/menu (`ui_main_menu`, `ui_options`, `ui_pause`, `ui_inventory`, `ui_shop`, `ui_dialogue_balloon`, `ui_fact_card`, `ui_end_summary`, `ui_end_screen`) |
-| `scenes/levels/` | Level & scene uji (`lvl_*`) |
-| `scenes/system/` | Sistem lintas-scene (`audio_cues`, `occluder_fade`, `forest_recovery`, `ritual_circle`) |
-
-Semua referensi sudah disesuaikan: `res://scenes/...` di `.tscn`/`.gd`, `data/levels.json`, `project.godot` (`run/main_scene`), `export_presets.cfg` (`exclude_filter`), dan komentar skrip. Path pada tabel-tabel di bawah memakai lokasi baru.
+**Bacaan pendukung:**
+- `ASSETS.md` — daftar semua aset (Placeholder → Target Final → Status ⬜/✅). Ini
+  "buku besar"-nya: setiap kali kamu selesai mengganti satu aset, ubah statusnya di sini.
+- `DECISIONS.md` — keputusan teknis yang tidak boleh diubah sembarangan
+  (contoh: **D-004** ukuran tile isometrik **64×32 px**, **D-008** placeholder pakai
+  slot `@export var texture`, **D-009** awalan nama file).
+- `AGENTS.md` §7 — versi singkat prosedur ini untuk asisten AI. Isinya sama, tapi
+  ditulis untuk agen (memakai tool otomatis). Kalau kamu manusia, pakai dokumen ini.
 
 ---
 
-## 1. Aturan wajib saat swap (jangan dilanggar)
+## 1. Kalau kamu belum pernah pakai Godot
 
-1. **Jangan ubah logika/skrip** hanya untuk mengganti gambar (AGENTS §7 langkah 3). Kalau aset butuh perubahan kode, itu **tugas terpisah** dan **wajib tanya user** (lihat §5).
-2. **Jangan hapus** node/fungsi yang tidak dibuat untuk swap (AGENTS §4.2). Kalau harus hapus, tanya user.
-3. **Jangan hardcode path tekstur di logika.** Pakai slot `@export` atau `data/*.json` (D-008).
-4. **Ukuran tile isometrik 64×32** (D-004). Atlas harus kelipatan 64×32.
-5. **Jangan ubah `CollisionShape2D`/`CollisionPolygon2D`** saat swap art. Bila sprite lebih besar, sesuaikan **offset visual** saja, bukan collision — kalau perlu ubah collision, tanya user.
-6. **Y-sort & pivot:** untuk `Node2D` ber-`y_sort_enabled`, taruh sprite dengan titik kaki (pivot bawah) di `y = 0` node, seperti `ColorRect` placeholder saat ini.
-7. **Pixel art:** di tab Import PNG, set **Filter = Nearest** (nonaktifkan `filter`) agar tidak buram saat di-scale. Untuk sprite beranimasi, set juga **Mipmaps = off**.
-8. **Setelah swap:** `run_project` scene terkait → `get_debug_output` harus `errors=[]` → update `ASSETS.md` (Status → ✅) → commit `chore(assets): swap <nama> to final`.
+Baca bagian ini dulu (±10 menit). Sisanya jauh lebih mudah setelah ini.
 
----
+### 1.1 Buka project
+1. Jalankan Godot 4.7.2 (di Fedora: `flatpak run org.godotengine.Godot`).
+2. Di Project Manager klik **Import**, arahkan ke folder project ini
+   (`.../sir-i-want-my-forest-back/`), pilih `project.godot`, lalu **Import & Edit**.
+3. Kalau project sudah pernah dibuka, cukup klik namanya di daftar dan **Edit**.
 
-## 2. Peta cepat: elemen → node → cara ganti
-
-### A. Karakter, NPC, musuh
-
-| Elemen | Scene | Node tempat pasang | Placeholder sekarang | Target final (ASSETS.md) | Mekanisme |
-|---|---|---|---|---|---|
-| Player Disa | `scenes/characters/player.tscn` | `AnimatedSprite2D` (BARU, lihat §7) **atau** `Sprite` via `texture` | `Placeholder/Body` + `Placeholder/NameLabel` (keduanya `visible=false`) | `assets/final/characters/disa.png` | 1 atau 2 |
-| Cahaya / sinar senter | `scenes/characters/player.tscn` | `FlashlightLight/Light` (**PointLight2D**) — properti **Texture** (default `GradientTexture2D` radial); opsional `FlashlightLight/Beam` (Sprite2D) untuk sprite sinar yang terlihat (isi teksturnya) | `GradientTexture2D` radial prosedural (tanpa file) | `assets/final/effects/flashlight_light.png` (tekstur PointLight2D) / `flashlight_beam.png` (`Beam`) | 1 (tanpa kode; tampil otomatis saat senter menyala, mengarah ke arah hadap) |
-| NPC Ibu | `scenes/characters/npc_ibu.tscn` | `Body` (ColorRect) + `NameLabel` | ColorRect rose + "IBU" | `assets/final/npc/ibu.png` | 2 |
-| Potret dialog | `scenes/ui/ui_dialogue_balloon.tscn` | `%Portrait` (TextureRect) via `@export var portrait` | `%PortraitPlaceholder` (ColorRect) | `assets/final/npc/*.png` | 1 |
-| NPC Shop (Rasman) | `scenes/characters/npc_shop.tscn` | `Body` + `NameLabel` | ColorRect biru + "RASMAN" | `assets/final/npc/rasman.png` | 2 |
-| NPC warga (level) | `scenes/levels/lvl_village.tscn`, `lvl_2.tscn` (inline) | `Body`/`Label` di dalam scene level | ColorRect + "WARGA" | `assets/final/npc/warga.png` | 2 |
-| Musuh patroli | `scenes/enemies/enemy_patrol.tscn` | `Sprite` via `@export var texture` | `Placeholder/Body` + "MUSUH" | `assets/final/enemies/patrol.png` | 1 |
-| Penjaga hutan (hantu) | `scenes/enemies/enemy_guardian.tscn` | `Sprite` via `@export var texture` | `Placeholder/Shadow`+`Body`+`NameLabel` | `assets/final/enemies/guardian_*.png` | 1 (per-varian butuh kode, §5) |
-| Boss makelar | `scenes/enemies/boss_makelar.tscn` | `Sprite` via `@export var texture` (pos `0,-24`) | `Placeholder/Body` + "MAKELAR" | `assets/final/enemies/boss_makelar.png` | 1 |
-
-### B. Objek environment (`env_*`)
-
-Semua **belum** punya slot `texture` → ganti pakai mekanisme 2 (tambah `Sprite2D`).
-
-| Elemen | Scene | Node | Target final | Catatan |
-|---|---|---|---|---|
-| Sawit | `scenes/environment/env_palm_oil.tscn` | `Body`, `Label`, `ProgressBar` | `assets/final/env/palm_oil.png` | Pertahankan `ProgressBar` |
-| Petak tanah | `scenes/environment/env_soil_patch.tscn` | `Body`, `Label`, `MessageLabel` | `assets/final/env/soil_patch.png` | Pertahankan `MessageLabel` |
-| Bibit/pohon muda | `scenes/environment/env_tree_sapling.tscn` | `Body`, `Label` | `assets/final/env/tree_*.png` | 3 jenis → bisa variasikan per-instance |
-| Semak | `scenes/environment/env_bush.tscn` | `Body`, `Label` | `assets/final/env/bush.png` | — |
-| Altar sesajen | `scenes/environment/env_altar.tscn` | `Body`, `Label`, `RitualProgress`, `MessageLabel` | `assets/final/env/altar.png` | Pertahankan `RitualProgress` |
-| Titik kamera | `scenes/items/env_camera_spot.tscn` | `Body`, `Label`, `Toast` | `assets/final/env/camera_spot.png` | Skrip ubah `Body.color` → butuh 2 state sprite (§5) |
-| Bukti aparat | `scenes/items/env_evidence.tscn` | `Body`, `Label` | `assets/final/env/evidence.png` | — |
-| Pintu/gerbang | `scenes/environment/env_level_exit.tscn` | `Body`, `Label` | `assets/final/env/level*_gate.png` | Dipakai ulang banyak pintu → 1 sprite saja / butuh override per-instance (§5) |
-| Trigger fase | `scenes/environment/env_phase_trigger.tscn` | `Body`, `Label` | objek gerbang/pondok | scene uji |
-
-### C. Tileset & latar/ilustrasi level
-
-| Elemen | Scene | Sumber sekarang | Cara ganti |
-|---|---|---|---|
-| Tileset hutan/tanah | `scenes/levels/lvl_1.tscn`, `lvl_test_iso.tscn`, `lvl_sprint1_demo.tscn` | `TileSetAtlasSource` → `assets/placeholders/tile_iso_64x32.png` | Mekanisme 3: gali sub-resource `TileSetAtlasSource_*`, ganti `texture`. **region tetap 64×32.** |
-| Latar Level 1 | `scenes/levels/lvl_1.tscn` | `Background` (ColorRect, `z_index=-2`) | ganti jadi `Sprite2D`/`TextureRect` |
-| Latar Level 2 | `scenes/levels/lvl_2.tscn` | `Background`, `PathMain`, `PathTruck`, `DarkZoneGudang`, `DarkZoneTengah` | ColorRect → Sprite2D; **area gelap** sebaiknya tetap overlay/efek, bukan gambar penuh |
-| Latar Level 3 | `scenes/levels/lvl_3.tscn` | `Background`, `ArenaFloor` | ColorRect → Sprite2D |
-| Latar desa | `scenes/levels/lvl_village.tscn` | `Background` (ColorRect) | ColorRect → Sprite2D |
-| Label zona | `lvl_1.tscn` (`ZoneJalan`…), `lvl_2`, `lvl_3` | `Label` teks | ganti jadi penanda/art di gambar latar, lalu hapus label (tanya user) |
-
-### D. UI / HUD / skin
-
-Belum ada `Theme` global. Untuk swap cepat tanpa ubah tata letak, buat **`Theme`** (`res://assets/final/ui/game_theme.tres`) berisi `StyleBoxTexture` untuk `Panel`, `Button`, `ProgressBar.background`, `ProgressBar.fill`, lalu set `theme` di root tiap scene `ui_*`.
-
-| Layar | Scene | Node penting | Target final |
-|---|---|---|---|
-| HUD stats | `scenes/hud/ui_hud.tscn` | `Panel`, `SanityBar`, `HpBar`, `SanityIcon`(ColorRect)+`HpIcon`, `Hint`, `Toast/Panel` | `assets/final/ui/hud_stats.png`, `hud_icons.png`, `toast.png` |
-| Vignette sanity | `scenes/hud/ui_hud.tscn` | `Vignette` (TextureRect, `GradientTexture2D`) | `assets/final/ui/vignette.png` |
-| Bar Forest Health | `scenes/hud/ui_forest_health_bar.tscn` | `Panel`, `Bar` | `assets/final/ui/hud_forest_health.png` |
-| Panel objektif | `scenes/hud/ui_objectives.tscn` | `Panel`, `Title`, `List` | `assets/final/ui/objectives_panel.png` |
-| Bar boss | `scenes/hud/ui_boss_bar.tscn` | `Panel`, `CourageBar` | `assets/final/ui/boss_bar.png` |
-| Prompt interaksi | `scenes/hud/ui_interact_prompt.tscn` | `PromptLabel` | ikon tombol (font/ikon) |
-| Petunjuk kontekstual | `scenes/hud/ui_tutorial_hint.tscn` | `Panel`, `Label` | `assets/final/ui/tutorial_hint.png` |
-| Inventory | `scenes/ui/ui_inventory.tscn` | `Panel`, `Items` (baris runtime) | ikon item (§H) + skin panel |
-| Toko | `scenes/ui/ui_shop.tscn` | `Panel`, `Items` | skin panel + ikon item |
-| Dialog | `scenes/ui/ui_dialogue_balloon.tscn` | `Balloon/Panel`, `PortraitFrame`, `ContinueButton`, `SkipAllButton` | skin + potret (§A) |
-| Menu utama | `scenes/ui/ui_main_menu.tscn` | `Background`(ColorRect), `Center/VBox`, tombol | `assets/final/ui/main_menu.png` |
-| Pause | `scenes/ui/ui_pause.tscn` | `Dim`(ColorRect), `Center/Panel/VBox` | `assets/final/ui/pause_menu.png` |
-| Opsi | `scenes/ui/ui_options.tscn` (UI runtime) | dibangun `scripts/ui_options.gd` | `assets/final/ui/options_menu.png` |
-| Kartu fakta | `scenes/ui/ui_fact_card.tscn` | `Dim`, `Center/Panel` | `assets/final/ui/fact_card.png` |
-| Ringkasan run | `scenes/ui/ui_end_summary.tscn` | `Background`, `Center/VBox` | `assets/final/ui/end_summary.png` |
-| Layar TAMAT | `scenes/ui/ui_end_screen.tscn` | `Background`, `Center/VBox` | `assets/final/ui/end_screen.png` |
-| Toast gagal | `scenes/hud/ui_fail_toast.tscn` | `Panel`, `Label`, `AnimationPlayer` | skin toast |
-| Overlay fase | `scenes/hud/ui_phase_overlay.tscn` | `Tint`(ColorRect), `PhaseLabel` | tint dari `balance.json` |
-| Ilustrasi prolog | `scenes/levels/lvl_prolog.tscn` | `Background`(ColorRect), `Illustration`(ColorRect) | `assets/final/ui/story_prolog.png` |
-| Ilustrasi epilog | `scenes/levels/lvl_epilog.tscn` | `Background`, `Illustration` | `assets/final/ui/story_epilog.png` |
-| Kalah boss | `scenes/levels/lvl_boss_defeat.tscn` | `Background`, `Illustration` | `assets/final/ui/story_boss_defeat.png` |
-
-### E. Efek visual (dibuat runtime oleh skrip)
-
-| Elemen | Sumber | Aset final | Catatan |
-|---|---|---|---|
-| Vignette | `ui_hud.tscn` `Vignette.texture` (`GradientTexture2D`) | `assets/final/ui/vignette.png` | Bisa diganti tanpa kode (hanya `modulate.a` yang diubah skrip) |
-| Partikel cabut/tanam | `CPUParticles2D` runtime (`env_palm_oil.gd`, `env_soil_patch.gd`) | `assets/final/env/particles_*.png` | Butuh kode untuk set `texture` (§5) |
-| "+10 Hutan" | `Label` runtime | font/animasi final | butuh kode untuk font (§5) |
-| Lingkaran hantu ritual | `scenes/system/ritual_circle.tscn` (`Line2D` + `Polygon2D`) | `assets/final/env/ritual_circle.png` | butuh kode (§5) |
-| Telegraf boss | `Line2D` runtime (`boss_makelar.gd`) | `assets/final/ui/boss_telegraph.png` | butuh kode (§5) |
-| Pemulihan hutan | `scenes/system/forest_recovery.tscn` + `forest_recovery.gd` | `assets/final/env/forest_recovery_*.png` | butuh kode (§5) |
-| Occluder fade | `scenes/system/occluder_fade.tscn` | — | logika, tanpa aset |
-
-### F. Audio
-
-| Elemen | Tempat | Cara ganti |
+### 1.2 Kenali 4 panel editor
+| Panel | Biasanya di | Fungsinya |
 |---|---|---|
-| Musik menu / boss | `audio_cue.gd` → `music_stream`, di instance `scenes/system/audio_cues.tscn` (menu utama & `lvl_3`) | Isi lewat Inspector per-instance |
-| Ambient per level | `ambient_stream` di tiap instance `audio_cues` (desa, lvl_1–3, epilog) | Isi lewat Inspector |
-| 9 SFX sinyal | `audio_cues.tscn` (`palm_pull_stream`, `plant_stream`, `sapling_trampled_stream`, `damage_stream`, `forest_health_stream`, `phase_change_stream`, `objectives_complete_stream`, `ritual_completed_stream`, `boss_defeated_stream`, `guardian_sign_stream`) | Isi lewat Inspector |
-| Langkah kaki | `player.gd` → `footstep_sfx` (+ `footstep_bus`) | Isi lewat Inspector, node dibuat runtime |
-| SFX tanda hantu (lama) | `enemy_guardian.gd` → `sign_sfx` (`SignSfx`) | Isi lewat Inspector |
-| Bus | `default_bus_layout.tres` (Master/Music/SFX/Ambient) | sudah ada |
+| **FileSystem** | kiri bawah | Daftar semua file. Cari `.tscn` (scene) atau `.png` (gambar) di sini. |
+| **Scene** | kiri atas | Struktur node di scene yang sedang dibuka (kaya "lapisan"). |
+| **Inspector** | kanan | Pengaturan node yang sedang dipilih. Di sinilah kamu mengisi gambar/audio. |
+| **Output / Debugger** | bawah | Tempat pesan muncul. **Tulisan merah = error**, kuning = peringatan. |
 
-**Import audio:** set Loop untuk musik/ambient (tab Import → Loop on). Gunakan `.ogg` (musik/ambient) atau `.wav` (SFX pendek).
+### 1.3 Istilah penting
+- **Scene** = satu file `.tscn` (contoh: `scenes/characters/npc_ibu.tscn`). Bisa
+  berisi karakter, level, menu, dll.
+- **Node** = satu "benda" di dalam scene (contoh: `Body`, `Label`, `Sprite`).
+  Node bisa punya anak (child), membentuk pohon.
+- **Inspector** = properti node. Kalau node root dipilih, kamu melihat properti
+  buatan skrip (mis. **Texture**, **Portrait**, **Ambient Stream**).
+- **Resource** = nilai yang bisa dipakai ulang (gambar = `Texture2D`, suara =
+  `AudioStream`, tileset = `TileSet`).
+- **Pivot / titik kaki** = titik acuan node. Di game ini, sprite karakternya
+  diatur supaya **kaki** ada di `y = 0` node-nya, biar urutan depan-belakang benar.
 
-### G. Ikon item
+### 1.4 Perintah editor yang sering dipakai
+| Aksi | Cara |
+|---|---|
+| Buka scene | klik dua kali file `.tscn` di panel FileSystem |
+| Tambah node | pilih induk → klik **+** di panel Scene → pilih tipe node |
+| Pindah/ubah properti | klik node → ubah di Inspector |
+| Isi gambar | seret file PNG dari FileSystem ke kolom properti di Inspector |
+| Jalankan scene yang lagi dibuka | **F6** |
+| Jalankan game dari awal | **F5** |
+| Simpan scene | **Ctrl + S** |
+| Lihat error | panel **Output** (atau Debugger) di bawah |
 
-Ikon **per item** dibaca GLoot dari properti `image` (string path) di `data/items/items.json`; kalau kosong, jatuh ke `@export var item_icon_placeholder` di `ui_inventory.tscn`/`ui_shop.tscn`, lalu `ColorRect` kecil.
-
-```
-"bibit": { ..., "image": "res://assets/final/items/bibit.png" }
-```
-
-### H. Ikon aplikasi
-
-`icon.svg` di root (dipakai `export_presets.cfg`, `application/icon`). Ganti file dengan nama sama, atau buat PNG dan ubah `application/icon` di preset (tanya user).
-
----
-
-## 3. Cara pakai godot-mcp untuk swap
-
-1. `launch_editor` — buka editor untuk inspeksi/drag-drop (paling aman untuk mekanisme 2 & skin UI).
-2. `add_node` — tambah `Sprite2D`/`TextureRect` ke scene.
-3. `load_sprite` — isi tekstur ke node `Sprite2D` yang sudah ada.
-4. `save_scene` — simpan (`save-as` untuk varian).
-5. `run_project` (scene tertentu) + `get_debug_output` — verifikasi `errors=[]`.
-6. `stop_project` setelah selesai.
-
-> Untuk swap **mekanisme 1** (slot `@export`), paling praktis pakai editor (Inspector) atau mengisi nilai di `.tscn`. MCP `load_sprite` hanya bekerja bila node `Sprite2D` sudah ada.
+> Tips: kalau ada tulisan merah di Output saat menjalankan scene, salin pesannya.
+> Sering kali jelas: nama node atau nama file yang salah.
 
 ---
 
-## 4. Contoh langkah lengkap
+## 2. Hal yang wajib kamu tahu sebelum mulai
 
-### Contoh 1 — NPC Ibu (`ColorRect` → `Sprite2D`)
-1. Buka `scenes/characters/npc_ibu.tscn`.
-2. Pilih node `Body` (ColorRect). Biarkan dulu (jangan hapus).
-3. Tambah `Sprite2D` sebagai anak root `Ibu`, beri nama `Sprite`.
-4. Set `Sprite.texture = assets/final/npc/ibu.png`.
-5. Atur `Sprite.position` supaya titik kaki di `y = 0` (samakan dengan `Body` `offset_bottom = 0`). Sesuaikan `Sprite.scale` bila perlu.
-6. Sembunyikan `Body` (`visible = false`). Boleh juga hapus `Label` "IBU" bila nama sudah ada di potret/nama dialog — **tanya user** sebelum hapus.
-7. `run_project` scene desa, cek `get_debug_output`, simpan, update `ASSETS.md`.
+### 2.1 Apa itu "placeholder"?
+Supaya game bisa dimainkan sebelum art jadi, semua visual sementara berupa
+**kotak warna (`ColorRect`) + teks (`Label`)**, atau slot gambar kosong. Tugasmu:
+menggantinya dengan gambar/audio final **tanpa mengubah cara kerja game**.
 
-### Contoh 2 — Musuh patroli (mekanisme 1)
+### 2.2 Tiga cara mengganti aset
+| Cara | Kapan dipakai | Perlu kode? |
+|---|---|---|
+| **A. Isi slot tekstur/audio** | Node sudah menyediakan properti seperti **Texture**, **Portrait**, **Ambient Stream** | ❌ tidak |
+| **B. Ganti kotak dengan sprite** | Masih `ColorRect`/`Label`; kamu tambah `Sprite2D`/`AnimatedSprite2D` dan sembunyikan yang lama | biasanya ❌, kadang perlu kode (§6) |
+| **C. Ubah file data** | Tileset, ikon item (`.json`), warna/tint | ❌ tidak |
+
+Pilih cara sesuai tabel di §4. Kalau ragu, mulai dari **Cara A**.
+
+### 2.3 Folder & penamaan file final
+Taruh aset final di:
+
+```
+assets/final/<kategori>/<nama_snake_case>.png   (atau .ogg/.wav)
+```
+
+Kategori yang sudah disiapkan: `characters`, `npc`, `enemies`, `env`, `tiles`,
+`ui`, `items`, `audio` (folder `effects` boleh dibuat bila perlu).
+
+Aturan nama: **huruf kecil, pakai garis bawah** (`ibu_idle.png`, bukan `Ibu Idle.png`).
+Awalan nama scene juga dipertahankan (`ui_`, `lvl_`, `npc_`, `env_`, `enemy_`, `boss_` — D-009).
+
+### 2.4 Aturan emas (jangan dilanggar)
+1. **Jangan ubah logika/gameplay** hanya demi gambar. Ganti visual saja.
+2. **Jangan ubah `CollisionShape2D`/`CollisionPolygon2D`.** Kalau sprite lebih
+   besar dari kotak lamanya, cukup atur posisi/skala visual — biarkan collision.
+3. **Jangan hapus** node lama. Cukup sembunyikan (`visible = false`) supaya gampang
+   dikembalikan.
+4. **Jangan hardcode path gambar di kode.** Pakai slot di Inspector atau file
+   `data/*.json` (D-008).
+5. **Tile isometrik tetap 64×32 px** (D-004). Atlas ubin harus kelipatan itu.
+6. **Titik kaki di `y = 0`** untuk semua sprite karakter/objek yang di-Y-sort.
+7. **Pixel art:** set import **Filter = Nearest** dan **Mipmaps = off** agar tajam.
+
+### 2.5 Git singkat (biar aman)
+- Buat branch sendiri: `git checkout -b feat/assets-<nama>`.
+- Kerjakan ganti aset, simpan, uji.
+- Commit per aset: `git commit -m "chore(assets): swap <nama> to final"`.
+- **Jangan push/merge ke `main`.** Merge ke `main` dilakukan setelah review.
+
+### 2.6 Mengatur import pixel art (sekali per file gambar)
+1. Klik file `.png` di panel FileSystem.
+2. Buka tab **Import** (di sebelah Inspector).
+3. Set **Filter → Nearest**, **Mipmaps → Off** (untuk sprite beranimasi).
+4. Klik **Reimport**.
+> Kalau hasilnya buram saat di-zoom, hampir pasti Filter-nya masih Linear.
+
+---
+
+## 3. Cara A — mengisi slot tekstur/audio (paling mudah)
+
+Contoh umum: memberi gambar ke musuh yang slotnya sudah disiapkan.
+
+1. Buka scene (klik dua kali `.tscn` di FileSystem).
+2. Di panel Scene, klik **node root** (paling atas, mis. `EnemyPatrol`).
+3. Di Inspector cari properti **Texture** (kadang ada di grup khusus, mis.
+   "Flashlight"). Kalau tidak ketemu, gulir ke bawah.
+4. Seret file PNG final dari FileSystem ke kolom **Texture**.
+5. Simpan (**Ctrl + S**). Jalankan scene (**F6**).
+6. Lihat Output: harus tidak ada tulisan merah **ERROR**.
+7. Sesuaikan posisi/skala kalau perlu (§7).
+
+Kalau node punya properti tambahan seperti **Portrait** (balon dialog) atau
+**Ambient Stream** (suara latar), caranya persis sama.
+
+**Cara curang yang sah:** banyak node punya properti `texture` lewat skrip
+(`@export var texture`). Kalau properti itu diisi, game otomatis menyembunyikan
+placeholder dan menampilkan sprite. Jadi cukup isi, tanpa sentuh scene tree.
+
+---
+
+## 4. Peta aset — "aset X diganti di mana?"
+
+Kolom **Cara** merujuk §3: **A** = isi slot, **B** = tambah/ganti sprite, **C** = ubah data.
+Kolom terakhir = catatan penting.
+
+### 4.1 Karakter & NPC
+| Aset | Scene | Node / properti | Cara | Catatan |
+|---|---|---|---|---|
+| Player Disa | `scenes/characters/player.tscn` | `AnimatedSprite2D` (SpriteFrames) | B | **Sudah pakai art final user** (`assets/Disa/`). Mengganti = edit SpriteFrames (lihat §5.1). `Sprite`/`Placeholder` sudah tersembunyi. |
+| Potret dialog Disa | `assets/Disa/Dialog-Portrait.png` | properti **Portrait** di balon dialog | A | Isi di node root `DialogueBalloon` scene `ui_dialogue_balloon.tscn` (§5.5). |
+| NPC Ibu | `scenes/characters/npc_ibu.tscn` | `AnimatedSprite2D` dari `assets/Ibu/StepMom.png` | B | Sudah memakai sprite user (8 arah `idle_*`). Ganti dengan mengganti tekstur atlas SpriteFrames. |
+| NPC Shop (Rasman) | `scenes/characters/npc_shop.tscn` | `Body` (ColorRect) + `NameLabel` | B | Belum ada sprite. Contoh lengkap di §5.2. |
+| NPC warga | di dalam `scenes/levels/lvl_village.tscn` / `lvl_2.tscn` | `Body`/`Label` inline | B | Karena menyatu di scene level, ganti langsung di sana. |
+
+### 4.2 Musuh
+| Aset | Scene | Node / properti | Cara | Catatan |
+|---|---|---|---|---|
+| Musuh patroli | `scenes/enemies/enemy_patrol.tscn` | root `EnemyPatrol` → **Texture** | A | Sekali isi, placeholder otomatis hilang. Jangan ubah `DetectionIndicator`. |
+| Penjaga hutan (hantu) | `scenes/enemies/enemy_guardian.tscn` | root → **Texture** | A | 1 slot untuk semua varian; gambar berbeda per varian **butuh kode** (§6). `sign_sfx` di node yang sama untuk suara. |
+| Boss makelar | `scenes/enemies/boss_makelar.tscn` | root `BossMakelar` → **Texture** (sprite di posisi `0,-24`) | A | Jangan ubah `NavAgent`/collision. |
+
+### 4.3 Objek dunia (`env_*`) — semuanya masih `ColorRect`
+Semua ini **Cara B**: kamu tambah `Sprite2D` dan sembunyikan `Body`/`Label` lama.
+Node penting yang harus dipertahankan ditulis di catatan.
+
+| Aset | Scene | Pertahankan node ini | Target final |
+|---|---|---|---|
+| Sawit | `scenes/environment/env_palm_oil.tscn` | `ProgressBar`, `CollisionShape2D` | `assets/final/env/palm_oil.png` |
+| Petak tanah | `scenes/environment/env_soil_patch.tscn` | `MessageLabel`, `CollisionShape2D` | `assets/final/env/soil_patch.png` |
+| Bibit / pohon muda | `scenes/environment/env_tree_sapling.tscn` | `CollisionShape2D` | `assets/final/env/tree_*.png` |
+| Semak | `scenes/environment/env_bush.tscn` | `CollisionShape2D` | `assets/final/env/bush.png` |
+| Altar sesajen | `scenes/environment/env_altar.tscn` | `RitualProgress`, `MessageLabel`, `CollisionShape2D` | `assets/final/env/altar.png` |
+| Pintu/gerbang level | `scenes/environment/env_level_exit.tscn` | `CollisionShape2D` | `assets/final/env/level*_gate.png` |
+| Titik kamera | `scenes/items/env_camera_spot.tscn` | `Toast`, `CollisionShape2D` | `assets/final/env/camera_spot.png` |
+| Bukti aparat | `scenes/items/env_evidence.tscn` | `CollisionShape2D` | `assets/final/env/evidence.png` |
+| Trigger fase (scene uji) | `scenes/environment/env_phase_trigger.tscn` | `CollisionShape2D` | gerbang/pondok |
+
+> Objek yang punya 2 tampilan (mis. kamera "belum/sudah terpasang") atau gambar
+> berbeda per instance (pintu berbeda tiap level) butuh sedikit kode — lihat §6.
+
+### 4.4 Tileset & latar level
+| Aset | Scene | Sumber sekarang | Cara | Catatan |
+|---|---|---|---|---|
+| Ubin rumput desa | `scenes/levels/lvl_village.tscn` | `TileSetAtlasSource` → `assets/isometric_tiles/grass/plain.png` | C | **Region 64×32**. Ganti tekstur atlas-nya (§5.4). |
+| Ubin hutan Level 1 | `scenes/levels/lvl_1.tscn` | `TileSetAtlasSource` → `assets/placeholders/tile_iso_64x32.png` | C | Sama, region 64×32. |
+| Ubin prolog | `scenes/levels/lvl_prolog.tscn` | `TileSet` → `assets/isometric_tiles/grass/grass_tileset.tres` | C | Tileset berisi 8 sumber (rumput + jalan). Lihat §5.4. |
+| Latar Level 1 | `scenes/levels/lvl_1.tscn` | node `Background` (ColorRect) | B | Ganti jadi `Sprite2D`/`TextureRect`. |
+| Jalan & area gelap Level 2 | `scenes/levels/lvl_2.tscn` | `PathMain`, `PathTruck`, `DarkZoneGudang`, `DarkZoneTengah` (ColorRect) | B | Area gelap sebaiknya tetap overlay/efek, bukan gambar penuh. |
+| Latar Level 3 | `scenes/levels/lvl_3.tscn` | `Background`, `ArenaFloor` (ColorRect) | B | — |
+| Latar prolog | `scenes/levels/lvl_prolog.tscn` | tanah `TileMapLayer` + jalan/terminal/bus/rumah/pohon `Polygon2D` | B | Latar isometrik final menyusul; polygon aman diganti sprite. |
+| Latar epilog / kalah boss | `scenes/levels/lvl_epilog.tscn`, `lvl_boss_defeat.tscn` | `Background`, `Illustration` (ColorRect) | B | Ilustrasi cerita. |
+
+### 4.5 UI / HUD (belum ada Theme)
+Cara cepat: buat **Theme** global lalu pasang ke root tiap scene `ui_*`/`hud`.
+Belum ada file Theme; membuatnya aman tapi mengubah tampilan banyak kontrol —
+kerjakan sadar (§6).
+
+| Layar | Scene | Node penting |
+|---|---|---|
+| HUD utama | `scenes/hud/ui_hud.tscn` | `Panel`, `SanityIcon`/`HpIcon` (ColorRect), `SanityBar`/`HpBar`, `Vignette` (TextureRect), `Toast/Panel` |
+| Bar Forest Health | `scenes/hud/ui_forest_health_bar.tscn` | `Panel`, `Bar` |
+| Panel objektif | `scenes/hud/ui_objectives.tscn` | `Panel`, `Title`, `List` |
+| Bar boss | `scenes/hud/ui_boss_bar.tscn` | `Panel`, `CourageBar` |
+| Prompt interaksi | `scenes/hud/ui_interact_prompt.tscn` | `PromptLabel` (bisa ikon font) |
+| Petunjuk kontekstual | `scenes/hud/ui_tutorial_hint.tscn` | `Panel`, `Label` |
+| Inventory | `scenes/ui/ui_inventory.tscn` | `Panel`, `Items` (baris dibuat runtime) |
+| Toko | `scenes/ui/ui_shop.tscn` | `Panel`, `Items` |
+| Balon dialog | `scenes/ui/ui_dialogue_balloon.tscn` | `Balloon/Panel`, `PortraitFrame`, tombol |
+| Menu utama | `scenes/ui/ui_main_menu.tscn` | `Background` (ColorRect), `Center/VBox`, tombol |
+| Pause | `scenes/ui/ui_pause.tscn` | `Dim` (ColorRect), `Center/Panel/VBox` |
+| Opsi | `scenes/ui/ui_options.tscn` | UI dibuat oleh `scripts/ui_options.gd` (butuh kode, §6) |
+| Kartu fakta | `scenes/ui/ui_fact_card.tscn` | `Dim`, `Center/Panel` |
+| Ringkasan run | `scenes/ui/ui_end_summary.tscn` | `Background`, `Center/VBox` |
+| Layar TAMAT | `scenes/ui/ui_end_screen.tscn` | `Background`, `Center/VBox` |
+| Toast gagal | `scenes/hud/ui_fail_toast.tscn` | `Panel`, `Label`, `AnimationPlayer` |
+| Overlay fase | `scenes/hud/ui_phase_overlay.tscn` | `Tint` (ColorRect), warnanya dari `balance.json` |
+
+### 4.6 Efek (dibuat otomatis oleh kode)
+Vignette bisa diganti tanpa kode. Sisanya perlu ubah kode (§6).
+
+| Efek | Sumber | Aset final |
+|---|---|---|
+| Vignette sanity | `TextureRect` `Vignette` di `ui_hud.tscn` | `assets/final/ui/vignette.png` |
+| Partikel cabut/tanam | dibuat runtime (`env_palm_oil.gd`, `env_soil_patch.gd`) | `assets/final/env/particles_*.png` |
+| Lingkaran hantu ritual | `scenes/system/ritual_circle.tscn` | `assets/final/env/ritual_circle.png` |
+| Telegraf serangan boss | `Line2D` runtime (`boss_makelar.gd`) | `assets/final/ui/boss_telegraph.png` |
+| Pemulihan hutan | `scenes/system/forest_recovery.tscn` | `assets/final/env/forest_recovery_*.png` |
+
+### 4.7 Audio
+Semua slot audio ada di node **`AudioCues`** (`scenes/system/audio_cues.tscn`) yang
+di-*instance* di `ui_main_menu`, `lvl_village`, `lvl_1`–`lvl_3`, `lvl_epilog`.
+
+1. Buka scene level (mis. `scenes/levels/lvl_1.tscn`).
+2. Klik node **`AudioCues`**.
+3. Di Inspector isi salah satu properti:
+   - `Music Stream` — musik (menu utama & Level 3).
+   - `Ambient Stream` — suara latar per level.
+   - 9 slot SFX: `Palm Pull Stream`, `Plant Stream`, `Sapling Trampled Stream`,
+     `Damage Stream`, `Forest Health Stream`, `Phase Change Stream`,
+     `Objectives Complete Stream`, `Ritual Completed Stream`,
+     `Boss Defeated Stream`, `Guardian Sign Stream`.
+4. Langkah kaki diisi di node `Player` → properti **Footstep Sfx**.
+5. Suara tanda hantu di node root `enemy_guardian.tscn` → **Sign Sfx**.
+
+Format: `.ogg` untuk musik/ambient (set **Loop = on** di tab Import), `.wav` untuk
+SFX pendek. Bus audio sudah disiapkan: `Master`, `Music`, `SFX`, `Ambient`
+(`default_bus_layout.tres`).
+
+### 4.8 Ikon item
+Ikon dibaca GLoot dari string path di `data/items/items.json`. Kalau kosong, muncul
+kotak warna kecil.
+
+1. Taruh gambar, mis. `assets/final/items/bibit.png`.
+2. Buka `data/items/items.json`, isi pada item terkait:
+   ```json
+   "bibit": { "image": "res://assets/final/items/bibit.png", ... }
+   ```
+3. Jalankan scene yang punya inventory (inventory/toko) → ikon muncul.
+
+### 4.9 Ikon aplikasi
+`icon.svg` di root project (dipakai saat export). Ganti dengan nama sama, atau
+sediakan PNG dan ubah `application/icon` di `export_presets.cfg`.
+
+---
+
+## 5. Resep langkah-demi-langkah
+
+### 5.1 Mengganti art Disa / Ibu (SpriteFrames) — tingkat lanjut
+Disa dan Ibu sudah memakai sprite (bukan kotak). Art-nya adalah **atlas** yang
+dipotong jadi banyak animasi di dalam `SpriteFrames`.
+
+1. Buka `scenes/characters/player.tscn` (atau `npc_ibu.tscn`).
+2. Klik node `AnimatedSprite2D`.
+3. Di Inspector klik **Sprite Frames** untuk membuka editor SpriteFrames (panel bawah).
+4. Pilih animasi (mis. `idle_down`), lihat koordinat **region** di atlas.
+5. Ganti sumber gambar: di daftar tekstur SpriteFrames, arahkan ke PNG final.
+   **Penting:** ukuran & tata letak tiap frame harus sama seperti aslinya, atau
+   region akan salah potong.
+6. Sesuaikan `scale` bila ukuran berubah (di scene: Disa `0.075`, Ibu `0.085`).
+7. **F6** scene, cek Output tidak ada ERROR, cek visual.
+> Kalau art final beda grid, lebih aman regenerasi `SpriteFrames` dari awal.
+> Ini pekerjaan kode/aset yang serius — kerjakan sadar, bukan sekadar "ganti file".
+
+### 5.2 NPC toko: `ColorRect` → `Sprite2D`
+1. Buka `scenes/characters/npc_shop.tscn`.
+2. Klik root `Shop` → tambah node anak: **Sprite2D**, beri nama `Sprite`.
+3. Pilih `Sprite` → Inspector → isi **Texture** dengan `assets/final/npc/rasman.png`.
+4. Atur agar kaki di `y = 0`: default `centered = true`, jadi set
+   `position.y = -(tinggi_gambar × scale) / 2`. (Atau set `centered = false` lalu
+   atur `offset.y = -tinggi`, lebih intuitif.)
+5. Pilih `Body` (ColorRect) → set **visible = false**. (Jangan dihapus.)
+6. Label nama: biarkan, atau sembunyikan bila nama sudah ada di sprite.
+7. **Ctrl+S**, **F6**, cek Output, sesuaikan ukuran.
+
+### 5.3 Musuh patroli: isi slot Texture
 1. Buka `scenes/enemies/enemy_patrol.tscn`.
-2. Pilih root `EnemyPatrol` → Inspector → properti **Texture**.
-3. Isi `assets/final/enemies/patrol.png`. Skrip otomatis menyembunyikan `Placeholder` dan menampilkan `Sprite` (`_update_visual()`).
-4. Karena sprite default ada di `(0,0)`, geser `Sprite.position` agar kaki di `y = 0`.
-5. Verifikasi. **Tidak ada kode yang diubah.**
+2. Klik node root `EnemyPatrol`.
+3. Inspector → **Texture** → isi `assets/final/enemies/patrol.png`.
+4. Sprite muncul di `(0,0)`; geser `Sprite` (node anak) atau sesuaikan posisinya
+   supaya kaki di `y = 0`.
+5. Jalankan level → cek Output. Tidak ada kode yang diubah.
 
-### Contoh 3 — Ambient Level 1
-1. Buka `scenes/levels/lvl_1.tscn`, pilih node `AudioCues`.
-2. Inspector → `Ambient Stream` → isi `assets/final/audio/ambient/hutan_malam.ogg` (pastikan file sudah di-import dengan Loop on).
-3. (Opsional) `Music Stream` untuk trek eksplorasi bila diinginkan.
-4. Jalankan `lvl_1` → log `[AudioCue] ambient scene kosong` harus hilang.
+### 5.4 Mengganti ubin (tileset)
+1. Buka scene level (mis. `scenes/levels/lvl_village.tscn`).
+2. Klik node `TileMapLayer` yang memakai tileset.
+3. Di Inspector, klik resource **Tile Set** → "Open in Editor" / edit.
+4. Pada `TileSetAtlasSource`, ganti **Texture** ke atlas ubin final.
+5. **Pastikan `Texture Region Size` = 64×32** (D-004). Atlas final harus kelipatan
+   64×32 dan tata letak tile harus sama posisinya.
+6. Kembali ke scene, cek visual (ubin tidak bergeser) dan tidak ada ERROR.
+> Kalau atlas final beda tata letak, sel-sel di map harus di-*remap* — lakukan
+> per level dan uji satu per satu.
 
-### Contoh 4 — Ikon item "bibit"
-1. Taruh `assets/final/items/bibit.png`.
-2. Edit `data/items/items.json`: `"image": "res://assets/final/items/bibit.png"`.
-3. Jalankan scene dengan inventory → ikon muncul menggantikan `ColorRect`.
+### 5.5 Potret di balon dialog
+1. Buka `scenes/ui/ui_dialogue_balloon.tscn`.
+2. Klik node root `DialogueBalloon`.
+3. Inspector → properti **Portrait** → isi PNG potret (mis.
+   `assets/Disa/Dialog-Portrait.png`).
+4. Placeholder `PortraitPlaceholder` otomatis hilang, `Portrait` (TextureRect) muncul.
+   Satu scene balon hanya punya satu slot potret — ganti potret per NPC butuh kode (§6).
+
+### 5.6 Audio ambient level
+1. Buka `scenes/levels/lvl_1.tscn` → klik node `AudioCues`.
+2. Inspector → **Ambient Stream** → isi `.ogg` (pastikan sudah di-import dengan Loop on).
+3. (Opsional) isi **Music Stream**.
+4. Jalankan `lvl_1`; pesan `[AudioCue] ambient scene kosong` di Output harus hilang.
 
 ---
 
-## 5. Swap yang BUTUH perubahan kode (tanya user dulu)
+## 6. Aset yang butuh perubahan kode
 
-Ini di luar "ganti gambar" murni. Jangan dikerjakan tanpa persetujuan (AGENTS §4.3):
+Ini bukan sekadar "ganti gambar". Kerjakan sebagai tugas terpisah dan uji lebih
+teliti (idealnya tulis di `PROGRESS.md`/`BUGS.md` bila menemukan masalah):
 
-- **Penjaga hutan per-varian** (`kuntilanak`/`genderuwo`/`pocong`): `enemy_guardian.tscn` hanya punya satu slot `texture`; memilih tekstur per-varian butuh kode di `guardian_spawner.gd`/`enemy_guardian.gd` (idealnya path tekstur di `data/guardians.json`).
-- **Titik kamera 2-state**: `env_camera_spot.gd` mengubah `Body.color` + `Label.text`; sprite "belum/sudah terpasang" butuh mengganti logika ke `Sprite2D`/frame.
-- **Pintu/gerbang berbeda-beda**: `env_level_exit.tscn` dipakai ulang oleh banyak pintu; gambar berbeda per pintu butuh penambahan slot `texture` + `@export` per-instance.
-- **Potret per-NPC**: `ui_dialogue_balloon.tscn` hanya punya satu `@export var portrait`. Banyak karakter → duplikat balon per NPC (set `balloon_scene` di `npc_dialog.gd`) atau kode pemilih potret.
-- **Animasi Player jalan/jongkok**: `player.gd` **tidak** menggerakkan `AnimatedSprite2D` (tidak ada `play()`/ganti animasi). Hanya animasi `idle_down` yang berjalan. Animasi gerak butuh kode.
-- **Partikel, ritual circle, telegraf boss, "+N Hutan"**: semua dibuat runtime tanpa tekstur; butuh kode untuk memasang `texture`/font.
-- **Tema UI global**: belum ada `Theme`; membuatnya aman untuk aset, tapi mengubah default kontrol — konfirmasi dulu.
+- **Penjaga hutan per-varian** — `enemy_guardian.tscn` hanya 1 slot `texture`.
+  Memilih tekstur per varian (`kuntilanak`/`genderuwo`/`pocong`) butuh kode di
+  `guardian_spawner.gd`/`enemy_guardian.gd` (ideal: path di `data/guardians.json`).
+- **Titik kamera 2 tampilan** — skrip mengubah `Body.color`/`Label.text`; sprite
+  "belum/sudah terpasang" butuh perubahan logika.
+- **Pintu berbeda tiap level** — `env_level_exit.tscn` dipakai ulang; perlu slot
+  `texture` + `@export` per-instance.
+- **Potret per-NPC** — balon dialog hanya 1 slot `portrait`.
+- **Animasi tambahan Player** (lari/jongkok/senter) — dikendalikan `player.gd`;
+  menambah set animasi baru berarti menyentuh kode pemutar animasi.
+- **Partikel, lingkaran ritual, telegraf boss, teks "+N Hutan"** — dibuat runtime
+  tanpa tekstur.
+- **Theme UI global** — belum ada; membuatnya mengubah tampilan semua kontrol.
+- **UI opsi** — sebagian dibangun runtime oleh `scripts/ui_options.gd`.
 
 ---
 
-## 6. Verifikasi & commit (setelah tiap swap)
+## 7. Menyiapkan file gambar/audio yang benar
 
-1. `run_project` scene yang memuat elemen (mis. `lvl_1`, `lvl_village`, `ui_main_menu`).
-2. `get_debug_output` → **tidak ada parse/runtime error** (`errors=[]`). Warning boleh, dicatat.
-3. Tampilan diperiksa manual (Y-sort, ukuran, posisi kaki, tidak menutupi UI).
-4. `ASSETS.md`: baris terkait → Status ✅ (dan catatan singkat bila perlu).
+### 7.1 Ukuran & format
+- **PNG** dengan latar **transparan** untuk karakter/objek.
+- Orientasi kamera game: isometrik (tampak atas-miring). Titik kaki sprite = bawah tengah.
+- Ukuran sprite sumber sangat besar (mis. Disa ±495 px tinggi) lalu diperkecil di
+  scene; **jangan** perkecil gambar aslinya dulu — cukup atur `scale`.
+
+### 7.2 Menghitung skala
+`tinggi_tampil_px = tinggi_gambar_px × scale`
+
+Contoh: gambar tinggi 495 px × `scale 0.075` ≈ **37 px** di layar. Pakai angka ini
+untuk menyamakan ukuran antar karakter (Ibu di `0.085`).
+
+### 7.3 Meletakkan sprite di tanah (titik kaki)
+- `Sprite2D` default `centered = true` (titik tengah di origin). Agar kaki
+  menyentuh `y = 0` (sesuai Y-sort): `position.y = -(tinggi_gambar × scale) / 2`.
+- Cara intuitif lain: set `centered = false`, lalu `offset = Vector2(-lebar/2, -tinggi)`
+  (sudut kiri-atas digeser ke kiri-bawah).
+- Untuk `ColorRect`, lihat `offset_top`/`offset_bottom`: placeholder yang ada
+  sudah punya `offset_bottom = 0`, artinya kakinya di `y = 0`. Tiru itu.
+
+### 7.4 Audio
+- Musim/ambient: `.ogg`, **Loop = on** di tab Import.
+- SFX pendek: `.wav`.
+- Pilih bus yang sesuai (Music/SFX/Ambient).
+
+---
+
+## 8. Cek hasil & commit (setelah tiap aset)
+
+1. Jalankan scene terkait (**F6**; untuk cek alur dari awal, **F5**).
+2. Lihat panel **Output**: **tidak boleh ada tulisan merah ERROR**. Peringatan
+   kuning boleh, tapi catat.
+3. Periksa mata sendiri:
+   - Kaki sprite pas di tanah, ukuran wajar.
+   - Urutan depan-belakang benar (karakter di belakang pohon yang lebih tinggi).
+   - Tidak menutupi UI.
+   - Warna/tint fase tidak merusak tampilan.
+4. Ubah status baris aset di `ASSETS.md`: ⬜ → ✅ (tambah catatan singkat bila perlu).
 5. Commit: `chore(assets): swap <nama> to final`.
-6. `stop_project`.
+6. Ulangi untuk aset berikutnya.
 
-Catatan: untuk **semua aset sekaligus** di satu sprint, ikuti aturan branch AGENTS §3 (`feat/<scope>`), jangan push ke `main`.
-
----
-
-## 7. ⚠️ Status kerja yang belum di-commit (per 2026-12-03)
-
-Saat dokumen ini ditulis, `git status` menunjukkan perubahan **milik user** yang belum di-commit — **jangan ditimpa**:
-
-- `scenes/characters/player.tscn` — sudah ditambah `AnimatedSprite2D` (`assets/Disa/Idle.png`, `AtlasTexture` region `(14,0,380,495)`, `scale 0.075`, `position (0,-17.115)`), `Sprite` & `Placeholder/*` disembunyikan, `Camera2D.zoom = 5.465`, collision body `(10,11)`.
-- `project.godot` — `window/stretch/aspect="keep"` dihapus.
-- `assets/Disa/` — 5 PNG: `Idle.png`, `Movements.png`, `Idle-Flashlight.png`, `Movements-flashlight.png`, `Dialog-Portrait.png`.
-
-Arti untuk swap berikutnya:
-- Pola yang dipakai user = **`AnimatedSprite2D`** (bukan `texture`). Ini sah, tapi: (a) perhatikan `CollisionShape2D`/`Camera2D.zoom` — itu **gameplay**, bukan sekadar art, jadi perubahan zoom/collision sebaiknya dipisah dari commit aset; (b) animasi jalan/jongkok belum di-drive `player.gd` (§5).
-- `assets/Disa/Dialog-Portrait.png` cocok untuk slot `portrait` balon dialog (`ui_dialogue_balloon.tscn`), tapi lihat keterbatasan potret per-NPC (§5).
-- Folder target resmi tetap `assets/final/characters/` (ASSETS.md). Pindahkan aset Disa ke sana saat rapi (atau sepakati folder baru dengan user).
+Kalau mengganti **banyak aset** sekaligus, gunakan satu branch
+`feat/assets-<nama>` dan jangan push ke `main`.
 
 ---
 
-## 8. Referensi
-- `AGENTS.md` §7 — prosedur "How to Swap Assets" (resmi).
-- `ASSETS.md` — daftar baris placeholder + target final + status.
-- `DECISIONS.md` D-004 (tile 64×32), D-008 (placeholder `@export var texture`), D-009 (prefix).
-- `docs/GDD.md` §11 — daftar aset minimal.
+## 9. Kalau macet
+
+| Gejala | Kemungkinan penyebab | Solusi |
+|---|---|---|
+| Gambar buram saat di-zoom | Filter masih Linear | tab Import → **Filter = Nearest** → Reimport |
+| Sprite melayang / tenggelam | Titik kaki salah | atur `position.y`/`offset` seperti §7.3 |
+| Sprite muncul di belakang padahal harusnya depan | Y-sort | pastikan induk punya `y_sort_enabled` dan kaki di `y = 0`; atur `z_index` hanya bila perlu |
+| Kotak warna lama masih terlihat | `ColorRect` belum disembunyikan | set `visible = false` pada `Body`/`Label` lama |
+| Tulisan merah ERROR di Output | Node/tekstur salah | baca pesan; biasanya nama node atau file |
+| Ikon item tidak muncul | path di `items.json` salah/kosong | cek ejaan `res://...` dan file benar-benar ada |
+| Audio tidak berbunyi | belum Loop / salah bus | cek Loop di tab Import, cek bus Music/SFX/Ambient |
+| Ubin bergeser/aneh | region bukan 64×32 | kembalikan `Texture Region Size` ke 64×32 (D-004) |
+
+---
+
+## 10. Rujukan
+- `ASSETS.md` — daftar lengkap aset + target + status.
+- `DECISIONS.md` — **D-004** (tile 64×32), **D-008** (placeholder `@export` texture),
+  **D-009** (awalan nama file).
+- `AGENTS.md` §7 — versi singkat prosedur (untuk asisten AI).
+- `docs/GDD.md` §11 — daftar aset minimal yang dibutuhkan game.
+
+### Lampiran — daftar folder target final
+```
+assets/final/characters/   → sprite karakter utama
+assets/final/npc/          → NPC + potret dialog
+assets/final/enemies/      → musuh & boss
+assets/final/env/          → sawit, tanah, pohon, semak, altar, dll.
+assets/final/tiles/        → atlas ubin
+assets/final/ui/           → latar menu, panel, ikon HUD, ilustrasi cerita
+assets/final/items/        → ikon item
+assets/final/audio/        → musik, ambient, SFX
+```

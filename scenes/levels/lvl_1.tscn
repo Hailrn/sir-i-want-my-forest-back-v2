@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/items/env_camera_spot.tscn" id="2_camera"]
@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/objective_hint.gd" id="22_objective_hint"]
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="23_audio"]
 [ext_resource type="PackedScene" path="res://scenes/system/env_darkness.tscn" id="24_darkness"]
+[ext_resource type="Script" path="res://scripts/nav_region_builder.gd" id="25_nav"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lvl1"]
 texture = ExtResource("14_tiles")
@@ -45,6 +46,9 @@ offset_top = -800.0
 offset_right = 1200.0
 offset_bottom = 800.0
 color = Color(0.0705882, 0.0980392, 0.0784314, 1)
+
+[node name="NavRegion" type="NavigationRegion2D" parent="."]
+script = ExtResource("25_nav")
 
 [node name="Ground" type="TileMapLayer" parent="."]
 z_index = -1

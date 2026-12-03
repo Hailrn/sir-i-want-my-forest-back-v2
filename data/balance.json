@@ -51,7 +51,14 @@
 		"hear_radius": 260.0,
 		"hear_radius_sprint_multiplier": 1.4,
 		"investigate_speed": 55.0,
-		"investigate_time": 2.0
+		"investigate_time": 2.0,
+		"chase_speed": 85.0,
+		"chase_acceleration": 320.0,
+		"chase_repath_interval": 0.2,
+		"chase_duration": 6.0,
+		"chase_lose_time": 3.0,
+		"chase_lose_distance": 460.0,
+		"catch_distance": 22.0
 	},
 	"checkpoint": {
 		"enabled": true,

@@ -2,16 +2,18 @@ extends CharacterBody2D
 ## enemy_patrol — musuh patroli dengan kerucut pandang (Sprint 2, Prompt 09; GDD §4.2, §4.4).
 ##
 ## Perilaku:
-##   - PATROL: berpindah antar `waypoints` (offset lokal terhadap posisi **awal**
-##     node) dengan jeda singkat di tiap titik.
+##   - PATROL: berpindah ke titik patroli **acak** di dalam area `waypoints`
+##     (offset lokal terhadap posisi **awal** node) memakai `NavigationAgent2D`
+##     sehingga jalur memutar bila ada tembok/pilar.
 ##   - Melihat pemain: bila pemain berada di dalam kerucut pandang (`VisionArea` +
 ##     `CollisionPolygon2D`), garis pandang tidak terhalang (`RayCast2D`), dan
-##     pemain tidak bersembunyi (`is_hidden`), meter `detection` (0–1) naik. Meter
-##     naik lebih cepat bila pemain sprint.
+##     pemain tidak bersembunyi (`is_hidden`), meter `detection` (0–1) naik.
+##     Meter naik lebih cepat bila pemain sprint.
 ##   - Meter penuh -> `SignalBus.player_spotted`, `GameState.apply_sanity_damage`,
-##     lalu kembali patroli setelah cooldown (belum ada kejaran).
-##   - Mendengar `SignalBus.noise_emitted` dalam radius -> menoleh ke arah suara
-##     (tanpa mengejar).
+##     lalu **mengejar** pemain (steering + pathfinding) hingga kehilangan jejak
+##     atau menangkap pemain, baru kembali patroli setelah cooldown.
+##   - Mendengar `SignalBus.noise_emitted` dalam radius -> berjalan ke arah suara
+##     (pathfinding) untuk menyelidiki.
 ##
 ## Semua angka keseimbangan dibaca dari `data/balance.json` bagian `stealth`.
 ## Visual placeholder: `@export var texture` -> `Sprite2D`; bila kosong dipakai
@@ -37,6 +39,19 @@ const DEFAULT_HEAR_RADIUS: float = 260.0
 const DEFAULT_HEAR_RADIUS_SPRINT_MULTIPLIER: float = 1.4
 const DEFAULT_INVESTIGATE_SPEED: float = 55.0
 const DEFAULT_INVESTIGATE_TIME: float = 2.0
+## Kejaran (Sprint 5, penyempurnaan AI): steering + pathfinding.
+const DEFAULT_CHASE_SPEED: float = 85.0
+const DEFAULT_CHASE_ACCELERATION: float = 320.0
+const DEFAULT_CHASE_REPATH_INTERVAL: float = 0.2
+const DEFAULT_CHASE_DURATION: float = 6.0
+const DEFAULT_CHASE_LOSE_TIME: float = 3.0
+const DEFAULT_CHASE_LOSE_DISTANCE: float = 460.0
+const DEFAULT_CATCH_DISTANCE: float = 22.0
+## Radius agen navigasi (px) — dipakai sebagai margin rintangan.
+const NAV_AGENT_RADIUS: float = 12.0
+## Ukuran minimum bounding box `waypoints` agar dianggap sebagai area (bukan
+## satu titik). Di bawah ini, area patroli memakai lingkaran `patrol_radius`.
+const MIN_PATROL_EXTENT: float = 8.0
 
 ## Jumlah segmen busur pembentuk kerucut (polygon & visual).
 const CONE_SEGMENTS: int = 16
@@ -55,14 +70,20 @@ const CONE_COLOR_ALERT: Color = Color(1.0, 0.2, 0.15, 0.35)
 
 @export_group("Patrol")
 ## Titik-titik patroli, sebagai offset lokal terhadap posisi **awal** node
-## (`_home_position`). Loop bersifat siklik (kembali ke indeks 0).
+## (`_home_position`). Bounding box-nya menjadi area patroli acak; bila titik
+## terlalu berdekatan, dipakai lingkaran `patrol_radius`.
 @export var waypoints: Array[Vector2] = [Vector2(120, 0), Vector2(0, 0)]
 ## Kecepatan berjalan saat patroli (px/detik).
 @export var patrol_speed: float = 60.0
 ## Jeda (detik) di tiap titik sebelum lanjut ke titik berikutnya.
 @export var waypoint_pause: float = 1.2
+## Radius (px) area patroli acak bila `waypoints` kosong/terlalu rapat.
+@export var patrol_radius: float = 120.0
+## Pelebaran (px) area patroli di sekitar bounding box `waypoints`, supaya
+## patroli tidak monoton di satu garis.
+@export var patrol_spread: float = 36.0
 
-enum State { PATROL, PAUSE, LOOK, COOLDOWN, INVESTIGATE }
+enum State { PATROL, PAUSE, LOOK, COOLDOWN, INVESTIGATE, CHASE }
 
 ## Parameter stealth (dibaca dari `data/balance.json` bagian `stealth`).
 var vision_angle_deg: float = DEFAULT_VISION_ANGLE_DEG
@@ -80,6 +101,14 @@ var hear_radius: float = DEFAULT_HEAR_RADIUS
 var hear_radius_sprint_multiplier: float = DEFAULT_HEAR_RADIUS_SPRINT_MULTIPLIER
 var investigate_speed: float = DEFAULT_INVESTIGATE_SPEED
 var investigate_time: float = DEFAULT_INVESTIGATE_TIME
+## Kejaran (steering + pathfinding).
+var chase_speed: float = DEFAULT_CHASE_SPEED
+var chase_acceleration: float = DEFAULT_CHASE_ACCELERATION
+var chase_repath_interval: float = DEFAULT_CHASE_REPATH_INTERVAL
+var chase_duration: float = DEFAULT_CHASE_DURATION
+var chase_lose_time: float = DEFAULT_CHASE_LOSE_TIME
+var chase_lose_distance: float = DEFAULT_CHASE_LOSE_DISTANCE
+var catch_distance: float = DEFAULT_CATCH_DISTANCE
 
 ## Meter deteksi 0–1 (1 = pemain tertangkap pandangan).
 var detection: float = 0.0
@@ -91,7 +120,8 @@ var _state: State = State.PATROL
 ## posisi yang terus bergerak — mencegah musuh "bergeser" keluar map tiap loop
 ## (BUG-005, Prompt 16b).
 var _home_position: Vector2 = Vector2.ZERO
-var _waypoint_index: int = 0
+var _patrol_target: Vector2 = Vector2.ZERO
+var _has_patrol_target: bool = false
 var _pause_timer: float = 0.0
 var _look_timer: float = 0.0
 var _cooldown_timer: float = 0.0
@@ -107,6 +137,11 @@ var _investigate_timer: float = 0.0
 var _investigate_reached: bool = false
 var _look_sweep_timer: float = 0.0
 var _investigate_look_base: Vector2 = Vector2.RIGHT
+## Kejaran (steering + pathfinding).
+var _chase_timer: float = 0.0
+var _chase_lost_timer: float = 0.0
+var _chase_repath_timer: float = 0.0
+var _last_known_position: Vector2 = Vector2.ZERO
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var placeholder: Node2D = $Placeholder
@@ -117,6 +152,7 @@ var _investigate_look_base: Vector2 = Vector2.RIGHT
 @onready var alert_icon: Label = $DetectionIndicator/AlertIcon
 @onready var warn_icon: Label = $DetectionIndicator/WarnIcon
 @onready var detection_meter: ProgressBar = $DetectionIndicator/Meter
+@onready var nav_agent: NavigationAgent2D = $NavAgent
 
 
 func _ready() -> void:
@@ -127,13 +163,24 @@ func _ready() -> void:
 	ray.collide_with_bodies = true
 	ray.collide_with_areas = false
 	ray.collision_mask = 1
+	_configure_nav_agent()
 	_update_visual()
 	_update_vision_visual()
 	_init_detection_indicator()
 	_face_first_waypoint()
+	_choose_patrol_target()
 	SignalBus.noise_emitted.connect(_on_noise_emitted)
 	SignalBus.dialog_started.connect(_on_dialog_started)
 	SignalBus.dialog_ended.connect(_on_dialog_ended)
+
+
+## Menyiapkan `NavigationAgent2D` (pathfinding + steering saat patroli/kejar).
+func _configure_nav_agent() -> void:
+	nav_agent.path_desired_distance = WAYPOINT_REACH_DISTANCE
+	nav_agent.target_desired_distance = maxf(WAYPOINT_REACH_DISTANCE, 10.0)
+	nav_agent.path_max_distance = 40.0
+	nav_agent.radius = NAV_AGENT_RADIUS
+	nav_agent.avoidance_enabled = false
 
 
 func _physics_process(delta: float) -> void:
@@ -163,6 +210,8 @@ func _physics_process(delta: float) -> void:
 				_state = State.PATROL
 		State.INVESTIGATE:
 			_process_investigate(delta)
+		State.CHASE:
+			_process_chase(delta)
 
 	_update_detection(delta)
 	_update_vision_visual()
@@ -177,21 +226,63 @@ func _physics_process(delta: float) -> void:
 # ---------------------------------------------------------------------------
 
 func _process_patrol() -> void:
-	if waypoints.is_empty():
-		_stand_still()
-		return
+	if not _has_patrol_target:
+		_choose_patrol_target()
 
-	var target: Vector2 = _home_position + waypoints[_waypoint_index]
-	var to_target: Vector2 = target - position
+	var to_target: Vector2 = _patrol_target - global_position
 	if to_target.length() <= WAYPOINT_REACH_DISTANCE:
-		_waypoint_index = (_waypoint_index + 1) % waypoints.size()
+		_has_patrol_target = false
 		_pause_timer = waypoint_pause
 		_state = State.PAUSE
 		_stand_still()
 		return
 
-	facing = to_target.normalized()
-	velocity = facing * patrol_speed
+	_move_along_path(_patrol_target, patrol_speed)
+
+
+## Memilih titik patroli acak di dalam area `waypoints` (bounding box + spread)
+## atau lingkaran `patrol_radius`, lalu menaruhnya sebagai target navigasi.
+func _choose_patrol_target() -> void:
+	_patrol_target = _home_position + _random_patrol_offset()
+	_has_patrol_target = true
+	nav_agent.target_position = _patrol_target
+
+
+func _random_patrol_offset() -> Vector2:
+	if not waypoints.is_empty():
+		var min_p: Vector2 = waypoints[0]
+		var max_p: Vector2 = waypoints[0]
+		for w: Vector2 in waypoints:
+			min_p = min_p.min(w)
+			max_p = max_p.max(w)
+		var extent: Vector2 = max_p - min_p
+		if extent.x >= MIN_PATROL_EXTENT or extent.y >= MIN_PATROL_EXTENT:
+			var spread: Vector2 = Vector2.ONE * maxf(patrol_spread, 0.0)
+			return Vector2(
+				randf_range(min_p.x - spread.x, max_p.x + spread.x),
+				randf_range(min_p.y - spread.y, max_p.y + spread.y))
+	return _random_in_circle(patrol_radius)
+
+
+func _random_in_circle(radius: float) -> Vector2:
+	if radius <= 0.0:
+		return Vector2.ZERO
+	var angle: float = randf() * TAU
+	var distance: float = sqrt(randf()) * radius
+	return Vector2(cos(angle), sin(angle)) * distance
+
+
+## Menggerakkan musuh mengikuti jalur nav (memutar lewat rintangan) menuju
+## `target`. Bila nav mesh tidak ada, `get_next_path_position()` mengembalikan
+## target sehingga musuh bergerak lurus (fallback).
+func _move_along_path(target: Vector2, speed: float) -> void:
+	var next: Vector2 = nav_agent.get_next_path_position()
+	var to_next: Vector2 = next - global_position
+	if to_next.length_squared() < 0.0001:
+		to_next = target - global_position
+	if to_next.length_squared() > 0.0001:
+		facing = to_next.normalized()
+	velocity = facing * speed
 	move_and_slide()
 
 
@@ -226,9 +317,7 @@ func _process_investigate(delta: float) -> void:
 			_investigate_look_base = facing
 			_stand_still()
 			return
-		facing = to_target.normalized()
-		velocity = facing * investigate_speed
-		move_and_slide()
+		_move_along_path(_investigate_target, investigate_speed)
 		return
 	_stand_still()
 	_look_sweep_timer += delta
@@ -255,7 +344,7 @@ func _effective_hear_radius() -> float:
 
 ## Menjalankan meter deteksi. Naik bila pemain terlihat, mereda bila tidak.
 func _update_detection(delta: float) -> void:
-	if _state == State.COOLDOWN:
+	if _state == State.COOLDOWN or _state == State.CHASE:
 		detection = 0.0
 		_was_seeing = false
 		return
@@ -308,8 +397,8 @@ func _has_line_of_sight(player: Node2D) -> bool:
 	return ray.get_collider() == player
 
 
-## Meter penuh: umumkan `player_spotted`, kurangi sanity, lalu cooldown
-## (belum ada kejaran — musuh kembali patroli).
+## Meter penuh: umumkan `player_spotted`, kurangi sanity, lalu mulai mengejar
+## pemain (steering + pathfinding).
 func _on_player_spotted() -> void:
 	print("[EnemyPatrol] %s TERDETEKSI: player_spotted; sanity -%d" % [name, spot_sanity_damage])
 	SignalBus.player_spotted.emit()
@@ -317,9 +406,89 @@ func _on_player_spotted() -> void:
 	_alert_timer = detection_alert_display
 	detection = 0.0
 	_was_seeing = false
+	_start_chase()
+
+
+# ---------------------------------------------------------------------------
+# Kejaran (steering + pathfinding)
+# ---------------------------------------------------------------------------
+
+func _start_chase() -> void:
+	var player: Node2D = _get_player()
+	_last_known_position = player.global_position if player != null else global_position
+	_chase_timer = chase_duration
+	_chase_lost_timer = 0.0
+	_chase_repath_timer = 0.0
+	velocity = Vector2.ZERO
+	_state = State.CHASE
+	nav_agent.target_position = _last_known_position
+	print("[EnemyPatrol] %s mulai mengejar pemain" % name)
+
+
+## Mengejar posisi terakhir pemain. Gerak mengikuti jalur nav, tetapi kecepatan
+## dihaluskan (`move_toward`) agar tidak kaku. Berhenti bila kehilangan jejak,
+## waktu habis, atau menangkap pemain.
+func _process_chase(delta: float) -> void:
+	var player: Node2D = _get_player()
+	if player != null:
+		if _can_see_now(player):
+			_last_known_position = player.global_position
+			_chase_lost_timer = 0.0
+		else:
+			_chase_lost_timer += delta
+		if global_position.distance_to(player.global_position) <= catch_distance:
+			_on_caught()
+			return
+	else:
+		_chase_lost_timer += delta
+
+	_chase_timer -= delta
+	if _chase_lost_timer >= chase_lose_time or _chase_timer <= 0.0:
+		print("[EnemyPatrol] %s kehilangan jejak; kembali ke pos patroli" % name)
+		_end_chase()
+		return
+
+	if global_position.distance_to(_last_known_position) > chase_lose_distance:
+		_end_chase()
+		return
+
+	_chase_repath_timer -= delta
+	if _chase_repath_timer <= 0.0:
+		_chase_repath_timer = chase_repath_interval
+		nav_agent.target_position = _last_known_position
+
+	var next: Vector2 = nav_agent.get_next_path_position()
+	var to_next: Vector2 = next - global_position
+	if to_next.length_squared() < 0.0001:
+		to_next = _last_known_position - global_position
+	var desired_velocity: Vector2 = Vector2.ZERO
+	if to_next.length_squared() > 0.0001:
+		desired_velocity = to_next.normalized() * chase_speed
+	# Steering: percepatan terbatas -> belokan halus, tidak patah-patah.
+	velocity = velocity.move_toward(desired_velocity, chase_acceleration * delta)
+	if velocity.length() > chase_speed:
+		velocity = velocity.normalized() * chase_speed
+	move_and_slide()
+	if velocity.length_squared() > 4.0:
+		facing = velocity.normalized()
+
+
+func _on_caught() -> void:
+	print("[EnemyPatrol] %s menangkap pemain; sanity -%d" % [name, spot_sanity_damage])
+	SignalBus.player_spotted.emit()
+	GameState.apply_sanity_damage(spot_sanity_damage, "enemy_patrol_chase")
+	_alert_timer = detection_alert_display
+	_end_chase()
+
+
+func _end_chase() -> void:
 	_state = State.COOLDOWN
 	_cooldown_timer = spot_cooldown
 	_stand_still()
+
+
+func _can_see_now(player: Node2D) -> bool:
+	return not _player_hidden(player) and _can_see(player)
 
 
 # ---------------------------------------------------------------------------
@@ -344,7 +513,7 @@ func _on_dialog_ended() -> void:
 ## Menyelidiki suara dalam `stealth.hear_radius` (tanpa mengejar). Pemain
 ## jongkok memperkecil radius dengar (Prompt 21).
 func _on_noise_emitted(sound_position: Vector2, _radius: float) -> void:
-	if _dialog_active or _state == State.COOLDOWN:
+	if _dialog_active or _state == State.COOLDOWN or _state == State.CHASE:
 		return
 	var effective: float = _effective_hear_radius()
 	if global_position.distance_to(sound_position) > effective:
@@ -356,6 +525,7 @@ func _on_noise_emitted(sound_position: Vector2, _radius: float) -> void:
 	_investigate_timer = investigate_time
 	_look_sweep_timer = 0.0
 	_state = State.INVESTIGATE
+	nav_agent.target_position = _investigate_target
 	velocity = Vector2.ZERO
 	print("[EnemyPatrol] %s menyelidiki suara di %s (radius dengar %.0f)" % [name, sound_position, effective])
 
@@ -417,7 +587,7 @@ func _update_detection_indicator() -> void:
 	detection_meter.visible = detection > 0.01
 	var investigating: bool = _state == State.INVESTIGATE
 	warn_icon.visible = investigating or (detection >= detection_warn_threshold and _alert_timer <= 0.0)
-	alert_icon.visible = _alert_timer > 0.0
+	alert_icon.visible = _alert_timer > 0.0 or _state == State.CHASE
 
 
 func _update_visual() -> void:
@@ -443,6 +613,13 @@ func _load_balance() -> void:
 	hear_radius_sprint_multiplier = DEFAULT_HEAR_RADIUS_SPRINT_MULTIPLIER
 	investigate_speed = DEFAULT_INVESTIGATE_SPEED
 	investigate_time = DEFAULT_INVESTIGATE_TIME
+	chase_speed = DEFAULT_CHASE_SPEED
+	chase_acceleration = DEFAULT_CHASE_ACCELERATION
+	chase_repath_interval = DEFAULT_CHASE_REPATH_INTERVAL
+	chase_duration = DEFAULT_CHASE_DURATION
+	chase_lose_time = DEFAULT_CHASE_LOSE_TIME
+	chase_lose_distance = DEFAULT_CHASE_LOSE_DISTANCE
+	catch_distance = DEFAULT_CATCH_DISTANCE
 	if not FileAccess.file_exists(BALANCE_PATH):
 		push_warning("[EnemyPatrol] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
 		return
@@ -479,3 +656,17 @@ func _load_balance() -> void:
 		investigate_speed = maxf(0.0, float(stealth["investigate_speed"]))
 	if stealth.has("investigate_time"):
 		investigate_time = maxf(0.0, float(stealth["investigate_time"]))
+	if stealth.has("chase_speed"):
+		chase_speed = maxf(0.0, float(stealth["chase_speed"]))
+	if stealth.has("chase_acceleration"):
+		chase_acceleration = maxf(0.0, float(stealth["chase_acceleration"]))
+	if stealth.has("chase_repath_interval"):
+		chase_repath_interval = maxf(0.05, float(stealth["chase_repath_interval"]))
+	if stealth.has("chase_duration"):
+		chase_duration = maxf(0.0, float(stealth["chase_duration"]))
+	if stealth.has("chase_lose_time"):
+		chase_lose_time = maxf(0.0, float(stealth["chase_lose_time"]))
+	if stealth.has("chase_lose_distance"):
+		chase_lose_distance = maxf(0.0, float(stealth["chase_lose_distance"]))
+	if stealth.has("catch_distance"):
+		catch_distance = maxf(0.0, float(stealth["catch_distance"]))

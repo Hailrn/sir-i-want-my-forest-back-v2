@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/boss_makelar.tscn" id="2_boss"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/system/occluder_fade.tscn" id="8_occluder"]
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="9_audio"]
 [ext_resource type="PackedScene" path="res://scenes/system/forest_recovery.tscn" id="10_recovery"]
+[ext_resource type="Script" path="res://scripts/nav_region_builder.gd" id="11_nav"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_obstacle_wide"]
 size = Vector2(120, 50)
@@ -27,6 +28,9 @@ offset_top = -400.0
 offset_right = 560.0
 offset_bottom = 400.0
 color = Color(0.117647, 0.0862745, 0.0784314, 1)
+
+[node name="NavRegion" type="NavigationRegion2D" parent="."]
+script = ExtResource("11_nav")
 
 [node name="ArenaFloor" type="ColorRect" parent="."]
 z_index = -1

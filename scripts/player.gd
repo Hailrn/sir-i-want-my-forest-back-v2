@@ -53,10 +53,10 @@ const DEFAULT_SHAKE_STRENGTH: float = 4.0
 const DEFAULT_SHAKE_DURATION: float = 0.25
 
 @export_group("Stealth")
-## Radius suara saat berjalan (dipakai sistem stealth pada Prompt 09).
-@export var noise_radius_walk: float = 64.0
-## Radius suara saat sprint (lebih berisik -> lebih mudah terdeteksi).
-@export var noise_radius_sprint: float = 96.0
+## Radius suara saat berjalan (dibaca ulang dari `data/balance.json` §`stealth`).
+@export var noise_radius_walk: float = 120.0
+## Radius suara saat sprint (lebih berisik -> lebih mudah terdengar musuh).
+@export var noise_radius_sprint: float = 240.0
 
 @export_group("Audio")
 ## SFX langkah kaki (Prompt 20C). Kosong = tanpa suara (tanpa error).
@@ -121,6 +121,7 @@ func _ready() -> void:
 	_apply_camera_settings()
 	_load_feedback()
 	_setup_footsteps()
+	_load_noise_radii()
 	GameState.flashlight_changed.connect(_on_flashlight_changed)
 	_update_animation()
 	_update_interaction_area()
@@ -310,9 +311,11 @@ func _on_stats_changed(sanity: int, hp: int) -> void:
 
 
 ## Langkah kaki: timer berjalan hanya saat bergerak; sprint = interval lebih
-## pendek (lebih cepat). SFX kosong = no-op tanpa error.
+## pendek (lebih cepat). SFX kosong = no-op tanpa error. Setiap langkah
+## memancarkan `SignalBus.noise_emitted` dengan radius suara aktif, sehingga
+## musuh bisa mendengar (sprint = radius lebih besar, lebih mudah terdengar).
 func _tick_footsteps(delta: float) -> void:
-	if _footstep_player == null or footstep_sfx == null or _dialog_active:
+	if _dialog_active:
 		return
 	if velocity.length() < 8.0:
 		_footstep_timer = 0.0
@@ -321,8 +324,25 @@ func _tick_footsteps(delta: float) -> void:
 	if _footstep_timer > 0.0:
 		return
 	_footstep_timer = _footstep_sprint_interval if is_sprinting else _footstep_walk_interval
-	_footstep_player.stream = footstep_sfx
-	_footstep_player.play()
+	SignalBus.noise_emitted.emit(global_position, noise_radius)
+	if _footstep_player != null and footstep_sfx != null:
+		_footstep_player.stream = footstep_sfx
+		_footstep_player.play()
+
+
+## Membaca radius suara langkah dari `data/balance.json` §`stealth`
+## (`noise_radius_walk`/`noise_radius_sprint`); nilai `@export` jadi cadangan.
+func _load_noise_radii() -> void:
+	if FileAccess.file_exists(BALANCE_PATH):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(BALANCE_PATH))
+		if parsed is Dictionary:
+			var stealth: Variant = (parsed as Dictionary).get("stealth", {})
+			if stealth is Dictionary:
+				if stealth.has("noise_radius_walk"):
+					noise_radius_walk = maxf(0.0, float(stealth["noise_radius_walk"]))
+				if stealth.has("noise_radius_sprint"):
+					noise_radius_sprint = maxf(0.0, float(stealth["noise_radius_sprint"]))
+	noise_radius = noise_radius_walk
 
 
 func _setup_footsteps() -> void:

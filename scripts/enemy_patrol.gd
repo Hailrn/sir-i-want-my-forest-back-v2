@@ -9,11 +9,13 @@ extends CharacterBody2D
 ##     `CollisionPolygon2D`), garis pandang tidak terhalang (`RayCast2D`), dan
 ##     pemain tidak bersembunyi (`is_hidden`), meter `detection` (0–1) naik.
 ##     Meter naik lebih cepat bila pemain sprint.
-##   - Meter penuh -> `SignalBus.player_spotted`, `GameState.apply_sanity_damage`,
-##     lalu **mengejar** pemain (steering + pathfinding) hingga kehilangan jejak
-##     atau menangkap pemain, baru kembali patroli setelah cooldown.
-##   - Mendengar `SignalBus.noise_emitted` dalam radius -> berjalan ke arah suara
-##     (pathfinding) untuk menyelidiki.
+##   - Meter penuh (deteksi cepat, ±1 dtk) -> `SignalBus.player_spotted`, lalu
+##     **mengejar** pemain (steering + pathfinding) hingga kehilangan jejak,
+##     keluar area patroli (`chase_leash_distance`), atau menangkap pemain.
+##     **Tidak ada damage saat terdeteksi**; damage sanity hanya saat tertangkap.
+##   - Mendengar `SignalBus.noise_emitted` bila sumber suara berada dalam
+##     jangkauan suaranya (`radius` yang dipancarkan; langkah berlari lebih
+##     besar daripada berjalan) -> berjalan ke arah suara (pathfinding).
 ##
 ## Semua angka keseimbangan dibaca dari `data/balance.json` bagian `stealth`.
 ## Visual placeholder: `@export var texture` -> `Sprite2D`; bila kosong dipakai
@@ -34,19 +36,23 @@ const DEFAULT_NOISE_LOOK_DURATION: float = 1.5
 const DEFAULT_DETECTION_WARN_THRESHOLD: float = 0.35
 ## Lama ikon "!" tampil setelah pemain terlihat (Prompt 19).
 const DEFAULT_DETECTION_ALERT_DISPLAY: float = 1.5
-## Pendengaran & investigasi suara (Prompt 21).
-const DEFAULT_HEAR_RADIUS: float = 260.0
-const DEFAULT_HEAR_RADIUS_SPRINT_MULTIPLIER: float = 1.4
+## Pendengaran & investigasi suara (Prompt 21). `hear_radius` = lantai jangkauan
+## agar suara sangat dekat selalu terdengar; jangkauan sebenarnya ditentukan
+## `radius` suara yang dipancarkan (langkah berlari > berjalan).
+const DEFAULT_HEAR_RADIUS: float = 90.0
 const DEFAULT_INVESTIGATE_SPEED: float = 55.0
 const DEFAULT_INVESTIGATE_TIME: float = 2.0
 ## Kejaran (Sprint 5, penyempurnaan AI): steering + pathfinding.
-const DEFAULT_CHASE_SPEED: float = 85.0
+const DEFAULT_CHASE_SPEED: float = 140.0
 const DEFAULT_CHASE_ACCELERATION: float = 320.0
 const DEFAULT_CHASE_REPATH_INTERVAL: float = 0.2
 const DEFAULT_CHASE_DURATION: float = 6.0
 const DEFAULT_CHASE_LOSE_TIME: float = 3.0
 const DEFAULT_CHASE_LOSE_DISTANCE: float = 460.0
 const DEFAULT_CATCH_DISTANCE: float = 22.0
+## Jarak maksimum (px) musuh dari posisi awalnya saat mengejar; lewat batas ini
+## ia berhenti mengejar supaya tidak ditarik keluar dari area patrolinya.
+const DEFAULT_CHASE_LEASH_DISTANCE: float = 340.0
 ## Radius agen navigasi (px) — dipakai sebagai margin rintangan.
 const NAV_AGENT_RADIUS: float = 12.0
 ## Ukuran minimum bounding box `waypoints` agar dianggap sebagai area (bukan
@@ -98,7 +104,6 @@ var detection_warn_threshold: float = DEFAULT_DETECTION_WARN_THRESHOLD
 var detection_alert_display: float = DEFAULT_DETECTION_ALERT_DISPLAY
 ## Pendengaran & investigasi suara (Prompt 21).
 var hear_radius: float = DEFAULT_HEAR_RADIUS
-var hear_radius_sprint_multiplier: float = DEFAULT_HEAR_RADIUS_SPRINT_MULTIPLIER
 var investigate_speed: float = DEFAULT_INVESTIGATE_SPEED
 var investigate_time: float = DEFAULT_INVESTIGATE_TIME
 ## Kejaran (steering + pathfinding).
@@ -109,6 +114,7 @@ var chase_duration: float = DEFAULT_CHASE_DURATION
 var chase_lose_time: float = DEFAULT_CHASE_LOSE_TIME
 var chase_lose_distance: float = DEFAULT_CHASE_LOSE_DISTANCE
 var catch_distance: float = DEFAULT_CATCH_DISTANCE
+var chase_leash_distance: float = DEFAULT_CHASE_LEASH_DISTANCE
 
 ## Meter deteksi 0–1 (1 = pemain tertangkap pandangan).
 var detection: float = 0.0
@@ -325,17 +331,18 @@ func _process_investigate(delta: float) -> void:
 	_investigate_timer -= delta
 	if _investigate_timer <= 0.0:
 		_investigate_reached = false
+		# Pilih titik patroli baru saat kembali (jangan pakai target navigasi lama).
+		_has_patrol_target = false
 		_state = State.PATROL
 		print("[EnemyPatrol] %s selesai investigasi; kembali patroli" % name)
 
 
-## Radius dengar efektif; pemain yang sprint membuat suaranya lebih besar.
-func _effective_hear_radius() -> float:
-	var factor: float = 1.0
-	var player: Node2D = _get_player()
-	if player != null and _player_sprinting(player):
-		factor = hear_radius_sprint_multiplier
-	return hear_radius * factor
+## Radius dengar efektif untuk sebuah suara: jangkauan suara itu sendiri
+## (`sound_radius`), dengan `hear_radius` sebagai lantai agar suara sangat dekat
+## selalu terdengar. Langkah **berlari** memancarkan radius lebih besar
+## (lihat `player.gd`), jadi berlari terdengar dari lebih jauh daripada berjalan.
+func _effective_hear_radius(sound_radius: float) -> float:
+	return maxf(hear_radius, sound_radius)
 
 
 # ---------------------------------------------------------------------------
@@ -397,12 +404,15 @@ func _has_line_of_sight(player: Node2D) -> bool:
 	return ray.get_collider() == player
 
 
-## Meter penuh: umumkan `player_spotted`, kurangi sanity, lalu mulai mengejar
-## pemain (steering + pathfinding).
+## Meter penuh: umumkan `player_spotted` (untuk statistik), lalu mulai mengejar
+## pemain (steering + pathfinding). Tidak ada damage saat terdeteksi; damage
+## sanity hanya saat tertangkap (`_on_caught`).
 func _on_player_spotted() -> void:
-	print("[EnemyPatrol] %s TERDETEKSI: player_spotted; sanity -%d" % [name, spot_sanity_damage])
+	# Terdeteksi TIDAK mengurangi sanity (permintaan user 2026-12-03); damage
+	# sanity hanya diberikan saat pemain tertangkap (`_on_caught`). Sinyal tetap
+	# dipancarkan untuk statistik (`GameState.times_spotted`).
+	print("[EnemyPatrol] %s TERDETEKSI: mulai mengejar (tanpa damage)" % name)
 	SignalBus.player_spotted.emit()
-	GameState.apply_sanity_damage(spot_sanity_damage, "enemy_patrol")
 	_alert_timer = detection_alert_display
 	detection = 0.0
 	_was_seeing = false
@@ -452,6 +462,13 @@ func _process_chase(delta: float) -> void:
 		_end_chase()
 		return
 
+	# Leash: berhenti bila menjauh terlalu jauh dari area patrolinya (mencegah
+	# musuh ditarik keluar area lalu bingung/bolak-balik di posisi pemain lama).
+	if global_position.distance_to(_home_position) > chase_leash_distance:
+		print("[EnemyPatrol] %s keluar area patroli; berhenti mengejar" % name)
+		_end_chase()
+		return
+
 	_chase_repath_timer -= delta
 	if _chase_repath_timer <= 0.0:
 		_chase_repath_timer = chase_repath_interval
@@ -482,6 +499,10 @@ func _on_caught() -> void:
 
 
 func _end_chase() -> void:
+	# Buang target patroli lama agar saat kembali PATROL tidak memakai target
+	# navigasi basi (penyebab BUG: musuh berjalan ke posisi pemain lama lalu
+	# maju-mundur di tempat). Target baru dipilih di `_process_patrol`.
+	_has_patrol_target = false
 	_state = State.COOLDOWN
 	_cooldown_timer = spot_cooldown
 	_stand_still()
@@ -510,12 +531,12 @@ func _on_dialog_ended() -> void:
 # Mendengar suara
 # ---------------------------------------------------------------------------
 
-## Menyelidiki suara dalam `stealth.hear_radius` (tanpa mengejar). Pemain
-## jongkok memperkecil radius dengar (Prompt 21).
-func _on_noise_emitted(sound_position: Vector2, _radius: float) -> void:
+## Menyelidiki suara bila sumbernya terjangkau (lihat `_effective_hear_radius`).
+## Pemain berlari memancarkan radius lebih besar sehingga lebih mudah terdengar.
+func _on_noise_emitted(sound_position: Vector2, radius: float) -> void:
 	if _dialog_active or _state == State.COOLDOWN or _state == State.CHASE:
 		return
-	var effective: float = _effective_hear_radius()
+	var effective: float = _effective_hear_radius(radius)
 	if global_position.distance_to(sound_position) > effective:
 		return
 	if (sound_position - global_position).length_squared() < 0.0001:
@@ -610,7 +631,6 @@ func _load_balance() -> void:
 	detection_warn_threshold = DEFAULT_DETECTION_WARN_THRESHOLD
 	detection_alert_display = DEFAULT_DETECTION_ALERT_DISPLAY
 	hear_radius = DEFAULT_HEAR_RADIUS
-	hear_radius_sprint_multiplier = DEFAULT_HEAR_RADIUS_SPRINT_MULTIPLIER
 	investigate_speed = DEFAULT_INVESTIGATE_SPEED
 	investigate_time = DEFAULT_INVESTIGATE_TIME
 	chase_speed = DEFAULT_CHASE_SPEED
@@ -620,6 +640,7 @@ func _load_balance() -> void:
 	chase_lose_time = DEFAULT_CHASE_LOSE_TIME
 	chase_lose_distance = DEFAULT_CHASE_LOSE_DISTANCE
 	catch_distance = DEFAULT_CATCH_DISTANCE
+	chase_leash_distance = DEFAULT_CHASE_LEASH_DISTANCE
 	if not FileAccess.file_exists(BALANCE_PATH):
 		push_warning("[EnemyPatrol] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
 		return
@@ -650,8 +671,6 @@ func _load_balance() -> void:
 		detection_alert_display = float(stealth["detection_alert_display"])
 	if stealth.has("hear_radius"):
 		hear_radius = maxf(0.0, float(stealth["hear_radius"]))
-	if stealth.has("hear_radius_sprint_multiplier"):
-		hear_radius_sprint_multiplier = maxf(0.0, float(stealth["hear_radius_sprint_multiplier"]))
 	if stealth.has("investigate_speed"):
 		investigate_speed = maxf(0.0, float(stealth["investigate_speed"]))
 	if stealth.has("investigate_time"):
@@ -670,3 +689,5 @@ func _load_balance() -> void:
 		chase_lose_distance = maxf(0.0, float(stealth["chase_lose_distance"]))
 	if stealth.has("catch_distance"):
 		catch_distance = maxf(0.0, float(stealth["catch_distance"]))
+	if stealth.has("chase_leash_distance"):
+		chase_leash_distance = maxf(0.0, float(stealth["chase_leash_distance"]))

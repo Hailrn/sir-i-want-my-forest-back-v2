@@ -1,0 +1,70 @@
+# Log Prompt 23f — Klik-di-mana-saja untuk dialog + gelap malam (CanvasModulate)
+
+Tanggal: 2026-12-03 · Branch: adjustment · Agent
+
+## Permintaan user (jawaban catatan laporan sebelumnya)
+1. "iya tambahkan tapi jangan sampai yang pure darkness" — tambah penggelapan per fase.
+2. "iya perlu" — aktifkan klik di mana saja untuk lanjut/lewati animasi ketik.
+3. "commit saja" — commit WIP user (`lvl_village.tscn`, `assets/Disa/Idle-fixed.png`,
+   `assets/isometric tiles/Grass2.png`, `Grass3.png`).
+
+## Bagian 1 — Penggelapan malam (`CanvasModulate`, tidak pekat)
+
+### Alasan teknis
+Cahaya `PointLight2D` dijumlahkan **setelah** `CanvasModulate`, jadi senter benar-benar
+"menerangi" kanvas permainan. Sebaliknya, overlay di `CanvasLayer` (yang dipakai
+`ui_phase_overlay`) justru menutupi cahaya. Karena itu penggelapan malam dipisah:
+- `ui_phase_overlay` (CanvasLayer 5) tetap ada untuk tint suasana, tetapi
+  `phase_tint.MALAM` diturunkan agar tidak dobel-gelap.
+- `CanvasModulate` baru menggelapkan kanvas permainan (tidak mengenai HUD CanvasLayer).
+
+### Perubahan
+- `data/balance.json`
+  - Tambah `phase_modulate`: SIANG `#ffffff`, MALAM `#4a5578`, PAGI `#ffffff`
+    (MALAM redup keabu-biruan, **bukan** hitam pekat → masih ada visibilitas tanpa senter).
+  - `phase_tint.MALAM`: `#0a1430cc` → `#0a143026` (tint diturunkan).
+- `scripts/env_darkness.gd` (baru, `extends CanvasModulate`): membaca `phase_modulate`,
+  mengikuti `SignalBus.phase_changed`, fade 0.4 dtk.
+- `scenes/system/env_darkness.tscn` (baru): node tunggal `EnvDarkness` (`CanvasModulate`).
+- `scenes/levels/lvl_1.tscn`, `scenes/levels/lvl_2.tscn`: instance `EnvDarkness`
+  (yang punya trigger fase siang→malam→pagi). `lvl_3`/`lvl_village` belum diberi
+  (tidak ada trigger fase malam; bisa ditambah bila diinginkan).
+
+### Verifikasi
+- Import/parse (`--headless --editor --quit`): exit 0, tanpa SCRIPT/Parse Error.
+- Screenshot window nyata, `lvl_1` fase MALAM + `GameState.set_phase(MALAM)`:
+  - `modulate = (0.2902, 0.3333, 0.4706, 1.0)` (dari `#4a5578`).
+  - Tanpa senter: scene tetap terlihat redup (tidak pekat) → `docs/logs/28_night_off.png`.
+  - Senter ON: area sekitar karakter terang → `docs/logs/28_night_on.png`.
+- `run_project` + `get_debug_output`: `lvl_1` `errors=[]`, `lvl_2` `errors=[]`
+  (`stop_project` setelah tiap scene).
+
+## Bagian 2 — Klik di mana saja untuk dialog
+
+### Perubahan
+- `scenes/ui/ui_dialogue_balloon.tscn`: `Balloon` → `mouse_filter = 2` (IGNORE),
+  `Panel` → `mouse_filter = 1` (PASS), dekorasi panel (portrait/label/teks) → IGNORE;
+  hanya tombol yang `STOP`. Dengan ini klik di area kosong jatuh ke `_unhandled_input`.
+- `scripts/ui_dialogue_balloon.gd._unhandled_input`: klik kiri kini juga memajukan baris
+  (`next(dialogue_line.next_id)`) saat menunggu input — sebelumnya hanya `ui_accept`
+  (Enter/Space). Klik saat teks sedang diketik tetap menyelesaikan animasi ketik.
+
+### Verifikasi (window nyata 3072×1728, `push_input(event, true)`)
+```
+klik area kosong   -> maju=true
+klik teks dialog   -> maju=true
+klik tombol Lanjut -> maju=true
+klik saat mengetik -> is_typing true -> false (animasi ketik selesai)
+klik "Lewati semua"-> baris berubah, berhenti di pilihan (responses=2)
+```
+
+## Bagian 3 — Commit WIP user
+`scenes/levels/lvl_village.tscn` (TileMapLayer rumput baru + offset Background),
+`assets/Disa/Idle-fixed.png`, `assets/isometric tiles/Grass2.png` & `Grass3.png`
+(beserta `.import`). Diketahui `lvl_village` masih memunculkan error
+`TileSetAtlasSource` (tile di luar area tekstur / resolusi atlas) — WIP user, tidak
+diperbaiki di prompt ini (di luar permintaan).
+
+## Tidak diubah (di luar permintaan)
+- `lvl_3` dan `lvl_village` belum diberi `EnvDarkness` (tidak ada trigger fase malam).
+- Tombol debug `F9`, dll. tidak disentuh.

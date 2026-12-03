@@ -171,6 +171,9 @@ func _update_portrait() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not balloon.visible or _skipping_all:
 		return
+	var clicked: bool = event is InputEventMouseButton \
+		and (event as InputEventMouseButton).pressed \
+		and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
 	# Lewati teks baris aktif (Prompt 20B, aksi `dialog_skip` = X).
 	if event.is_action_pressed(SKIP_ACTION):
 		get_viewport().set_input_as_handled()
@@ -178,12 +181,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			dialogue_label.skip_typing()
 		return
 	if dialogue_label.is_typing:
-		var clicked: bool = event is InputEventMouseButton and event.is_pressed() and event.button_index == MOUSE_BUTTON_LEFT
 		if event.is_action_pressed(skip_action) or clicked:
 			get_viewport().set_input_as_handled()
 			dialogue_label.skip_typing()
 		return
-	if is_waiting_for_input and event.is_action_pressed(next_action):
+	# Klik di mana saja (atau `ui_accept`) melanjutkan baris saat menunggu input.
+	if is_waiting_for_input and (event.is_action_pressed(next_action) or clicked):
 		get_viewport().set_input_as_handled()
 		next(dialogue_line.next_id)
 

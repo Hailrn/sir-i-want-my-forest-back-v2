@@ -1,8 +1,13 @@
 {
 	"phase_tint": {
 		"SIANG": "#ffffff00",
-		"MALAM": "#0a1430cc",
+		"MALAM": "#0a143026",
 		"PAGI": "#ffd9a84d"
+	},
+	"phase_modulate": {
+		"SIANG": "#ffffff",
+		"MALAM": "#4a5578",
+		"PAGI": "#ffffff"
 	},
 	"harvest": {
 		"palm_hold_duration": 1.5,

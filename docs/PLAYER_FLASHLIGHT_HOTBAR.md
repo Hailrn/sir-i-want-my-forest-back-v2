@@ -97,8 +97,9 @@ Harga `baterai` = **12** (tetap, dipilih agent; dapat diubah user) di
   `flashlight_rotation_offset_deg`, `flashlight_light_color`, `flashlight_light_energy`,
   `flashlight_light_scale`, `flashlight_beam_scale`).
 - **PointLight2D didukung renderer Compatibility** (Godot 4.7.2) — diverifikasi dengan
-  screenshot (OFF gelap → ON terang). Untuk "menerangi" gelap yang kuat, scene perlu
-  penggelapan (`CanvasModulate`); tanpa itu cahaya tetap tampil sebagai glow hangat.
+  screenshot (OFF gelap → ON terang). Agar gelap terasa nyata, `lvl_1`/`lvl_2` memakai
+  `EnvDarkness` (`CanvasModulate`, §`phase_modulate`) sehingga cahaya senter dijumlahkan
+  di atas gelap; MALAM sengaja tidak pekat (`#4a5578`) agar tetap terlihat tanpa senter.
   Bagian "bukan PointLight2D" pada D-021 **digantikan** oleh D-023.
 - Semua teks baru memakai penanda `[PLACEHOLDER — Game Research]`.
 - **WIP user** (`project.godot`, `scenes/characters/player.tscn`, `assets/Disa/`,

@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://scenes/system/occluder_fade.tscn" id="21_occluder"]
 [ext_resource type="Script" path="res://scripts/objective_hint.gd" id="22_objective_hint"]
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="23_audio"]
+[ext_resource type="PackedScene" path="res://scenes/system/env_darkness.tscn" id="24_darkness"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lvl1"]
 texture = ExtResource("14_tiles")
@@ -204,6 +205,8 @@ script = ExtResource("13_level_objectives")
 [node name="ForestHealthBar" parent="." instance=ExtResource("8_forest")]
 
 [node name="InventoryUI" parent="." instance=ExtResource("9_inventory")]
+
+[node name="EnvDarkness" parent="." instance=ExtResource("24_darkness")]
 
 [node name="PhaseOverlay" parent="." instance=ExtResource("11_phase")]
 

@@ -26,6 +26,10 @@ extends CharacterBody2D
 @export var acceleration: float = 1400.0
 ## Perlambatan saat input dilepas (px/detik^2).
 @export var friction: float = 1600.0
+## Jeda (detik) arah diagonal dipertahankan saat satu tombol dilepas lebih dulu
+## sebelum pemain benar-benar berhenti. Mencegah idle berubah ke arah kartinal
+## hanya karena dua tombol diagonal dilepas beda beberapa frame. 0 = nonaktif.
+@export_range(0.0, 1.0, 0.05) var diagonal_facing_grace: float = 0.3
 
 @export_group("Interaction")
 ## Jarak geser `InteractionArea` ke arah hadap (px) agar jangkauan **depan**
@@ -105,6 +109,10 @@ var _footstep_sprint_interval: float = DEFAULT_FOOTSTEP_SPRINT
 
 ## Arah input terakhir dipakai memilih animasi (diperbarui tiap physics frame).
 var _is_moving: bool = false
+## Sisa waktu grace untuk menahan arah diagonal (lihat `diagonal_facing_grace`).
+var _facing_grace_timer: float = 0.0
+## Arah kartinal yang sedang menunggu grace selesai sebelum dipakai.
+var _pending_facing: StringName = &""
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var placeholder: Node2D = $Placeholder
@@ -155,7 +163,10 @@ func _physics_process(delta: float) -> void:
 	is_sprinting = _is_moving and Input.is_action_pressed("sprint")
 	noise_radius = noise_radius_sprint if is_sprinting else noise_radius_walk
 	if _is_moving:
-		_update_facing(input_dir)
+		_update_facing(input_dir, delta)
+	else:
+		_facing_grace_timer = 0.0
+		_pending_facing = &""
 
 	var speed: float = walk_speed * (sprint_speed_multiplier if is_sprinting else 1.0)
 	# Sumbu Y diskalakan agar gerak tampak isometrik 2:1 (D-013).
@@ -186,12 +197,68 @@ const FACING_OCTANTS: Array[StringName] = [
 
 
 ## Menetapkan `facing` (8 arah) dari arah input (ruang layar, y ke bawah).
-func _update_facing(input_dir: Vector2) -> void:
+## Bila satu tombol diagonal dilepas lebih dulu (arah jadi kartinal yang
+## merupakan salah satu sumbu diagonal lama), arah diagonal dipertahankan
+## hingga `diagonal_facing_grace` detik agar idle tetap menghadap diagonal.
+func _update_facing(input_dir: Vector2, delta: float) -> void:
 	if input_dir == Vector2.ZERO:
+		_facing_grace_timer = 0.0
+		_pending_facing = &""
 		return
+	var desired: StringName = _facing_from_input(input_dir)
+	if desired == facing:
+		_facing_grace_timer = 0.0
+		_pending_facing = &""
+		return
+	if _should_hold_diagonal(desired):
+		if _pending_facing != desired:
+			_pending_facing = desired
+			_facing_grace_timer = diagonal_facing_grace
+		else:
+			_facing_grace_timer = maxf(_facing_grace_timer - delta, 0.0)
+		if _facing_grace_timer > 0.0:
+			return
+	facing = desired
+	_facing_grace_timer = 0.0
+	_pending_facing = &""
+
+
+## Memetakan vektor input ke salah satu dari 8 oktan arah (indeks genap =
+## kartinal, ganjil = diagonal).
+func _facing_from_input(input_dir: Vector2) -> StringName:
 	var degrees: float = fposmod(rad_to_deg(input_dir.angle()), 360.0)
 	var octant: int = int(round(degrees / 45.0)) % FACING_OCTANTS.size()
-	facing = FACING_OCTANTS[octant]
+	return FACING_OCTANTS[octant]
+
+
+## True bila arah lama diagonal dan arah baru kartinal yang merupakan salah satu
+## sumbu diagonal itu — tanda satu tombol dilepas lebih dulu; tahan sementara.
+func _should_hold_diagonal(desired: StringName) -> bool:
+	if diagonal_facing_grace <= 0.0 or not _is_diagonal_facing(facing):
+		return false
+	if _is_diagonal_facing(desired):
+		return false
+	return _is_axis_of_diagonal(facing, desired)
+
+
+## True bila `value` adalah salah satu arah diagonal (oktan ganjil).
+func _is_diagonal_facing(value: StringName) -> bool:
+	var index: int = FACING_OCTANTS.find(value)
+	return index >= 0 and index % 2 == 1
+
+
+## True bila `cardinal` adalah salah satu sumbu dari `diagonal`.
+func _is_axis_of_diagonal(diagonal: StringName, cardinal: StringName) -> bool:
+	match diagonal:
+		&"down_right":
+			return cardinal == &"right" or cardinal == &"down"
+		&"down_left":
+			return cardinal == &"down" or cardinal == &"left"
+		&"up_left":
+			return cardinal == &"left" or cardinal == &"up"
+		&"up_right":
+			return cardinal == &"up" or cardinal == &"right"
+	return false
 
 
 ## Menyalakan/mematikan animasi "working" selama interaksi berdurasi berlangsung

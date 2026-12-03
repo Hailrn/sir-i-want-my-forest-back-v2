@@ -49,8 +49,8 @@
 		"detection_warn_threshold": 0.35,
 		"detection_alert_display": 1.5,
 		"hear_radius": 90.0,
-		"noise_radius_walk": 120.0,
-		"noise_radius_sprint": 240.0,
+		"noise_radius_walk": 50.0,
+		"noise_radius_sprint": 120.0,
 		"investigate_speed": 55.0,
 		"investigate_time": 2.0,
 		"chase_speed": 140.0,
@@ -134,6 +134,7 @@
 	"boss": {
 		"free_sesajen_if_missing": true,
 		"chase_speed": 95.0,
+		"repath_interval": 0.2,
 		"contact_damage": 12,
 		"contact_sanity_damage": 3,
 		"contact_cooldown": 1.2,

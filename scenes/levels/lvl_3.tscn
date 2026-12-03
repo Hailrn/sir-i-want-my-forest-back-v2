@@ -31,6 +31,7 @@ color = Color(0.117647, 0.0862745, 0.0784314, 1)
 
 [node name="NavRegion" type="NavigationRegion2D" parent="."]
 script = ExtResource("11_nav")
+obstacle_margin = 22.0
 
 [node name="ArenaFloor" type="ColorRect" parent="."]
 z_index = -1

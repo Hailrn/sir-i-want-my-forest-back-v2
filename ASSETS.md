@@ -42,7 +42,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | Bar keberanian boss (`scenes/hud/ui_boss_bar.tscn`) | Skin HUD boss | inline di `scenes/hud/ui_boss_bar.tscn` → `assets/final/ui/boss_bar.png` | ⬜ |
 | Menu utama (`scenes/ui/ui_main_menu.tscn`, ColorRect + Label/Button) | Skin menu + ilustrasi latar | inline di `scenes/ui/ui_main_menu.tscn` → `assets/final/ui/main_menu.png` | ⬜ |
 | Menu pause (`scenes/ui/ui_pause.tscn`, Panel + Button) | Skin pause final | inline di `scenes/ui/ui_pause.tscn` → `assets/final/ui/pause_menu.png` | ⬜ |
-| Ilustrasi prolog (`scenes/levels/lvl_prolog.tscn`, ColorRect + Label) | Ilustrasi cerita prolog | inline di `scenes/levels/lvl_prolog.tscn` → `assets/final/ui/story_prolog.png` | ⬜ |
+| Cutscene prolog (`scenes/levels/lvl_prolog.tscn`: ColorRect/Polygon2D latar, `player.tscn`, `npc_ibu.tscn`) | Latar desa/rumah + sprite masuk Disa & Ibu | inline di `scenes/levels/lvl_prolog.tscn` → `assets/final/ui/story_prolog.png` | ⬜ |
 | Ilustrasi epilog (`scenes/levels/lvl_epilog.tscn`, ColorRect + Label) | Ilustrasi cerita epilog/pemulihan hutan | inline di `scenes/levels/lvl_epilog.tscn` → `assets/final/ui/story_epilog.png` | ⬜ |
 | Kartu fakta karhutla (`scenes/ui/ui_fact_card.tscn`, Panel + Label) | Skin kartu fakta | inline di `scenes/ui/ui_fact_card.tscn` → `assets/final/ui/fact_card.png` | ⬜ |
 | Layar akhir "TAMAT" (`scenes/ui/ui_end_screen.tscn`) | Skin layar akhir | inline di `scenes/ui/ui_end_screen.tscn` → `assets/final/ui/end_screen.png` | ⬜ |
@@ -212,3 +212,5 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - **Sprite Ibu** (penyesuaian pasca-handover 2026-12-03): `scenes/characters/npc_ibu.tscn` kini memakai `assets/Ibu/StepMom.png` (8 arah idle, atlas user) menggantikan ColorRect/Label placeholder; potret dialog final & pemindahan ke `assets/final/npc/` masih menunggu keputusan user (baris "NPC Ibu" tetap ⬜).
 - **Pilihan setelah mati** (revisi 2026-12-03): panel terpisah `ui_death_choice` **dihapus**; pilihan kini menjadi dua respons di dalam dialog Ibu (`data/dialog/village_ibu_after_fail.dialogue`) memakai `DialogueResponsesMenu` bawaan balon dialog (tanpa aset baru). Teks `[PLACEHOLDER — Game Research]`.
 - **Collision NPC** memakai `StaticBody2D` + `CollisionShape2D` bawaan (tanpa aset gambar baru).
+- **Cutscene pembuka** (`scenes/levels/lvl_prolog.tscn` + `scripts/ui_prolog.gd`, 23l): layar ilustrasi statis diganti **scene sungguhan** — latar desa/hutan dibuat dari `ColorRect` + `Polygon2D` (inline, tanpa berkas gambar), Disa (`player.tscn`) berjalan masuk lalu berdialog dengan Ibu (`npc_ibu.tscn`) memakai `data/dialog/prolog.dialogue`. Semua teks cerita tetap `[PLACEHOLDER — Game Research]`; latar final menyusul di `assets/final/ui/story_prolog.png` (baris tabel diperbarui).
+- **Makelar (boss Level 3)** memakai `NavigationAgent2D` bawaan (tanpa aset baru) untuk memutar pilar.

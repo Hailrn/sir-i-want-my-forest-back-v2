@@ -1,39 +1,114 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui_prolog.gd" id="1_prolog"]
+[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npc_ibu.tscn" id="3_ibu"]
 
 [node name="LvlProlog" type="Node2D"]
 script = ExtResource("1_prolog")
 
-[node name="Background" type="ColorRect" parent="."]
-offset_left = -640.0
-offset_top = -360.0
+[node name="Sky" type="ColorRect" parent="."]
+z_index = -4
+offset_left = -1300.0
+offset_top = -800.0
+offset_right = 1300.0
+offset_bottom = 800.0
+color = Color(0.164706, 0.176471, 0.196078, 1)
+
+[node name="Ground" type="ColorRect" parent="."]
+z_index = -3
+offset_left = -1300.0
+offset_top = -20.0
+offset_right = 1300.0
+offset_bottom = 800.0
+color = Color(0.286275, 0.321569, 0.223529, 1)
+
+[node name="Path" type="ColorRect" parent="."]
+z_index = -2
+offset_left = -1300.0
+offset_top = 20.0
+offset_right = 1300.0
+offset_bottom = 100.0
+color = Color(0.415686, 0.356863, 0.266667, 1)
+
+[node name="ForestEdge" type="ColorRect" parent="."]
+z_index = -2
+offset_left = -1300.0
+offset_top = -260.0
+offset_right = -300.0
+offset_bottom = -20.0
+color = Color(0.117647, 0.196078, 0.129412, 1)
+
+[node name="ForestLabel" type="Label" parent="."]
+z_index = -1
+offset_left = -700.0
+offset_top = -230.0
+offset_right = -320.0
+offset_bottom = -200.0
+theme_override_colors/font_color = Color(0.62, 0.71, 0.55, 1)
+theme_override_font_sizes/font_size = 14
+text = "[PLACEHOLDER — Game Research] Hutan yang terbakar"
+horizontal_alignment = 1
+
+[node name="HouseBody" type="ColorRect" parent="."]
+z_index = -1
+offset_left = 120.0
+offset_top = -250.0
+offset_right = 460.0
+offset_bottom = 10.0
+color = Color(0.419608, 0.309804, 0.219608, 1)
+
+[node name="HouseDoor" type="ColorRect" parent="."]
+z_index = -1
+offset_left = 255.0
+offset_top = -150.0
+offset_right = 315.0
+offset_bottom = 10.0
+color = Color(0.235294, 0.164706, 0.117647, 1)
+
+[node name="HouseWindow" type="ColorRect" parent="."]
+z_index = -1
+offset_left = 350.0
+offset_top = -205.0
+offset_right = 420.0
+offset_bottom = -150.0
+color = Color(0.92549, 0.760784, 0.4, 1)
+
+[node name="HouseRoof" type="Polygon2D" parent="."]
+z_index = -1
+position = Vector2(290, -250)
+polygon = PackedVector2Array(-210, 0, 210, 0, 150, -90, -150, -90)
+color = Color(0.309804, 0.203922, 0.145098, 1)
+
+[node name="HouseLabel" type="Label" parent="."]
+z_index = -1
+offset_left = 120.0
+offset_top = -380.0
+offset_right = 460.0
+offset_bottom = -350.0
+theme_override_colors/font_color = Color(0.85, 0.79, 0.68, 1)
+theme_override_font_sizes/font_size = 18
+text = "RUMAH IBU"
+horizontal_alignment = 1
+
+[node name="Ibu" parent="." instance=ExtResource("3_ibu")]
+position = Vector2(140, 40)
+enabled = false
+state_aware = false
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(-260, 40)
+
+[node name="default" type="Marker2D" parent="." groups=["spawn_points"]]
+position = Vector2(-260, 40)
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="ChapterLabel" type="Label" parent="UI"]
+offset_left = 40.0
+offset_top = 24.0
 offset_right = 640.0
-offset_bottom = 360.0
-color = Color(0.117647, 0.117647, 0.101961, 1)
-
-[node name="Title" type="Label" parent="."]
-offset_left = -400.0
-offset_top = -300.0
-offset_right = 400.0
-offset_bottom = -260.0
-theme_override_font_sizes/font_size = 30
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.85, 0.79, 0.68, 0.9)
+theme_override_font_sizes/font_size = 22
 text = "PROLOG"
-horizontal_alignment = 1
-
-[node name="Illustration" type="ColorRect" parent="."]
-offset_left = -360.0
-offset_top = -180.0
-offset_right = 360.0
-offset_bottom = 140.0
-color = Color(0.223529, 0.176471, 0.109804, 1)
-
-[node name="IllustrationLabel" type="Label" parent="."]
-offset_left = -360.0
-offset_top = -40.0
-offset_right = 360.0
-offset_bottom = 40.0
-text = "[PLACEHOLDER — Game Research] Ilustrasi prolog: hutan terbakar"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3

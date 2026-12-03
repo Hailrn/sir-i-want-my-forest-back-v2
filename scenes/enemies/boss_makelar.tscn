@@ -35,4 +35,11 @@ horizontal_alignment = 1
 position = Vector2(0, -23)
 shape = SubResource("RectangleShape2D_boss")
 
+[node name="NavAgent" type="NavigationAgent2D" parent="."]
+path_desired_distance = 8.0
+target_desired_distance = 12.0
+path_max_distance = 60.0
+avoidance_enabled = false
+radius = 18.0
+
 [node name="BossBar" parent="." instance=ExtResource("2_bar")]

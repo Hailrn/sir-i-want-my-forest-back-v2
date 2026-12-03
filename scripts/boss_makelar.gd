@@ -3,9 +3,11 @@ extends CharacterBody2D
 ## GDD §3 poin 5, §4.3, §4.4, §5, §9 poin (d)).
 ##
 ## Versi minimal sesuai GDD §9(d): **skrip kejar + serangan kontak ber-cooldown,
-## tanpa fase tambahan**. Semua angka (kecepatan kejar, damage, cooldown,
-## durasi ritual, timer level, kecepatan lambat hantu, keberanian) dibaca dari
-## `data/balance.json` bagian `boss` (D-011).
+## tanpa fase tambahan**. Pergerakan mengejar memakai `NavigationAgent2D`
+## (pathfinding) agar makelar memutar pilar/penghalang, bukan menabraknya.
+## Semua angka (kecepatan kejar, damage, cooldown, durasi ritual, timer level,
+## kecepatan lambat hantu, keberanian) dibaca dari `data/balance.json` bagian
+## `boss` (D-011).
 ##
 ## "Keberanian" boss (`courage`, 0..`courage_max`) turun selama dikerubungi
 ## hantu: `scripts/boss_ghost_effects.gd` memanggil `drain_courage()`. Habis ->
@@ -30,6 +32,8 @@ const DEFAULT_CONTACT_RADIUS: float = 44.0
 const DEFAULT_WINDUP: float = 0.65
 const DEFAULT_LEVEL_TIME_LIMIT: float = 180.0
 const DEFAULT_COURAGE_MAX: int = 100
+## Interval menghitung ulang jalur ke posisi pemain (dtk).
+const DEFAULT_REPATH_INTERVAL: float = 0.2
 ## Jumlah segmen cincin telegraf serangan (bentuk, bukan hanya warna).
 const TELEGRAPH_SEGMENTS: int = 24
 
@@ -49,6 +53,8 @@ var contact_radius: float = DEFAULT_CONTACT_RADIUS
 var windup: float = DEFAULT_WINDUP
 var level_time_limit: float = DEFAULT_LEVEL_TIME_LIMIT
 var courage_max: int = DEFAULT_COURAGE_MAX
+## Interval pathfinding (dtk) saat mengejar.
+var repath_interval: float = DEFAULT_REPATH_INTERVAL
 
 ## Keberanian boss; turun selama dikerubungi hantu (Prompt 13 bagian C).
 var courage: int = DEFAULT_COURAGE_MAX
@@ -66,6 +72,9 @@ var _contact_timer: float = 0.0
 var _time_emit_accum: float = 0.0
 var _dialog_active: bool = false
 var _player: Node2D = null
+## Timer pathfinding: hitung ulang target ke posisi pemain tiap
+## `repath_interval` detik (bukan tiap frame).
+var _repath_timer: float = 0.0
 ## Telegraf serangan (Prompt 21): cincin yang mengembang sebelum kontak.
 var _telegraph: Line2D = null
 var _windup_active: bool = false
@@ -79,6 +88,7 @@ var _windup_timer: float = 0.0
 @onready var courage_value: Label = get_node_or_null("BossBar/Panel/CourageValue") as Label
 @onready var timer_label: Label = get_node_or_null("BossBar/Panel/TimerLabel") as Label
 @onready var status_label: Label = get_node_or_null("BossBar/Panel/StatusLabel") as Label
+@onready var nav_agent: NavigationAgent2D = get_node_or_null("NavAgent") as NavigationAgent2D
 
 
 func _ready() -> void:
@@ -92,6 +102,7 @@ func _ready() -> void:
 	SignalBus.dialog_ended.connect(_on_dialog_ended)
 	_apply_visual()
 	_build_telegraph()
+	_configure_nav_agent()
 	_refresh_bar()
 	_update_timer_label()
 	print("[Boss] makelar siap (speed=%.1f, damage=%d, keberanian=%d, waktu=%.0f dtk)" % [
@@ -125,6 +136,17 @@ func _physics_process(delta: float) -> void:
 	var to_player: Vector2 = player.global_position - global_position
 	var distance: float = to_player.length()
 	var direction: Vector2 = to_player.normalized()
+	# Pathfinding: ikuti jalur nav (memutar pilar/penghalang) menuju posisi
+	# pemain, dihitung ulang tiap `repath_interval`. Bila nav mesh belum siap,
+	# `get_next_path_position()` mengembalikan target -> gerak lurus (fallback).
+	if nav_agent != null:
+		if _repath_timer <= 0.0:
+			_repath_timer = repath_interval
+			nav_agent.target_position = player.global_position
+		var next: Vector2 = nav_agent.get_next_path_position()
+		var to_next: Vector2 = next - global_position
+		if to_next.length_squared() > 0.0001:
+			direction = to_next.normalized()
 	# Arah kacau berkala dari hantu (bagian C).
 	if _confuse_timer > 0.0 and _confuse_dir != Vector2.ZERO:
 		direction = _confuse_dir
@@ -136,6 +158,17 @@ func _physics_process(delta: float) -> void:
 		_try_contact_hit()
 
 
+## Menyiapkan `NavigationAgent2D` (radius badan makelar, tanpa avoidance).
+func _configure_nav_agent() -> void:
+	if nav_agent == null:
+		return
+	nav_agent.path_desired_distance = 8.0
+	nav_agent.target_desired_distance = 12.0
+	nav_agent.path_max_distance = 60.0
+	nav_agent.radius = 18.0
+	nav_agent.avoidance_enabled = false
+
+
 # ---------------------------------------------------------------------------
 # Timer & serangan kontak
 # ---------------------------------------------------------------------------
@@ -144,6 +177,7 @@ func _tick_timers(delta: float) -> void:
 	_stun_timer = maxf(_stun_timer - delta, 0.0)
 	_confuse_timer = maxf(_confuse_timer - delta, 0.0)
 	_contact_timer = maxf(_contact_timer - delta, 0.0)
+	_repath_timer = maxf(_repath_timer - delta, 0.0)
 
 
 ## Timer level (bagian B: "waktu ritual terbatas"). Habis -> Disa kalah.
@@ -372,6 +406,7 @@ func _load_balance() -> void:
 	windup = DEFAULT_WINDUP
 	level_time_limit = DEFAULT_LEVEL_TIME_LIMIT
 	courage_max = DEFAULT_COURAGE_MAX
+	repath_interval = DEFAULT_REPATH_INTERVAL
 	if not FileAccess.file_exists(BALANCE_PATH):
 		push_warning("[Boss] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
 		return
@@ -396,3 +431,5 @@ func _load_balance() -> void:
 		level_time_limit = maxf(1.0, float(data["level_time_limit"]))
 	if data.has("courage_max"):
 		courage_max = maxi(1, int(data["courage_max"]))
+	if data.has("repath_interval"):
+		repath_interval = maxf(0.05, float(data["repath_interval"]))

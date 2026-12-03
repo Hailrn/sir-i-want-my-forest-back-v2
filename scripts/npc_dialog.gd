@@ -11,7 +11,7 @@ extends Interactable
 @export var dialogue_resource: DialogueResource
 ## Cue awal di dalam resource dialog.
 @export var dialogue_cue: String = "start"
-## Scene balon dialog yang dipakai (scenes/ui_dialogue_balloon.tscn).
+## Scene balon dialog yang dipakai (scenes/ui/ui_dialogue_balloon.tscn).
 @export var balloon_scene: PackedScene
 ## Khusus NPC Ibu: pilih resource berdasarkan state (l1_completed >
 ## last_fail_pending > belum pernah gagal). Default false agar NPC lain aman.

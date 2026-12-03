@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui_epilog.gd" id="1_epilog"]
-[ext_resource type="PackedScene" path="res://scenes/audio_cues.tscn" id="2_audio"]
+[ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="2_audio"]
 
 [node name="LvlEpilog" type="Control"]
 layout_mode = 3

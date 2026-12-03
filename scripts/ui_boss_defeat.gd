@@ -11,7 +11,7 @@ extends Control
 ## Placeholder (AGENTS.md §2, D-008): kontrol bawaan + ColorRect; ilustrasi final
 ## menyusul di `assets/final/ui/`.
 
-const VILLAGE_PATH: String = "res://scenes/lvl_village.tscn"
+const VILLAGE_PATH: String = "res://scenes/levels/lvl_village.tscn"
 ## Meta yang dibaca `FailHandler` di desa (sama dengan LAST_FAIL_META-nya).
 const LAST_FAIL_META: StringName = &"last_fail_pending"
 

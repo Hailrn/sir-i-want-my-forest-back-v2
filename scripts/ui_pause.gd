@@ -15,7 +15,7 @@ extends CanvasLayer
 ## Placeholder (AGENTS.md §2, D-008): Panel/Label/Button bawaan + ColorRect redup;
 ## teks konfirmasi bertanda `[PLACEHOLDER — Game Research]`.
 
-const MAIN_MENU_PATH: String = "res://scenes/ui_main_menu.tscn"
+const MAIN_MENU_PATH: String = "res://scenes/ui/ui_main_menu.tscn"
 const SHOP_NODE_NAME: String = "ShopUI"
 const FADE_RECT_PATH: String = "SceneManagerFade/FadeRect"
 

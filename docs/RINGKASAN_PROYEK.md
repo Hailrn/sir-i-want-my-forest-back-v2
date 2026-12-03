@@ -238,47 +238,47 @@ sir-i-want-my-forest-back/
 
 | Scene | Fungsi |
 |---|---|
-| `scenes/ui_main_menu.tscn` | **Main scene** — menu utama (Mulai / Keluar). |
-| `scenes/lvl_prolog.tscn` | Prolog: dialog Ibu → desa (`ui_prolog.gd`). |
-| `scenes/lvl_village.tscn` | Hub desa: `Ibu`, `Shop`, `NpcMission`, `NpcWage`, `DepartDoor` (L1, ter-gate AS-044), `Level2Door`, `Level3Door` (tanpa gate, AS-056), `InventoryUI`, `FailHandler`. |
-| `scenes/lvl_1.tscn` | Level 1 (4 zona: jalan/hutan/sawit/semak, Y-sort): 2 `Camera`, 2 `Evidence`, 6 `PalmOil` (wajib 5), 1 `Bush`, 1 `EnemyPatrol1`, `GuardianSpawner` (attack=false), `LevelObjectives`, `ExitDoor`. Fase MALAM → keluar PAGI ke desa. |
-| `scenes/lvl_2.tscn` | Level 2 (5 zona + 2 dark zone): bukti gudang 2 / truk 1 / aparat 2, 8 sawit (wajib 6), 5 semak, 2 patroli, `GuardianSpawner` (`genderuwo`, attack=true), `NpcBriefing`, `PhaseTriggerMalam`, `Level3Door` (→ `lvl_3`, aktif setelah objektif; perbaikan BUG-012). |
-| `scenes/lvl_3.tscn` | Arena bos: `Altar`, `Boss` (makelar), 3 penghalang (`PillarA/B/C`), `BossGhostEffects`, `HUD`, `InventoryUI`. Menang = `boss_defeated` → epilog. |
-| `scenes/lvl_epilog.tscn` | Epilog + kartu fakta + layar akhir. |
-| `scenes/lvl_boss_defeat.tscn` | Scene kalah bos ("oknum menang") + tombol coba lagi. |
-| `scenes/ui_end_screen.tscn` | Layar "TAMAT" + tombol menu. |
-| `scenes/player.tscn` | Disa: CharacterBody2D + placeholder + `InteractionArea` + kamera + `CollisionShape2D`. |
-| `scenes/npc_ibu.tscn` | NPC Ibu (npc_dialog, state-aware). |
-| `scenes/npc_shop.tscn` | NPC penyedia (membuka toko). |
-| `scenes/enemy_patrol.tscn` | Musuh patroli: `VisionArea`, `CollisionPolygon2D`, `Polygon2D` kerucut, `RayCast2D`, `Shadow`. |
-| `scenes/enemy_guardian.tscn` | Penjaga hutan (satu scene, semua varian lewat data). |
-| `scenes/boss_makelar.tscn` | Bos makelar (CharacterBody2D). |
-| `scenes/env_palm_oil.tscn` | Sawit ilegal. |
-| `scenes/env_soil_patch.tscn` | Petak tanah bekas sawit. |
-| `scenes/env_tree_sapling.tscn` | Bibit/pohon muda. |
-| `scenes/env_bush.tscn` | Semak persembunyian. |
-| `scenes/env_evidence.tscn` | Titik bukti. |
-| `scenes/env_camera_spot.tscn` | Titik pasang kamera. |
-| `scenes/env_level_exit.tscn` | Pintu pindah level (generik, dipakai desa & L2). |
-| `scenes/env_phase_trigger.tscn` | Trigger pindah fase (dipakai L2, `lvl_1`, scene uji). |
-| `scenes/env_altar.tscn` | Altar sesajen. |
-| `scenes/env_interact_dummy.tscn` | Dummy uji interaksi (sisa Sprint 1). |
-| `scenes/ui_hud.tscn` | HUD (bar sanity/HP + hint + node `FailHandler`); bar Forest Health adalah scene terpisah. |
-| `scenes/ui_forest_health_bar.tscn` | Bar Forest Health. |
-| `scenes/ui_inventory.tscn` | Panel inventory. |
-| `scenes/ui_shop.tscn` | Panel toko. |
-| `scenes/ui_dialogue_balloon.tscn` | Balon dialog. |
-| `scenes/ui_objectives.tscn` | Panel objektif. |
-| `scenes/ui_interact_prompt.tscn` | Prompt interaksi. |
-| `scenes/ui_boss_bar.tscn` | Bar keberanian bos. |
-| `scenes/ui_pause.tscn` | Menu pause. |
-| `scenes/ui_phase_overlay.tscn` | Overlay tint fase. |
-| `scenes/ui_fact_card.tscn` | Kartu fakta. |
-| `scenes/ui_fail_toast.tscn` | Toast gagal. |
-| `scenes/lvl_hello.tscn` | Scene hello world (Sprint 0). |
-| `scenes/lvl_test_iso.tscn` | Scene uji isometrik (Sprint 1) + guardian attack=true. |
-| `scenes/lvl_test_a.tscn`, `lvl_test_b.tscn` | Scene uji transisi (Sprint 1). |
-| `scenes/lvl_sprint1_demo.tscn` | Scene demo QA Sprint 1. |
+| `scenes/ui/ui_main_menu.tscn` | **Main scene** — menu utama (Mulai / Keluar). |
+| `scenes/levels/lvl_prolog.tscn` | Prolog: dialog Ibu → desa (`ui_prolog.gd`). |
+| `scenes/levels/lvl_village.tscn` | Hub desa: `Ibu`, `Shop`, `NpcMission`, `NpcWage`, `DepartDoor` (L1, ter-gate AS-044), `Level2Door`, `Level3Door` (tanpa gate, AS-056), `InventoryUI`, `FailHandler`. |
+| `scenes/levels/lvl_1.tscn` | Level 1 (4 zona: jalan/hutan/sawit/semak, Y-sort): 2 `Camera`, 2 `Evidence`, 6 `PalmOil` (wajib 5), 1 `Bush`, 1 `EnemyPatrol1`, `GuardianSpawner` (attack=false), `LevelObjectives`, `ExitDoor`. Fase MALAM → keluar PAGI ke desa. |
+| `scenes/levels/lvl_2.tscn` | Level 2 (5 zona + 2 dark zone): bukti gudang 2 / truk 1 / aparat 2, 8 sawit (wajib 6), 5 semak, 2 patroli, `GuardianSpawner` (`genderuwo`, attack=true), `NpcBriefing`, `PhaseTriggerMalam`, `Level3Door` (→ `lvl_3`, aktif setelah objektif; perbaikan BUG-012). |
+| `scenes/levels/lvl_3.tscn` | Arena bos: `Altar`, `Boss` (makelar), 3 penghalang (`PillarA/B/C`), `BossGhostEffects`, `HUD`, `InventoryUI`. Menang = `boss_defeated` → epilog. |
+| `scenes/levels/lvl_epilog.tscn` | Epilog + kartu fakta + layar akhir. |
+| `scenes/levels/lvl_boss_defeat.tscn` | Scene kalah bos ("oknum menang") + tombol coba lagi. |
+| `scenes/ui/ui_end_screen.tscn` | Layar "TAMAT" + tombol menu. |
+| `scenes/characters/player.tscn` | Disa: CharacterBody2D + placeholder + `InteractionArea` + kamera + `CollisionShape2D`. |
+| `scenes/characters/npc_ibu.tscn` | NPC Ibu (npc_dialog, state-aware). |
+| `scenes/characters/npc_shop.tscn` | NPC penyedia (membuka toko). |
+| `scenes/enemies/enemy_patrol.tscn` | Musuh patroli: `VisionArea`, `CollisionPolygon2D`, `Polygon2D` kerucut, `RayCast2D`, `Shadow`. |
+| `scenes/enemies/enemy_guardian.tscn` | Penjaga hutan (satu scene, semua varian lewat data). |
+| `scenes/enemies/boss_makelar.tscn` | Bos makelar (CharacterBody2D). |
+| `scenes/environment/env_palm_oil.tscn` | Sawit ilegal. |
+| `scenes/environment/env_soil_patch.tscn` | Petak tanah bekas sawit. |
+| `scenes/environment/env_tree_sapling.tscn` | Bibit/pohon muda. |
+| `scenes/environment/env_bush.tscn` | Semak persembunyian. |
+| `scenes/items/env_evidence.tscn` | Titik bukti. |
+| `scenes/items/env_camera_spot.tscn` | Titik pasang kamera. |
+| `scenes/environment/env_level_exit.tscn` | Pintu pindah level (generik, dipakai desa & L2). |
+| `scenes/environment/env_phase_trigger.tscn` | Trigger pindah fase (dipakai L2, `lvl_1`, scene uji). |
+| `scenes/environment/env_altar.tscn` | Altar sesajen. |
+| `scenes/environment/env_interact_dummy.tscn` | Dummy uji interaksi (sisa Sprint 1). |
+| `scenes/hud/ui_hud.tscn` | HUD (bar sanity/HP + hint + node `FailHandler`); bar Forest Health adalah scene terpisah. |
+| `scenes/hud/ui_forest_health_bar.tscn` | Bar Forest Health. |
+| `scenes/ui/ui_inventory.tscn` | Panel inventory. |
+| `scenes/ui/ui_shop.tscn` | Panel toko. |
+| `scenes/ui/ui_dialogue_balloon.tscn` | Balon dialog. |
+| `scenes/hud/ui_objectives.tscn` | Panel objektif. |
+| `scenes/hud/ui_interact_prompt.tscn` | Prompt interaksi. |
+| `scenes/hud/ui_boss_bar.tscn` | Bar keberanian bos. |
+| `scenes/ui/ui_pause.tscn` | Menu pause. |
+| `scenes/hud/ui_phase_overlay.tscn` | Overlay tint fase. |
+| `scenes/ui/ui_fact_card.tscn` | Kartu fakta. |
+| `scenes/hud/ui_fail_toast.tscn` | Toast gagal. |
+| `scenes/levels/lvl_hello.tscn` | Scene hello world (Sprint 0). |
+| `scenes/levels/lvl_test_iso.tscn` | Scene uji isometrik (Sprint 1) + guardian attack=true. |
+| `scenes/levels/lvl_test_a.tscn`, `lvl_test_b.tscn` | Scene uji transisi (Sprint 1). |
+| `scenes/levels/lvl_sprint1_demo.tscn` | Scene demo QA Sprint 1. |
 
 ### 4.6 Data
 

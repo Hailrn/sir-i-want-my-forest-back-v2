@@ -6,8 +6,8 @@ extends Node2D
 ## setelah dialog selesai. Visual masih placeholder (AGENTS.md §2, D-008).
 
 const PROLOG_DIALOGUE_PATH: String = "res://data/dialog/prolog.dialogue"
-const BALLOON_SCENE_PATH: String = "res://scenes/ui_dialogue_balloon.tscn"
-const VILLAGE_PATH: String = "res://scenes/lvl_village.tscn"
+const BALLOON_SCENE_PATH: String = "res://scenes/ui/ui_dialogue_balloon.tscn"
+const VILLAGE_PATH: String = "res://scenes/levels/lvl_village.tscn"
 
 ## True setelah berpindah scene agar tidak memicu transisi dua kali.
 var _finished: bool = false

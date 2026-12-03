@@ -7,7 +7,7 @@ extends Node2D
 ## tanda), Level 2+ = true (bisa menyerang). Node ini tidak punya visual.
 
 const GUARDIANS_PATH: String = "res://data/guardians.json"
-const GUARDIAN_SCENE_PATH: String = "res://scenes/enemy_guardian.tscn"
+const GUARDIAN_SCENE_PATH: String = "res://scenes/enemies/enemy_guardian.tscn"
 
 ## Scene guardian. Bila kosong, `GUARDIAN_SCENE_PATH` dimuat otomatis.
 @export var guardian_scene: PackedScene

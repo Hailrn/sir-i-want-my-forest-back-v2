@@ -43,7 +43,7 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 - Hasil diharapkan: satu jalur berangkat yang jelas (atau `PhaseTrigger` dipensiunkan/diubah perannya).
 - Log/screenshot: docs/logs/16_qa.txt
 - Dugaan penyebab / yang sudah dicoba: `PhaseTrigger` warisan Prompt 05; Prompt 10 menambah `DepartDoor`. Efek samping snapshot-nya sudah diperbaiki (BUG-003), tetapi redundansi UX perlu keputusan desain.
-- Perbaikan: node `PhaseTrigger` dihapus dari `scenes/lvl_village.tscn` (satu jalur berangkat tersisa: `DepartDoor`). `scenes/env_phase_trigger.tscn` **tetap ada** dan masih dipakai `lvl_1`/`lvl_test_a`/`lvl_sprint1_demo`. Tidak ada skrip/dialog desa yang bergantung pada node ini.
+- Perbaikan: node `PhaseTrigger` dihapus dari `scenes/levels/lvl_village.tscn` (satu jalur berangkat tersisa: `DepartDoor`). `scenes/environment/env_phase_trigger.tscn` **tetap ada** dan masih dipakai `lvl_1`/`lvl_test_a`/`lvl_sprint1_demo`. Tidak ada skrip/dialog desa yang bergantung pada node ini.
 - Perlu keputusan user? tidak
 
 ### BUG-003 — Snapshot level terlewat bila fase sudah MALAM sebelum berangkat
@@ -70,8 +70,8 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 - Hasil aktual (sebelum): tidak terjadi apa-apa — scene desa tidak memuat `ui_inventory`, sehingga pemain tidak bisa memeriksa hasil belanja sebelum berangkat.
 - Hasil diharapkan: Tab membuka/menutup inventory di desa seperti di level.
 - Log/screenshot: docs/logs/16b_verify.txt
-- Dugaan penyebab / yang sudah dicoba: `scenes/ui_inventory.tscn` hanya di-instance di `lvl_1.tscn`.
-- Perbaikan: menambah instance `InventoryUI` (`scenes/ui_inventory.tscn`) ke `scenes/lvl_village.tscn`. Diverifikasi: Tab buka/tutup berfungsi; tidak konflik dengan dialog/toko (tetap `_unhandled_input`, sama seperti di level).
+- Dugaan penyebab / yang sudah dicoba: `scenes/ui/ui_inventory.tscn` hanya di-instance di `lvl_1.tscn`.
+- Perbaikan: menambah instance `InventoryUI` (`scenes/ui/ui_inventory.tscn`) ke `scenes/levels/lvl_village.tscn`. Diverifikasi: Tab buka/tutup berfungsi; tidak konflik dengan dialog/toko (tetap `_unhandled_input`, sama seperti di level).
 - Perlu keputusan user? tidak
 
 ### BUG-005 — Enemy patroli berjalan keluar map dan tidak kembali
@@ -137,7 +137,7 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 - Severity: Major (guardian tidak muncul)
 - Ditemukan di prompt: 11        Branch/commit: feat/guardian-l2
 - Langkah reproduksi:
-  1. Jalankan `scenes/lvl_test_iso.tscn` atau `scenes/lvl_1.tscn`.
+  1. Jalankan `scenes/levels/lvl_test_iso.tscn` atau `scenes/levels/lvl_1.tscn`.
   2. Baca output debug.
 - Hasil aktual (sebelum): `ERROR: Parent node is busy setting up children, add_child() failed.` di `guardian_spawner.gd:67`; guardian tidak masuk tree.
 - Hasil diharapkan: guardian ter-spawn tanpa error.
@@ -157,7 +157,7 @@ Template ringkas. Salin blok ini per bug. Status: 🔴 Open · 🟡 Investigatin
 - Hasil aktual (sebelum): node `EvidenceTruk1` berada di grup `l2_evidence_truk`, sedangkan `data/levels/lvl_2_objectives.json` mencari grup `l2_evidence_truck`; objektif `truck` tidak pernah bertambah sehingga level tak tamat.
 - Hasil diharapkan: semua objektif (termasuk bukti jalur truk) dapat diselesaikan.
 - Log/screenshot: docs/logs/12_level_2.txt
-- Dugaan penyebab / yang sudah dicoba: salah ketik nama grup (`truk` vs `truck`) pada `scenes/lvl_2.tscn`.
+- Dugaan penyebab / yang sudah dicoba: salah ketik nama grup (`truk` vs `truck`) pada `scenes/levels/lvl_2.tscn`.
 - Perbaikan: grup node `EvidenceTruk1` diubah menjadi `l2_evidence_truck` agar cocok dengan JSON objektif.
 - Verifikasi: probe headless Level 2 20/20 PASS (termasuk `truck -> 1`); `run_project` lvl_2 & village `errors=[]`.
 - Perlu keputusan user? tidak
@@ -279,12 +279,12 @@ _(bug lama: tidak ada)_
 - Hasil aktual (sebelum): pintu hanya memutar `data/dialog/lvl2_next.dialogue`
   ("Level 3 segera hadir") dan **tidak** memuat `lvl_3`. `lvl_2` tidak memiliki pintu kembali ke
   desa, sehingga pemain tidak dapat melanjutkan ke Level 3/Epilog.
-- Hasil diharapkan: pintu Level 3 memuat `scenes/lvl_3.tscn` setelah objektif selesai.
+- Hasil diharapkan: pintu Level 3 memuat `scenes/levels/lvl_3.tscn` setelah objektif selesai.
 - Log/screenshot: docs/logs/17_qa_regression.txt (cek `E/BUG-012`)
 - Dugaan penyebab: AS-054 (Prompt 12) menunda konversi pintu karena `lvl_3` belum ada; Prompt 13
   hanya menambah pintu Level 3 di desa (AS-056) dan tidak menyambungkan alur L2 → L3.
-- Perbaikan: node `Level3Door` di `scenes/lvl_2.tscn` diganti dari `npc_dialog` menjadi instance
-  `scenes/env_level_exit.tscn` (`target_level_id = &"lvl_3"`, `spawn_id = "default"`,
+- Perbaikan: node `Level3Door` di `scenes/levels/lvl_2.tscn` diganti dari `npc_dialog` menjadi instance
+  `scenes/environment/env_level_exit.tscn` (`target_level_id = &"lvl_3"`, `spawn_id = "default"`,
   `enabled = false` sampai objektif selesai). `level_objectives` tetap menyetel `l2_completed` +
   fase PAGI dan `exit_scene_path = ""`. Ext_resource `lvl2_next.dialogue` dilepas dari scene
   (berkas datanya tidak dihapus).
@@ -304,7 +304,7 @@ _(bug lama: tidak ada)_
 - Hasil diharapkan: pesan mengarahkan pemain ke pintu Level 2 (atau gating dihapus dan pemain boleh
   mengulang Level 1).
 - Log/screenshot: docs/logs/17_qa_regression.txt (cek `D/pintu L1 ter-gate`)
-- Dugaan penyebab: teks `gate_message` di `scenes/lvl_village.tscn` ditulis pada Prompt 16c saat
+- Dugaan penyebab: teks `gate_message` di `scenes/levels/lvl_village.tscn` ditulis pada Prompt 16c saat
   Level 2 belum ada.
 - Perlu keputusan user? ya — pilih salah satu: (a) ubah teks menjadi arahan ke Level 2, atau
   (b) hapus gating (AS-044) agar Level 1 bisa diulang. Teks final milik Game Research.

@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/env_soil_patch.gd" id="1_soil"]
-[ext_resource type="PackedScene" path="res://scenes/env_tree_sapling.tscn" id="2_sapling"]
+[ext_resource type="PackedScene" path="res://scenes/environment/env_tree_sapling.tscn" id="2_sapling"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_soil"]
 size = Vector2(40, 24)

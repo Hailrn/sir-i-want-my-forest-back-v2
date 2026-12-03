@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/env_palm_oil.gd" id="1_palm"]
-[ext_resource type="PackedScene" path="res://scenes/env_soil_patch.tscn" id="2_soil"]
+[ext_resource type="PackedScene" path="res://scenes/environment/env_soil_patch.tscn" id="2_soil"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_palm"]
 size = Vector2(36, 40)

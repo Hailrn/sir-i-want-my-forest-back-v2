@@ -23,7 +23,7 @@ Cara pakai:
 | H-09 | Build Windows Desktop berjalan di Windows 10/11 (belum diuji sama sekali) | Jalankan `builds/windows/sir_i_want_my_forest_back.exe` | |
 | H-10 | Build Linux (bukan headless) bisa dibuka dengan layar & resolusi 1280×720 stretch `canvas_items`/`keep` | `./builds/linux/sir_i_want_my_forest_back.x86_64` | |
 | H-11 | Rasa ekonomi: 30 upah + 20 modal cukup/tidak untuk L2–L3 (lihat `docs/ECONOMY.md` §6–7) | Mainkan sekali penuh tanpa memakai jaring pengaman | |
-| H-12 | Teks placeholder gating/ritual/kamera final dari Game Research sudah menggantikan placeholder | Review `data/items/items.json`, `scenes/lvl_village.tscn`, `scripts/env_camera_spot.gd` | |
+| H-12 | Teks placeholder gating/ritual/kamera final dari Game Research sudah menggantikan placeholder | Review `data/items/items.json`, `scenes/levels/lvl_village.tscn`, `scripts/env_camera_spot.gd` | |
 | H-13 | Petunjuk kontekstual terbaca & tidak menutupi UI: muncul sekali per run, hilang saat dialog, teks tidak terpotong | Main `lvl_1` dari awal: tunggu 4 dtk, dekat sawit, masuk kerucut patroli, buka Tab, turunkan mental | |
 | H-14 | Indikator `?`/`!` + bar di atas patroli terbaca dan bentuknya jelas berbeda (bukan hanya warna) | Dekati patroli L1/L2, jongkok/berdiri, biarkan meter penuh | |
 | H-15 | Objek tinggi (pohon/sawit/pilar) memudar saat Disa di belakangnya dan pulih mulus | L1/L2/L3: berjalan di belakang pohon/sawit/pilar | |

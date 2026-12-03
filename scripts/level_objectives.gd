@@ -9,14 +9,14 @@ extends Node2D
 ## penuh (Should) di luar prompt ini.
 ##
 ## Semua parameter punya nilai default = perilaku Level 1, sehingga
-## `scenes/lvl_1.tscn` tidak perlu diubah (lihat DECISIONS AS-051).
+## `scenes/levels/lvl_1.tscn` tidak perlu diubah (lihat DECISIONS AS-051).
 
 const BALANCE_PATH := "res://data/balance.json"
 const SAPLING_SCRIPT := "res://scripts/env_tree_sapling.gd"
 ## Kartu fakta (Prompt 21): data + scene overlay + pemetaan level -> indeks.
 const FACT_DATA_PATH := "res://data/facts/karhutla.json"
-const FACT_CARD_SCENE_PATH := "res://scenes/ui_fact_card.tscn"
-const FOREST_RECOVERY_SCENE_PATH := "res://scenes/forest_recovery.tscn"
+const FACT_CARD_SCENE_PATH := "res://scenes/ui/ui_fact_card.tscn"
+const FOREST_RECOVERY_SCENE_PATH := "res://scenes/system/forest_recovery.tscn"
 const FOREST_RECOVERY_GROUP := &"forest_recovery"
 const FACT_INDEX_BY_LEVEL := {"lvl_1": 0, "lvl_2": 1}
 
@@ -37,7 +37,7 @@ const FACT_INDEX_BY_LEVEL := {"lvl_1": 0, "lvl_2": 1}
 ## Fase saat keluar (-1 = jangan ubah). L1 = PAGI (2).
 @export_range(-1, 2) var exit_phase: int = 2
 ## Scene tujuan saat keluar; "" = jangan pindah scene (pintu menangani sendiri).
-@export var exit_scene_path: String = "res://scenes/lvl_village.tscn"
+@export var exit_scene_path: String = "res://scenes/levels/lvl_village.tscn"
 
 var _objectives: Array[Dictionary] = []
 var _counts: Dictionary = {}

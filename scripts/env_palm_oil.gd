@@ -18,7 +18,7 @@ const BALANCE_PATH: String = "res://data/balance.json"
 const DEFAULT_HOLD_DURATION: float = 1.5
 const DEFAULT_NOISE_RADIUS: float = 140.0
 
-## Scene tanah yang muncul setelah sawit dicabut (scenes/env_soil_patch.tscn).
+## Scene tanah yang muncul setelah sawit dicabut (scenes/environment/env_soil_patch.tscn).
 @export var soil_patch_scene: PackedScene
 
 ## Jangkauan suara cabut (px); dibaca dari `data/balance.json`.

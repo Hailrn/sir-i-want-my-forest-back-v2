@@ -21,7 +21,7 @@ const USABLE_ITEMS: Array[String] = ["obat", "perbekalan", "baterai"]
 ## yang hadir di SEMUA scene gameplay (desa + level), sehingga di sinilah menu
 ## `ui_pause` di-instansiasi sekali per scene tanpa menyentuh scene level/desa
 ## (di luar daftar berkas Prompt 14).
-const PAUSE_SCENE_PATH: String = "res://scenes/ui_pause.tscn"
+const PAUSE_SCENE_PATH: String = "res://scenes/ui/ui_pause.tscn"
 const PAUSE_GROUP: StringName = &"pause_menu"
 
 ## True saat dialog aktif; Tab tidak boleh membuka inventory (Prompt 16c, D).

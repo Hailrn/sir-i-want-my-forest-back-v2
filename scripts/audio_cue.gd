@@ -2,7 +2,7 @@ extends Node
 ## audio_cue — peta sinyal `SignalBus` -> `AudioStream` + isyarat visual suara
 ## (Prompt 20, Bagian C).
 ##
-## Satu instance per scene (`scenes/audio_cues.tscn`): menu utama, desa,
+## Satu instance per scene (`scenes/system/audio_cues.tscn`): menu utama, desa,
 ## lvl_1–lvl_3, dan epilog. Slot stream berupa `@export` (kebijakan placeholder
 ## D-008): biarkan kosong bila audio final belum ada — cue menjadi no-op dan
 ## hanya dicatat **sekali** per cue di console (tidak error).

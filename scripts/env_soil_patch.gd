@@ -20,7 +20,7 @@ const PARTICLE_COLOR: Color = Color(0.45, 0.85, 0.4, 1.0)
 const FLOAT_TEXT_COLOR: Color = Color(0.6, 0.95, 0.5, 1.0)
 const PARTICLE_LIFETIME: float = 0.5
 
-## Scene bibit/pohon muda yang muncul setelah menanam (scenes/env_tree_sapling.tscn).
+## Scene bibit/pohon muda yang muncul setelah menanam (scenes/environment/env_tree_sapling.tscn).
 @export var sapling_scene: PackedScene
 
 ## Tambahan Forest Health per pohon; dibaca dari `data/balance.json`.

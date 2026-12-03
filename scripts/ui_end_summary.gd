@@ -8,7 +8,7 @@ extends Control
 ## Semua teks/format masih placeholder (AGENTS.md §4.7); Game Research menulis
 ## label peringkat final.
 
-const END_SCREEN_PATH: String = "res://scenes/ui_end_screen.tscn"
+const END_SCREEN_PATH: String = "res://scenes/ui/ui_end_screen.tscn"
 const BALANCE_PATH: String = "res://data/balance.json"
 const DEFAULT_RANK_B_THRESHOLD: int = 6
 const DEFAULT_RANK_C_THRESHOLD: int = 10

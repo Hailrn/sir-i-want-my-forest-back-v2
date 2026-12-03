@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/boss_makelar.gd" id="1_boss"]
-[ext_resource type="PackedScene" path="res://scenes/ui_boss_bar.tscn" id="2_bar"]
+[ext_resource type="PackedScene" path="res://scenes/hud/ui_boss_bar.tscn" id="2_bar"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_boss"]
 size = Vector2(36, 46)

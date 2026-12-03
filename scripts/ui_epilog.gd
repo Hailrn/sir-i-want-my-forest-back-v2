@@ -10,10 +10,10 @@ extends Control
 ## Kartu fakta 1 & 2 ditampilkan `level_objectives` setelah L1/L2 selesai
 ## (Prompt 21). Teks masih placeholder; agent tidak menulis data karhutla.
 
-const BALLOON_SCENE_PATH: String = "res://scenes/ui_dialogue_balloon.tscn"
+const BALLOON_SCENE_PATH: String = "res://scenes/ui/ui_dialogue_balloon.tscn"
 const FACT_DATA_PATH: String = "res://data/facts/karhutla.json"
-const FACT_CARD_SCENE_PATH: String = "res://scenes/ui_fact_card.tscn"
-const END_SUMMARY_PATH: String = "res://scenes/ui_end_summary.tscn"
+const FACT_CARD_SCENE_PATH: String = "res://scenes/ui/ui_fact_card.tscn"
+const END_SUMMARY_PATH: String = "res://scenes/ui/ui_end_summary.tscn"
 const BALANCE_PATH: String = "res://data/balance.json"
 const EPILOG_A_PATH: String = "res://data/dialog/epilog_a.dialogue"
 const EPILOG_B_PATH: String = "res://data/dialog/epilog_b.dialogue"

@@ -34,7 +34,7 @@ Bila ada alias `godot` (Flatpak) bisa dipakai: `godot --path .`.
 ### Windows
 1. Pasang **Godot 4.7.2 stable** (64-bit, standard build).
 2. Buka `project.godot` lewat Godot Project Manager → **Run** (F5).
-3. Main scene sudah diset ke `scenes/ui_main_menu.tscn`.
+3. Main scene sudah diset ke `scenes/ui/ui_main_menu.tscn`.
 
 ### Build hasil export
 - Windows: `builds/windows/sir_i_want_my_forest_back.exe` (PCK tertanam, satu berkas).

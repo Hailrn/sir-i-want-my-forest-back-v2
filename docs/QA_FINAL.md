@@ -7,7 +7,7 @@ Referensi: GDD §6, §8 (Hari 13–14), §13 poin 5 · Log mentah: `docs/logs/17
 
 > Prompt 17 **tidak menambah fitur** dan **tidak mengubah balancing**. Satu bug Critical
 > (BUG-012, alur Level 2 → Level 3 terputus) diperbaiki **setelah disetujui user**; perubahan
-> hanya pada `scenes/lvl_2.tscn` (node `Level3Door`).
+> hanya pada `scenes/levels/lvl_2.tscn` (node `Level3Door`).
 
 ---
 
@@ -92,8 +92,8 @@ Tidak ada Critical/Major lain yang terbuka setelah BUG-012 diperbaiki.
   keluar ke menu dan memulai ulang.
 - **Akar masalah:** AS-054 (Prompt 12) sengaja menunda konversi pintu karena `lvl_3` belum ada;
   Prompt 13 hanya menambahkan pintu Level 3 di **desa** (AS-056) dan tidak menyambungkan alur L2.
-- **Perbaikan:** node `Level3Door` di `scenes/lvl_2.tscn` diganti dari `npc_dialog` menjadi instance
-  `scenes/env_level_exit.tscn` (`target_level_id = &"lvl_3"`, `spawn_id = "default"`, `enabled = false`
+- **Perbaikan:** node `Level3Door` di `scenes/levels/lvl_2.tscn` diganti dari `npc_dialog` menjadi instance
+  `scenes/environment/env_level_exit.tscn` (`target_level_id = &"lvl_3"`, `spawn_id = "default"`, `enabled = false`
   sampai objektif selesai). `level_objectives` tetap menyetel `l2_completed` + fase PAGI dan
   `exit_scene_path = ""` (tidak ada transisi ganda). Ext_resource `lvl2_next.dialogue` dilepas dari
   scene (berkas datanya tetap ada). Tidak ada perubahan logika/angka.

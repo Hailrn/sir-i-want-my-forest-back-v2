@@ -1,7 +1,7 @@
 extends Interactable
 ## npc_shop — NPC penyedia yang membuka toko (Sprint 2, Prompt 07; GDD §4.1).
 ##
-## Saat diinteraksi, meng-instansiasi `scenes/ui_shop.tscn` sebagai child scene
+## Saat diinteraksi, meng-instansiasi `scenes/ui/ui_shop.tscn` sebagai child scene
 ## aktif, lalu menonaktifkan diri sampai toko ditutup (agar tidak terbuka ganda).
 ## Toko sendiri yang menyimpan `GameState.safe_snapshot()` saat ditutup.
 ##
@@ -9,7 +9,7 @@ extends Interactable
 ## `rasman_first.dialogue`, lalu memberi item `senter` (daya penuh) sebelum
 ## membuka toko. Pertemuan berikutnya langsung membuka toko.
 
-## Scene toko yang dibuka (scenes/ui_shop.tscn).
+## Scene toko yang dibuka (scenes/ui/ui_shop.tscn).
 @export var shop_ui_scene: PackedScene
 ## Balon dialog & resource dialog pertemuan pertama (pemberian senter).
 @export var balloon_scene: PackedScene

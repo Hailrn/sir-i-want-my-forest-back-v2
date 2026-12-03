@@ -35,14 +35,14 @@ keputusan baru dicatat di `DECISIONS.md` dan semua teks cerita memakai penanda
 | # | Task | File utama | Status |
 |---|---|---|---|
 | 1 | Animasi arah + idle/walk + set senter | `scripts/player.gd` | ✅ |
-| 2 | InteractionArea depan lebih besar | `scripts/player.gd`, `scenes/player.tscn` | ✅ |
+| 2 | InteractionArea depan lebih besar | `scripts/player.gd`, `scenes/characters/player.tscn` | ✅ |
 | 3 | Jongkok → sprint (player, stealth, kericuhan, balance, tutorial, opsi) | `player.gd`, `enemy_patrol.gd`, `game_state.gd`, `balance.json`, `tutorial.json`, `ui_options.gd` | ✅ |
 | 4 | Senter + baterai di GameState (daya, isi ulang, sinyal) | `game_state.gd`, `balance.json` | ✅ |
 | 5 | Item `senter` + `baterai` | `data/items/items.json` | ✅ |
 | 6 | Input map baru (F, R=use_item, 1–6) | `project.godot` | ✅ |
-| 7 | HUD hotbar 6 slot + progress isi ulang + indikator daya | `ui_hud.gd`, `scenes/ui_hud.tscn` | ✅ |
-| 8 | Rasman memberi senter (dialog + grant) | `npc_shop.gd`, `scenes/npc_shop.tscn`, `data/dialog/rasman_first.dialogue` | ✅ |
-| 9 | Inventory: pakai item + atur urutan hotbar | `ui_inventory.gd`, `scenes/ui_inventory.tscn` | ✅ |
+| 7 | HUD hotbar 6 slot + progress isi ulang + indikator daya | `ui_hud.gd`, `scenes/hud/ui_hud.tscn` | ✅ |
+| 8 | Rasman memberi senter (dialog + grant) | `npc_shop.gd`, `scenes/characters/npc_shop.tscn`, `data/dialog/rasman_first.dialogue` | ✅ |
+| 9 | Inventory: pakai item + atur urutan hotbar | `ui_inventory.gd`, `scenes/ui/ui_inventory.tscn` | ✅ |
 | 10 | Dokumentasi (DECISIONS, PROGRESS, tutorial) | `DECISIONS.md`, `PROGRESS.md` | ✅ |
 
 ## 4. Pemetaan tombol akhir
@@ -72,9 +72,9 @@ Harga `baterai` = **12** (tetap, dipilih agent; dapat diubah user) di
 | Butir | Hasil |
 |---|---|
 | Parse/import seluruh proyek (`godot --headless --editor --quit`) | ✅ exit 0, **tidak ada** SCRIPT ERROR/Parse Error (hanya warning `TileSetAtlasSource` dari tileset WIP user) |
-| `run_project` `scenes/lvl_1.tscn` + `get_debug_output` | ✅ `errors=[]` |
-| `run_project` `scenes/lvl_village.tscn` + `get_debug_output` | ✅ `errors=[]` |
-| `run_project` `scenes/ui_main_menu.tscn` + `get_debug_output` | ✅ `errors=[]` |
+| `run_project` `scenes/levels/lvl_1.tscn` + `get_debug_output` | ✅ `errors=[]` |
+| `run_project` `scenes/levels/lvl_village.tscn` + `get_debug_output` | ✅ `errors=[]` |
+| `run_project` `scenes/ui/ui_main_menu.tscn` + `get_debug_output` | ✅ `errors=[]` |
 | Animasi 8 arah cocok dengan nama di `player.tscn` | ✅ 32 animasi (`idle/walk/flashlight_idle/flashlight_walk` × 8 arah) |
 | Screenshot | ❌ tidak tersedia (MCP tanpa tool screenshot; tidak ada akses `grim`/`import`) — bukti berupa log teks |
 | Log ringkas | `docs/logs/23_player_flashlight_hotbar.txt` |
@@ -91,7 +91,7 @@ Harga `baterai` = **12** (tetap, dipilih agent; dapat diubah user) di
 - **Senter** bukan `PointLight2D` (renderer Compatibility, D-018) — hanya mengganti set
   animasi + indikator HUD hingga aset pencahayaan final ada.
 - Semua teks baru memakai penanda `[PLACEHOLDER — Game Research]`.
-- **WIP user** (`project.godot`, `scenes/player.tscn`, `assets/Disa/`,
-  `scenes/lvl_sprint1_demo.tscn`, `scenes/lvl_village.tscn`, `assets/isometric tiles/`)
+- **WIP user** (`project.godot`, `scenes/characters/player.tscn`, `assets/Disa/`,
+  `scenes/levels/lvl_sprint1_demo.tscn`, `scenes/levels/lvl_village.tscn`, `assets/isometric tiles/`)
   ikut di-commit bersama perubahan agent di branch baru `adjustment` (permintaan user
   2026-12-03); tidak ada push ke `main`.

@@ -17,8 +17,8 @@ extends Node2D
 
 const BALANCE_PATH: String = "res://data/balance.json"
 const GUARDIANS_PATH: String = "res://data/guardians.json"
-const GUARDIAN_SCENE_PATH: String = "res://scenes/enemy_guardian.tscn"
-const RITUAL_CIRCLE_SCENE_PATH: String = "res://scenes/ritual_circle.tscn"
+const GUARDIAN_SCENE_PATH: String = "res://scenes/enemies/enemy_guardian.tscn"
+const RITUAL_CIRCLE_SCENE_PATH: String = "res://scenes/system/ritual_circle.tscn"
 
 ## Nilai cadangan bila `data/balance.json` tidak lengkap.
 const DEFAULT_HARASS_RADIUS: float = 280.0

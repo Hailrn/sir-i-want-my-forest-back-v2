@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui_pause.gd" id="1_pause"]
-[ext_resource type="PackedScene" path="res://scenes/ui_options.tscn" id="2_options"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ui_options.tscn" id="2_options"]
 
 [node name="UIPause" type="CanvasLayer" groups=["pause_menu"]]
 process_mode = 3

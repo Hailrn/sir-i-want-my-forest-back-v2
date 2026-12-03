@@ -3,7 +3,7 @@ extends Control
 ##
 ## Judul game + tombol "Mulai" (memulai Prolog) dan "Keluar". "Mulai" memuat
 ## scene prolog dari `data/levels.json` (id `prolog`); bila id belum diisi,
-## jatuh ke path default `res://scenes/lvl_prolog.tscn` (Prompt 14 bag. A).
+## jatuh ke path default `res://scenes/levels/lvl_prolog.tscn` (Prompt 14 bag. A).
 ##
 ## Prompt 18: "Mulai" memanggil `GameState.reset_new_game()` agar run baru
 ## bersih (BUG-011), dan `--smoke` (cmdline user args) menjalankan smoke check
@@ -13,19 +13,19 @@ extends Control
 ## bawaan; tanpa berkas gambar. Skin final menyusul di `assets/final/ui/`.
 
 ## Path cadangan bila id `prolog` di `data/levels.json` masih `null`.
-const PROLOG_DEFAULT_PATH: String = "res://scenes/lvl_prolog.tscn"
+const PROLOG_DEFAULT_PATH: String = "res://scenes/levels/lvl_prolog.tscn"
 ## Id level prolog di `data/levels.json`.
 const PROLOG_LEVEL_ID: StringName = &"prolog"
 ## Id di `data/levels.json` yang khusus uji dan tidak ikut smoke check.
 const SMOKE_SKIP_LEVEL_IDS: Array[String] = ["lvl_test_a", "lvl_test_b"]
 ## Scene uji yang harus **tidak ada** di build ekspor (`export_presets.cfg`).
 const TEST_SCENE_PATHS: Array[String] = [
-	"res://scenes/lvl_hello.tscn",
-	"res://scenes/lvl_test_a.tscn",
-	"res://scenes/lvl_test_b.tscn",
-	"res://scenes/lvl_test_iso.tscn",
-	"res://scenes/lvl_sprint1_demo.tscn",
-	"res://scenes/env_interact_dummy.tscn",
+	"res://scenes/levels/lvl_hello.tscn",
+	"res://scenes/levels/lvl_test_a.tscn",
+	"res://scenes/levels/lvl_test_b.tscn",
+	"res://scenes/levels/lvl_test_iso.tscn",
+	"res://scenes/levels/lvl_sprint1_demo.tscn",
+	"res://scenes/environment/env_interact_dummy.tscn",
 ]
 ## Berkas dokumentasi/prompt yang harus tidak ada di build ekspor.
 const DEV_ONLY_FILES: Array[String] = [

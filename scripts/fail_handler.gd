@@ -3,8 +3,8 @@ class_name FailHandler
 ## fail_handler — alur gagal & ulang stage setelah gagal (Sprint 2, Prompt 08;
 ## GDD §4.2 "Gagal", §4.4).
 ##
-## Dipasang sebagai node di dalam HUD level (`scenes/ui_hud.tscn`) dan di desa
-## (`scenes/lvl_village.tscn`). Tanggung jawab:
+## Dipasang sebagai node di dalam HUD level (`scenes/hud/ui_hud.tscn`) dan di desa
+## (`scenes/levels/lvl_village.tscn`). Tanggung jawab:
 ##   - Di level: saat `SignalBus.stats_changed` menunjukkan sanity atau HP
 ##     mencapai 0, mulai alur gagal -> `GameState.restore_snapshot()` (D-012:
 ##     currency & item terakhir dibeli aman), `reset_level_progress()` (Forest
@@ -16,18 +16,18 @@ class_name FailHandler
 ## Tidak menambah autoload baru (D-010); memakai autoload yang sudah ada
 ## (`GameState`, `SignalBus`, `SceneManager`, `DialogueManager`).
 
-const VILLAGE_SCENE_PATH: String = "res://scenes/lvl_village.tscn"
+const VILLAGE_SCENE_PATH: String = "res://scenes/levels/lvl_village.tscn"
 const FAIL_DIALOGUE_PATH: String = "res://data/dialog/fail.dialogue"
 const IBU_AFTER_FAIL_PATH: String = "res://data/dialog/village_ibu_after_fail.dialogue"
 const IBU_AFTER_L1_PATH: String = "res://data/dialog/village_ibu_after_l1.dialogue"
-const FAIL_TOAST_SCENE_PATH: String = "res://scenes/ui_fail_toast.tscn"
+const FAIL_TOAST_SCENE_PATH: String = "res://scenes/hud/ui_fail_toast.tscn"
 const LAST_FAIL_META: StringName = &"last_fail_pending"
 const IBU_GROUP: StringName = &"npc_ibu"
 ## Cabang boss (Prompt 14 bag. B): arena Level 3, epilog, scene kalah boss.
-const BOSS_SCENE_PATH: String = "res://scenes/lvl_3.tscn"
+const BOSS_SCENE_PATH: String = "res://scenes/levels/lvl_3.tscn"
 const EPILOG_LEVEL_ID: StringName = &"epilog"
-const EPILOG_FALLBACK_PATH: String = "res://scenes/lvl_epilog.tscn"
-const BOSS_DEFEAT_SCENE_PATH: String = "res://scenes/lvl_boss_defeat.tscn"
+const EPILOG_FALLBACK_PATH: String = "res://scenes/levels/lvl_epilog.tscn"
+const BOSS_DEFEAT_SCENE_PATH: String = "res://scenes/levels/lvl_boss_defeat.tscn"
 const BALANCE_PATH: String = "res://data/balance.json"
 ## Dialog Ibu otomatis pasca-gagal hanya tiap kelipatan ini (Prompt 21).
 const DEFAULT_DIALOG_EVERY_N: int = 3

@@ -1,9 +1,9 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/npc_shop.gd" id="1_shop"]
-[ext_resource type="PackedScene" path="res://scenes/ui_shop.tscn" id="2_ui"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ui_shop.tscn" id="2_ui"]
 [ext_resource type="Resource" path="res://data/dialog/rasman_first.dialogue" id="3_first"]
-[ext_resource type="PackedScene" path="res://scenes/ui_dialogue_balloon.tscn" id="4_balloon"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ui_dialogue_balloon.tscn" id="4_balloon"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_shop"]
 radius = 40.0

@@ -4,7 +4,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 
 | Placeholder | Target Final | Path | Status |
 |---|---|---|---|
-| Label hello (ColorRect latar + Label teks) di `scenes/lvl_hello.tscn` | — (scene uji Sprint 0, tak perlu aset final) | inline di `scenes/lvl_hello.tscn` | ⬜ |
+| Label hello (ColorRect latar + Label teks) di `scenes/levels/lvl_hello.tscn` | — (scene uji Sprint 0, tak perlu aset final) | inline di `scenes/levels/lvl_hello.tscn` | ⬜ |
 | Player Disa (ColorRect + Label "DISA") | Sprite Disa idle/jalan/sprint, 8 arah, dengan/tanpa senter (32 animasi) | `assets/Disa/Idle.png`, `Movements.png`, `Idle-Flashlight.png`, `Movements-flashlight.png` (+ `Dialog-Portrait.png`) | ✅ |
 | NPC Ibu | Sprite + potret dialog Ibu | `assets/placeholders/npc_ibu.svg` → `assets/final/npc/ibu.png` | ⬜ |
 | NPC Penyedia/Shop (Pak/Bu Rasman) | Sprite + potret | `assets/placeholders/npc_shop.svg` → `assets/final/npc/rasman.png` | ⬜ |
@@ -26,141 +26,141 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 | Ambient hutan malam | Audio loop | `assets/placeholders/audio/` → `assets/final/audio/ambient/` | ⬜ |
 | Musik (menu, eksplorasi malam, boss) | 3 trek | `assets/placeholders/audio/` → `assets/final/audio/music/` | ⬜ |
 
-| Titik pasang kamera (ColorRect + Label "KAMERA", berubah hijau + "Terpasang" + toast setelah dipakai) | Sprite kamera pengintai (+ sprite kamera terpasang) | inline `scenes/env_camera_spot.tscn` → `assets/final/env/camera_spot.png` | ⬜ |
-| Titik bukti (ColorRect + Label "BUKTI") | Sprite barang bukti | inline `scenes/env_evidence.tscn` → `assets/final/env/evidence.png` | ⬜ |
-| Panel UI objektif (`ui_objectives.tscn`) | Skin HUD objektif final | inline `scenes/ui_objectives.tscn` → `assets/final/ui/objectives_panel.png` | ⬜ |
-| NPC desa Level 1 (Misi/Upah, ColorRect + Label "WARGA") | Sprite + potret NPC warga | inline di `scenes/lvl_village.tscn` → `assets/final/npc/warga.png` | ⬜ |
-| Pintu Level 2 (ColorRect + Label "PINTU L2") | Sprite gerbang/pintu | inline di `scenes/lvl_village.tscn` → `assets/final/env/level2_gate.png` | ⬜ |
-| Zona Level 1 (Label teks: jalan/hutan/sawit/semak) | Environment art + penanda zona | inline di `scenes/lvl_1.tscn` → `assets/final/env/lvl1_zones.png` | ⬜ |
-| Zona Level 2 (Label teks: jalan masuk/area gelap/gudang/truk/sawit) | Environment art + penanda zona | inline di `scenes/lvl_2.tscn` → `assets/final/env/lvl2_zones.png` | ⬜ |
-| Area gelap Level 2 (overlay `ColorRect` alfa 0.5–0.55) | Efek visibilitas/senter final | inline di `scenes/lvl_2.tscn` → `assets/final/env/lvl2_dark.png` | ⬜ |
-| Pintu Level 3 (`Level3Door`, ColorRect + Label "PINTU L3") | Sprite gerbang/pintu | inline di `scenes/lvl_2.tscn` → `assets/final/env/level3_gate.png` | ⬜ |
-| NPC briefing Level 2 (ColorRect + Label "WARGA") | Sprite + potret NPC warga | inline di `scenes/lvl_2.tscn` → `assets/final/npc/warga.png` | ⬜ |
-| Arena Level 3 (Label zona + ColorRect penghalang) | Environment art + penanda zona | inline di `scenes/lvl_3.tscn` → `assets/final/env/lvl3_zones.png` | ⬜ |
-| Pintu Level 3 di desa (`Level3Door` desa, ColorRect + Label "PINTU L3") | Sprite gerbang/pintu | inline di `scenes/lvl_village.tscn` → `assets/final/env/level3_gate.png` | ⬜ |
-| Bar keberanian boss (`scenes/ui_boss_bar.tscn`) | Skin HUD boss | inline di `scenes/ui_boss_bar.tscn` → `assets/final/ui/boss_bar.png` | ⬜ |
-| Menu utama (`scenes/ui_main_menu.tscn`, ColorRect + Label/Button) | Skin menu + ilustrasi latar | inline di `scenes/ui_main_menu.tscn` → `assets/final/ui/main_menu.png` | ⬜ |
-| Menu pause (`scenes/ui_pause.tscn`, Panel + Button) | Skin pause final | inline di `scenes/ui_pause.tscn` → `assets/final/ui/pause_menu.png` | ⬜ |
-| Ilustrasi prolog (`scenes/lvl_prolog.tscn`, ColorRect + Label) | Ilustrasi cerita prolog | inline di `scenes/lvl_prolog.tscn` → `assets/final/ui/story_prolog.png` | ⬜ |
-| Ilustrasi epilog (`scenes/lvl_epilog.tscn`, ColorRect + Label) | Ilustrasi cerita epilog/pemulihan hutan | inline di `scenes/lvl_epilog.tscn` → `assets/final/ui/story_epilog.png` | ⬜ |
-| Kartu fakta karhutla (`scenes/ui_fact_card.tscn`, Panel + Label) | Skin kartu fakta | inline di `scenes/ui_fact_card.tscn` → `assets/final/ui/fact_card.png` | ⬜ |
-| Layar akhir "TAMAT" (`scenes/ui_end_screen.tscn`) | Skin layar akhir | inline di `scenes/ui_end_screen.tscn` → `assets/final/ui/end_screen.png` | ⬜ |
-| Scene kalah boss (`scenes/lvl_boss_defeat.tscn`, ColorRect + Label) | Ilustrasi oknum menang | inline di `scenes/lvl_boss_defeat.tscn` → `assets/final/ui/story_boss_defeat.png` | ⬜ |
+| Titik pasang kamera (ColorRect + Label "KAMERA", berubah hijau + "Terpasang" + toast setelah dipakai) | Sprite kamera pengintai (+ sprite kamera terpasang) | inline `scenes/items/env_camera_spot.tscn` → `assets/final/env/camera_spot.png` | ⬜ |
+| Titik bukti (ColorRect + Label "BUKTI") | Sprite barang bukti | inline `scenes/items/env_evidence.tscn` → `assets/final/env/evidence.png` | ⬜ |
+| Panel UI objektif (`ui_objectives.tscn`) | Skin HUD objektif final | inline `scenes/hud/ui_objectives.tscn` → `assets/final/ui/objectives_panel.png` | ⬜ |
+| NPC desa Level 1 (Misi/Upah, ColorRect + Label "WARGA") | Sprite + potret NPC warga | inline di `scenes/levels/lvl_village.tscn` → `assets/final/npc/warga.png` | ⬜ |
+| Pintu Level 2 (ColorRect + Label "PINTU L2") | Sprite gerbang/pintu | inline di `scenes/levels/lvl_village.tscn` → `assets/final/env/level2_gate.png` | ⬜ |
+| Zona Level 1 (Label teks: jalan/hutan/sawit/semak) | Environment art + penanda zona | inline di `scenes/levels/lvl_1.tscn` → `assets/final/env/lvl1_zones.png` | ⬜ |
+| Zona Level 2 (Label teks: jalan masuk/area gelap/gudang/truk/sawit) | Environment art + penanda zona | inline di `scenes/levels/lvl_2.tscn` → `assets/final/env/lvl2_zones.png` | ⬜ |
+| Area gelap Level 2 (overlay `ColorRect` alfa 0.5–0.55) | Efek visibilitas/senter final | inline di `scenes/levels/lvl_2.tscn` → `assets/final/env/lvl2_dark.png` | ⬜ |
+| Pintu Level 3 (`Level3Door`, ColorRect + Label "PINTU L3") | Sprite gerbang/pintu | inline di `scenes/levels/lvl_2.tscn` → `assets/final/env/level3_gate.png` | ⬜ |
+| NPC briefing Level 2 (ColorRect + Label "WARGA") | Sprite + potret NPC warga | inline di `scenes/levels/lvl_2.tscn` → `assets/final/npc/warga.png` | ⬜ |
+| Arena Level 3 (Label zona + ColorRect penghalang) | Environment art + penanda zona | inline di `scenes/levels/lvl_3.tscn` → `assets/final/env/lvl3_zones.png` | ⬜ |
+| Pintu Level 3 di desa (`Level3Door` desa, ColorRect + Label "PINTU L3") | Sprite gerbang/pintu | inline di `scenes/levels/lvl_village.tscn` → `assets/final/env/level3_gate.png` | ⬜ |
+| Bar keberanian boss (`scenes/hud/ui_boss_bar.tscn`) | Skin HUD boss | inline di `scenes/hud/ui_boss_bar.tscn` → `assets/final/ui/boss_bar.png` | ⬜ |
+| Menu utama (`scenes/ui/ui_main_menu.tscn`, ColorRect + Label/Button) | Skin menu + ilustrasi latar | inline di `scenes/ui/ui_main_menu.tscn` → `assets/final/ui/main_menu.png` | ⬜ |
+| Menu pause (`scenes/ui/ui_pause.tscn`, Panel + Button) | Skin pause final | inline di `scenes/ui/ui_pause.tscn` → `assets/final/ui/pause_menu.png` | ⬜ |
+| Ilustrasi prolog (`scenes/levels/lvl_prolog.tscn`, ColorRect + Label) | Ilustrasi cerita prolog | inline di `scenes/levels/lvl_prolog.tscn` → `assets/final/ui/story_prolog.png` | ⬜ |
+| Ilustrasi epilog (`scenes/levels/lvl_epilog.tscn`, ColorRect + Label) | Ilustrasi cerita epilog/pemulihan hutan | inline di `scenes/levels/lvl_epilog.tscn` → `assets/final/ui/story_epilog.png` | ⬜ |
+| Kartu fakta karhutla (`scenes/ui/ui_fact_card.tscn`, Panel + Label) | Skin kartu fakta | inline di `scenes/ui/ui_fact_card.tscn` → `assets/final/ui/fact_card.png` | ⬜ |
+| Layar akhir "TAMAT" (`scenes/ui/ui_end_screen.tscn`) | Skin layar akhir | inline di `scenes/ui/ui_end_screen.tscn` → `assets/final/ui/end_screen.png` | ⬜ |
+| Scene kalah boss (`scenes/levels/lvl_boss_defeat.tscn`, ColorRect + Label) | Ilustrasi oknum menang | inline di `scenes/levels/lvl_boss_defeat.tscn` → `assets/final/ui/story_boss_defeat.png` | ⬜ |
 | Ikon export (`icon.svg` root, dipakai `export_presets.cfg`) | Ikon aplikasi final (pohon/hutan) | `icon.svg` (placeholder Prompt 17) | ⬜ |
-| Petunjuk kontekstual (`scenes/ui_tutorial_hint.tscn`: Panel + Label) | Skin panel petunjuk + ikon tombol | inline `scenes/ui_tutorial_hint.tscn` → `assets/final/ui/tutorial_hint.png` | ⬜ |
-| Indikator deteksi patroli (Label `?`/`!` + bar kecil di `enemy_patrol.tscn`) | Ikon mata/tanda seru final | inline `scenes/enemy_patrol.tscn` → `assets/final/ui/detection_icons.png` | ⬜ |
-| Ikon label HUD Mental/HP (ColorRect + huruf "M"/"+") | Ikon mental & HP final | inline `scenes/ui_hud.tscn` → `assets/final/ui/hud_icons.png` | ⬜ |
+| Petunjuk kontekstual (`scenes/hud/ui_tutorial_hint.tscn`: Panel + Label) | Skin panel petunjuk + ikon tombol | inline `scenes/hud/ui_tutorial_hint.tscn` → `assets/final/ui/tutorial_hint.png` | ⬜ |
+| Indikator deteksi patroli (Label `?`/`!` + bar kecil di `enemy_patrol.tscn`) | Ikon mata/tanda seru final | inline `scenes/enemies/enemy_patrol.tscn` → `assets/final/ui/detection_icons.png` | ⬜ |
+| Ikon label HUD Mental/HP (ColorRect + huruf "M"/"+") | Ikon mental & HP final | inline `scenes/hud/ui_hud.tscn` → `assets/final/ui/hud_icons.png` | ⬜ |
 | Panah penunjuk objektif (Label ">" runtime di `objective_hint.gd`) | Ikon panah/screen marker | runtime `scripts/objective_hint.gd` → `assets/final/ui/objective_arrow.png` | ⬜ |
-| Vignette sanity (`GradientTexture2D` radial di `ui_hud.tscn`) | Vignette + efek bisikan final | inline `scenes/ui_hud.tscn` → `assets/final/ui/vignette.png` | ⬜ |
+| Vignette sanity (`GradientTexture2D` radial di `ui_hud.tscn`) | Vignette + efek bisikan final | inline `scenes/hud/ui_hud.tscn` → `assets/final/ui/vignette.png` | ⬜ |
 | Partikel cabut/tanam (`CPUParticles2D` runtime) | Partikel final (tanah/daun) | runtime `scripts/env_palm_oil.gd`, `scripts/env_soil_patch.gd` → `assets/final/env/particles_*.png` | ⬜ |
 | Teks melayang "+10 Hutan" (`Label` runtime) | Font/animasi final | runtime `scripts/env_soil_patch.gd` | ⬜ |
-| Toast objektif (Panel + Label di `ui_hud.tscn`) | Skin toast final | inline `scenes/ui_hud.tscn` → `assets/final/ui/toast.png` | ⬜ |
-| Objek memudar saat Disa di belakang (`scenes/occluder_fade.tscn`) | — (logika tanpa aset) | `scenes/occluder_fade.tscn` | ⬜ |
-| Menu opsi/aksesibilitas (`scenes/ui_options.tscn`, UI runtime: TabContainer + slider/toggle) | Skin menu opsi + ikon aksesibilitas | runtime `scripts/ui_options.gd` → `assets/final/ui/options_menu.png` | ⬜ |
-| Slot audio `scenes/audio_cues.tscn` (music menu/boss, ambient per level, 10 slot SFX) | Musik menu/boss, ambient 3 level + desa, SFX cabut/tanam/langkah/luka/fase/tujuan/ritual/boss/tanda hantu | `assets/placeholders/audio/` → `assets/final/audio/{music,ambient,sfx}/` | ⬜ |
+| Toast objektif (Panel + Label di `ui_hud.tscn`) | Skin toast final | inline `scenes/hud/ui_hud.tscn` → `assets/final/ui/toast.png` | ⬜ |
+| Objek memudar saat Disa di belakang (`scenes/system/occluder_fade.tscn`) | — (logika tanpa aset) | `scenes/system/occluder_fade.tscn` | ⬜ |
+| Menu opsi/aksesibilitas (`scenes/ui/ui_options.tscn`, UI runtime: TabContainer + slider/toggle) | Skin menu opsi + ikon aksesibilitas | runtime `scripts/ui_options.gd` → `assets/final/ui/options_menu.png` | ⬜ |
+| Slot audio `scenes/system/audio_cues.tscn` (music menu/boss, ambient per level, 10 slot SFX) | Musik menu/boss, ambient 3 level + desa, SFX cabut/tanam/langkah/luka/fase/tujuan/ritual/boss/tanda hantu | `assets/placeholders/audio/` → `assets/final/audio/{music,ambient,sfx}/` | ⬜ |
 | Keterangan suara penjaga hutan (`audio_cue.gd`: Label teks arah + denyut tepi layar `ColorRect`) | Ikon arah suara + efek tepi final | runtime `scripts/audio_cue.gd` → `assets/final/ui/sound_caption.png` | ⬜ |
-| Lingkaran hantu ritual (`scenes/ritual_circle.tscn`: `Line2D` cincin + `Polygon2D` isi) | Efek lingkaran sihir/hantu final (animasi) | runtime `scripts/ritual_circle.gd` → `assets/final/env/ritual_circle.png` | ⬜ |
-| Pemulihan hutan (`scenes/forest_recovery.tscn`: tint tanah + `CPUParticles2D`) | Partikel daun/benih + tekstur tanah pulih per ambang | runtime `scripts/forest_recovery.gd` → `assets/final/env/forest_recovery_*.png` | ⬜ |
+| Lingkaran hantu ritual (`scenes/system/ritual_circle.tscn`: `Line2D` cincin + `Polygon2D` isi) | Efek lingkaran sihir/hantu final (animasi) | runtime `scripts/ritual_circle.gd` → `assets/final/env/ritual_circle.png` | ⬜ |
+| Pemulihan hutan (`scenes/system/forest_recovery.tscn`: tint tanah + `CPUParticles2D`) | Partikel daun/benih + tekstur tanah pulih per ambang | runtime `scripts/forest_recovery.gd` → `assets/final/env/forest_recovery_*.png` | ⬜ |
 | Telegraf serangan boss (`Line2D` cincin runtime di `boss_makelar.gd`) | Efek telegraf serangan final | runtime `scripts/boss_makelar.gd` → `assets/final/ui/boss_telegraph.png` | ⬜ |
-| Ringkasan run (`scenes/ui_end_summary.tscn`: ColorRect + Label/Button) | Skin layar ringkasan + ikon statistik | inline `scenes/ui_end_summary.tscn` → `assets/final/ui/end_summary.png` | ⬜ |
+| Ringkasan run (`scenes/ui/ui_end_summary.tscn`: ColorRect + Label/Button) | Skin layar ringkasan + ikon statistik | inline `scenes/ui/ui_end_summary.tscn` → `assets/final/ui/end_summary.png` | ⬜ |
 | Varian teks epilog A/B/C (`data/dialog/epilog_{a,b,c}.dialogue`) | Teks epilog final (3 tingkat pemulihan) | `data/dialog/` (Game Research) | ⬜ |
 
 ## Catatan Prompt 17
 - **Ikon export** `icon.svg` di root dibuat sebagai **placeholder** (SVG 128×128: pohon + tanah + siluet) untuk `export_presets.cfg` (`application/icon="res://icon.svg"`, `modify_resources=true`). Ikon final menyusul dengan nama berkas sama; tidak perlu mengubah preset.
 - **`export_presets.cfg`** memakai `embed_pck=true` sehingga hasil build berupa satu berkas per platform. `builds/` di-.gitignore.
-- **BUG-012 fix**: node `Level3Door` di `scenes/lvl_2.tscn` kini instance `env_level_exit.tscn` (tampilan memakai `Body`/`Label`/`CollisionShape2D` bawaan scene itu, bukan placeholder inline lama). Tidak ada aset gambar baru.
+- **BUG-012 fix**: node `Level3Door` di `scenes/levels/lvl_2.tscn` kini instance `env_level_exit.tscn` (tampilan memakai `Body`/`Label`/`CollisionShape2D` bawaan scene itu, bukan placeholder inline lama). Tidak ada aset gambar baru.
 - Tidak ada berkas gambar/audio baru selain `icon.svg`.
 
 > Agent: tambah baris baru di sini setiap membuat placeholder baru.
 
 ## Catatan Prompt 20
 - **Bus audio** `default_bus_layout.tres` dibuat: Master (bawaan), **Music**, **SFX**, **Ambient** (semua `send = Master`). Semua `AudioStreamPlayer` baru memakai bus ini.
-- **`scenes/audio_cues.tscn`** dipasang sebagai anak di `ui_main_menu`, `lvl_village`, `lvl_1`, `lvl_2`, `lvl_3`, `lvl_epilog`. Slot `music_stream`/`ambient_stream` + 10 slot SFX masih **kosong** (no-op + log sekali) sampai ilustrator/komposer mengisi `assets/final/audio/`.
-- **Menu opsi** `scenes/ui_options.tscn`: UI dibangun runtime (TabContainer: Audio, Tampilan, Aksesibilitas, Dialog, Kontrol); tanpa berkas gambar. Tab Kontrol membaca `InputMap`.
+- **`scenes/system/audio_cues.tscn`** dipasang sebagai anak di `ui_main_menu`, `lvl_village`, `lvl_1`, `lvl_2`, `lvl_3`, `lvl_epilog`. Slot `music_stream`/`ambient_stream` + 10 slot SFX masih **kosong** (no-op + log sekali) sampai ilustrator/komposer mengisi `assets/final/audio/`.
+- **Menu opsi** `scenes/ui/ui_options.tscn`: UI dibangun runtime (TabContainer: Audio, Tampilan, Aksesibilitas, Dialog, Kontrol); tanpa berkas gambar. Tab Kontrol membaca `InputMap`.
 - **Keterangan suara hantu**: Label (teks arah, `[PLACEHOLDER — Game Research]`) + 4 `ColorRect` tepi layar tipis yang berdenyut; dibuat runtime oleh `scripts/audio_cue.gd`.
 - **Langkah kaki**: `AudioStreamPlayer` dibuat runtime di `player.gd` (tanpa node baru di `player.tscn`); slot SFX = `@export var footstep_sfx` (kosong = tanpa suara).
 - **Slot SFX penjaga hutan lama** (`enemy_guardian.sign_sfx`) tetap ada; cue baru memakai `SignalBus.guardian_sign`. Isi salah satu (atau keduanya) saat audio final tersedia — hindari dua SFX berbunyi bersamaan.
 - Tidak ada berkas gambar/audio baru di Prompt 20 (audio sintetis opsional tidak dikerjakan karena timebox).
 
 ## Catatan Prompt 19
-- **Petunjuk kontekstual** `scenes/ui_tutorial_hint.tscn` (CanvasLayer layer 20, Panel + Label). Semua teks dari `data/tutorial.json` dan bertanda `[PLACEHOLDER — Game Research]`; Game Research menulis isi final (termasuk `whisper`).
-- **Indikator deteksi** `scenes/enemy_patrol.tscn`: Label `?` (26 px, kuning) dan `!` (30 px, oranye) + `ProgressBar` kecil; dibedakan lewat bentuk/teks, bukan warna saja. Angka ambang di `balance.json` §`stealth`.
-- **Ikon HUD Mental/HP** memakai `ColorRect` + `Label` ("M"/"+") di `scenes/ui_hud.tscn` (placeholder policy AGENTS §2).
+- **Petunjuk kontekstual** `scenes/hud/ui_tutorial_hint.tscn` (CanvasLayer layer 20, Panel + Label). Semua teks dari `data/tutorial.json` dan bertanda `[PLACEHOLDER — Game Research]`; Game Research menulis isi final (termasuk `whisper`).
+- **Indikator deteksi** `scenes/enemies/enemy_patrol.tscn`: Label `?` (26 px, kuning) dan `!` (30 px, oranye) + `ProgressBar` kecil; dibedakan lewat bentuk/teks, bukan warna saja. Angka ambang di `balance.json` §`stealth`.
+- **Ikon HUD Mental/HP** memakai `ColorRect` + `Label` ("M"/"+") di `scenes/hud/ui_hud.tscn` (placeholder policy AGENTS §2).
 - **Panah objektif** dibuat runtime oleh `scripts/objective_hint.gd` (Label ">" diputar); tanpa berkas gambar.
-- **Vignette sanity** memakai `GradientTexture2D` (FILL_RADIAL) pada `TextureRect` di `scenes/ui_hud.tscn`; bisikan memakai Label (teks dari `data/tutorial.json`).
+- **Vignette sanity** memakai `GradientTexture2D` (FILL_RADIAL) pada `TextureRect` di `scenes/hud/ui_hud.tscn`; bisikan memakai Label (teks dari `data/tutorial.json`).
 - **Partikel** cabut/tanam memakai `CPUParticles2D` tanpa tekstur (kotak warna), dibuat runtime; teks melayang "+10 Hutan" memakai Label runtime.
-- **Toast objektif** memakai Panel + Label di `scenes/ui_hud.tscn`; teks = label objektif (sudah placeholder) + " — selesai".
-- **Flash damage** memakai `ColorRect` full-screen di `scenes/ui_hud.tscn` (alpha dari `balance.json` §`feedback`).
-- **Okulasi** `scenes/occluder_fade.tscn` (Area2D, grup `occluders`) tidak punya aset visual sendiri; ia memudarkan objek induk.
+- **Toast objektif** memakai Panel + Label di `scenes/hud/ui_hud.tscn`; teks = label objektif (sudah placeholder) + " — selesai".
+- **Flash damage** memakai `ColorRect` full-screen di `scenes/hud/ui_hud.tscn` (alpha dari `balance.json` §`feedback`).
+- **Okulasi** `scenes/system/occluder_fade.tscn` (Area2D, grup `occluders`) tidak punya aset visual sendiri; ia memudarkan objek induk.
 - Tidak ada berkas gambar/audio baru di Prompt 19.
 
 ## Catatan Prompt 01
-- **Tile placeholder** `assets/placeholders/tile_iso_64x32.png` sudah dibuat (atlas 128×32 berisi 2 tile isometrik 64×32: tanah + rumput) dan dipakai di `scenes/lvl_test_iso.tscn` → melengkapi baris "Tileset hutan/tanah" di atas.
-- **Placeholder Player Disa** (ColorRect + Label "DISA") berada **inline** di `scenes/player.tscn`, ditambah slot `@export var texture: Texture2D` pada `scripts/player.gd`. Sengaja tanpa berkas gambar (AGENTS.md §2), jadi belum butuh baris aset baru.
-- **Pohon uji** (`Tree1`–`Tree3` di `scenes/lvl_test_iso.tscn`) hanya ColorRect untuk menguji Y-sort, bukan aset final.
+- **Tile placeholder** `assets/placeholders/tile_iso_64x32.png` sudah dibuat (atlas 128×32 berisi 2 tile isometrik 64×32: tanah + rumput) dan dipakai di `scenes/levels/lvl_test_iso.tscn` → melengkapi baris "Tileset hutan/tanah" di atas.
+- **Placeholder Player Disa** (ColorRect + Label "DISA") berada **inline** di `scenes/characters/player.tscn`, ditambah slot `@export var texture: Texture2D` pada `scripts/player.gd`. Sengaja tanpa berkas gambar (AGENTS.md §2), jadi belum butuh baris aset baru.
+- **Pohon uji** (`Tree1`–`Tree3` di `scenes/levels/lvl_test_iso.tscn`) hanya ColorRect untuk menguji Y-sort, bukan aset final.
 
 ## Catatan Prompt 02
-- **Dummy interaksi** `scenes/env_interact_dummy.tscn` (ColorRect kuning + Area2D) hanya untuk uji sistem interaksi, bukan aset final.
-- **Prompt UI** `scenes/ui_interact_prompt.tscn` (CanvasLayer + Label) memakai teks placeholder `[PLACEHOLDER — Game Research]` sampai Game Research menulis isi final; format tampil `[E] <prompt_text>`.
+- **Dummy interaksi** `scenes/environment/env_interact_dummy.tscn` (ColorRect kuning + Area2D) hanya untuk uji sistem interaksi, bukan aset final.
+- **Prompt UI** `scenes/hud/ui_interact_prompt.tscn` (CanvasLayer + Label) memakai teks placeholder `[PLACEHOLDER — Game Research]` sampai Game Research menulis isi final; format tampil `[E] <prompt_text>`.
 
 ## Catatan Prompt 03
-- **Balon dialog** `scenes/ui_dialogue_balloon.tscn` (panel + potret + nama + teks + tombol "Lanjut ▸" + menu pilihan) memakai gaya placeholder di dalam scene; melengkapi baris "UI: HUD, dialog, shop, menu" di atas (target final `assets/final/ui/`).
+- **Balon dialog** `scenes/ui/ui_dialogue_balloon.tscn` (panel + potret + nama + teks + tombol "Lanjut ▸" + menu pilihan) memakai gaya placeholder di dalam scene; melengkapi baris "UI: HUD, dialog, shop, menu" di atas (target final `assets/final/ui/`).
 - **Potret Ibu**: slot `@export var portrait: Texture2D` pada `scripts/ui_dialogue_balloon.gd`; saat kosong tampil placeholder `ColorRect` + `Label` "IBU" (tanpa berkas gambar, AGENTS.md §2). Target final `assets/final/npc/ibu.png` (baris "NPC Ibu" di atas).
-- **Placeholder NPC Ibu** (`ColorRect` rose + `Label` "IBU") berada **inline** di `scenes/npc_ibu.tscn`; sprite final menyusul sesuai baris "NPC Ibu".
+- **Placeholder NPC Ibu** (`ColorRect` rose + `Label` "IBU") berada **inline** di `scenes/characters/npc_ibu.tscn`; sprite final menyusul sesuai baris "NPC Ibu".
 - Teks dialog di `data/dialog/prolog.dialogue` masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
 
 ## Catatan Prompt 04
-- **Pintu level** `scenes/env_level_exit.tscn` (Area2D + ColorRect biru + Label "PINTU"); prompt memakai teks `[PLACEHOLDER — Game Research]`. Target final gate/pintu di `assets/final/env/` menyusul.
+- **Pintu level** `scenes/environment/env_level_exit.tscn` (Area2D + ColorRect biru + Label "PINTU"); prompt memakai teks `[PLACEHOLDER — Game Research]`. Target final gate/pintu di `assets/final/env/` menyusul.
 - **Overlay fade** dibuat runtime (`ColorRect`) di dalam `CanvasLayer` autoload `SceneManager` — tanpa berkas gambar; melengkapi baris "UI: HUD, dialog, shop, menu".
-- **Scene uji** `scenes/lvl_test_a.tscn`/`lvl_test_b.tscn` (ColorRect latar + Label "LEVEL A/B") hanya untuk uji transisi A↔B, bukan aset final (sama seperti `lvl_hello`/`lvl_test_iso`).
+- **Scene uji** `scenes/levels/lvl_test_a.tscn`/`lvl_test_b.tscn` (ColorRect latar + Label "LEVEL A/B") hanya untuk uji transisi A↔B, bukan aset final (sama seperti `lvl_hello`/`lvl_test_iso`).
 
 ## Catatan Prompt 05
-- **Trigger fase** `scenes/env_phase_trigger.tscn` (Area2D + ColorRect cokelat + Label "FASE") hanya untuk uji perpindahan fase, bukan aset final. Target final: objek interaksi (gerbang/pondok) di `assets/final/env/` menyusul.
-- **Overlay fase** `scenes/ui_phase_overlay.tscn` (`CanvasLayer` + `ColorRect` tint + `Label` nama fase) memakai warna dari `data/balance.json` bagian `phase_tint`; tanpa berkas gambar. Melengkapi baris "UI: HUD, dialog, shop, menu".
+- **Trigger fase** `scenes/environment/env_phase_trigger.tscn` (Area2D + ColorRect cokelat + Label "FASE") hanya untuk uji perpindahan fase, bukan aset final. Target final: objek interaksi (gerbang/pondok) di `assets/final/env/` menyusul.
+- **Overlay fase** `scenes/hud/ui_phase_overlay.tscn` (`CanvasLayer` + `ColorRect` tint + `Label` nama fase) memakai warna dari `data/balance.json` bagian `phase_tint`; tanpa berkas gambar. Melengkapi baris "UI: HUD, dialog, shop, menu".
 - Teks pada `data/dialog/phase_choice.dialogue` masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
 - Label fase ("SIANG/MALAM/PAGI") memakai font default; skin UI final menyusul.
 
 ## Catatan Prompt 06
-- **Sawit** `scenes/env_palm_oil.tscn` (Area2D + `ColorRect` cokelat + `Label` "SAWIT" + `ProgressBar` kecil) memakai placeholder inline; target final melengkapi baris "Tileset sawit" (`assets/final/env/palm_oil.png`). `Label` "SAWIT"/`prompt_text` masih `[PLACEHOLDER — Game Research]`.
-- **Petak tanah** `scenes/env_soil_patch.tscn` (Area2D + `ColorRect` cokelat tua + `Label` "TANAH" + `Label` pesan tolak) placeholder inline; baris aset baru "Petak tanah bekas sawit" di atas. Target final `assets/final/env/soil_patch.png`.
-- **Bibit/pohon muda** `scenes/env_tree_sapling.tscn` (Area2D + `ColorRect` hijau + `Label` "BIBIT") placeholder inline; target final melengkapi baris "Pohon asli (3 jenis)" (`assets/final/env/tree_*.png`).
-- **Bar Forest Health** `scenes/ui_forest_health_bar.tscn` (`CanvasLayer` + `Panel` + `Label` + `ProgressBar`) memakai `Panel`/`ProgressBar` bawaan; baris aset baru "Bar Forest Health (HUD)" di atas. Melengkapi baris "UI: HUD, dialog, shop, menu".
+- **Sawit** `scenes/environment/env_palm_oil.tscn` (Area2D + `ColorRect` cokelat + `Label` "SAWIT" + `ProgressBar` kecil) memakai placeholder inline; target final melengkapi baris "Tileset sawit" (`assets/final/env/palm_oil.png`). `Label` "SAWIT"/`prompt_text` masih `[PLACEHOLDER — Game Research]`.
+- **Petak tanah** `scenes/environment/env_soil_patch.tscn` (Area2D + `ColorRect` cokelat tua + `Label` "TANAH" + `Label` pesan tolak) placeholder inline; baris aset baru "Petak tanah bekas sawit" di atas. Target final `assets/final/env/soil_patch.png`.
+- **Bibit/pohon muda** `scenes/environment/env_tree_sapling.tscn` (Area2D + `ColorRect` hijau + `Label` "BIBIT") placeholder inline; target final melengkapi baris "Pohon asli (3 jenis)" (`assets/final/env/tree_*.png`).
+- **Bar Forest Health** `scenes/hud/ui_forest_health_bar.tscn` (`CanvasLayer` + `Panel` + `Label` + `ProgressBar`) memakai `Panel`/`ProgressBar` bawaan; baris aset baru "Bar Forest Health (HUD)" di atas. Melengkapi baris "UI: HUD, dialog, shop, menu".
 - Semua teks placeholder (`prompt_text`, pesan "Tidak ada bibit", label objek) menunggu isi final tim Game Research.
 
 ## Catatan Prompt 07
 - **Ikon item** (bibit, obat, perbekalan, baterai, sesajen): slot `@export var item_icon_placeholder: Texture2D` pada `scripts/ui_inventory.gd` dan `scripts/ui_shop.gd`; bila kosong dipakai `ColorRect` kecil. Nilai `image` di `data/items/items.json` sengaja kosong (placeholder). Melengkapi baris "Ikon item" di atas (target final `assets/final/items/*.png`).
-- **UI Inventory** `scenes/ui_inventory.tscn` (`CanvasLayer` + `Panel` + `Label` + baris item dibangun runtime) memakai `Panel`/`Label`/`ColorRect` bawaan; melengkapi baris "UI: HUD, dialog, shop, menu" (target final `assets/final/ui/`).
-- **UI Shop** `scenes/ui_shop.tscn` (`CanvasLayer` + `Panel` + daftar item + tombol Beli/Tutup + tombol uji upah) juga memakai kontrol bawaan; melengkapi baris "UI: HUD, dialog, shop, menu".
-- **NPC Shop** `scenes/npc_shop.tscn` (`Area2D` + `ColorRect` biru-abu + `Label` "RASMAN") placeholder inline; melengkapi baris "NPC Penyedia/Shop (Pak/Bu Rasman)" (target final `assets/final/npc/rasman.png`).
-- **Sawit uji** di `scenes/lvl_test_a.tscn` hanya instans `env_palm_oil.tscn` untuk uji alur tanam; bukan aset baru.
+- **UI Inventory** `scenes/ui/ui_inventory.tscn` (`CanvasLayer` + `Panel` + `Label` + baris item dibangun runtime) memakai `Panel`/`Label`/`ColorRect` bawaan; melengkapi baris "UI: HUD, dialog, shop, menu" (target final `assets/final/ui/`).
+- **UI Shop** `scenes/ui/ui_shop.tscn` (`CanvasLayer` + `Panel` + daftar item + tombol Beli/Tutup + tombol uji upah) juga memakai kontrol bawaan; melengkapi baris "UI: HUD, dialog, shop, menu".
+- **NPC Shop** `scenes/characters/npc_shop.tscn` (`Area2D` + `ColorRect` biru-abu + `Label` "RASMAN") placeholder inline; melengkapi baris "NPC Penyedia/Shop (Pak/Bu Rasman)" (target final `assets/final/npc/rasman.png`).
+- **Sawit uji** di `scenes/levels/lvl_test_a.tscn` hanya instans `env_palm_oil.tscn` untuk uji alur tanam; bukan aset baru.
 - Nama item, harga, dan teks toko masih `[PLACEHOLDER — Game Research]`; isi/harga final ditulis tim Game Research dan disetel lewat data.
 
 ## Catatan Prompt 08
-- **HUD Sanity & HP** `scenes/ui_hud.tscn` (`CanvasLayer` + `Panel` + dua `ProgressBar` + label + hint obat) memakai kontrol bawaan; baris aset baru "Bar Sanity & HP (HUD)" di atas. Melengkapi baris "UI: HUD, dialog, shop, menu" (target final `assets/final/ui/`). Label "Sanity"/"HP" dan hint "[PLACEHOLDER — Game Research] Q: pakai obat" menunggu skin/teks final.
-- **Desa** `scenes/lvl_village.tscn` (ColorRect latar + Label "DESA" + `npc_ibu`/`npc_shop`/`env_phase_trigger`) adalah scene uji alur gagal, bukan desa final; tidak butuh aset baru.
+- **HUD Sanity & HP** `scenes/hud/ui_hud.tscn` (`CanvasLayer` + `Panel` + dua `ProgressBar` + label + hint obat) memakai kontrol bawaan; baris aset baru "Bar Sanity & HP (HUD)" di atas. Melengkapi baris "UI: HUD, dialog, shop, menu" (target final `assets/final/ui/`). Label "Sanity"/"HP" dan hint "[PLACEHOLDER — Game Research] Q: pakai obat" menunggu skin/teks final.
+- **Desa** `scenes/levels/lvl_village.tscn` (ColorRect latar + Label "DESA" + `npc_ibu`/`npc_shop`/`env_phase_trigger`) adalah scene uji alur gagal, bukan desa final; tidak butuh aset baru.
 - **Dialog gagal** `data/dialog/fail.dialogue` masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
 - Tidak ada berkas gambar baru (AGENTS.md §2); semua visual memakai kontrol/placeholder bawaan.
 
 ## Catatan Prompt 09
-- **Musuh patroli** `scenes/enemy_patrol.tscn` (`CharacterBody2D` + `Sprite2D` opsional lewat `@export var texture` + `ColorRect` merah + `Label` "MUSUH" + kerucut `Polygon2D` semi-transparan). Melengkapi baris "Musuh patroli" di atas (target final `assets/final/enemies/patrol.png`). Kerucut pandang hanya visualisasi debug; warna/opasitas mengikuti `detection`.
-- **Semak** `scenes/env_bush.tscn` (`Area2D` + `ColorRect` hijau + `Label` "SEMAK") placeholder inline; target final melengkapi baris "Semak" (`assets/final/env/bush.png`). Label "SEMAK" menunggu teks/skin final.
-- **Tembok uji** `Wall1` di `scenes/lvl_test_iso.tscn` hanya penghalang abu-abu untuk menguji garis pandang, bukan aset final.
+- **Musuh patroli** `scenes/enemies/enemy_patrol.tscn` (`CharacterBody2D` + `Sprite2D` opsional lewat `@export var texture` + `ColorRect` merah + `Label` "MUSUH" + kerucut `Polygon2D` semi-transparan). Melengkapi baris "Musuh patroli" di atas (target final `assets/final/enemies/patrol.png`). Kerucut pandang hanya visualisasi debug; warna/opasitas mengikuti `detection`.
+- **Semak** `scenes/environment/env_bush.tscn` (`Area2D` + `ColorRect` hijau + `Label` "SEMAK") placeholder inline; target final melengkapi baris "Semak" (`assets/final/env/bush.png`). Label "SEMAK" menunggu teks/skin final.
+- **Tembok uji** `Wall1` di `scenes/levels/lvl_test_iso.tscn` hanya penghalang abu-abu untuk menguji garis pandang, bukan aset final.
 - Tidak ada berkas gambar baru (AGENTS.md §2); semua visual memakai kontrol/placeholder bawaan.
 
 ## Catatan Prompt 11
-- **Penjaga hutan** `scenes/enemy_guardian.tscn`: `Sprite2D` opsional lewat `@export var texture`, dengan placeholder `ColorRect` (bayangan tanda + tubuh saat serang) dan `Label` nama varian. Melengkapi baris "Penjaga hutan (varian hantu)" di atas (target final `assets/final/enemies/guardian_*.png`).
+- **Penjaga hutan** `scenes/enemies/enemy_guardian.tscn`: `Sprite2D` opsional lewat `@export var texture`, dengan placeholder `ColorRect` (bayangan tanda + tubuh saat serang) dan `Label` nama varian. Melengkapi baris "Penjaga hutan (varian hantu)" di atas (target final `assets/final/enemies/guardian_*.png`).
 - **Warna placeholder varian** (kuntilanak/genderuwo/pocong/boss_placeholder) dibaca dari `data/guardians.json`; nama tampilan masih `[PLACEHOLDER — Game Research]` sampai Game Research memilih/menulis hantu final (GDD §13.2).
 - **SFX tanda** memakai slot `@export var sign_sfx: AudioStream` pada `scripts/enemy_guardian.gd` (node `SignSfx`). Saat kosong hanya log placeholder yang dicetak; audio final menyusul di `assets/final/audio/sfx/` (baris "SFX ... hantu").
 - **`scripts/guardian_spawner.gd`** tidak punya visual; hanya memilih varian dari data dan menempatkan guardian.
 
 ## Catatan Prompt 16c
-- **Toast gagal** `scenes/ui_fail_toast.tscn` (`CanvasLayer` + `Panel` + `Label` + `AnimationPlayer`) memakai kontrol bawaan; placeholder fade/hold 3 detik. Melengkapi baris "UI: HUD, dialog, shop, menu" (target final skin UI, `assets/final/ui/`). Teks `[PLACEHOLDER — Game Research] Kamu pingsan di hutan... Ibu menemukanmu.` menunggu isi final Game Research.
+- **Toast gagal** `scenes/hud/ui_fail_toast.tscn` (`CanvasLayer` + `Panel` + `Label` + `AnimationPlayer`) memakai kontrol bawaan; placeholder fade/hold 3 detik. Melengkapi baris "UI: HUD, dialog, shop, menu" (target final skin UI, `assets/final/ui/`). Teks `[PLACEHOLDER — Game Research] Kamu pingsan di hutan... Ibu menemukanmu.` menunggu isi final Game Research.
 - **Pesan gating Level 1** dibuat runtime di `scripts/env_level_exit.gd` (`CenterContainer` + `Panel` + `Label`), tanpa berkas scene/gambar baru. Teks `[PLACEHOLDER — Game Research] Level 1 sudah selesai. Level 2 segera hadir.` menunggu isi final.
 - **Dialog Ibu per state** (`data/dialog/village_ibu_first/after_fail/after_l1.dialogue`) masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
 - Tidak ada berkas gambar baru (AGENTS.md §2).
 
 ## Catatan Prompt 12
-- **Level 2** `scenes/lvl_2.tscn` memakai ulang semua placeholder yang sudah ada (player, patroli, semak, sawit, tanah, bibit, bukti, HUD, bar Forest Health, inventory, panel objektif, overlay fase). Latar/pohon/zona dibuat dari `ColorRect` + `Label` inline; bukan aset gambar baru (AGENTS.md §2).
+- **Level 2** `scenes/levels/lvl_2.tscn` memakai ulang semua placeholder yang sudah ada (player, patroli, semak, sawit, tanah, bibit, bukti, HUD, bar Forest Health, inventory, panel objektif, overlay fase). Latar/pohon/zona dibuat dari `ColorRect` + `Label` inline; bukan aset gambar baru (AGENTS.md §2).
 - **Area gelap** dibuat dari overlay `ColorRect` semi-transparan (`DarkZoneGudang`, `DarkZoneTengah`, tanpa shader) sesuai izin prompt; target final efek visibilitas/senter (`assets/final/env/lvl2_dark.png`) — baris baru di atas.
 - **Pintu Level 3** (`Level3Door`) dan **NPC briefing** (`NpcBriefing`) memakai `ColorRect` + `Label` inline; baris aset baru di atas.
 - **Dialog** `data/dialog/lvl2_intro.dialogue` dan `data/dialog/lvl2_next.dialogue` masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
@@ -168,40 +168,40 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 - Tidak ada berkas gambar baru.
 
 ## Catatan Prompt 13
-- **Boss makelar** `scenes/boss_makelar.tscn` (`CharacterBody2D` + `Sprite2D` opsional lewat `@export var texture` + `ColorRect` merah tua + `Label` "MAKELAR"). Melengkapi baris "Boss makelar" di atas (target final `assets/final/enemies/boss_makelar.png`). Nama tampilan menunggu Game Research.
-- **Altar sesajen** `scenes/env_altar.tscn` (`Area2D` `Interactable` + `ColorRect` + `Label` "ALTAR" + `ProgressBar` ritual + `Label` pesan). Melengkapi baris "Altar sesajen" (target final `assets/final/env/altar.png`). `Label`/`prompt_text`/pesan masih `[PLACEHOLDER — Game Research]`.
-- **Bar keberanian boss** `scenes/ui_boss_bar.tscn` (`CanvasLayer` + `Panel` + `ProgressBar` + label) memakai kontrol bawaan; baris aset baru "Bar keberanian boss" di atas. Melengkapi baris "UI: HUD, dialog, shop, menu".
-- **Hantu pengganggu** memakai ulang `scenes/enemy_guardian.tscn` varian `boss_placeholder` (baris "Penjaga hutan") — tidak ada aset baru; warna dari `data/guardians.json`.
+- **Boss makelar** `scenes/enemies/boss_makelar.tscn` (`CharacterBody2D` + `Sprite2D` opsional lewat `@export var texture` + `ColorRect` merah tua + `Label` "MAKELAR"). Melengkapi baris "Boss makelar" di atas (target final `assets/final/enemies/boss_makelar.png`). Nama tampilan menunggu Game Research.
+- **Altar sesajen** `scenes/environment/env_altar.tscn` (`Area2D` `Interactable` + `ColorRect` + `Label` "ALTAR" + `ProgressBar` ritual + `Label` pesan). Melengkapi baris "Altar sesajen" (target final `assets/final/env/altar.png`). `Label`/`prompt_text`/pesan masih `[PLACEHOLDER — Game Research]`.
+- **Bar keberanian boss** `scenes/hud/ui_boss_bar.tscn` (`CanvasLayer` + `Panel` + `ProgressBar` + label) memakai kontrol bawaan; baris aset baru "Bar keberanian boss" di atas. Melengkapi baris "UI: HUD, dialog, shop, menu".
+- **Hantu pengganggu** memakai ulang `scenes/enemies/enemy_guardian.tscn` varian `boss_placeholder` (baris "Penjaga hutan") — tidak ada aset baru; warna dari `data/guardians.json`.
 - **Arena Level 3** dan **pintu Level 3 di desa** dibuat dari `ColorRect` + `Label` inline; baris aset baru di atas. Tidak ada berkas gambar baru (AGENTS.md §2).
 - Teks `[PLACEHOLDER — Game Research]` (label makelar, altar, pesan ritual) menunggu isi final tim Game Research.
 
 ## Catatan Prompt 14
-- **Menu utama** `scenes/ui_main_menu.tscn` (Control + ColorRect + Label/Button bawaan) memakai judul "Sir I want my forest back"; skin/ilustrasi final menyusul (`assets/final/ui/main_menu.png`). Baris aset baru di atas.
-- **Menu pause** `scenes/ui_pause.tscn` (CanvasLayer `process_mode = ALWAYS` + Panel/Label/Button) memakai kontrol bawaan; baris aset baru di atas.
-- **Prolog** `scenes/lvl_prolog.tscn` dan **epilog** `scenes/lvl_epilog.tscn` memakai `ColorRect` + `Label` ilustrasi placeholder; baris aset baru di atas.
-- **Kartu fakta** `scenes/ui_fact_card.tscn` (CanvasLayer + Panel/Label/Button) memakai kontrol bawaan; teks dari `data/facts/karhutla.json` masih `[PLACEHOLDER — Game Research, wajib verifikasi sumber KLHK/BNPB]` dan **wajib** ditulis/divalidasi Game Research sebelum rilis.
-- **Layar akhir** `scenes/ui_end_screen.tscn` ("TAMAT" + tombol menu) dan **scene kalah boss** `scenes/lvl_boss_defeat.tscn` ("oknum menang") memakai kontrol/ColorRect bawaan; baris aset baru di atas.
+- **Menu utama** `scenes/ui/ui_main_menu.tscn` (Control + ColorRect + Label/Button bawaan) memakai judul "Sir I want my forest back"; skin/ilustrasi final menyusul (`assets/final/ui/main_menu.png`). Baris aset baru di atas.
+- **Menu pause** `scenes/ui/ui_pause.tscn` (CanvasLayer `process_mode = ALWAYS` + Panel/Label/Button) memakai kontrol bawaan; baris aset baru di atas.
+- **Prolog** `scenes/levels/lvl_prolog.tscn` dan **epilog** `scenes/levels/lvl_epilog.tscn` memakai `ColorRect` + `Label` ilustrasi placeholder; baris aset baru di atas.
+- **Kartu fakta** `scenes/ui/ui_fact_card.tscn` (CanvasLayer + Panel/Label/Button) memakai kontrol bawaan; teks dari `data/facts/karhutla.json` masih `[PLACEHOLDER — Game Research, wajib verifikasi sumber KLHK/BNPB]` dan **wajib** ditulis/divalidasi Game Research sebelum rilis.
+- **Layar akhir** `scenes/ui/ui_end_screen.tscn` ("TAMAT" + tombol menu) dan **scene kalah boss** `scenes/levels/lvl_boss_defeat.tscn` ("oknum menang") memakai kontrol/ColorRect bawaan; baris aset baru di atas.
 - Teks `data/dialog/epilog.dialogue` masih bertanda `[PLACEHOLDER — Game Research]`; isi final ditulis tim Game Research.
 - Tidak ada berkas gambar baru (AGENTS.md §2).
 
 ## Catatan Prompt 18
-- **Titik pasang kamera** `scenes/env_camera_spot.tscn` kini memakai `scripts/env_camera_spot.gd` (bukan `interactable.gd` langsung). Placeholder bertambah: node `Toast` (Label, tersembunyi) untuk pesan "[PLACEHOLDER — Game Research] Kamera terpasang", warna `Body` berubah ke `installed_color` (hijau), dan label berubah jadi "[PLACEHOLDER — Game Research] Terpasang". Ilustrator perlu 2 state sprite (belum/sudah terpasang) — baris tabel kamera sudah diperbarui.
+- **Titik pasang kamera** `scenes/items/env_camera_spot.tscn` kini memakai `scripts/env_camera_spot.gd` (bukan `interactable.gd` langsung). Placeholder bertambah: node `Toast` (Label, tersembunyi) untuk pesan "[PLACEHOLDER — Game Research] Kamera terpasang", warna `Body` berubah ke `installed_color` (hijau), dan label berubah jadi "[PLACEHOLDER — Game Research] Terpasang". Ilustrator perlu 2 state sprite (belum/sudah terpasang) — baris tabel kamera sudah diperbarui.
 - **Ikon item**: `baterai` dihapus dari `data/items/items.json` (item tanpa efek, Prompt 18 Bagian B); daftar ikon final tinggal bibit, obat, perbekalan, sesajen.
-- **Hint HUD** `scenes/ui_hud.tscn`/"Label" hint kini "[PLACEHOLDER — Game Research] Q: pakai obat · R: pakai perbekalan"; teks final milik Game Research.
-- **Pesan gating & jaring pengaman** (pesan pintu Level 1/Level 3, pesan sesajen cadangan) masih placeholder di `scenes/lvl_village.tscn`, `scripts/env_altar.gd`, dan `scripts/env_level_exit.gd`.
+- **Hint HUD** `scenes/hud/ui_hud.tscn`/"Label" hint kini "[PLACEHOLDER — Game Research] Q: pakai obat · R: pakai perbekalan"; teks final milik Game Research.
+- **Pesan gating & jaring pengaman** (pesan pintu Level 1/Level 3, pesan sesajen cadangan) masih placeholder di `scenes/levels/lvl_village.tscn`, `scripts/env_altar.gd`, dan `scripts/env_level_exit.gd`.
 - Tidak ada berkas gambar/audio baru (AGENTS.md §2); semua visual tetap kontrol bawaan.
 
 ## Catatan Prompt 21
-- **Lingkaran hantu** `scenes/ritual_circle.tscn` (`Area2D` + `Line2D` cincin + `Polygon2D` isi) dibuat runtime oleh `boss_ghost_effects` setelah ritual; warna/radius dari `balance.json` §`boss` (`ritual_circle_radius`). Baris aset baru di atas; tidak ada berkas gambar baru.
-- **Pemulihan hutan** `scenes/forest_recovery.tscn` (`Node` + `CPUParticles2D` runtime + tint `self_modulate` pada `TileMapLayer`/`ColorRect` tanah) memakai kontrol/partikel bawaan; ambang 25/50/75 dari `balance.json` §`forest_recovery`. Baris aset baru di atas.
+- **Lingkaran hantu** `scenes/system/ritual_circle.tscn` (`Area2D` + `Line2D` cincin + `Polygon2D` isi) dibuat runtime oleh `boss_ghost_effects` setelah ritual; warna/radius dari `balance.json` §`boss` (`ritual_circle_radius`). Baris aset baru di atas; tidak ada berkas gambar baru.
+- **Pemulihan hutan** `scenes/system/forest_recovery.tscn` (`Node` + `CPUParticles2D` runtime + tint `self_modulate` pada `TileMapLayer`/`ColorRect` tanah) memakai kontrol/partikel bawaan; ambang 25/50/75 dari `balance.json` §`forest_recovery`. Baris aset baru di atas.
 - **Telegraf boss** adalah `Line2D` cincin yang dibuat `boss_makelar.gd` (bentuk, bukan warna saja) — baris aset baru di atas.
-- **Ringkasan run** `scenes/ui_end_summary.tscn` (ColorRect + Label/Button) memakai kontrol bawaan; baris aset baru di atas.
+- **Ringkasan run** `scenes/ui/ui_end_summary.tscn` (ColorRect + Label/Button) memakai kontrol bawaan; baris aset baru di atas.
 - **Epilog** memilih `data/dialog/epilog_a.dialogue` / `_b` / `_c` berdasarkan `saplings_planted`; semuanya masih `[PLACEHOLDER — Game Research]`. `data/dialog/epilog.dialogue` lama dibiarkan (tidak dipakai) menunggu keputusan Game Research.
 - **Kartu fakta** kini disebar: kartu 1 setelah L1, kartu 2 setelah L2, kartu 3 di epilog (`ui_fact_card.tscn`, teks `data/facts/karhutla.json` — wajib diverifikasi Game Research).
 - Tidak ada berkas gambar/audio baru (AGENTS.md §2).
 
 ## Catatan Prompt 23 (pasca-handover — aset player & mekanik baru)
-- **Player Disa**: `scenes/player.tscn` memakai `AnimatedSprite2D` + `SpriteFrames` dengan **32 animasi** dari aset **final** user `assets/Disa/` — `Idle.png`, `Movements.png` (tanpa senter) dan `Idle-Flashlight.png`, `Movements-flashlight.png` (dengan senter), masing-masing 8 arah (idle/walk). `Dialog-Portrait.png` disediakan untuk potret dialog (belum dipakai scene). `Sprite2D`/`Placeholder` lama disembunyikan (`visible=false`). Baris tabel Player Disa di atas ditandai ✅.
+- **Player Disa**: `scenes/characters/player.tscn` memakai `AnimatedSprite2D` + `SpriteFrames` dengan **32 animasi** dari aset **final** user `assets/Disa/` — `Idle.png`, `Movements.png` (tanpa senter) dan `Idle-Flashlight.png`, `Movements-flashlight.png` (dengan senter), masing-masing 8 arah (idle/walk). `Dialog-Portrait.png` disediakan untuk potret dialog (belum dipakai scene). `Sprite2D`/`Placeholder` lama disembunyikan (`visible=false`). Baris tabel Player Disa di atas ditandai ✅.
 - **Ikon item** bertambah **senter** (item baru); daftar ikon final: bibit, obat, perbekalan, baterai, senter, sesajen. Baris tabel diperbarui.
 - **Hotbar & bar isi ulang** dibangun runtime di `scripts/ui_hud.gd` (`HBoxContainer` + 6 `Panel`/`Label`, `ProgressBar` isi ulang) memakai kontrol bawaan; tidak ada berkas gambar baru.
 - **Hint HUD** berubah menjadi "[PLACEHOLDER — Game Research] 1-6: pilih slot · R: pakai · F: senter · Q: obat cepat"; indikator daya senter muncul setelah pemain mendapat item `senter`.

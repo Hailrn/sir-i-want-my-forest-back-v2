@@ -390,3 +390,23 @@ _(bug lama: tidak ada)_
 > soft-lock (ekonomi habis, run penuh→Mulai, gating, gagal di berbagai titik, UI pause/Tab/upah,
 > audio isyarat, patroli investigasi) semuanya lolos lewat jalur kode asli. **BUG-014 tetap
 > terbuka** (Minor; butuh izin menyentuh `autoload/game_state.gd` — di luar file Prompt 22).
+
+### BUG-016 — Tombol balon dialog ("Lanjut"/"Lewati semua") tidak bisa diklik
+- Status: ✅ Fixed (Prompt 23, permintaan user 2026-12-03)
+- Severity: Major
+- Ditemukan di prompt: 23        Branch/commit: adjustment
+- Langkah reproduksi:
+  1. Buka dialog apa pun (mis. prolog/Rasman) sampai baris tanpa pilihan.
+  2. Klik tombol "Lanjut ▸" atau "Lewati semua".
+- Hasil aktual: klik tidak berpengaruh; tombol seperti tidak bisa dipilih.
+- Hasil diharapkan: klik menjalankan aksi (lanjut baris / lewati semua baris).
+- Log/screenshot: docs/logs/27_dialog_button_fix.txt
+- Dugaan penyebab / yang sudah dicoba: `Balloon/ResponsesCenter` (`CenterContainer`,
+  layar penuh, `mouse_filter = PASS`) berada di atas `Balloon/Panel` sehingga menelan klik
+  (`gui_get_hovered_control()` mengembalikan `ResponsesCenter`, bukan tombol). Mengubah
+  `mouse_filter` ke `STOP` juga menelan; bukan batas headless (diuji di window nyata dengan
+  `push_input(..., true)`).
+- Perbaikan: `mouse_filter = 2` (IGNORE) pada `ResponsesCenter` di
+  `scenes/ui/ui_dialogue_balloon.tscn`. Diverifikasi di window nyata: klik tombol
+  `pressed_fired=true`; tombol pilihan respons tetap bisa diklik (hover = `Response0`).
+- Perlu keputusan user? tidak

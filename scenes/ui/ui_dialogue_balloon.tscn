@@ -137,6 +137,7 @@ size_flags_horizontal = 8
 text = "Lewati semua"
 
 [node name="ResponsesCenter" type="CenterContainer" parent="Balloon"]
+mouse_filter = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

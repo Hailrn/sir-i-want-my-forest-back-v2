@@ -8,6 +8,18 @@
 [ext_resource type="Texture2D" uid="uid://dq6c7kh43er8v" path="res://assets/Disa/Movements.png" id="3_tuyoq"]
 [ext_resource type="Texture2D" uid="uid://b8r7c4w74vfia" path="res://assets/Disa/Movements-flashlight.png" id="4_fjrip"]
 
+[sub_resource type="Gradient" id="Gradient_flashlight"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_flashlight"]
+gradient = SubResource("Gradient_flashlight")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_i4ail"]
 atlas = ExtResource("2_fjrip")
 region = Rect2(0, 0, 402, 504)
@@ -619,11 +631,12 @@ shape = SubResource("CircleShape2D_interaction")
 
 [node name="FlashlightLight" type="Node2D" parent="."]
 visible = false
-z_index = -1
 
-[node name="PlaceholderCone" type="Polygon2D" parent="FlashlightLight"]
-color = Color(1, 0.94902, 0.6, 0.3)
-polygon = PackedVector2Array(0, 0, 72, -24, 72, 24)
+[node name="Light" type="PointLight2D" parent="FlashlightLight"]
+texture = SubResource("GradientTexture2D_flashlight")
+color = Color(1, 0.94902, 0.780392, 1)
+energy = 1.2
+texture_scale = 1.6
 
 [node name="Beam" type="Sprite2D" parent="FlashlightLight"]
 visible = false

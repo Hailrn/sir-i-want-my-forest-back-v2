@@ -88,16 +88,18 @@ Harga `baterai` = **12** (tetap, dipilih agent; dapat diubah user) di
   bukan node world-space, agar tetap stabil dengan `Camera2D.zoom = 3.585`.
 - **Sprint** memakai set animasi `walk_*`/`flashlight_walk_*` (tidak ada set khusus
   sprint di aset).
-- **Senter** bukan `PointLight2D` (renderer Compatibility, D-018) — hanya mengganti set
-  animasi + indikator HUD hingga aset pencahayaan final ada.
-- **Visual sinar senter:** node `Player/FlashlightLight` (`Node2D`, `z_index = -1`) berisi
-  `Beam` (`Sprite2D`, **slot tekstur** — taruh tekstur lampu/sinar di sini) dan
-  `PlaceholderCone` (`Polygon2D`, cone kuning transparan). `player.gd` menampilkan/
-  menyembunyikan mengikuti `GameState.flashlight_on`, lalu memposisikan + memutar ke arah
-  hadap. Cone tampil selama `Beam.texture` kosong; begitu tekstur diisi, `Beam` yang
-  tampil. Tuning lewat `@export` grup **Flashlight** pada node Player
-  (`flashlight_forward_offset`, `flashlight_rotation_offset_deg`, `flashlight_beam_scale`,
-  `flashlight_placeholder_color`).
+- **Cahaya senter:** node `Player/FlashlightLight` (`Node2D`) berisi `Light`
+  (`PointLight2D`, tekstur = `GradientTexture2D` radial yang bisa diganti aset final) dan
+  `Beam` (`Sprite2D`, slot sprite sinar opsional — tampil bila teksturnya diisi).
+  `player.gd` menampilkan/menyembunyikan mengikuti `GameState.flashlight_on`, lalu
+  menempatkan + memutar ke arah hadap; kecerahan meredup mengikuti daya baterai. Tuning
+  lewat `@export` grup **Flashlight** pada node Player (`flashlight_forward_offset`,
+  `flashlight_rotation_offset_deg`, `flashlight_light_color`, `flashlight_light_energy`,
+  `flashlight_light_scale`, `flashlight_beam_scale`).
+- **PointLight2D didukung renderer Compatibility** (Godot 4.7.2) — diverifikasi dengan
+  screenshot (OFF gelap → ON terang). Untuk "menerangi" gelap yang kuat, scene perlu
+  penggelapan (`CanvasModulate`); tanpa itu cahaya tetap tampil sebagai glow hangat.
+  Bagian "bukan PointLight2D" pada D-021 **digantikan** oleh D-023.
 - Semua teks baru memakai penanda `[PLACEHOLDER — Game Research]`.
 - **WIP user** (`project.godot`, `scenes/characters/player.tscn`, `assets/Disa/`,
   `scenes/levels/lvl_sprint1_demo.tscn`, `scenes/levels/lvl_village.tscn`, `assets/isometric tiles/`)

@@ -28,7 +28,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. Cara sw
 
 | Titik pasang kamera (ColorRect + Label "KAMERA", berubah hijau + "Terpasang" + toast setelah dipakai) | Sprite kamera pengintai (+ sprite kamera terpasang) | inline `scenes/items/env_camera_spot.tscn` → `assets/final/env/camera_spot.png` | ⬜ |
 | Titik bukti (ColorRect + Label "BUKTI") | Sprite barang bukti | inline `scenes/items/env_evidence.tscn` → `assets/final/env/evidence.png` | ⬜ |
-| Sinar senter (`Player/FlashlightLight`: slot tekstur = `Beam` Sprite2D; `PlaceholderCone` Polygon2D) | Tekstur cahaya/sinar senter | `scenes/characters/player.tscn` → `assets/final/effects/flashlight_beam.png` | ⬜ |
+| Cahaya sinar senter (`Player/FlashlightLight/Light`: PointLight2D, tekstur = gradient radial; `Beam` = sprite sinar opsional) | Tekstur cahaya senter (mask radial) | `scenes/characters/player.tscn` → `assets/final/effects/flashlight_light.png` | ⬜ |
 | Panel UI objektif (`ui_objectives.tscn`) | Skin HUD objektif final | inline `scenes/hud/ui_objectives.tscn` → `assets/final/ui/objectives_panel.png` | ⬜ |
 | NPC desa Level 1 (Misi/Upah, ColorRect + Label "WARGA") | Sprite + potret NPC warga | inline di `scenes/levels/lvl_village.tscn` → `assets/final/npc/warga.png` | ⬜ |
 | Pintu Level 2 (ColorRect + Label "PINTU L2") | Sprite gerbang/pintu | inline di `scenes/levels/lvl_village.tscn` → `assets/final/env/level2_gate.png` | ⬜ |

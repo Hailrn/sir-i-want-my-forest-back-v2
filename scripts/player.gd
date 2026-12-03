@@ -37,10 +37,14 @@ extends CharacterBody2D
 @export var flashlight_forward_offset: float = 6.0
 ## Koreksi rotasi tekstur sinar (derajat) bila orientasi aset tidak searah hadap.
 @export_range(-180.0, 180.0, 1.0) var flashlight_rotation_offset_deg: float = 0.0
-## Skala tekstur sinar (node `FlashlightLight/Beam`).
+## Warna cahaya senter (node `FlashlightLight/Light`, PointLight2D).
+@export var flashlight_light_color: Color = Color(1.0, 0.949, 0.78)
+## Kecerahan cahaya saat daya penuh; meredup saat baterai menipis.
+@export_range(0.0, 4.0, 0.05) var flashlight_light_energy: float = 1.2
+## Skala jari-jari cahaya (node `FlashlightLight/Light`, PointLight2D).
+@export var flashlight_light_scale: float = 1.6
+## Slot sprite sinar opsional (node `FlashlightLight/Beam`); tampil bila teksturnya diisi.
 @export var flashlight_beam_scale: float = 1.0
-## Warna cone placeholder (dipakai selama tekstur `FlashlightLight/Beam` kosong).
-@export var flashlight_placeholder_color: Color = Color(1.0, 0.95, 0.6, 0.3)
 
 ## Feedback kamera (Prompt 19): getar kecil saat menerima damage. Angka dibaca
 ## dari `data/balance.json` §`feedback`; meta `reduce_shake` mematikannya.
@@ -105,8 +109,8 @@ var _is_moving: bool = false
 @onready var camera: Camera2D = $Camera2D
 @onready var interaction_area: Area2D = $InteractionArea
 @onready var flashlight_light: Node2D = $FlashlightLight
+@onready var flashlight_beam_light: PointLight2D = $FlashlightLight/Light
 @onready var flashlight_beam: Sprite2D = $FlashlightLight/Beam
-@onready var flashlight_cone: Polygon2D = $FlashlightLight/PlaceholderCone
 
 
 func _ready() -> void:
@@ -218,9 +222,10 @@ func _update_interaction_area() -> void:
 	interaction_area.position = _facing_vector() * interaction_forward_offset
 
 
-## Menampilkan sinar senter (`FlashlightLight`) saat `GameState.flashlight_on`, lalu
-## mengarahkannya searah hadap. Bila tekstur `Beam` belum diisi, dipakai cone
-## placeholder. Dipanggil tiap frame + saat status senter berubah.
+## Menampilkan cahaya senter (`FlashlightLight/Light`, PointLight2D) saat
+## `GameState.flashlight_on`, lalu mengarahkannya searah hadap. Kecerahan ikut
+## daya baterai. Slot sprite `Beam` opsional (tampil bila teksturnya diisi).
+## Dipanggil tiap frame + saat status senter berubah.
 func _update_flashlight_light() -> void:
 	if flashlight_light == null:
 		return
@@ -230,13 +235,16 @@ func _update_flashlight_light() -> void:
 	var dir: Vector2 = _facing_vector()
 	flashlight_light.position = dir * flashlight_forward_offset
 	flashlight_light.rotation = dir.angle() + deg_to_rad(flashlight_rotation_offset_deg)
-	var has_texture: bool = flashlight_beam != null and flashlight_beam.texture != null
+	if flashlight_beam_light != null:
+		var ratio: float = 1.0
+		if GameState.flashlight_charge_max > 0.0:
+			ratio = clampf(GameState.flashlight_charge / GameState.flashlight_charge_max, 0.0, 1.0)
+		flashlight_beam_light.energy = flashlight_light_energy * lerpf(0.45, 1.0, ratio)
+		flashlight_beam_light.color = flashlight_light_color
+		flashlight_beam_light.texture_scale = flashlight_light_scale
 	if flashlight_beam != null:
-		flashlight_beam.visible = has_texture
+		flashlight_beam.visible = flashlight_beam.texture != null
 		flashlight_beam.scale = Vector2.ONE * flashlight_beam_scale
-	if flashlight_cone != null:
-		flashlight_cone.visible = not has_texture
-		flashlight_cone.color = flashlight_placeholder_color
 
 
 ## Senter dinyalakan/dimatikan -> ganti set animasi + tampilkan/sembunyikan sinar.

@@ -1,7 +1,7 @@
 ~ start
 
 Ibu: [PLACEHOLDER — Game Research] Syukurlah kau siuman. Ibu menemukanmu tergeletak di tepi hutan.
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Aku terlalu jauh masuk, Bu. Aku akan lebih hati-hati.
+{{GameState.player_name}}: [PLACEHOLDER — Game Research] Aku terlalu jauh masuk, Bu. Aku akan lebih hati-hati. [#portrait=confused]
 Ibu: [PLACEHOLDER — Game Research] Kau mau langsung lanjut lagi sekarang, atau istirahat dulu di desa?
 
 - [PLACEHOLDER — Game Research] Lanjut sekarang.

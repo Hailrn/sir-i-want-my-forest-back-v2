@@ -16,6 +16,6 @@ if GameState.has_meta("l1_wage_paid")
 do GameState.set_meta("l1_wage_paid", true)
 do GameState.grant_wage()
 Warga: [PLACEHOLDER — Game Research] Kau berhasil! Ini upah untuk malammu.
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Hutan itu masih jauh dari pulih, tapi kita sudah mulai.
+{{GameState.player_name}}: [PLACEHOLDER — Game Research] Hutan itu masih jauh dari pulih, tapi kita sudah mulai. [#portrait=happy]
 Warga: [PLACEHOLDER — Game Research] Istirahatlah. Nanti kita lanjut ke tempat lain.
 => END

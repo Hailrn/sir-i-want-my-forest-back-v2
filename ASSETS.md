@@ -6,6 +6,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 |---|---|---|---|
 | Label hello (ColorRect latar + Label teks) di `scenes/levels/lvl_hello.tscn` | — (scene uji Sprint 0, tak perlu aset final) | inline di `scenes/levels/lvl_hello.tscn` | ⬜ |
 | Player Disa (ColorRect + Label "DISA") | Sprite Disa idle/jalan/sprint + animasi bekerja, 8 arah, dengan/tanpa senter (32 animasi + 1 "working") | `assets/Disa/Idle.png`, `Movements.png`, `Idle-Flashlight.png`, `Movements-flashlight.png`, `Working.png` (+ `Dialog-Portrait.png`, varian `*-fixed`) | ✅ |
+| Potret dialog Disa (ekspresi per baris) | Potret ekspresi: flat/happy/angry/confused | `assets/Disa/portrait_flat.png`, `portrait_happy.png`, `portrait_angy.png`, `portrait_confuse.png` → peta `data/portraits.tres` | ✅ |
 | NPC Ibu | Sprite + potret dialog Ibu | `assets/placeholders/npc_ibu.svg` → `assets/final/npc/ibu.png` | ⬜ |
 | NPC Penyedia/Shop (Pak/Bu Rasman) | Sprite + potret | `assets/placeholders/npc_shop.svg` → `assets/final/npc/rasman.png` | ⬜ |
 | Musuh patroli | Sprite anak buah | `assets/placeholders/enemy_patrol.svg` → `assets/final/enemies/patrol.png` | ⬜ |

@@ -9,11 +9,24 @@ extends CanvasLayer
 ## Sinyal global: memancarkan `SignalBus.dialog_started` saat dialog mulai dan
 ## `SignalBus.dialog_ended` saat balon ditutup.
 
-## Slot potret pembicara. Placeholder dipakai bila kosong (AGENTS.md §2).
+## Slot potret manual (fallback). Bila `portrait_library` punya potret untuk
+## karakter + ekspresi baris aktif, itu yang dipakai. Placeholder dipakai bila
+## keduanya kosong (AGENTS.md §2).
 @export var portrait: Texture2D:
 	set(value):
 		portrait = value
+		_resolved_portrait = value
 		_update_portrait()
+
+## Peta potret per karakter/ekspresi. Bila kosong, dimuat dari
+## `DEFAULT_PORTRAIT_LIBRARY_PATH`.
+@export var portrait_library: DialogPortraitLibrary
+
+## Kunci karakter untuk baris milik pemain. Dialog memakai nama panggilan
+## pemain (`GameState.player_name`, bisa diganti), sedangkan potret pemain
+## selalu tersimpan di bawah kunci kanonik ini. Jadi potret pemain tidak ikut
+## berubah walau pemain mengganti nama.
+@export var player_character_key: String = "Disa"
 
 ## Aksi untuk melanjutkan dialog.
 @export var next_action: StringName = &"ui_accept"
@@ -26,6 +39,8 @@ const SKIP_ACTION: StringName = &"dialog_skip"
 ## Kecepatan ketik dasar (detik/huruf) bila `data/balance.json` tidak lengkap.
 const DEFAULT_SECONDS_PER_STEP: float = 0.02
 const BALANCE_PATH: String = "res://data/balance.json"
+## Peta potret bawaan (dipakai bila `portrait_library` tidak diisi di scene).
+const DEFAULT_PORTRAIT_LIBRARY_PATH: String = "res://data/portraits.tres"
 
 @onready var balloon: Control = %Balloon
 @onready var portrait_rect: TextureRect = %Portrait
@@ -45,6 +60,8 @@ var _closed: bool = false
 ## True selama "Lewati semua" menelusuri baris; input diabaikan sementara.
 var _skipping_all: bool = false
 var _seconds_per_step_base: float = DEFAULT_SECONDS_PER_STEP
+## Tekstur potret yang sedang tampil (hasil resolusi library atau `portrait`).
+var _resolved_portrait: Texture2D
 
 var dialogue_line: DialogueLine:
 	set(value):
@@ -87,6 +104,7 @@ func apply_dialogue_line() -> void:
 	balloon.show()
 	character_label.visible = not dialogue_line.character.is_empty()
 	character_label.text = dialogue_line.character
+	_update_portrait_for_line(dialogue_line)
 	dialogue_label.hide()
 	dialogue_label.dialogue_line = dialogue_line
 	responses_menu.hide()
@@ -163,9 +181,42 @@ func _close_balloon() -> void:
 func _update_portrait() -> void:
 	if not is_node_ready():
 		return
-	portrait_rect.texture = portrait
-	portrait_rect.visible = portrait != null
-	portrait_placeholder.visible = portrait == null
+	portrait_rect.texture = _resolved_portrait
+	portrait_rect.visible = _resolved_portrait != null
+	portrait_placeholder.visible = _resolved_portrait == null
+
+
+## Pilih potret untuk baris aktif dari library (karakter + tag ekspresi).
+##
+## Ekspresi diambil dari tag dialog `[#portrait=<ekspresi>]`. Bila library
+## tidak punya potretnya, dipakai `portrait` (slot manual) sebagai fallback.
+func _update_portrait_for_line(line: DialogueLine) -> void:
+	var texture: Texture2D = null
+	var library: DialogPortraitLibrary = _get_portrait_library()
+	if library != null:
+		texture = library.get_portrait(
+			_portrait_character_key(line.character), line.get_tag_value("portrait"))
+	if texture == null:
+		texture = portrait
+	_resolved_portrait = texture
+	_update_portrait()
+
+
+## Nama pembicara yang dipakai untuk mencari potret. Baris milik pemain
+## dipetakan ke `player_character_key` supaya tetap dapat potret walau namanya
+## diganti saat bermain.
+func _portrait_character_key(character: String) -> String:
+	if not character.is_empty() and character == GameState.player_name:
+		return player_character_key
+	return character
+
+
+func _get_portrait_library() -> DialogPortraitLibrary:
+	if portrait_library != null:
+		return portrait_library
+	if ResourceLoader.exists(DEFAULT_PORTRAIT_LIBRARY_PATH):
+		portrait_library = load(DEFAULT_PORTRAIT_LIBRARY_PATH) as DialogPortraitLibrary
+	return portrait_library
 
 
 func _unhandled_input(event: InputEvent) -> void:

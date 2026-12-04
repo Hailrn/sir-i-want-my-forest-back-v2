@@ -10,6 +10,9 @@ extends CanvasLayer
 ## `process_mode = ALWAYS` sehingga tetap bisa dibuka saat tree di-pause.
 ## Teks UI berbahasa Indonesia; tidak ada teks cerita di sini.
 
+## Tema skin menu opsi (dibangun dari aset `assets/HUD/settings_hud`).
+@export var theme: Theme
+
 const OPTIONS_LAYER: int = 95
 const PANEL_SIZE: Vector2 = Vector2(780, 580)
 const VOLUME_MIN: float = 0.0
@@ -99,6 +102,8 @@ func _build_ui() -> void:
 
 	var panel: PanelContainer = PanelContainer.new()
 	panel.custom_minimum_size = PANEL_SIZE
+	if theme != null:
+		panel.theme = theme
 	center.add_child(panel)
 
 	var margin: MarginContainer = MarginContainer.new()
@@ -112,11 +117,21 @@ func _build_ui() -> void:
 	vbox.add_theme_constant_override("separation", 12)
 	margin.add_child(vbox)
 
+	var title_panel: PanelContainer = PanelContainer.new()
+	title_panel.theme_type_variation = &"TitlePlaque"
+	title_panel.custom_minimum_size = Vector2(320, 72)
+	title_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	if theme == null:
+		title_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	var title: Label = Label.new()
 	title.text = "OPSI"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 28)
-	vbox.add_child(title)
+	title_panel.add_child(title)
+	vbox.add_child(title_panel)
+
+	var divider: HSeparator = HSeparator.new()
+	vbox.add_child(divider)
 
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -160,6 +175,8 @@ func _build_display_tab() -> Control:
 		option.add_item("%d%%" % scale_value)
 	option.item_selected.connect(_on_ui_scale_selected)
 	row.add_child(option)
+	if theme != null:
+		option.get_popup().theme = theme
 	box.add_child(row)
 	_controls["ui_scale"] = option
 	return root

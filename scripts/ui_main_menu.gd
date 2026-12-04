@@ -35,12 +35,12 @@ const DEV_ONLY_FILES: Array[String] = [
 	"res://prompts/17_build_export.md",
 ]
 
-@onready var title_label: Label = $Center/VBox/Title
-@onready var start_button: Button = $Center/VBox/StartButton
-@onready var continue_button: Button = $Center/VBox/ContinueButton
-@onready var load_button: Button = $Center/VBox/LoadButton
-@onready var options_button: Button = $Center/VBox/OptionsButton
-@onready var quit_button: Button = $Center/VBox/QuitButton
+#@onready var title_label: Label = $Center/VBox/Title
+@onready var start_button: TextureButton = $Center/VBox/StartButton
+@onready var continue_button: TextureButton = $Center/VBox/ContinueButton
+@onready var load_button: TextureButton = $Center/VBox/LoadButton
+@onready var options_button: TextureButton = $Center/VBox/OptionsButton
+@onready var quit_button: TextureButton = $Center/VBox/QuitButton
 @onready var options_menu: CanvasLayer = $UIOptions
 @onready var save_menu: CanvasLayer = $SaveMenu
 @onready var continue_confirm: ConfirmationDialog = $ContinueConfirm
@@ -50,7 +50,7 @@ var _pending_continue_slot: String = ""
 
 
 func _ready() -> void:
-	title_label.text = "Sir I want my forest back"
+	#title_label.text = "Sir I want my forest back"
 	start_button.pressed.connect(_on_start_pressed)
 	continue_button.pressed.connect(_on_continue_pressed)
 	load_button.pressed.connect(_on_load_pressed)

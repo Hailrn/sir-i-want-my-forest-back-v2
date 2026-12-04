@@ -1,22 +1,24 @@
 extends Control
 ## ui_main_menu — menu utama (Sprint 3, Prompt 14; GDD §6 Must).
 ##
-## Judul game + tombol "Mulai" (memulai Prolog), "Lanjutkan" (slot terbaru),
-## "Muat Permainan" (pilih slot mana pun lewat `ui_save_menu`), dan "Keluar".
-## "Mulai" memuat scene prolog dari `data/levels.json` (id `prolog`); bila id
-## belum diisi, jatuh ke path default `res://scenes/levels/lvl_prolog.tscn`.
+## Sejak penyesuaian pasca-handover, menu utama dan cutscene prolog **menyatu
+## dalam satu scene**: scene prolog (`lvl_prolog.tscn`, `auto_start = false`)
+## berjalan sebagai latar di dalam `SubViewport` (sisi kanan layar), sedangkan
+## HUD menu (panel bayangan + tombol) berada di kiri pada `CanvasLayer`.
+##
+## Tombol "Mulai" (prolog), "Lanjutkan" (slot terbaru), "Muat Permainan" (pilih
+## slot lewat `ui_save_menu`), "Opsi", dan "Keluar". Sebelum "Mulai" ditekan,
+## bus di latar berulang-ulang datang/pergi; setelah ditekan HUD menu digeser
+## keluar layar, kamera bergeser ke kanan, dan bus berhenti menurunkan Disa lalu
+## cutscene prolog berjalan seperti biasa.
 ##
 ## Prompt 18: "Mulai" memanggil `GameState.reset_new_game()` agar run baru
 ## bersih (BUG-011), dan `--smoke` (cmdline user args) menjalankan smoke check
 ## isi build lalu keluar dengan kode status.
 ##
-## Placeholder (AGENTS.md §2, D-008): latar `ColorRect` + `Label`/`Button`
-## bawaan; tanpa berkas gambar. Skin final menyusul di `assets/final/ui/`.
+## Placeholder (AGENTS.md §2, D-008): panel bayangan memakai gradient bawaan,
+## tombol memakai aset `assets/HUD/`; latar cutscene memakai placeholder prolog.
 
-## Path cadangan bila id `prolog` di `data/levels.json` masih `null`.
-const PROLOG_DEFAULT_PATH: String = "res://scenes/levels/lvl_prolog.tscn"
-## Id level prolog di `data/levels.json`.
-const PROLOG_LEVEL_ID: StringName = &"prolog"
 ## Id di `data/levels.json` yang khusus uji dan tidak ikut smoke check.
 const SMOKE_SKIP_LEVEL_IDS: Array[String] = ["lvl_test_a", "lvl_test_b"]
 ## Scene uji yang harus **tidak ada** di build ekspor (`export_presets.cfg`).
@@ -36,17 +38,27 @@ const DEV_ONLY_FILES: Array[String] = [
 ]
 
 #@onready var title_label: Label = $Center/VBox/Title
-@onready var start_button: TextureButton = $Center/VBox/StartButton
-@onready var continue_button: TextureButton = $Center/VBox/ContinueButton
-@onready var load_button: TextureButton = $Center/VBox/LoadButton
-@onready var options_button: TextureButton = $Center/VBox/OptionsButton
-@onready var quit_button: TextureButton = $Center/VBox/QuitButton
+@onready var start_button: TextureButton = $MenuHUD/Center/VBox/StartButton
+@onready var continue_button: TextureButton = $MenuHUD/Center/VBox/ContinueButton
+@onready var load_button: TextureButton = $MenuHUD/Center/VBox/LoadButton
+@onready var options_button: TextureButton = $MenuHUD/Center/VBox/OptionsButton
+@onready var quit_button: TextureButton = $MenuHUD/Center/VBox/QuitButton
+@onready var menu_hud: CanvasLayer = $MenuHUD
+@onready var prolog: Node = $World/SubViewport/Prolog
 @onready var options_menu: CanvasLayer = $UIOptions
 @onready var save_menu: CanvasLayer = $SaveMenu
 @onready var continue_confirm: ConfirmationDialog = $ContinueConfirm
 
+@export_group("Menu Transition")
+## Sejauh mana HUD menu digeser (px) saat "Mulai" ditekan (negatif = ke atas).
+@export var menu_slide_distance: float = 780.0
+## Lama animasi HUD menu keluar layar (dtk).
+@export var menu_slide_duration: float = 0.6
+
 ## Slot terbaru yang menunggu konfirmasi "Lanjutkan".
 var _pending_continue_slot: String = ""
+## True setelah "Mulai" ditekan agar tidak terpicu dua kali.
+var _starting: bool = false
 
 
 func _ready() -> void:
@@ -115,14 +127,37 @@ func _on_save_menu_closed() -> void:
 
 
 func _on_start_pressed() -> void:
+	if _starting:
+		return
 	# Run baru selalu bersih (BUG-011): currency, inventory, meta, fase, stats.
 	GameState.reset_new_game()
 	SaveManager.reset_autosave_timer()
-	var path: String = SceneManager.get_level_path(PROLOG_LEVEL_ID)
-	if path.is_empty():
-		path = PROLOG_DEFAULT_PATH
-	print("[MainMenu] mulai -> prolog: %s" % path)
-	SceneManager.change_scene(path)
+	print("[MainMenu] mulai -> cutscene prolog (latar menyatu)")
+	_starting = true
+	_set_menu_buttons_enabled(false)
+	# Geser HUD menu keluar layar, lalu mulailah cutscene prolog (kamera bergeser
+	# ke kanan dan bus berhenti menurunkan Disa).
+	await _slide_menu_out()
+	if prolog != null and prolog.has_method("start_sequence"):
+		prolog.call("start_sequence")
+
+
+## Geser seluruh HUD menu (panel bayangan + tombol) keluar layar ke atas.
+func _slide_menu_out() -> void:
+	if menu_hud == null:
+		return
+	var tween: Tween = create_tween()
+	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(menu_hud, "offset", Vector2(0.0, -absf(menu_slide_distance)), maxf(menu_slide_duration, 0.01))
+	await tween.finished
+
+
+## Aktifkan/matikan semua tombol menu (dipakai saat transisi keluar).
+func _set_menu_buttons_enabled(enabled: bool) -> void:
+	var buttons: Array[BaseButton] = [start_button, continue_button, load_button, options_button, quit_button]
+	for button: BaseButton in buttons:
+		if button != null:
+			button.disabled = not enabled
 
 
 func _on_quit_pressed() -> void:

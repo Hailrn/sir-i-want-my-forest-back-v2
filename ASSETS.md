@@ -42,7 +42,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Arena Level 3 (Label zona + ColorRect penghalang) | Environment art + penanda zona | inline di `scenes/levels/lvl_3.tscn` → `assets/final/env/lvl3_zones.png` | ⬜ |
 | Pintu Level 3 di desa (`Level3Door` desa, ColorRect + Label "PINTU L3") | Sprite gerbang/pintu | inline di `scenes/levels/lvl_village.tscn` → `assets/final/env/level3_gate.png` | ⬜ |
 | Bar keberanian boss (`scenes/hud/ui_boss_bar.tscn`) | Skin HUD boss | inline di `scenes/hud/ui_boss_bar.tscn` → `assets/final/ui/boss_bar.png` | ⬜ |
-| Menu utama (`scenes/ui/ui_main_menu.tscn`, ColorRect + Label/Button) | Skin menu + ilustrasi latar | inline di `scenes/ui/ui_main_menu.tscn` → `assets/final/ui/main_menu.png` | ⬜ |
+| Menu utama (`scenes/ui/ui_main_menu.tscn` — latar cutscene prolog di `SubViewport` + HUD `CanvasLayer` dengan `TextureRect` gradient bayangan + 5 `TextureButton`) | Skin menu + ilustrasi latar | inline di `scenes/ui/ui_main_menu.tscn` → `assets/final/ui/main_menu.png` | ⬜ |
 | Menu pause (`scenes/ui/ui_pause.tscn`, Panel + Button) | Skin pause final | inline di `scenes/ui/ui_pause.tscn` → `assets/final/ui/pause_menu.png` | ⬜ |
 | Menu simpan/muat (`scenes/ui/ui_save_menu.tscn`, Panel + Label + Button + ConfirmationDialog; daftar slot dibangun runtime) | Skin panel simpan/muat | inline `scenes/ui/ui_save_menu.tscn` → `assets/final/ui/save_menu.png` | ⬜ |
 | Popup input nama (`scenes/ui/ui_name_input.tscn`, Panel + Label + LineEdit + Button) | Skin popup nama | inline `scenes/ui/ui_name_input.tscn` → `assets/final/ui/name_input.png` | ⬜ |
@@ -225,3 +225,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 - **Kamera cutscene**: `CutsceneCamera` (`Camera2D` zoom 1) menggantikan kamera player (zoom 3) selama prolog. Tidak ada aset baru.
 - **Makelar**: perubahan hanya angka nav/collider dan logika anti-tersangkut; tidak ada aset baru. Collider badan menjadi 26×18 di `(0,-9)` (collider kaki).
 - Semua teks cerita tetap `[PLACEHOLDER — Game Research]`; latar final menyusul (baris tabel prolog masih ⬜).
+
+## Catatan 2026-12-05 (menu utama & prolog menyatu)
+- Menu utama kini memakai `lvl_prolog.tscn` (`auto_start=false`) sebagai **latar hidup** di dalam `SubViewportContainer`/`SubViewport`; HUD menu (5 tombol yang sudah ada) pindah ke `CanvasLayer MenuHUD` di sisi kiri dengan panel bayangan `TextureRect` + `GradientTexture2D` bawaan (gelap→transparan).
+- **Tidak ada berkas gambar/audio baru**: latar memakai placeholder prolog yang sudah tercatat; bayangan memakai gradient bawaan (inline di `scenes/ui/ui_main_menu.tscn`) dan akan menyatu dengan skin menu final `assets/final/ui/main_menu.png`.

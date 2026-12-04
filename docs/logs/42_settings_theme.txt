@@ -1,0 +1,29 @@
+Skin menu Opsi (settings) — verifikasi (2026-12-04)
+==================================================
+
+Lingkungan: Godot 4.7.2 Flatpak, headless (tanpa display; screenshot tidak tersedia).
+Branch: adjustment.
+
+Aset sumber: assets/HUD/settings_hud/ (23 gambar) + 2 turunan:
+- toggle_on.png / toggle_off.png = track_on/off + toggle_knob dikomposit
+  (knob kanan = on, kiri = off), 76x40.
+
+Tema: data/themes/settings_theme.tres (Theme, dibuat via builder headless sekali).
+Sumber logika: scripts/ui_options.gd (UI dibangun runtime) + scenes/ui/ui_options.tscn
+(export `theme` diisi ExtResource).
+
+Verifikasi probe headless (instantiate ui_options, open_options):
+- theme_export_set = true
+- panel 780x580, stylebox panel = panel_board 1.png
+- tabs 692x350, tab_selected = tab_active 1.png, panel = content_area 1.png, tab0 = Audio
+- tombol "Kembali" 692x42, normal = button_normal 1.png, font_color cream
+- OptionButton normal = button_normal 1.png, arrow = dropdown_arrow 1.png, popup theme terpasang
+- HSlider 660x40, track = slider_track 1.png, grabber = slider_knob 1.png
+- TitlePlaque 320x72, stylebox = title_plaque 1.png
+- CheckButton "Layar penuh (F11)" 273x56, checked = toggle_on.png, unchecked = toggle_off.png,
+  normal = button_normal 1.png
+
+Scene nyata: main menu (yang meng-instance ui_options) berjalan tanpa SCRIPT ERROR /
+Parse Error / error runtime.
+
+Status: LULUS.

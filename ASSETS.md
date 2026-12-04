@@ -22,6 +22,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Altar sesajen | Sprite altar | `assets/placeholders/env_altar.svg` → `assets/final/env/altar.png` | ⬜ |
 | Ikon item (bibit, obat, perbekalan, baterai, senter, sesajen) | Ikon final | `assets/placeholders/item_*.svg` → `assets/final/items/*.png` | ⬜ |
 | UI: HUD, dialog, shop, menu | Skin UI final | `assets/placeholders/ui_*` → `assets/final/ui/*` | ⬜ |
+| Menu Opsi/settings (panel kayu, tombol, tab, slider, toggle, dropdown, scrollbar) | Skin UI settings final | `assets/HUD/settings_hud/*` → tema `data/themes/settings_theme.tres` | ✅ |
 | Ilustrasi cerita (2–3) & scene kalah boss | Ilustrasi | `assets/placeholders/story_*.svg` → `assets/final/ui/story_*.png` | ⬜ |
 | SFX langkah, cabut/tanam, UI, hantu, jumpscare | SFX final | `assets/placeholders/audio/` → `assets/final/audio/sfx/` | ⬜ |
 | Ambient hutan malam | Audio loop | `assets/placeholders/audio/` → `assets/final/audio/ambient/` | ⬜ |

@@ -1,13 +1,13 @@
-[gd_resource type="TileSet" load_steps=17 format=3]
+[gd_resource type="TileSet" format=3 uid="uid://is2su4ned7ii"]
 
-[ext_resource type="Texture2D" path="res://assets/isometric_tiles/grass/plain.png" id="1_plain"]
-[ext_resource type="Texture2D" path="res://assets/isometric_tiles/grass/path_leftup_or_downright.png" id="2_straight_col"]
-[ext_resource type="Texture2D" path="res://assets/isometric_tiles/grass/path_leftup_or_downright_2.png" id="3_straight_col2"]
-[ext_resource type="Texture2D" path="res://assets/isometric_tiles/grass/path_rightup_or_downleft.png" id="4_straight_row"]
-[ext_resource type="Texture2D" path="res://assets/isometric_tiles/grass/path_corner_downleft_to_upleft.png" id="5_corner_top"]
-[ext_resource type="Texture2D" path="res://assets/isometric_tiles/grass/path_corner_downright_to_downleft.png" id="6_corner_left"]
-[ext_resource type="Texture2D" path="res://assets/isometric_tiles/grass/path_corner_leftup_to_rightup.png" id="7_corner_right"]
-[ext_resource type="Texture2D" path="res://assets/isometric_tiles/grass/path_corner_rightup_to_downright.png" id="8_corner_bottom"]
+[ext_resource type="Texture2D" uid="uid://dajbbwvceghnx" path="res://assets/isometric_tiles/grass/plain.png" id="1_plain"]
+[ext_resource type="Texture2D" uid="uid://d4gdmauf5b5rq" path="res://assets/isometric_tiles/grass/path_leftup_or_downright.png" id="2_straight_col"]
+[ext_resource type="Texture2D" uid="uid://bahb0u0sahy4j" path="res://assets/isometric_tiles/grass/path_leftup_or_downright_2.png" id="3_straight_col2"]
+[ext_resource type="Texture2D" uid="uid://bimfwb3jx2tdy" path="res://assets/isometric_tiles/grass/path_rightup_or_downleft.png" id="4_straight_row"]
+[ext_resource type="Texture2D" uid="uid://ds6e6g8738hvt" path="res://assets/isometric_tiles/grass/path_corner_downleft_to_upleft.png" id="5_corner_top"]
+[ext_resource type="Texture2D" uid="uid://cx18onxhq6x8y" path="res://assets/isometric_tiles/grass/path_corner_downright_to_downleft.png" id="6_corner_left"]
+[ext_resource type="Texture2D" uid="uid://dd3i8ykire78b" path="res://assets/isometric_tiles/grass/path_corner_leftup_to_rightup.png" id="7_corner_right"]
+[ext_resource type="Texture2D" uid="uid://bfkr4esphagq7" path="res://assets/isometric_tiles/grass/path_corner_rightup_to_downright.png" id="8_corner_bottom"]
 
 [sub_resource type="TileSetAtlasSource" id="src_plain"]
 texture = ExtResource("1_plain")

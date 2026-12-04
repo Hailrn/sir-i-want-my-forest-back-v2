@@ -1,0 +1,80 @@
+38 — Konfirmasi muat + input nama pemain (lanjutan Prompt 24 / Prompt 25)
+Tanggal: 2026-12-03
+Branch: adjustment (tidak di-push; merge ke main oleh manusia)
+
+## Ringkasan
+### A. Konfirmasi sebelum muat
+- Panel `ui_save_menu` kini punya `LoadConfirm` (`ConfirmationDialog`): memilih slot
+  di mode **Muat** menampilkan "Muat simpanan ini? Progres yang belum disimpan akan
+  hilang." sebelum `load_requested` dipancarkan. Batal = tidak terjadi apa-apa.
+- Menu utama: tombol **Lanjutkan** juga menampilkan `ContinueConfirm` sebelum
+  memuat slot terbaru.
+- Konfirmasi timpa slot manual (`OverwriteConfirm`) yang sudah ada dipertahankan.
+- `close_menu()` mereset slot tertunda dan menyembunyikan kedua dialog; ESC
+  diabaikan saat salah satu dialog terbuka.
+
+### B. Input nama pemain di awal prolog
+- `prolog.dialogue` diubah: Ibu berkata `...` → mutasi `do
+  GameState.ask_player_name()` → Ibu berkata `{{GameState.player_name}} kamu
+  akhirnya pulang!`. Mutasi memblokir sampai popup selesai, lalu baris sapaan
+  diambil dengan nama baru.
+- Scene baru `scenes/ui/ui_name_input.tscn` + `scripts/ui_name_input.gd`:
+  popup modal di tengah layar (layer 120 > balon dialog 100), `LineEdit`
+  prefill "Disa" (nama kanonik), tombol **Lanjut**, Enter juga mengirim.
+  Latar gelap `mouse_filter` STOP mencegah klik menembus balon; ESC ditahan.
+- Penanganan nama aneh (`GameState.sanitize_player_name`):
+  - buang spasi tepi + karakter kontrol (newline/tab);
+  - buang `< > { }`;
+  - rapatkan spasi ganda;
+  - batasi 20 karakter;
+  - wajib mengandung minimal satu huruf/angka (nama kosong, `!!!`, atau emoji
+    saja ditolak);
+  - nama tidak sah → label galat merah di popup, popup tetap terbuka.
+- `GameState.player_name` (default "Disa") disimpan di `serialize_run()` dan
+  dipulihkan `apply_run()`, jadi nama tetap sama setelah simpan/muat. Nama
+  di-reset ke default pada `reset_new_game()` (tombol "Mulai").
+- Semua 13 berkas `.dialogue` memakai `{{GameState.player_name}}` sebagai label
+  pembicara **dan** di dalam teks (mis. `{{GameState.player_name}}? Kau anak
+  Ibu, bukan?`). Placeholder `[PLACEHOLDER — Game Research]` dipertahankan.
+
+## Berkas diubah/ditambah
+- `autoload/game_state.gd` — `player_name`, `sanitize_player_name()`,
+  `set_player_name()`, `ask_player_name()`, serialisasi/apply/reset.
+- `scripts/ui_name_input.gd` (baru), `scenes/ui/ui_name_input.tscn` (baru).
+- `scripts/ui_save_menu.gd` + `scenes/ui/ui_save_menu.tscn` — `LoadConfirm`.
+- `scripts/ui_main_menu.gd` + `scenes/ui/ui_main_menu.tscn` — `ContinueConfirm`.
+- `data/dialog/*.dialogue` — 13 berkas diganti ke variabel nama.
+- `.uid` baru: `scripts/ui_name_input.gd.uid`, `scripts/ui_save_menu.gd.uid`,
+  `scripts/env_evidence.gd.uid` (Godot 4.4+; ikut di-commit).
+
+## Verifikasi
+1. `--import` setelah mengubah `.dialogue`: reimport 13 berkas; tidak ada error
+   kompilasi dialog (error tersisa hanya `TileSetAtlasSource` dari BUG-018 WIP
+   user di `scenes/maps/`).
+2. Uji otomatis sementara (dihapus setelah lolos) — **RESULT PASS**, 0 failure:
+   - sanitasi: `""`/spasi/`!!!`/emoji → ditolak; `"  Bu   di  "` → `"Bu di"`;
+     `"Budi<script>"` → `"Budiscript"`; newline hilang; 26 huruf → 20;
+   - serialisasi: nama `Budi` bertahan setelah `serialize_run()` → ganti nama →
+     `apply_run()`;
+   - popup: nama kosong menampilkan galat & tidak memancarkan sinyal; `"  Bu  di "`
+     memancarkan `"Bu di"`;
+   - substitusi dialog: `{{GameState.player_name}}: Halo {{...}}` →
+     pembicara `Budi`, teks `Halo Budi`;
+   - alur nyata `prolog.dialogue`: baris pertama `...` → mutasi membuka popup →
+     isi `Sari` → sapaan `Ibu` berisi `Sari kamu akhirnya pulang`;
+   - `ask_player_name()` menyimpan nama `Rina` ke `GameState.player_name`.
+3. Headless tanpa parse/runtime error: `lvl_prolog`, `ui_main_menu`,
+   `ui_save_menu` (`errors=[]`; hanya artefak "resources still in use at exit").
+
+## Catatan / asumsi
+- Nama kanonik "Disa" tetap prefill/default; pemain boleh mengganti. Jika
+  dikosongkan dan dikirim, popup menolak dan menampilkan galat (tidak diam-diam
+  memakai default) — default hanya dipakai bila `set_player_name()` menerima
+  nilai tak sah dari jalur non-popup.
+- Popup muncul saat pemain menekan "Lanjut" pada baris "...", bukan otomatis
+  (alur balon dialog standar).
+- Label potret placeholder di balon dialog tetap "IBU" (bagian dari seni potret
+  placeholder, bukan label pembicara); nama pembicara dinamis ada di
+  `CharacterLabel`.
+- Teks "kamu akhirnya pulang!" dari user dipertahankan; tidak ada teks cerita
+  baru selain itu (tetap bertanda `[PLACEHOLDER — Game Research]`).

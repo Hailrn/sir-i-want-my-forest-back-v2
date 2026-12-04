@@ -45,3 +45,46 @@ signal stats_changed(sanity: int, hp: int)
 ## Tanpa parameter (AS-001); konsumen mengaktifkan pintu keluar / memperbarui UI.
 @warning_ignore("unused_signal")
 signal level_objectives_complete
+## Dipancarkan GameState saat `recklessness` berubah (Prompt 11).
+## `value` = nilai kericuhan terbaru (0..`guardian.recklessness_max`).
+@warning_ignore("unused_signal")
+signal recklessness_changed(value: int)
+## Dipancarkan `enemy_guardian` saat masuk fase tanda (Prompt 11, ambang rendah).
+@warning_ignore("unused_signal")
+signal guardian_sign_phase
+## Dipancarkan `enemy_guardian` pada fase tanda (Prompt 20C) dengan posisi
+## sumber suara (global) dan id varian hantu. Konsumen: `audio_cue` (SFX +
+## keterangan visual arah suara) dan sistem isyarat visual lain.
+@warning_ignore("unused_signal")
+signal guardian_sign(position: Vector2, variant_id: String)
+## Dipancarkan `enemy_guardian` saat masuk fase serang (Prompt 11, ambang tinggi).
+@warning_ignore("unused_signal")
+signal guardian_attack_phase
+## Dipancarkan `env_altar` saat ritual sesajen selesai (Prompt 13).
+## `boss_ghost_effects` memakainya untuk memunculkan hantu pengganggu boss.
+@warning_ignore("unused_signal")
+signal ritual_completed
+## Dipancarkan `boss_makelar` saat "keberanian" boss habis (Prompt 13).
+## Ending/kartu fakta menyusul di Prompt 14.
+@warning_ignore("unused_signal")
+signal boss_defeated
+## Dipancarkan `boss_makelar` saat Disa tumbang di arena (Prompt 13).
+## Scene kalah khusus dibuat di Prompt 14; untuk sekarang fail-handler biasa.
+@warning_ignore("unused_signal")
+signal boss_player_defeated
+
+## Pemicu petunjuk kontekstual (Prompt 19). `hint_id` mengacu ke kunci di
+## `data/tutorial.json`; `ui_tutorial_hint` menampilkannya sekali per run.
+## Pemancar: `env_palm_oil` ("hold_interact"), `enemy_patrol`
+## ("sprint_near_patrol"), dan sistem lain yang relevan.
+@warning_ignore("unused_signal")
+signal tutorial_event(hint_id: String)
+
+## Dipancarkan `level_objectives` setiap progres objektif (Prompt 19).
+## `objective_hint` memakainya untuk mereset timer idle dan menyembunyikan panah.
+@warning_ignore("unused_signal")
+signal objective_progressed(objective_id: String, count: int, required: int)
+## Dipancarkan `level_objectives` saat satu objektif mencapai target (Prompt 19);
+## `ui_hud` menampilkannya sebagai toast.
+@warning_ignore("unused_signal")
+signal objective_completed(objective_label: String)

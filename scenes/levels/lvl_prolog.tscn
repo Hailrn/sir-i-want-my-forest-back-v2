@@ -1,0 +1,137 @@
+[gd_scene format=4 uid="uid://bd80ge7v6toa2"]
+
+[ext_resource type="Script" uid="uid://b5xxtbeyybyxi" path="res://scripts/ui_prolog.gd" id="1_prolog"]
+[ext_resource type="PackedScene" uid="uid://du0x7b8t8uv4m" path="res://scenes/characters/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://dtqjxid7878s4" path="res://scenes/characters/npc_ibu.tscn" id="3_ibu"]
+[ext_resource type="Texture2D" uid="uid://defo0bwto3eq3" path="res://assets/buildings/bus_station.png" id="3_lkeh3"]
+[ext_resource type="TileSet" uid="uid://is2su4ned7ii" path="res://assets/isometric_tiles/grass/grass_tileset.tres" id="4_tiles"]
+
+[node name="LvlProlog" type="Node2D" unique_id=278660263]
+y_sort_enabled = true
+script = ExtResource("1_prolog")
+walk_speed = 70.0
+spawn_facing = "down_right"
+bus_entry_offset = Vector2(-900, 900)
+bus_exit_offset = Vector2(900, -900)
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=251309132]
+z_index = -6
+tile_map_data = PackedByteArray("AAD4//L/AAAAAAAAAAD4//P/AAAAAAAAAAD4//T/AAAAAAAAAAD4//X/AAAAAAAAAAD4//b/AAAAAAAAAAD4//f/AAAAAAAAAAD4//j/AAAAAAAAAAD4//n/AAAAAAAAAAD4//r/AAAAAAAAAAD4//v/AAAAAAAAAAD4//z/AAAAAAAAAAD4//3/AAAAAAAAAAD4//7/AAAAAAAAAAD4////AAAAAAAAAAD4/wAAAAAAAAAAAAD4/wEAAAAAAAAAAAD4/wIAAAAAAAAAAAD4/wMAAAAAAAAAAAD4/wQAAAAAAAAAAAD4/wUAAAAAAAAAAAD4/wYAAAAAAAAAAAD4/wcAAAAAAAAAAAD5//L/AAAAAAAAAAD5//P/AAAAAAAAAAD5//T/AAAAAAAAAAD5//X/AAAAAAAAAAD5//b/AAAAAAAAAAD5//f/AAAAAAAAAAD5//j/AAAAAAAAAAD5//n/AAAAAAAAAAD5//r/AAAAAAAAAAD5//v/AAAAAAAAAAD5//z/AAAAAAAAAAD5//3/AAAAAAAAAAD5//7/AAAAAAAAAAD5////AAAAAAAAAAD5/wAAAAAAAAAAAAD5/wEAAAAAAAAAAAD5/wIAAAAAAAAAAAD5/wMAAAAAAAAAAAD5/wQAAAAAAAAAAAD5/wUAAAAAAAAAAAD5/wYAAAAAAAAAAAD5/wcAAAAAAAAAAAD6//L/AAAAAAAAAAD6//P/AAAAAAAAAAD6//T/AAAAAAAAAAD6//X/AAAAAAAAAAD6//b/AAAAAAAAAAD6//f/AAAAAAAAAAD6//j/AAAAAAAAAAD6//n/AAAAAAAAAAD6//r/AAAAAAAAAAD6//v/AAAAAAAAAAD6//z/AAAAAAAAAAD6//3/AAAAAAAAAAD6//7/AAAAAAAAAAD6////AAAAAAAAAAD6/wAAAAAAAAAAAAD6/wEAAAAAAAAAAAD6/wIAAAAAAAAAAAD6/wMAAAAAAAAAAAD6/wQAAAAAAAAAAAD6/wUAAAAAAAAAAAD6/wYAAAAAAAAAAAD6/wcAAAAAAAAAAAD7//L/AAAAAAAAAAD7//P/AAAAAAAAAAD7//T/AAAAAAAAAAD7//X/AAAAAAAAAAD7//b/AAAAAAAAAAD7//f/AAAAAAAAAAD7//j/AAAAAAAAAAD7//n/AAAAAAAAAAD7//r/AAAAAAAAAAD7//v/AAAAAAAAAAD7//z/AAAAAAAAAAD7//3/AAAAAAAAAAD7//7/AAAAAAAAAAD7////AAAAAAAAAAD7/wAAAAAAAAAAAAD7/wEAAAAAAAAAAAD7/wIAAAAAAAAAAAD7/wMAAAAAAAAAAAD7/wQAAAAAAAAAAAD7/wUAAAAAAAAAAAD7/wYAAAAAAAAAAAD7/wcAAAAAAAAAAAD8//L/AAAAAAAAAAD8//P/AAAAAAAAAAD8//T/AAAAAAAAAAD8//X/AAAAAAAAAAD8//b/AAAAAAAAAAD8//f/AAAAAAAAAAD8//j/AAAAAAAAAAD8//n/AAAAAAAAAAD8//r/AAAAAAAAAAD8//v/AAAAAAAAAAD8//z/AAAAAAAAAAD8//3/AAAAAAAAAAD8//7/AAAAAAAAAAD8////AAAAAAAAAAD8/wAAAAAAAAAAAAD8/wEAAAAAAAAAAAD8/wIAAAAAAAAAAAD8/wMAAAAAAAAAAAD8/wQAAAAAAAAAAAD8/wUAAAAAAAAAAAD8/wYAAAAAAAAAAAD8/wcAAAAAAAAAAAD9//L/AAAAAAAAAAD9//P/AAAAAAAAAAD9//T/AAAAAAAAAAD9//X/AAAAAAAAAAD9//b/AAAAAAAAAAD9//f/AAAAAAAAAAD9//j/AAAAAAAAAAD9//n/AAAAAAAAAAD9//r/AAAAAAAAAAD9//v/AAAAAAAAAAD9//z/AAAAAAAAAAD9//3/AAAAAAAAAAD9//7/AAAAAAAAAAD9////AAAAAAAAAAD9/wAAAAAAAAAAAAD9/wEAAAAAAAAAAAD9/wIAAAAAAAAAAAD9/wMAAAAAAAAAAAD9/wQAAAAAAAAAAAD9/wUAAAAAAAAAAAD9/wYAAAAAAAAAAAD9/wcAAAAAAAAAAAD+//L/AAAAAAAAAAD+//P/AAAAAAAAAAD+//T/AAAAAAAAAAD+//X/AAAAAAAAAAD+//b/AAAAAAAAAAD+//f/AAAAAAAAAAD+//j/AAAAAAAAAAD+//n/AAAAAAAAAAD+//r/AAAAAAAAAAD+//v/AAAAAAAAAAD+//z/AAAAAAAAAAD+//3/AAAAAAAAAAD+//7/AAAAAAAAAAD+////AAAAAAAAAAD+/wAAAAAAAAAAAAD+/wEAAgAAAAAAAAD+/wIAAAAAAAAAAAD+/wMAAAAAAAAAAAD+/wQAAAAAAAAAAAD+/wUAAAAAAAAAAAD+/wYAAAAAAAAAAAD+/wcAAAAAAAAAAAD///L/AAAAAAAAAAD///P/AAAAAAAAAAD///T/AAAAAAAAAAD///X/AAAAAAAAAAD///b/AAAAAAAAAAD///f/AAAAAAAAAAD///j/AAAAAAAAAAD///n/AAAAAAAAAAD///r/AAAAAAAAAAD///v/AAAAAAAAAAD///z/AAAAAAAAAAD///3/AAAAAAAAAAD///7/AAAAAAAAAAD/////AAAAAAAAAAD//wAAAAAAAAAAAAD//wEAAAAAAAAAAAD//wIAAgAAAAAAAAD//wMAAgAAAAAAAAD//wQAAAAAAAAAAAD//wUAAAAAAAAAAAD//wYAAAAAAAAAAAD//wcAAAAAAAAAAAAAAPL/AAAAAAAAAAAAAPP/AAAAAAAAAAAAAPT/AAAAAAAAAAAAAPX/AAAAAAAAAAAAAPb/AAAAAAAAAAAAAPf/AAAAAAAAAAAAAPj/AAAAAAAAAAAAAPn/AAAAAAAAAAAAAPr/AAAAAAAAAAAAAPv/AAAAAAAAAAAAAPz/AAAAAAAAAAAAAP3/AAAAAAAAAAAAAP7/AAAAAAAAAAAAAP//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAQAAgAAAAAAAAAAAAUAAgAAAAAAAAAAAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAABAPL/AAAAAAAAAAABAPP/AAAAAAAAAAABAPT/AAAAAAAAAAABAPX/AAAAAAAAAAABAPb/AAAAAAAAAAABAPf/AAAAAAAAAAABAPj/AAAAAAAAAAABAPn/AAAAAAAAAAABAPr/AAAAAAAAAAABAPv/AAAAAAAAAAABAPz/AAAAAAAAAAABAP3/AAAAAAAAAAABAP7/AAAAAAAAAAABAP//AAAAAAAAAAABAAAAAAAAAAAAAAABAAEAAAAAAAAAAAABAAIAAAAAAAAAAAABAAMAAAAAAAAAAAABAAQAAAAAAAAAAAABAAUAAAAAAAAAAAABAAYAAgAAAAAAAAABAAcAAgAAAAAAAAACAPL/AAAAAAAAAAACAPP/AAAAAAAAAAACAPT/AAAAAAAAAAACAPX/AAAAAAAAAAACAPb/AAAAAAAAAAACAPf/AAAAAAAAAAACAPj/AAAAAAAAAAACAPn/AAAAAAAAAAACAPr/AAAAAAAAAAACAPv/AAAAAAAAAAACAPz/AAAAAAAAAAACAP3/AAAAAAAAAAACAP7/AAAAAAAAAAACAP//AAAAAAAAAAACAAAAAAAAAAAAAAACAAEAAAAAAAAAAAACAAIAAAAAAAAAAAACAAMAAAAAAAAAAAACAAQAAAAAAAAAAAACAAUAAAAAAAAAAAACAAYAAAAAAAAAAAACAAcAAAAAAAAAAAA=")
+tile_set = ExtResource("4_tiles")
+
+[node name="Road" type="Polygon2D" parent="." unique_id=1557932969]
+z_index = -5
+color = Color(0.114016496, 0.082277305, 0.044372186, 1)
+polygon = PackedVector2Array(-609, 289, -700, 238, 385, -304, 479, -255)
+
+[node name="RoadStripe" type="Polygon2D" parent="." unique_id=1242769163]
+z_index = -4
+color = Color(0.87678593, 0.7930431, 0.69082814, 1)
+polygon = PackedVector2Array(-629, 268, -660, 261, 418, -288, 450, -271)
+
+[node name="Bus" type="Node2D" parent="." unique_id=1339968311]
+position = Vector2(-192.99997, 28)
+rotation = -0.40666172
+skew = -0.49916416
+
+[node name="Front" type="Polygon2D" parent="Bus" unique_id=1258796892]
+color = Color(0.85098, 0.6, 0.152941, 1)
+polygon = PackedVector2Array(0, 0, 150, 0, 150, -54, 0, -54)
+
+[node name="Top" type="Polygon2D" parent="Bus" unique_id=714998772]
+color = Color(0.94902, 0.74902, 0.301961, 1)
+polygon = PackedVector2Array(0, -54, 150, -54, 188, -76, 38, -76)
+
+[node name="Side" type="Polygon2D" parent="Bus" unique_id=1304783814]
+color = Color(0.619608, 0.419608, 0.101961, 1)
+polygon = PackedVector2Array(150, 0, 188, -22, 188, -76, 150, -54)
+
+[node name="Window1" type="Polygon2D" parent="Bus" unique_id=110325851]
+color = Color(0.243137, 0.34902, 0.4, 1)
+polygon = PackedVector2Array(12, -46, 44, -46, 44, -30, 12, -30)
+
+[node name="Window2" type="Polygon2D" parent="Bus" unique_id=1581060092]
+color = Color(0.243137, 0.34902, 0.4, 1)
+polygon = PackedVector2Array(56, -46, 88, -46, 88, -30, 56, -30)
+
+[node name="Window3" type="Polygon2D" parent="Bus" unique_id=1024448214]
+color = Color(0.243137, 0.34902, 0.4, 1)
+polygon = PackedVector2Array(100, -46, 132, -46, 132, -30, 100, -30)
+
+[node name="Wheel1" type="Polygon2D" parent="Bus" unique_id=1299938811]
+color = Color(0.121569, 0.121569, 0.137255, 1)
+polygon = PackedVector2Array(43, 0, 39.8, 7.8, 32, 11, 24.2, 7.8, 21, 0, 24.2, -7.8, 32, -11, 39.8, -7.8)
+
+[node name="Wheel2" type="Polygon2D" parent="Bus" unique_id=280210869]
+color = Color(0.121569, 0.121569, 0.137255, 1)
+polygon = PackedVector2Array(129, 0, 125.8, 7.8, 118, 11, 110.2, 7.8, 107, 0, 110.2, -7.8, 118, -11, 125.8, -7.8)
+
+[node name="Headlight" type="Polygon2D" parent="Bus" unique_id=1547624117]
+color = Color(0.98, 0.94, 0.72, 1)
+polygon = PackedVector2Array(150, -16, 146.5, -12.5, 143, -16, 146.5, -19.5)
+
+[node name="BusLabel" type="Label" parent="Bus" unique_id=192700273]
+visible = false
+z_index = 1
+offset_left = -20.0
+offset_top = -152.0
+offset_right = 210.0
+offset_bottom = -128.0
+theme_override_colors/font_color = Color(0.95, 0.93, 0.86, 1)
+theme_override_font_sizes/font_size = 14
+text = "[PLACEHOLDER — Game Research] BUS DESA"
+horizontal_alignment = 1
+
+[node name="Ibu" parent="." unique_id=498281885 instance=ExtResource("3_ibu")]
+position = Vector2(660, -168)
+enabled = false
+
+[node name="Player" parent="." unique_id=1862847683 instance=ExtResource("2_player")]
+position = Vector2(-184, -32)
+
+[node name="default" type="Marker2D" parent="." unique_id=1006730890 groups=["spawn_points"]]
+position = Vector2(-206, -24)
+
+[node name="WalkPath" type="Node2D" parent="." unique_id=1542643073]
+
+[node name="Walk1" type="Marker2D" parent="WalkPath" unique_id=1760668029]
+position = Vector2(-75, 39)
+
+[node name="ExitPoint" type="Marker2D" parent="." unique_id=97322886]
+position = Vector2(114, 131)
+
+[node name="BusEntryPath" type="Node2D" parent="." unique_id=372598066]
+
+[node name="In1" type="Marker2D" parent="BusEntryPath" unique_id=146715760]
+position = Vector2(-880, 389)
+
+[node name="In3" type="Marker2D" parent="BusEntryPath" unique_id=555873916]
+position = Vector2(-193, 28)
+
+[node name="BusExitPath" type="Node2D" parent="." unique_id=1328262960]
+
+[node name="Out1" type="Marker2D" parent="BusExitPath" unique_id=89626179]
+position = Vector2(-193, 28)
+
+[node name="Out2" type="Marker2D" parent="BusExitPath" unique_id=1248227367]
+position = Vector2(728, -432)
+
+[node name="CutsceneCamera" type="Camera2D" parent="." unique_id=520993239]
+position = Vector2(-158, -17)
+zoom = Vector2(3, 3)
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=499055149]
+
+[node name="ChapterLabel" type="Label" parent="UI" unique_id=1123665374]
+offset_left = 28.0
+offset_top = 20.0
+offset_right = 420.0
+offset_bottom = 54.0
+theme_override_colors/font_color = Color(0.9, 0.85, 0.75, 0.9)
+theme_override_font_sizes/font_size = 22
+text = "PROLOG"
+
+[node name="BusStation" type="Sprite2D" parent="." unique_id=1095782957]
+position = Vector2(-279, -131)
+scale = Vector2(0.5746562, 0.5746562)
+texture = ExtResource("3_lkeh3")

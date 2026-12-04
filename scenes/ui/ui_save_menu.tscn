@@ -1,0 +1,79 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui_save_menu.gd" id="1_save"]
+
+[node name="UISaveMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 95
+visible = false
+script = ExtResource("1_save")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.75)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Panel" parent="Center"]
+custom_minimum_size = Vector2(620, 400)
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Simpan Permainan"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+text = "[PLACEHOLDER — Game Research] Pilih slot."
+horizontal_alignment = 1
+
+[node name="Slots" type="VBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Status" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Kembali"
+
+[node name="OverwriteConfirm" type="ConfirmationDialog" parent="."]
+process_mode = 3
+title = "Timpa Simpanan?"
+dialog_text = "[PLACEHOLDER — Game Research] Slot ini sudah berisi simpanan. Timpa dengan kondisi sekarang?"
+ok_button_text = "Ya, timpa"
+cancel_button_text = "Batal"
+
+[node name="LoadConfirm" type="ConfirmationDialog" parent="."]
+process_mode = 3
+title = "Muat Simpanan?"
+dialog_text = "[PLACEHOLDER — Game Research] Muat simpanan ini? Progres yang belum disimpan akan hilang."
+ok_button_text = "Ya, muat"
+cancel_button_text = "Batal"

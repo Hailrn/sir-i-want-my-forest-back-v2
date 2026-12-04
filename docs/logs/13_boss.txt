@@ -1,0 +1,124 @@
+Prompt 13 — Boss Level 3 (branch `feat/boss-ending`)
+Tanggal: 2026-11-30
+Engine: Godot v4.7.2.stable.flathub.ed1daf0bf
+
+Ringkasan: Level 3 dirakit dari sistem yang sudah ada + 3 berkas baru
+(boss, altar, efek hantu). Boss = skrip kejar + serangan kontak ber-cooldown
+(tanpa fase tambahan, GDD §9 poin d). Ritual sesajen memanggil hantu yang
+mengganggu makelar sampai bar "keberanian" habis. Ending/epilog/kartu fakta
++ scene kalah boss menyusul Prompt 14.
+
+=== Commit (3 bagian) ===
+- feat(boss): chase ai          -> arena lvl_3, boss_makelar, balance §boss, levels.json, pintu L3 desa, signal_bus
+- feat(boss): altar ritual      -> env_altar + node Altar di lvl_3
+- feat(boss): ghost harassment  -> boss_ghost_effects + node BossGhostEffects di lvl_3
+
+=== Struktur Level 3 (`scenes/lvl_3.tscn`) ===
+- Arena kecil 1 zona luas (`ArenaFloor` 920x600) + 3 penghalang
+  (`PillarA`/`PillarB` lebar, `PillarC` tinggi), latar `ColorRect`; Y-sort aktif.
+- `Boss` (boss_makelar) di timur laut, `Altar` (env_altar) di barat daya,
+  `Player` di selatan, spawn `default`, HUD + InventoryUI.
+- `BossGhostEffects` (boss_ghost_effects, `boss_path` -> Boss).
+- Tanpa `level_objectives`/panel objektif: kondisi menang = `boss_defeated`.
+
+=== Parameter (`data/balance.json` §`boss`) ===
+chase_speed 95, contact_damage 12, contact_sanity_damage 3,
+contact_cooldown 1.2, contact_radius 44, ritual_duration 6,
+ritual_interrupt_distance 110, level_time_limit 180, courage_max 100,
+courage_drain_per_sec 16, harass_radius 280, slow_multiplier 0.45,
+confuse_interval 2, confuse_duration 1, frighten_interval 4, frighten_duration 1.2.
+Varian hantu `boss_placeholder` (data/guardians.json) sudah ada sejak Prompt 11.
+
+=== Skenario DoD yang diuji (probe headless) ===
+A. boss mengejar (jarak mengecil), serangan kontak mengurangi HP + sanity,
+   cooldown menahan serangan berulang, timer level berjalan.
+B. altar menolak tanpa sesajen (tidak dikonsumsi), ritual mulai + konsumsi
+   sesajen, menjauh > 110 px memutus ritual (progres reset), ritual selesai
+   pada durasi -> `SignalBus.ritual_completed`.
+C. hantu `boss_placeholder` muncul dan state machine-nya dibekukan; memperlambat
+   boss, mengacaukan arah, menakut-nakuti (stun); keberanian turun -> `boss_defeated`.
+D. Disa tumbang -> `boss_player_defeated` + fail biasa -> desa; retry = lvl_3.
+E. timer level habis -> Disa kalah -> fail biasa -> desa.
+
+
+=== PROBE 13 (headless, 43 PASS / 0 FAIL) ===
+PASS: current_scene = lvl_3
+PASS: node Boss ada
+PASS: node Player ada
+PASS: node Altar ada
+PASS: node BossGhostEffects ada
+PASS: FailHandler ada di HUD
+PASS: boss mengejar (jarak 226.5 -> 179.0)
+PASS: timer level berjalan (179.3 -> 179.2)
+PASS: serangan kontak mengurangi HP (100 -> 88)
+PASS: cooldown serangan (HP tidak turun lagi dalam 0,3 dtk)
+PASS: serangan berikutnya setelah cooldown (HP 88 -> 76)
+PASS: altar menolak tanpa sesajen
+PASS: sesajen tidak dikonsumsi saat ditolak
+PASS: ritual dimulai dengan sesajen
+PASS: sesajen dikonsumsi saat ritual dimulai
+PASS: ritual terputus saat pemain menjauh
+PASS: progres ritual reset setelah terputus
+PASS: ritual dapat dimulai ulang
+PASS: progres ritual berjalan (setengah durasi)
+PASS: ritual selesai sesuai durasi
+PASS: altar nonaktif setelah ritual selesai
+PASS: SignalBus.ritual_completed terpancar
+PASS: hantu enemy_guardian ter-spawn setelah ritual
+PASS: efek gangguan hantu aktif
+PASS: varian hantu = boss_placeholder
+PASS: state machine guardian dibekukan (tidak mengejar Disa)
+PASS: hantu memperlambat boss (slow=0.45)
+PASS: drain keberanian halus (0,1 dtk -> 1)
+PASS: keberanian turun selama dikerubungi (100 -> 65)
+PASS: hantu mengacaukan arah boss (confuse aktif)
+PASS: hantu menakut-nakuti boss (stun aktif)
+PASS: keberanian habis -> boss tumbang
+PASS: SignalBus.boss_defeated terpancar
+PASS: gangguan hantu berhenti setelah boss tumbang
+PASS: HP habis -> boss_player_defeated
+PASS: SignalBus.boss_player_defeated terpancar
+PASS: fail biasa memindahkan pemain ke desa
+PASS: retry path = lvl_3 (res://scenes/lvl_3.tscn)
+PASS: pintu Level 3 di desa menuju lvl_3
+PASS: lvl_3 dimuat ulang untuk uji timer
+PASS: timer level habis -> Disa kalah
+PASS: boss_player_defeated dari timer level
+PASS: fail dari timer -> desa
+=== PROBE 13 RESULT: 43 PASS, 0 FAIL ===
+
+=== run_project res://scenes/lvl_3.tscn (errors=[]) ===
+[GameState] inventory siap (kapasitas 8)
+[Altar] siap (ritual 6.0 dtk, jeda putus 110 px)
+[GameState] safe_snapshot -> currency=0, items=[]
+[Boss] makelar siap (speed=95.0, damage=12, keberanian=100, waktu=180 dtk)
+[GameState] apply_hp_damage(12) dari 'boss_kontak' -> hp 88/100
+[Boss] serangan kontak (hp 100 -> ?, cooldown 1.2 dtk)
+[GameState] apply_sanity_damage(3) dari 'boss_kontak' -> sanity 97/100
+[GameState] apply_hp_damage(12) dari 'boss_kontak' -> hp 76/100
+[Boss] serangan kontak (hp 88 -> ?, cooldown 1.2 dtk)
+[GameState] apply_sanity_damage(3) dari 'boss_kontak' -> sanity 94/100
+[GameState] apply_hp_damage(12) dari 'boss_kontak' -> hp 64/100
+[Boss] serangan kontak (hp 76 -> ?, cooldown 1.2 dtk)
+[GameState] apply_sanity_damage(3) dari 'boss_kontak' -> sanity 91/100
+[GameState] apply_hp_damage(12) dari 'boss_kontak' -> hp 52/100
+[Boss] serangan kontak (hp 64 -> ?, cooldown 1.2 dtk)
+[GameState] apply_sanity_damage(3) dari 'boss_kontak' -> sanity 88/100
+[GameState] apply_hp_damage(12) dari 'boss_kontak' -> hp 40/100
+[Boss] serangan kontak (hp 52 -> ?, cooldown 1.2 dtk)
+[GameState] apply_sanity_damage(3) dari 'boss_kontak' -> sanity 85/100
+[GameState] apply_hp_damage(12) dari 'boss_kontak' -> hp 28/100
+[Boss] serangan kontak (hp 40 -> ?, cooldown 1.2 dtk)
+[GameState] apply_sanity_damage(3) dari 'boss_kontak' -> sanity 82/100
+
+=== run_project res://scenes/lvl_village.tscn (errors=[]) ===
+[GameState] inventory siap (kapasitas 8)
+
+=== Catatan ===
+- Screenshot tidak tersedia di lingkungan ini (headless); log disertakan.
+- `run_project` headless dijalankan dengan timeout (exit 124 = dibunuh timeout,
+  bukan error); tidak ada baris "SCRIPT ERROR"/"Parse Error" pada keluaran.
+- "ObjectDB instances were leaked / resources still in use at exit" hanya artefak
+  harness yang memanggil `get_tree().quit()`, bukan error game (pola prompt lain).
+- Dua perbaikan sebelum commit: urutan emit `boss_player_defeated` (sebelum sanity)
+  di boss_makelar; penyederhanaan `env_altar._player_distance`.

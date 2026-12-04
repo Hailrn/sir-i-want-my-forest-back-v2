@@ -1,0 +1,304 @@
+extends Node
+## audio_cue — peta sinyal `SignalBus` -> `AudioStream` + isyarat visual suara
+## (Prompt 20, Bagian C).
+##
+## Satu instance per scene (`scenes/system/audio_cues.tscn`): menu utama, desa,
+## lvl_1–lvl_3, dan epilog. Slot stream berupa `@export` (kebijakan placeholder
+## D-008): biarkan kosong bila audio final belum ada — cue menjadi no-op dan
+## hanya dicatat **sekali** per cue di console (tidak error).
+##
+## Slot per scene:
+##   - `music_stream`   : musik menu (menu utama) / musik boss (lvl_3),
+##   - `ambient_stream` : ambient per level (hutan malam, desa, dll.).
+##
+## `SignalBus.guardian_sign(position, variant_id)` memicu SFX tanda **dan**
+## isyarat visual: denyut tepi layar + teks keterangan arah relatif terhadap
+## pemain. Isyarat visual mengikuti setelan `show_sound_captions` (default aktif).
+##
+## Langkah kaki tidak di sini: dipasang di `player.gd` (timer saat bergerak,
+## jongkok lebih pelan) sesuai Prompt 20C.
+
+const BALANCE_PATH: String = "res://data/balance.json"
+const CAPTION_LAYER_INDEX: int = 15
+const DEFAULT_CAPTION_DURATION: float = 2.5
+const DEFAULT_PULSE_ALPHA: float = 0.55
+const DEFAULT_PULSE_DURATION: float = 0.5
+const EDGE_THICKNESS: float = 8.0
+## Nama arah 8 penjuru (indeks hasil pembulatan sudut, layar Y ke bawah).
+const DIRECTION_NAMES: Array[String] = [
+	"kanan", "kanan bawah", "bawah", "kiri bawah",
+	"kiri", "kiri atas", "atas", "kanan atas",
+]
+
+@export_group("Music & Ambient")
+## Musik latar scene ini (menu utama / boss). Kosong = no-op.
+@export var music_stream: AudioStream
+## Ambient loop scene ini (per level). Kosong = no-op.
+@export var ambient_stream: AudioStream
+
+@export_group("SFX")
+@export var palm_pull_stream: AudioStream
+@export var plant_stream: AudioStream
+@export var sapling_trampled_stream: AudioStream
+@export var damage_stream: AudioStream
+@export var forest_health_stream: AudioStream
+@export var phase_change_stream: AudioStream
+@export var objectives_complete_stream: AudioStream
+@export var ritual_completed_stream: AudioStream
+@export var boss_defeated_stream: AudioStream
+@export var guardian_sign_stream: AudioStream
+
+var _caption_duration: float = DEFAULT_CAPTION_DURATION
+var _pulse_alpha: float = DEFAULT_PULSE_ALPHA
+var _pulse_duration: float = DEFAULT_PULSE_DURATION
+var _logged: Dictionary = {}
+
+var _last_sanity: int = 0
+var _last_hp: int = 0
+var _last_forest_health: int = 0
+var _caption_layer: CanvasLayer = null
+var _caption_label: Label = null
+var _edge_top: ColorRect = null
+var _edge_bottom: ColorRect = null
+var _edge_left: ColorRect = null
+var _edge_right: ColorRect = null
+var _caption_token: int = 0
+
+@onready var music_player: AudioStreamPlayer = $Music
+@onready var ambient_player: AudioStreamPlayer = $Ambient
+@onready var sfx_player: AudioStreamPlayer = $Sfx
+@onready var sfx_player_2: AudioStreamPlayer = $Sfx2
+
+
+func _ready() -> void:
+	_load_config()
+	_last_sanity = GameState.sanity
+	_last_hp = GameState.hp
+	_last_forest_health = GameState.forest_health
+	SignalBus.noise_emitted.connect(_on_noise_emitted)
+	SignalBus.sapling_trampled.connect(_on_sapling_trampled)
+	SignalBus.forest_health_changed.connect(_on_forest_health_changed)
+	SignalBus.stats_changed.connect(_on_stats_changed)
+	SignalBus.phase_changed.connect(_on_phase_changed)
+	SignalBus.level_objectives_complete.connect(_on_objectives_complete)
+	SignalBus.ritual_completed.connect(_on_ritual_completed)
+	SignalBus.boss_defeated.connect(_on_boss_defeated)
+	SignalBus.guardian_sign.connect(_on_guardian_sign)
+	_start_music()
+	_start_ambient()
+
+
+# ---------------------------------------------------------------------------
+# Cue sinyal
+# ---------------------------------------------------------------------------
+
+func _on_noise_emitted(_position: Vector2, _radius: float) -> void:
+	_play(sfx_player, palm_pull_stream, "palm_pull")
+
+
+func _on_sapling_trampled(_position: Vector2) -> void:
+	_play(sfx_player_2, sapling_trampled_stream, "sapling_trampled")
+
+
+## Tanam menaikkan Forest Health; hanya nilai naik yang berbunyi.
+func _on_forest_health_changed(value: int) -> void:
+	var increased: bool = value > _last_forest_health
+	_last_forest_health = value
+	if not increased:
+		return
+	_play(sfx_player, plant_stream, "plant")
+	_play(sfx_player_2, forest_health_stream, "forest_health")
+
+
+## Damage (sanity/HP turun) -> SFX luka.
+func _on_stats_changed(sanity: int, hp: int) -> void:
+	var damaged: bool = sanity < _last_sanity or hp < _last_hp
+	_last_sanity = sanity
+	_last_hp = hp
+	if not damaged:
+		return
+	_play(sfx_player, damage_stream, "damage")
+
+
+func _on_phase_changed(_phase: int) -> void:
+	_play(sfx_player, phase_change_stream, "phase_change")
+
+
+func _on_objectives_complete() -> void:
+	_play(sfx_player_2, objectives_complete_stream, "objectives_complete")
+
+
+func _on_ritual_completed() -> void:
+	_play(sfx_player_2, ritual_completed_stream, "ritual_completed")
+
+
+func _on_boss_defeated() -> void:
+	_play(sfx_player_2, boss_defeated_stream, "boss_defeated")
+
+
+## Fase tanda penjaga hutan: SFX + keterangan visual arah sumber suara.
+func _on_guardian_sign(position: Vector2, variant_id: String) -> void:
+	_play(sfx_player_2, guardian_sign_stream, "guardian_sign")
+	if not bool(Settings.get_value("show_sound_captions")):
+		return
+	_show_caption(position, variant_id)
+
+
+# ---------------------------------------------------------------------------
+# Musik & ambient
+# ---------------------------------------------------------------------------
+
+func _start_music() -> void:
+	if music_stream == null:
+		_log_once("music", "[AudioCue] musik scene kosong (placeholder) -> dilewati")
+		return
+	music_player.stream = music_stream
+	music_player.play()
+
+
+func _start_ambient() -> void:
+	if ambient_stream == null:
+		_log_once("ambient", "[AudioCue] ambient scene kosong (placeholder) -> dilewati")
+		return
+	ambient_player.stream = ambient_stream
+	ambient_player.play()
+
+
+# ---------------------------------------------------------------------------
+# Isyarat visual suara (keterangan + denyut tepi layar)
+# ---------------------------------------------------------------------------
+
+func _show_caption(source_position: Vector2, variant_id: String) -> void:
+	_ensure_caption_ui()
+	if _caption_label == null:
+		return
+	var direction: String = _direction_text(source_position)
+	_caption_label.text = "[PLACEHOLDER — Game Research] Suara hantu (%s) dari arah %s" % [
+		variant_id, direction
+	]
+	_caption_layer.visible = true
+	_pulse_edge(source_position)
+	_caption_token += 1
+	var token: int = _caption_token
+	await get_tree().create_timer(_caption_duration).timeout
+	if token == _caption_token and is_instance_valid(_caption_label):
+		_caption_layer.visible = false
+
+
+## Arah sumber relatif terhadap pemain (8 penjuru, teks Indonesia).
+func _direction_text(source_position: Vector2) -> String:
+	var player: Node2D = _get_player()
+	var origin: Vector2 = player.global_position if player != null else Vector2.ZERO
+	var to_source: Vector2 = source_position - origin
+	if to_source.length() < 4.0:
+		return "dekat"
+	var index: int = int(round(to_source.angle() / (PI / 4.0)))
+	index = ((index % 8) + 8) % 8
+	return DIRECTION_NAMES[index]
+
+
+## Denyut tepi layar pada sisi sumber suara.
+func _pulse_edge(source_position: Vector2) -> void:
+	var player: Node2D = _get_player()
+	var origin: Vector2 = player.global_position if player != null else Vector2.ZERO
+	var offset: Vector2 = source_position - origin
+	var edge: ColorRect = null
+	if absf(offset.x) >= absf(offset.y):
+		edge = _edge_right if offset.x >= 0.0 else _edge_left
+	else:
+		edge = _edge_bottom if offset.y >= 0.0 else _edge_top
+	if edge == null:
+		return
+	edge.color.a = _pulse_alpha
+	var tween: Tween = create_tween()
+	tween.tween_property(edge, "color:a", 0.0, _pulse_duration)
+
+
+func _ensure_caption_ui() -> void:
+	if _caption_layer != null:
+		return
+	_caption_layer = CanvasLayer.new()
+	_caption_layer.name = "SoundCaptions"
+	_caption_layer.layer = CAPTION_LAYER_INDEX
+	add_child(_caption_layer)
+
+	_edge_top = _make_edge("top")
+	_edge_bottom = _make_edge("bottom")
+	_edge_left = _make_edge("left")
+	_edge_right = _make_edge("right")
+
+	_caption_label = Label.new()
+	_caption_label.name = "CaptionLabel"
+	_caption_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_caption_label.add_theme_font_size_override("font_size", 18)
+	_caption_label.add_theme_color_override("font_color", Color(0.9, 0.92, 1.0, 0.95))
+	_caption_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	_caption_label.add_theme_constant_override("outline_size", 6)
+	_caption_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_caption_label.offset_top = -96.0
+	_caption_label.offset_bottom = -64.0
+	_caption_layer.add_child(_caption_label)
+	_caption_layer.visible = false
+
+
+func _make_edge(side: String) -> ColorRect:
+	var rect: ColorRect = ColorRect.new()
+	rect.name = "Edge%s" % side.capitalize()
+	rect.color = Color(0.88, 0.9, 1.0, 0.0)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	match side:
+		"top":
+			rect.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+			rect.offset_bottom = EDGE_THICKNESS
+		"bottom":
+			rect.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+			rect.offset_top = -EDGE_THICKNESS
+		"left":
+			rect.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+			rect.offset_right = EDGE_THICKNESS
+		_:
+			rect.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+			rect.offset_left = -EDGE_THICKNESS
+	_caption_layer.add_child(rect)
+	return rect
+
+
+# ---------------------------------------------------------------------------
+# Bantuan
+# ---------------------------------------------------------------------------
+
+func _play(player: AudioStreamPlayer, stream: AudioStream, cue_id: String) -> void:
+	if stream == null:
+		_log_once(cue_id, "[AudioCue] stream '%s' kosong (placeholder) -> dilewati" % cue_id)
+		return
+	if player == null:
+		return
+	player.stream = stream
+	player.play()
+
+
+func _log_once(cue_id: String, message: String) -> void:
+	if _logged.has(cue_id):
+		return
+	_logged[cue_id] = true
+	print(message)
+
+
+func _get_player() -> Node2D:
+	var scene: Node = get_tree().current_scene
+	if scene == null:
+		return null
+	return scene.find_child("Player", true, false) as Node2D
+
+
+func _load_config() -> void:
+	if not FileAccess.file_exists(BALANCE_PATH):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(BALANCE_PATH))
+	if not (parsed is Dictionary):
+		return
+	var audio: Variant = (parsed as Dictionary).get("audio", {})
+	if audio is Dictionary:
+		_caption_duration = maxf(0.5, float(audio.get("caption_duration", DEFAULT_CAPTION_DURATION)))
+		_pulse_alpha = clampf(float(audio.get("edge_pulse_alpha", DEFAULT_PULSE_ALPHA)), 0.0, 1.0)
+		_pulse_duration = maxf(0.05, float(audio.get("edge_pulse_duration", DEFAULT_PULSE_DURATION)))

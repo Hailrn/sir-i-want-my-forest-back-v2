@@ -1,0 +1,154 @@
+Prompt 12 — Level 2 (branch `feat/guardian-l2`)
+Tanggal: 2026-11-30
+Engine: Godot v4.7.2.stable.flathub.ed1daf0bf
+
+Ringkasan: `scenes/lvl_2.tscn` tersusun dari sistem yang sudah ada (patroli,
+semak, sawit/tanah/bibit, bukti, fase, penjaga hutan, HUD/objektif). Level 2
+memanfaatkan `scripts/level_objectives.gd` yang sama lewat parameter `@export`
+(lihat DECISIONS AS-051). Tidak ada musuh baru, tidak ada kamera pengintai.
+
+=== Struktur Level 2 ===
+- 5 zona: Jalan Masuk (selatan), Area Gelap (tengah-utara), Gudang Bibit
+  (barat laut), Jalur Truk (timur), Kebun Sawit (tenggara) — masing-masing
+  berlabel. Latar `ColorRect` + jalur (`PathMain`, `PathTruck`) + 3 pohon
+  placeholder; Y-sort aktif pada root.
+- Area gelap: 2 overlay `ColorRect` (`DarkZoneGudang`, `DarkZoneTengah`,
+  alfa 0.5–0.55, `mouse_filter = 2`) + label "AREA GELAP" (tanpa shader).
+- 2 patroli (`EnemyPatrol1` di gudang, `EnemyPatrol2` di jalur timur).
+- 5 semak (`env_bush`).
+- Bukti: 2 gudang (`l2_evidence_gudang`), 1 truk (`l2_evidence_truck`),
+  2 aparat (`l2_evidence_aparat`) — semua `env_evidence` bertekst placeholder.
+- 8 sawit (`l2_palm`) + 2 petak tanah prategak; mencabut sawit memunculkan
+  petak tanah baru (perilaku `env_palm_oil`).
+- `GuardianSpawner` varian `genderuwo`, `guardian_attack_enabled = true`.
+- `NpcBriefing` (dialog `lvl2_intro.dialogue`) → `PhaseTriggerMalam` (SIANG→MALAM)
+  → `Level3Door` (nonaktif sampai semua objektif selesai; dialog `lvl2_next.dialogue`
+  "Level 3 segera hadir"; PAGI + meta `l2_completed`).
+- Objektif dari `data/levels/lvl_2_objectives.json`, angka dari
+  `data/balance.json` §`levels.lvl_2` (gudang 2, truk 1, aparat 2, sawit 6,
+  bibit 6). Kesulitan > L1 (L1: bukti 2, sawit 5, bibit 5, 1 patroli, tanpa area gelap).
+
+=== PROBE 12 (headless, objek level di-instantiate) ===
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+[GameState] inventory siap (kapasitas 8)
+[GameState] add_item bibit x1 -> total 1
+[GameState] add_item bibit x1 -> total 2
+[GameState] add_item bibit x1 -> total 3
+[GameState] add_item bibit x1 -> total 4
+[GameState] add_item bibit x1 -> total 5
+[GameState] add_item bibit x1 -> total 6
+[GameState] safe_snapshot -> currency=0, items=[[PLACEHOLDER — Game Research] Bibit x5 [PLACEHOLDER — Game Research] Bibit x1]
+[Guardian] genderuwo siap (attack_enabled=true, speed=55.0, damage=12)
+[GuardianSpawner] spawn 'genderuwo' (attack_enabled=true) di (430.0, -280.0)
+PASS: 5 objektif lvl_2 dimuat
+PASS: balance levels.lvl_2 terbaca (palm_required=6)
+PASS: pintu L3 nonaktif di awal
+PASS: level mulai SIANG
+PASS: top-up bibit 6 (multi-stack)
+PASS: 2 patroli musuh
+PASS: semak (env_bush) >= 3
+PASS: area gelap terlihat (overlay)
+PASS: guardian ter-spawn
+PASS: guardian_attack_enabled=true
+PASS: trigger malam target MALAM
+[GameState] set_phase -> MALAM
+[GameState] safe_snapshot -> currency=0, items=[[PLACEHOLDER — Game Research] Bibit x5 [PLACEHOLDER — Game Research] Bibit x1]
+[PhaseOverlay] phase_changed -> MALAM
+PASS: fase MALAM setelah trigger
+[LevelObjectives] gudang -> 1
+[LevelObjectives] gudang -> 2
+[LevelObjectives] truck -> 1
+[LevelObjectives] aparat -> 1
+[LevelObjectives] aparat -> 2
+[LevelObjectives] palm -> 1
+[PalmOil] cabut sawit di (300.0, 200.0); noise radius 140.0
+[GameState] recklessness +12 dari 'noise' -> 12/100
+[LevelObjectives] palm -> 2
+[PalmOil] cabut sawit di (360.0, 160.0); noise radius 140.0
+[GameState] recklessness +12 dari 'noise' -> 24/100
+[LevelObjectives] palm -> 3
+[PalmOil] cabut sawit di (420.0, 210.0); noise radius 140.0
+[GameState] recklessness +12 dari 'noise' -> 36/100
+[LevelObjectives] palm -> 4
+[PalmOil] cabut sawit di (330.0, 260.0); noise radius 140.0
+[GameState] recklessness +12 dari 'noise' -> 48/100
+[LevelObjectives] palm -> 5
+[PalmOil] cabut sawit di (250.0, 180.0); noise radius 140.0
+[GameState] recklessness +12 dari 'noise' -> 60/100
+[EnemyPatrol] EnemyPatrol2 menoleh ke arah suara di (250.0, 180.0) (radius 140)
+[LevelObjectives] palm -> 6
+[PalmOil] cabut sawit di (420.0, 130.0); noise radius 140.0
+[GameState] recklessness +12 dari 'noise' -> 72/100
+PASS: 6 sawit dicabut
+[Guardian] genderuwo fase SERANG (recklessness 72)
+[GameState] remove_item bibit x1 -> total 5
+[GameState] add_forest_health(10) -> 10
+[SoilPatch] tanam pohon di (170.0, 270.0) (+10 Forest Health)
+[LevelObjectives] sapling -> 1
+... (tanam 6 bibit -> Forest Health 60)
+[LevelObjectives] sapling -> 6
+[LevelObjectives] semua objektif selesai
+PASS: 6 bibit ditanam
+PASS: semua objektif selesai
+PASS: pintu L3 aktif setelah selesai
+PASS: Forest Health naik (>=60)
+PASS: guardian fase SERANG saat ceroboh
+PASS: pintu keluar -> PAGI
+PASS: meta l2_completed diset
+=== PROBE 12 RESULT: 20 PASS, 0 FAIL ===
+
+Catatan: penjaga hutan (`genderuwo`) masuk fase SERANG secara alami saat
+mencabut sawit tanpa jongkok (recklessness 72/100) — membuktikan DoD "guardian
+menyerang bila ceroboh" pada alur nyata, bukan hanya injeksi probe.
+
+=== PROBE FAIL/RETRY 12 (scene switching) ===
+=== PROBE FAIL: muat lvl_2 sebagai current_scene ===
+current_scene=res://scenes/lvl_2.tscn
+retry_before=
+after_fail_scene=res://scenes/lvl_village.tscn
+PASS: fail L2 -> desa
+PASS: retry path = lvl_2 (res://scenes/lvl_2.tscn)
+PASS: last_fail_pending true
+PASS: Level2Door desa -> lvl_2
+PASS: fase SIANG setelah gagal (SIANG)
+PASS: interaksi Level2Door -> lvl_2 (res://scenes/lvl_2.tscn)
+=== PROBE FAIL SELESAI ===
+
+=== Regresi Level 1 (memastikan parameterisasi tidak mengubah L1) ===
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+[GameState] inventory siap (kapasitas 8)
+[GameState] add_item bibit x1 -> total 5
+[GameState] add_currency(20) -> 20
+[CURRENCY] +20 → 20 | source=add_currency
+[GameState] set_phase -> MALAM
+[GameState] safe_snapshot -> currency=20, items=[[PLACEHOLDER — Game Research] Bibit x5]
+[Guardian] kuntilanak siap (attack_enabled=false, speed=70.0, damage=8)
+[GuardianSpawner] spawn 'kuntilanak' (attack_enabled=false) di (-60.0, 60.0)
+(Tidak ada error; L1 tetap 5 bibit / 20 uang / mulai MALAM / guardian hanya tanda.)
+
+=== run_project via MCP ===
+res://scenes/lvl_2.tscn      -> started OK, errors=[]
+res://scenes/lvl_village.tscn -> started OK, errors=[]
+Catatan: `run_project` MCP mengembalikan output kosong segera setelah start
+(perilaku harness yang sama dengan log Prompt 11); verifikasi runtime penuh
+dilakukan lewat probe headless di atas (PASS 20/20 dan 6/6).
+
+=== Durasi (DoD "±8–9 menit") ===
+Perkiraan berdasarkan jumlah langkah wajib + stealth 2 patroli + area gelap:
+- Jalan masuk + dialog: ~30 dtk
+- Menyusuri 5 zona sambil menghindari 2 patroli: ~2–2.5 mnt
+- 5 bukti (gudang/truk/aparat) dengan area gelap: ~2–2.5 mnt
+- Cabut 6 sawit + tanam 6 bibit (bolak-balik): ~3 mnt
+- Kembali ke pintu L3 + dialog penutup: ~30 dtk
+Total ±8–9 menit untuk pemain baru. (Uji waktu manual tidak dapat dilakukan
+headless; ini estimasi berdasar playtest Level 1 ±5–6 mnt dengan beban lebih.)
+
+=== Screenshot ===
+Tidak tersedia: `import`/`grim` tidak menemukan window Godot pada lingkungan
+headless ini. Log di atas disertakan sebagai bukti.
+
+=== Catatan artefak ===
+"ObjectDB instances leaked / resources still in use at exit" pada probe adalah
+artefak harness yang memanggil `quit()` saat masih ada node queue_free (pola
+sama dengan log Prompt 11), bukan error runtime scene.

@@ -1,0 +1,45 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/boss_makelar.gd" id="1_boss"]
+[ext_resource type="PackedScene" path="res://scenes/hud/ui_boss_bar.tscn" id="2_bar"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_boss"]
+size = Vector2(26, 18)
+
+[node name="BossMakelar" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_boss")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, -24)
+
+[node name="Placeholder" type="Node2D" parent="."]
+
+[node name="Body" type="ColorRect" parent="Placeholder"]
+offset_left = -20.0
+offset_top = -58.0
+offset_right = 20.0
+offset_bottom = 0.0
+color = Color(0.352941, 0.14902, 0.14902, 1)
+
+[node name="NameLabel" type="Label" parent="Placeholder"]
+offset_left = -70.0
+offset_top = -82.0
+offset_right = 70.0
+offset_bottom = -60.0
+text = "MAKELAR"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_boss")
+
+[node name="NavAgent" type="NavigationAgent2D" parent="."]
+path_desired_distance = 10.0
+target_desired_distance = 16.0
+path_max_distance = 40.0
+avoidance_enabled = false
+radius = 24.0
+
+[node name="BossBar" parent="." instance=ExtResource("2_bar")]

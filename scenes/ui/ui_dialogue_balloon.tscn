@@ -1,0 +1,200 @@
+[gd_scene format=3 uid="uid://c1kuvmyn5kumq"]
+
+[ext_resource type="Script" uid="uid://b06u5h7yet3xv" path="res://scripts/ui_dialogue_balloon.gd" id="1_balloon"]
+[ext_resource type="PackedScene" uid="uid://ckvgyvclnwggo" path="res://addons/dialogue_manager/nodes/dialogue_label/dialogue_label.tscn" id="2_label"]
+[ext_resource type="Script" uid="uid://bb52rsfwhkxbn" path="res://addons/dialogue_manager/nodes/responses_menu/dialogue_responses_menu.gd" id="3_responses"]
+[ext_resource type="FontFile" uid="uid://bacfpqoupqtwi" path="res://assets/Fonts/Architects_Daughter/ArchitectsDaughter-Regular.ttf" id="4_8iwfh"]
+[ext_resource type="Texture2D" uid="uid://dr1r62jl84pod" path="res://assets/HUD/dialog_box.png" id="4_box"]
+[ext_resource type="Resource" path="res://data/portraits.tres" id="5_portraits"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
+texture = ExtResource("4_box")
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_btn"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_response"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.0901961, 0.0784314, 0.0666667, 0.929412)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.72, 0.35, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="DialogueBalloon" type="CanvasLayer" unique_id=1370754626]
+layer = 100
+script = ExtResource("1_balloon")
+portrait_library = ExtResource("5_portraits")
+
+[node name="Balloon" type="Control" parent="." unique_id=390907488]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="Panel" parent="Balloon" unique_id=1339254082]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -272.0
+offset_right = -24.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+
+[node name="PortraitFrame" type="Control" parent="Balloon/Panel" unique_id=1833125267]
+anchors_preset = 0
+offset_left = 44.0
+offset_top = 30.0
+offset_right = 237.0
+offset_bottom = 223.0
+mouse_filter = 2
+
+[node name="PortraitPlaceholder" type="ColorRect" parent="Balloon/Panel/PortraitFrame" unique_id=2142833747]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.352941, 0.301961, 0.25098, 0)
+
+[node name="PortraitName" type="Label" parent="Balloon/Panel/PortraitFrame" unique_id=578104184]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "IBU"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Portrait" type="TextureRect" parent="Balloon/Panel/PortraitFrame" unique_id=703685178]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TextBox" type="Control" parent="Balloon/Panel" unique_id=736848753]
+anchors_preset = 0
+offset_left = 295.0
+offset_top = 57.0
+offset_right = 1055.0
+offset_bottom = 200.0
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="Balloon/Panel/TextBox" unique_id=2128571222]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 17.585
+offset_bottom = -0.77497864
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
+
+[node name="CharacterLabel" type="Label" parent="Balloon/Panel/TextBox/VBox" unique_id=818110046]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.33, 0.16, 0.04, 1)
+theme_override_colors/font_outline_color = Color(0.3254902, 0.15686275, 0.039215688, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("4_8iwfh")
+theme_override_font_sizes/font_size = 20
+text = "[PLACEHOLDER — Game Research]"
+
+[node name="DialogueLabel" parent="Balloon/Panel/TextBox/VBox" unique_id=441900247 instance=ExtResource("2_label")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_fonts/normal_font = ExtResource("4_8iwfh")
+bbcode_enabled = false
+text = "[PLACEHOLDER — Game Research]"
+
+[node name="ContinueButton" type="Button" parent="Balloon/Panel" unique_id=1190704880]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1106.0
+offset_top = 137.0
+offset_right = 1186.0
+offset_bottom = 166.0
+theme_override_colors/font_color = Color(0.99, 0.95, 0.86, 1)
+theme_override_colors/font_pressed_color = Color(0.9, 0.82, 0.66, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_btn")
+text = "Lanjut ▸"
+clip_text = true
+
+[node name="SkipAllButton" type="Button" parent="Balloon/Panel" unique_id=1051643632]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1064.0
+offset_top = 170.0
+offset_right = 1186.0
+offset_bottom = 200.0
+theme_override_colors/font_color = Color(0.99, 0.95, 0.86, 1)
+theme_override_colors/font_pressed_color = Color(0.9, 0.82, 0.66, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_btn")
+text = "Lewati semua"
+clip_text = true
+
+[node name="ResponsesCenter" type="CenterContainer" parent="Balloon" unique_id=1645313559]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ResponsesMenu" type="VBoxContainer" parent="Balloon/ResponsesCenter" unique_id=852642850 node_paths=PackedStringArray("response_template")]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+script = ExtResource("3_responses")
+response_template = NodePath("ResponseExample")
+
+[node name="ResponseExample" type="Button" parent="Balloon/ResponsesCenter/ResponsesMenu" unique_id=1410474972]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_response")
+text = "[PLACEHOLDER — Game Research]"

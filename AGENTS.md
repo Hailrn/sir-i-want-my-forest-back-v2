@@ -16,7 +16,7 @@
 - **Placeholder policy:** semua sprite memakai `@export var texture: Texture2D`. Default: `ColorRect` + `Label` atau `icon.svg`. Jangan hardcode path tekstur di logika.
 - **Data-driven:** dialog di `data/dialog/`, item di `data/items/`, parameter keseimbangan di `data/balance.json`. Jangan hardcode angka balancing atau teks game di skrip.
 - **Autoload wajib (sejak Sprint 0):** `GameState`, `SignalBus`, `SceneManager`, `SaveManager` (stub). Autoload tambahan butuh persetujuan user dan dicatat di DECISIONS.md.
-- **Struktur folder:** `scenes/`, `scripts/`, `autoload/`, `assets/placeholders/`, `assets/final/`, `data/dialog/`, `data/items/`, `docs/`, `prompts/`.
+- **Struktur folder:** `scenes/{characters,enemies,environment,items,hud,ui,levels,system}/`, `scripts/`, `autoload/`, `assets/placeholders/`, `assets/final/`, `data/dialog/`, `data/items/`, `docs/`, `prompts/`.
 - **Konvensi:** file `snake_case`; node `PascalCase`; prefix scene `ui_`, `lvl_`, `npc_`, `env_` (juga `enemy_`, `player` bila relevan, dicatat di DECISIONS.md D-009).
 - **Bahasa:** teks game Indonesia; nama variabel, fungsi, node, file Inggris.
 

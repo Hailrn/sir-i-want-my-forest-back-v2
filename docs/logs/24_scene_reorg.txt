@@ -1,0 +1,53 @@
+# Log Prompt 23b — Reorganisasi folder scenes/ per tipe elemen
+Tanggal: 2026-12-03 · Branch: adjustment · Agent
+
+## Tujuan
+Permintaan user: rapikan `scenes/` dengan memisahkan per tipe elemen (mis. char, HUD,
+items, environment, dll.). Nama berkas/prefix tidak diubah (D-009).
+
+## Struktur baru
+scenes/
+├── characters/   player, npc_ibu, npc_shop
+├── enemies/      enemy_patrol, enemy_guardian, boss_makelar
+├── environment/  env_altar, env_bush, env_interact_dummy, env_level_exit,
+│                 env_palm_oil, env_phase_trigger, env_soil_patch, env_tree_sapling
+├── items/        env_camera_spot, env_evidence
+├── hud/          ui_hud, ui_forest_health_bar, ui_objectives, ui_boss_bar,
+│                 ui_phase_overlay, ui_fail_toast, ui_interact_prompt, ui_tutorial_hint
+├── ui/           ui_main_menu, ui_options, ui_pause, ui_inventory, ui_shop,
+│                 ui_dialogue_balloon, ui_fact_card, ui_end_summary, ui_end_screen
+├── levels/       lvl_1, lvl_2, lvl_3, lvl_village, lvl_prolog, lvl_epilog,
+│                 lvl_boss_defeat, lvl_hello, lvl_sprint1_demo, lvl_test_a/b/iso
+└── system/       audio_cues, occluder_fade, forest_recovery, ritual_circle
+
+Total 49 scene dipindah dengan `git mv` (riwayat file terjaga).
+
+## Referensi yang diperbarui
+- `[ext_resource path="res://scenes/..."]` di seluruh `.tscn`
+- `res://scenes/...` di skrip (`fail_handler`, `guardian_spawner`, `level_objectives`,
+  `boss_ghost_effects`, `ui_*`, `npc_*`, `env_*`)
+- `data/levels.json` (8 path)
+- `project.godot` → `run/main_scene = res://scenes/ui/ui_main_menu.tscn`
+- `export_presets.cfg` `exclude_filter` (2 preset) → path baru, termasuk wildcard
+  `scenes/levels/lvl_test_*.tscn`
+- `AGENTS.md` §2 (deskripsi struktur folder)
+- Dokumen hidup: `ASSETS.md`, `BUGS.md`, `DECISIONS.md`, `PROGRESS.md`,
+  `docs/*.md` (termasuk `docs/ASSET_SWAP_GUIDE.md` + §0b baru)
+- `docs/logs/*` dan `prompts/*` sengaja TIDAK diubah (catatan historis).
+- UID resource tidak berubah; hanya `path` yang diperbarui.
+
+## Verifikasi
+1. Import/parse seluruh proyek (`--headless --editor --quit`): exit 0, tanpa
+   SCRIPT/Parse Error / "Failed to load" (hanya warning tileset WIP user).
+2. `run_project` + `get_debug_output`:
+   | Scene | errors |
+   |---|---|
+   | res://scenes/levels/lvl_1.tscn | [] |
+   | res://scenes/levels/lvl_3.tscn | [] (boss berjalan, telegraf/serangan tampil) |
+   | res://scenes/levels/lvl_village.tscn | [] |
+   | res://scenes/ui/ui_main_menu.tscn | [] |
+   `stop_project` dijalankan setelah tiap scene.
+3. `git status` menunjukkan 49 rename (R/RM) tanpa kehilangan isi.
+
+## Tidak tersedia
+- Screenshot (MCP tanpa tool screenshot).

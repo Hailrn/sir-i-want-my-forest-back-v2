@@ -1,0 +1,77 @@
+# Prompt 18 Bagian A & B — probe alur, gating, jaring pengaman, item
+
+- Tanggal: 2026-12-01
+- Branch: `feat/integrity-fix` (dibuat dari `feat/build`)
+- Harness SEMENTARA: `qa_tmp/probe_18.gd` + `qa_tmp/probe_18_runner.tscn` (dihapus sebelum commit;
+  AS-006/AS-067). Probe ditempel ke `/root` lewat `add_child.call_deferred` agar tidak ikut
+  ter-`free` saat `SceneManager.change_scene`; `SceneManager.fade_duration = 0.0`.
+- Perintah:
+  `flatpak run org.godotengine.Godot --headless --path . res://qa_tmp/probe_18_runner.tscn`
+
+## Hasil: 30 PASS / 0 FAIL
+
+```
+[18][PASS] A1/currency reset 0
+[18][PASS] A1/inventory kosong
+[18][PASS] A1/fase SIANG
+[18][PASS] A1/forest health 0
+[18][PASS] A1/recklessness 0
+[18][PASS] A1/sanity & hp penuh
+[18][PASS] A1/retry path kosong
+[18][PASS] A1/meta run bersih
+[18][PASS] A1/run_stats reset
+[18][PASS] A1b/Mulai -> prolog
+[18][PASS] A1b/state bersih setelah Mulai
+[18][PASS] A3/Level3Door punya gate l2_completed
+[18][PASS] A3/pintu L3 desa tertutup sebelum l2_completed
+[18][PASS] A3/pintu L3 terbuka setelah l2_completed
+[18][PASS] A2/pesan gating menyebut Level 2
+[18][PASS] A2/DepartDoor tetap ter-gate
+[18][PASS] A4/Level3Door L2 nonaktif di awal level
+[18][PASS] B2/tanpa sesajen sebelum arena
+[18][PASS] B2/altar memberi 1 sesajen gratis
+[18][PASS] B2/ritual bisa dimulai
+[18][PASS] B6/dua titik kamera ada
+[18][PASS] B6/cameras_placed +1
+[18][PASS] B6/kamera tidak bisa dipakai dua kali
+[18][PASS] B6/label berubah jadi Terpasang
+[18][PASS] B6/interaksi kedua tidak menambah
+[18][PASS] B3/perbekalan memulihkan sanity
+[18][PASS] B3/perbekalan terpakai
+[18][PASS] B3/baterai tidak ada di protoset
+[18][PASS] B1/run_stats punya cameras_placed
+[18][PASS] B1/boss free sesajen flag aktif
+SUMMARY18 pass=30 fail=0
+```
+
+## Catatan probe
+
+- A3 diuji dengan `debug_bypass_gate = false` sehingga meniru build rilis: pintu Level 3 desa
+  menolak sebelum `l2_completed` dan terbuka setelahnya.
+- A2: `DepartDoor` (pintu Level 1) tetap ter-gate setelah `l1_completed`; pesan gating baru
+  menyebut "pintu Level 2" (BUG-013).
+- B2: sesajen pemain dikosongkan dulu, lalu masuk `lvl_3`; `env_altar._ready()` →
+  `GameState.ensure_ritual_supply()` memberi 1 sesajen dan ritual bisa dimulai
+  (`_try_start_ritual()` true).
+- B6: `run_stats.cameras_placed` naik 1, objek `enabled = false` setelah dipakai, label berubah
+  jadi "Terpasang", interaksi kedua tidak menambah hitungan.
+- B3: `GameState.use_supplies()` mengonsumsi 1 perbekalan dan memulihkan sanity sebesar
+  `stats.supplies_sanity_restore` (20); `baterai` tidak ada lagi di protoset GLoot.
+- Log mentah memuat `SAFE_SNAPSHOT`, warning `SceneManager: Player tidak ditemukan` untuk scene
+  non-gameplay (AS-065), dan artefak shutdown `ObjectDB instances leaked` / `resources still in
+  use at exit` — bukan script error.
+## Probe tambahan: `lvl_2` — pintu Level 3 baru aktif setelah objektif (5 PASS)
+
+Harness kedua (`qa_tmp/probe_18b.gd`, dihapus sebelum commit) mengisi `_counts` objektif Level 2
+dengan nilai `balance.json` §`levels.lvl_2` lalu memanggil `level_objectives._check_complete()`.
+
+```
+[18b][PASS] A4/Level3Door L2 ada
+[18b][PASS] A4/Level3Door L2 nonaktif di awal
+[18b][PASS] A4/objektif belum selesai
+[18b][PASS] A4/Level3Door L2 aktif setelah objektif
+[18b][PASS] A4/l2_completed belum diset sebelum keluar
+SUMMARY18B pass=5 fail=0
+```
+
+Total verifikasi Prompt 18 Bagian A/B: **35 PASS / 0 FAIL**.

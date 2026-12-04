@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[node name="BossBar" type="CanvasLayer"]
+layer = 5
+
+[node name="Panel" type="Panel" parent="."]
+offset_left = 400.0
+offset_top = 12.0
+offset_right = 880.0
+offset_bottom = 132.0
+
+[node name="Title" type="Label" parent="Panel"]
+offset_left = 10.0
+offset_top = 6.0
+offset_right = 470.0
+offset_bottom = 30.0
+theme_override_font_sizes/font_size = 17
+text = "[PLACEHOLDER — Game Research] Keberanian Makelar"
+
+[node name="CourageBar" type="ProgressBar" parent="Panel"]
+offset_left = 10.0
+offset_top = 34.0
+offset_right = 470.0
+offset_bottom = 54.0
+theme_override_colors/fill_color = Color(0.752941, 0.219608, 0.219608, 1)
+max_value = 100.0
+value = 100.0
+
+[node name="CourageValue" type="Label" parent="Panel"]
+offset_left = 10.0
+offset_top = 56.0
+offset_right = 470.0
+offset_bottom = 78.0
+text = "100 / 100"
+
+[node name="TimerLabel" type="Label" parent="Panel"]
+offset_left = 10.0
+offset_top = 80.0
+offset_right = 470.0
+offset_bottom = 102.0
+text = "Sisa waktu: 180"
+
+[node name="StatusLabel" type="Label" parent="Panel"]
+offset_left = 10.0
+offset_top = 102.0
+offset_right = 470.0
+offset_bottom = 124.0
+theme_override_colors/font_color = Color(0.921569, 0.760784, 0.4, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1

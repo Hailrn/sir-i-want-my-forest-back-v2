@@ -1,0 +1,41 @@
+# Log Prompt 23c — Slot visual sinar senter (FlashlightLight)
+Tanggal: 2026-12-03 · Branch: adjustment · Agent
+
+## Permintaan user
+"Flashlight-nya mana placeholder buat masukin texture lampunya? Sekalian dimunculin
+pas flashlight-nya lagi nyala."
+
+## Perubahan
+- `scenes/characters/player.tscn`: tambah subtree
+  - `FlashlightLight` (Node2D, `visible=false`, `z_index=-1`)
+    - `PlaceholderCone` (Polygon2D) — cone kuning transparan (placeholder)
+    - `Beam` (Sprite2D, `visible=false`) — **slot tekstur**: isi properti Texture
+- `scripts/player.gd`:
+  - `@export` grup **Flashlight** pada Player: `flashlight_forward_offset` (6),
+    `flashlight_rotation_offset_deg` (0), `flashlight_beam_scale` (1),
+    `flashlight_placeholder_color` (kuning 0.3).
+  - `_update_flashlight_light()`: `visible = GameState.flashlight_on`; posisi =
+    arah hadap × offset; rotasi = sudut hadap + offset; `Beam` tampil bila tekstur
+    terisi, `PlaceholderCone` tampil bila tekstur kosong.
+  - Dipanggil di `_ready`, tiap `_physics_process`, dan saat `flashlight_changed`.
+
+## Verifikasi
+1. Import/parse: exit 0, tanpa SCRIPT ERROR / Parse Error / "Node not found".
+2. Probe sementara (`qa_tmp_flash.tscn/gd`, dihapus setelah uji):
+   ```
+   [QA flash] nodes: light=true cone=true beam=true
+   [QA flash] OFF -> light.visible=false
+   [QA flash] ON  -> light.visible=true cone.visible=true beam.visible=false pos=(0.0, 6.0) rot=1.57
+   [QA flash] facing=left -> pos=(-6.0, 0.0) rot=3.14
+   ```
+   → tepat: sembunyi saat mati, tampil + mengarah ke hadap saat menyala.
+3. `run_project` `res://scenes/levels/lvl_1.tscn` → `errors=[]`.
+
+## Catatan
+- Tetap bukan `PointLight2D` (renderer Compatibility, D-018). Bila ingin pencahayaan
+  nyata (menerangi area gelap), perlu `PointLight2D` + `CanvasModulate`/texture — di
+  luar lingkup permintaan ini; tanyakan bila diinginkan.
+- Tekstur diarahkan dengan asumsi default menghadap +X; koreksi lewat
+  `flashlight_rotation_offset_deg`.
+- Penempatan placeholder di `assets/final/effects/flashlight_beam.png` tercatat di
+  `ASSETS.md`.

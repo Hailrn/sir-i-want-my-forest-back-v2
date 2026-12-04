@@ -1,0 +1,48 @@
+# Log Prompt 23d — Senter memakai PointLight2D
+Tanggal: 2026-12-03 · Branch: adjustment · Agent
+
+## Permintaan user
+"pakai pointlight2d aja" (menggantikan cone/sprite placeholder pada senter).
+
+## Ringkasan jawaban teknis
+`PointLight2D` **didukung renderer Compatibility** (`gl_compatibility`, D-018) pada Godot
+4.7.2 — dibuktikan lewat screenshot viewport (probe sementara: CanvasModulate gelap +
+PointLight2D → lingkaran cahaya terang).
+
+## Perubahan
+- `scenes/characters/player.tscn`
+  - Hapus `FlashlightLight/PlaceholderCone` (`Polygon2D`).
+  - Tambah `FlashlightLight/Light` (`PointLight2D`): `texture` = `GradientTexture2D`
+    radial 256px (sub-resource, tanpa file aset), `color = Color(1, 0.949, 0.78)`,
+    `energy = 1.2`, `texture_scale = 1.6`.
+  - `FlashlightLight` tidak lagi `z_index = -1`. `FlashlightLight/Beam` (`Sprite2D`)
+    tetap sebagai slot sprite sinar opsional (tetap `visible=false`, isi tekstur untuk
+    memakainya).
+- `scripts/player.gd`
+  - `@export` grup **Flashlight**: `flashlight_light_color`, `flashlight_light_energy`,
+    `flashlight_light_scale`, `flashlight_beam_scale` (menggantikan
+    `flashlight_placeholder_color`).
+  - `@onready var flashlight_beam_light: PointLight2D = $FlashlightLight/Light`.
+  - `_update_flashlight_light()`: nyala/mati ikut `GameState.flashlight_on`, diposisikan +
+    diputar ke arah hadap; `energy` meredup mengikuti rasio daya (`lerp(0.45, 1.0, ratio)`);
+    `Beam` tampil hanya bila teksturnya diisi.
+
+## Verifikasi
+1. Import/parse proyek (`--headless --editor --quit`): exit 0, tanpa SCRIPT/Parse Error.
+2. Probe screenshot (window nyata, dengan `CanvasModulate` gelap):
+   - OFF → `FlashlightLight.visible=false` → layar gelap (`docs/logs/26_pointlight_off.png`).
+   - ON  → `visible=true`, `energy≈1.198`, `color=(1, 0.949, 0.78)`, `texture_scale=1.6`
+     → karakter + area sekitar terang (`docs/logs/26_pointlight_on.png`).
+3. `run_project` + `get_debug_output`:
+   | Scene | errors |
+   |---|---|
+   | res://scenes/levels/lvl_1.tscn | [] |
+   | res://scenes/levels/lvl_2.tscn | [] |
+   `stop_project` dijalankan setelah tiap scene.
+
+## Catatan / usulan
+- Belum ada `CanvasModulate` di level mana pun. Cahaya tetap terlihat (glow hangat) dan
+  overlay gelap Level 2 ikut menyala saat tersorot, tetapi agar area gelap benar-benar
+  gelap-total, level perlu `CanvasModulate`. Menunggu keputusan user.
+- Karena PointLight2D nyata sudah dipakai, keputusan D-021 bagian "bukan PointLight2D"
+  digantikan oleh D-023.

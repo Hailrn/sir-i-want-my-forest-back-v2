@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Placeholder icon (AGENTS.md §2, D-008). Final icon from illustrator. -->
+  <rect width="128" height="128" rx="18" fill="#1f2a1d"/>
+  <rect y="96" width="128" height="32" fill="#3b2a1a"/>
+  <path d="M64 18 L92 58 L36 58 Z" fill="#2f6b34"/>
+  <path d="M64 40 L98 84 L30 84 Z" fill="#3d8a45"/>
+  <rect x="58" y="84" width="12" height="22" fill="#5a3f24"/>
+  <circle cx="100" cy="34" r="8" fill="#c9d96b"/>
+  <path d="M22 108 L34 96 L46 108" fill="none" stroke="#d4b483" stroke-width="3" stroke-linecap="round"/>
+</svg>

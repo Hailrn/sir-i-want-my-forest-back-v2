@@ -1,0 +1,39 @@
+Potret dialog + balon desain — verifikasi (2026-12-04)
+=====================================================
+
+Lingkungan: Godot 4.7.2 Flatpak, headless (tanpa display; screenshot tidak tersedia).
+Branch: adjustment.
+
+A. Balon dialog (scenes/ui/ui_dialogue_balloon.tscn)
+- Latar: StyleBoxTexture dari assets/HUD/dialog_box.png (1232x256, skala dari Box_dialog.png).
+- Geometri terukur (viewport 1280x720):
+  panel  pos=(24,448) size=(1232,256)
+  potret pos=(44,30)  size=(193,193)   -> cocok slot kiri aset (43..238, 27..227)
+  teks   pos=(295,57) size=(760,143)   -> dalam panel cream (294..1187, 56..201)
+  lanjut pos=(1106,137) size=(80,29)   -> papan kayu atas (1110..1184, 138..166)
+  lewati pos=(1064,170) size=(122,30)  -> papan kayu bawah (1068..1184, 170..199)
+
+B. Pustaka potret (data/portraits.tres + scripts/dialog_portrait_library.gd)
+- type=DialogPortraitLibrary, entries=4, default_expression=flat.
+- Disa/flat    -> portrait_flat.png
+- Disa/happy   -> portrait_happy.png
+- Disa/angry   -> portrait_angy.png
+- Disa/confused-> portrait_confuse.png
+- Ekspresi tak dikenal -> fallback ekspresi default (true).
+- Karakter tanpa potret (Ibu) -> null (slot kosong, tanpa error).
+
+C. Tag dialog per baris (data/dialog/prolog_monolog.dialogue)
+- baris1 char=Disa expr=flat     tex=portrait_flat.png
+- baris2 char=Disa expr=confused tex=portrait_confuse.png
+- baris3 char=Disa expr=flat     tex=portrait_flat.png
+- Teks tampil sudah bersih dari tag (compiler DM membuang [#...]).
+
+D. Nama pemain diganti
+- GameState.player_name="Rina" -> line.character="Rina" -> kunci potret dipetakan "Disa"
+  -> tex=portrait_flat.png, visible=true.
+
+E. Scene nyata
+- res://scenes/levels/lvl_prolog.tscn: mencapai "[Prolog] memutar monolog",
+  tidak ada SCRIPT ERROR / Parse Error / error runtime.
+
+Status: LULUS.

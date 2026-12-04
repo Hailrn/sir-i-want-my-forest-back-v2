@@ -1,0 +1,76 @@
+# Prompt 20 — Menu Opsi, Aksesibilitas, Dialog & Audio
+
+- Tanggal: 2026-12-01
+- Branch: feat/options-audio
+- Harness SEMENTARA: qa_tmp/probe_20.gd + qa_tmp/probe_20_runner.tscn (dihapus sebelum commit; AS-006)
+- Perintah:
+  flatpak run org.godotengine.Godot --headless --path . res://qa_tmp/probe_20_runner.tscn
+
+## Probe headless
+```
+[20][PASS] volume tersimpan & termuat ulang
+[20][PASS] skala UI tersimpan (125)
+[20][PASS] kecepatan teks tersimpan (1.5)
+[20][PASS] skala UI diterapkan ke root
+[20][PASS] berkas rusak tidak crash & nilai disanitasi
+[20][PASS] aksi fullscreen (F11) ada
+[20][PASS] aksi dialog_skip ada
+[20][PASS] SceneManager selalu memproses (F11 saat pause)
+[20][PASS] bus Master ada
+[20][PASS] bus Music ada
+[20][PASS] bus SFX ada
+[20][PASS] bus Ambient ada
+[20][PASS] menu opsi tersembunyi saat dibuat
+[UIOptions] buka
+[20][PASS] menu opsi bisa dibuka
+[20][PASS] tab Kontrol membaca InputMap runtime
+[UIOptions] tutup
+[20][PASS] menu opsi bisa ditutup
+[20][PASS] reduce_shake diteruskan ke GameState
+[20][PASS] show_hints diteruskan ke GameState
+[20][PASS] show_hints aktif lagi
+[GameState] grant_wage(30)
+[CURRENCY] +30 → 30 | source=wage
+[20][PASS] lewati semua mengeksekusi do grant_wage tepat sekali :: currency 0 -> 30
+[20][PASS] meta l1_wage_paid diset
+[20][PASS] lewati semua dua kali tidak menggandakan upah
+[20][PASS] balon ditutup setelah sampai akhir dialog
+[20][PASS] dialog upah kedua tidak menambah uang
+[20][PASS] menu pause punya tombol Opsi
+[20][PASS] menu pause punya dialog konfirmasi
+[20][PASS] pause diizinkan saat normal
+[20][PASS] pause diblokir saat toko terbuka
+[20][PASS] pause diblokir saat fade berjalan
+[20][PASS] pause diizinkan setelah fade selesai
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+[20][PASS] audio cues terpasang (4 pemutar)
+[AudioCue] stream 'guardian_sign' kosong (placeholder) -> dilewati
+[20][PASS] sinyal penjaga memunculkan isyarat visual
+[20][PASS] keterangan berisi arah relatif (kanan) :: [PLACEHOLDER — Game Research] Suara hantu (kuntilanak) dari arah kanan
+[20][PASS] show_sound_captions=false -> isyarat visual tidak muncul
+[AudioCue] stream 'plant' kosong (placeholder) -> dilewati
+[AudioCue] stream 'forest_health' kosong (placeholder) -> dilewati
+[AudioCue] stream 'damage' kosong (placeholder) -> dilewati
+[AudioCue] stream 'palm_pull' kosong (placeholder) -> dilewati
+[AudioCue] stream 'sapling_trampled' kosong (placeholder) -> dilewati
+[AudioCue] stream 'phase_change' kosong (placeholder) -> dilewati
+[AudioCue] stream 'objectives_complete' kosong (placeholder) -> dilewati
+[AudioCue] stream 'ritual_completed' kosong (placeholder) -> dilewati
+[AudioCue] stream 'boss_defeated' kosong (placeholder) -> dilewati
+[20][PASS] stream kosong = no-op tanpa error
+[20][DONE] PASS=35 FAIL=0
+```
+
+## Verifikasi scene (headless, --quit-after 90–120)
+```
+ui_main_menu -> script/parse errors: 0
+lvl_village -> script/parse errors: 0
+lvl_1 -> script/parse errors: 0
+lvl_2 -> script/parse errors: 0
+lvl_3 -> script/parse errors: 0
+lvl_epilog -> script/parse errors: 0
+```
+
+Catatan: satu 'ERROR: 1 resources still in use at exit' muncul di semua scene, termasuk scene uji
+yang tidak diubah (artefak keluar headless). Tidak ada error script/parse baru.

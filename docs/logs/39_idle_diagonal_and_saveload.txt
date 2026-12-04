@@ -1,0 +1,56 @@
+# 39 — Idle diagonal grace + perbaikan simpan/muat (2026-12-04)
+
+Branch: `adjustment`
+Godot: 4.7.2 stable (flatpak), renderer Compatibility
+
+## Permintaan user
+1. Idle setelah gerak diagonal kadang menghadap kartinal (dua tombol diagonal
+   dilepas beda beberapa frame). Minta delay ~0,3 dtk agar idle tetap diagonal.
+2. Autosave 5 menit tidak pernah muncul di menu muat.
+3. Muat di menu utama harus bisa pilih slot, bukan langsung ke yang terbaru.
+4. Saat muat: layar hitam/loading dulu sampai selesai, baru muncul
+   (jangan spawn dulu lalu ter-teleport).
+
+## Akar masalah
+1. `Input.get_vector()` dibaca per frame; melepas dua tombol diagonal beda
+   beberapa frame membuat frame terakhir arah kartinal sehingga `facing`
+   (dan idle) terlanjur kartinal.
+2. `AUTOSAVE_INTERVAL` sudah 300 dtk, tetapi `SaveManager` selalu mereset
+   penghitungnya: tiap simpan manual, tiap muat, dan saat momen 5 menit jatuh
+   ketika pause/dialog/toko/transisi. Terbukti `auto.json` tidak pernah dibuat
+   di `user://saves/` (hanya `slot1.json`/`slot2.json`).
+3. Menu utama hanya punya "Lanjutkan" (selalu slot terbaru).
+4. `load_from_slot` memulihkan posisi pemain SETELAH `SceneManager` memudarkan
+   layar masuk, sehingga scene tampil di spawn lalu ter-teleport.
+
+## Perubahan
+- `scripts/player.gd`: `@export diagonal_facing_grace` (default 0,3 dtk) +
+  `_facing_from_input()`, `_should_hold_diagonal()`, `_is_diagonal_facing()`,
+  `_is_axis_of_diagonal()`. Diagonal ditahan hanya bila arah baru kartinal yang
+  merupakan salah satu sumbu diagonal lama.
+- `autoload/save_manager.gd`: timer autosave tidak lagi direset oleh simpan
+  manual/muat; saat tertunda tidak kehilangan progres (di-cap di ambang lalu
+  langsung menyimpan begitu kondisi mengizinkan); hanya autosave yang mereset.
+  `load_from_slot` menahan fade (`fade_in=false`), memulihkan fase + posisi
+  pemain + snap kamera, baru `SceneManager.fade_in()`.
+- `autoload/scene_manager.gd`: `change_scene(path, spawn_id, fade_in)` +
+  `fade_in()` + label "Memuat…" di overlay.
+- `scripts/ui_main_menu.gd` + `scenes/ui/ui_main_menu.tscn`: tombol
+  "Muat Permainan" membuka `ui_save_menu` (semua slot + konfirmasi);
+  "Lanjutkan" tetap memuat slot terbaru.
+
+## Verifikasi (headless: flatpak run org.godotengine.Godot --headless)
+- Probe logika `facing`: 4/4 PASS (diagonal<grace tetap diagonal, kartinal>grace
+  pindah, kartinal→diagonal instan, kartinal non-sumbu instan).
+- Probe autosave: `interval=300.0`, `can_save=true`, `allowed=true`,
+  `auto.json` berhasil dibuat.
+- Probe muat `slot2`: `scene=res://scenes/levels/lvl_village.tscn`,
+  `transitioning=false`, `loading_save=false`, `player_pos=(101.924, -15.34219)`
+  (sesuai save).
+- `run_project` `ui_main_menu` & `lvl_village`: `errors=[]`.
+- Tidak ada screenshot (MCP tanpa tool screenshot; tidak ada akses `grim`/`import`).
+
+## Catatan
+- `auto.json` hasil probe dihapus agar data save user bersih; autosave akan
+  muncul alami setelah 5 menit bermain (timer berjalan saat tidak pause).
+- Interaksi/animasi/flashlight dan alur cerita tidak diubah.

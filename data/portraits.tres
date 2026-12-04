@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DialogPortraitLibrary" load_steps=6 format=3]
+
+[ext_resource type="Script" uid="uid://4kkdvaj65mkn" path="res://scripts/dialog_portrait_library.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bx5tsmuc5na28" path="res://assets/Disa/portrait_flat.png" id="2_flat"]
+[ext_resource type="Texture2D" uid="uid://wn2labv666mj" path="res://assets/Disa/portrait_happy.png" id="3_happy"]
+[ext_resource type="Texture2D" uid="uid://ca6qovip6evo" path="res://assets/Disa/portrait_angy.png" id="4_angry"]
+[ext_resource type="Texture2D" uid="uid://bq3asa4o4hw21" path="res://assets/Disa/portrait_confuse.png" id="5_confused"]
+
+[resource]
+script = ExtResource("1_script")
+default_expression = "flat"
+portraits = {
+"Disa/angry": ExtResource("4_angry"),
+"Disa/confused": ExtResource("5_confused"),
+"Disa/flat": ExtResource("2_flat"),
+"Disa/happy": ExtResource("3_happy")
+}

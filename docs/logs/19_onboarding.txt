@@ -1,0 +1,117 @@
+# Prompt 19 — Onboarding, Keterbacaan Stealth & Umpan Balik
+
+- Tanggal: 2026-12-01
+- Branch: `feat/ux-readability`
+- Commit: `d26ee7c` (A tutorial + HUD), `b21900d` (B stealth), `67e088e` (C feedback)
+- Harness SEMENTARA: `qa_tmp/probe_19_a.gd`, `probe_19_b.gd`, `probe_19_c.gd` + 3 runner scene
+  (dihapus sebelum commit; AS-006). Probe ditempel ke `/root` lewat `add_child.call_deferred`
+  agar tidak ikut ter-`free` saat `SceneManager.change_scene`; `SceneManager.fade_duration = 0.0`.
+- Perintah probe:
+  `flatpak run org.godotengine.Godot --headless --path . res://qa_tmp/probe_19_runner.tscn`
+  (varian `_b`, `_c` untuk Bagian B/C).
+
+## Hasil probe headless: 70 PASS / 0 FAIL
+
+### 19A — tutorial kontekstual & label HUD (21 PASS)
+
+```
+[19A][PASS] lvl_1 dimuat
+[19A][PASS] HUD ada di lvl_1
+[19A][PASS] label sanity -> Mental
+[19A][PASS] label HP ada
+[19A][PASS] ikon hook mental ada
+[19A][PASS] ikon HP ada
+[19A][PASS] TutorialHint terpasang di lvl_1
+[19A][PASS] petunjuk awalnya tersembunyi
+[19A][PASS] flag show_hints default true
+[19A][PASS] petunjuk bergerak tampil setelah sinyal
+[19A][PASS] teks petunjuk bertanda placeholder
+[19A][PASS] meta tutorial_seen mencatat move
+[19A][PASS] petunjuk tidak diantre ulang (sekali per run)
+[19A][PASS] petunjuk stats rendah terpicu
+[19A][PASS] penjelasan mental vs HP terpicu
+[19A][PASS] dialog menyembunyikan petunjuk
+[19A][PASS] flag show_hints bisa dimatikan (Settings-ready)
+[19A][PASS] res://scenes/lvl_2.tscn dimuat
+[19A][PASS] res://scenes/lvl_2.tscn punya TutorialHint
+[19A][PASS] res://scenes/lvl_3.tscn dimuat
+[19A][PASS] res://scenes/lvl_3.tscn punya TutorialHint
+[19A] RESULT: 21 PASS / 0 FAIL
+```
+
+### 19B — indikator deteksi, okulasi, panah objektif (23 PASS)
+
+```
+[19B][PASS] lvl_1 dimuat
+[19B][PASS] EnemyPatrol1 ada
+[19B][PASS] indikator deteksi terpasang
+[19B][PASS] ikon ? awalnya tersembunyi
+[19B][PASS] ikon ? tampil saat meter >= ambang
+[19B][PASS] bar kecil tampil saat meter naik
+[19B][PASS] ikon ! belum tampil
+[19B][PASS] ikon ! tampil saat terlihat
+[19B][PASS] ikon ? diganti ! saat terlihat
+[19B][PASS] bar hilang saat meter 0
+[19B][PASS] Tree1 punya OccluderFade
+[19B][PASS] occluder masuk grup 'occluders'
+[19B][PASS] objek memudar saat Disa di belakang (alpha 0.45)
+[19B][PASS] objek pulih saat Disa di depan (alpha 1.00)
+[19B][PASS] LevelObjectives ada
+[19B][PASS] ObjectiveHint terpasang
+[19B][PASS] panah muncul setelah idle 0.05 dtk (probe memperkecil idle)
+[19B][PASS] panah hilang saat ada kemajuan objektif
+[19B][PASS] panah muncul lagi setelah idle berikutnya
+[19B][PASS] dialog menyembunyikan panah
+[19B][PASS] lvl_2 punya ObjectiveHint
+[19B][PASS] lvl_2 sawit punya occluder
+[19B][PASS] lvl_3 pilar punya occluder
+[19B] RESULT: 23 PASS / 0 FAIL
+```
+
+### 19C — flash, getar, partikel, toast, vignette (26 PASS)
+
+```
+[19C][PASS] lvl_1 dimuat dengan HUD
+[19C][PASS] node DamageFlash ada
+[19C][PASS] node Vignette ada
+[19C][PASS] node Whisper ada
+[19C][PASS] node Toast ada
+[19C][PASS] flash merah terpicu saat sanity turun (alpha 0.34)
+[19C][PASS] vignette muncul di bawah ambang 50 (alpha 0.35)
+[19C][PASS] vignette menguat di bawah ambang 25 (alpha 0.55)
+[19C][PASS] bisikan placeholder tampil pada ambang 25
+[19C][PASS] teks bisikan bertanda placeholder
+[19C][PASS] toast tampil saat objektif selesai
+[19C][PASS] teks toast memuat status selesai
+[19C][PASS] dialog menyembunyikan toast
+[19C][PASS] dialog membekukan/menghapus flash
+[19C][PASS] dialog menyembunyikan bisikan
+[19C][PASS] Player ada
+[19C][PASS] getar kamera terpicu saat HP turun
+[19C][PASS] flag reduce_shake mematikan getar
+[19C][PASS] sawit L1 ada
+[19C][PASS] partikel muncul saat sawit dicabut
+[19C][PASS] petak tanah muncul setelah cabut
+[19C][PASS] partikel muncul saat bibit ditanam
+[19C][PASS] teks melayang +Hutan muncul
+[19C][PASS] teks melayang '+10 Hutan'
+[19C][PASS] lvl_2 dimuat dengan feedback
+[19C][PASS] lvl_3 dimuat dengan feedback
+[19C] RESULT: 26 PASS / 0 FAIL
+```
+
+## Verifikasi MCP `run_project` + `get_debug_output`
+
+| Scene | errors | Catatan |
+|---|---|---|
+| `res://scenes/lvl_1.tscn` | `[]` | 1 warning ditemukan: variabel lokal `position` membayangi `Node2D.position` di `objective_hint.gd:134` → diganti `edge_position`, commit ulang |
+| `res://scenes/lvl_2.tscn` | `[]` | — |
+| `res://scenes/lvl_3.tscn` | `[]` | — |
+
+Probe headless dijalankan ulang setelah perbaikan warning: **70/70 PASS**.
+
+## Catatan
+- Tampilan visual nyata (alpha fade, keterbacaan ikon, rasa getar, vignette) tidak bisa
+  diverifikasi tanpa layar + input → butir H-13..H-19 di `docs/HUMAN_CHECK.md` (⏳ MANUSIA).
+- BUG-014 dicatat: `tutorial_seen` belum dibersihkan `reset_new_game()` (butuh izin menyentuh
+  `autoload/game_state.gd`).

@@ -1,7 +1,7 @@
 ~ start
 
 Warga: [PLACEHOLDER — Game Research] Hutan kita dibakar untuk kebun sawit. Kalau kau mau menyelidiki, lakukan diam-diam.
-Disa: [PLACEHOLDER — Game Research] Aku akan memotret, mengumpulkan bukti, mencabut sawit, lalu menanam pohon asli.
+{{GameState.player_name}}: [PLACEHOLDER — Game Research] Aku akan memotret, mengumpulkan bukti, mencabut sawit, lalu menanam pohon asli. [#portrait=flat]
 Warga: [PLACEHOLDER — Game Research] Awasi patroli mereka. Bersembunyilah di semak bila perlu.
 Warga: [PLACEHOLDER — Game Research] Kembalilah sebelum pagi. Aku menunggumu.
 => END

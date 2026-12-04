@@ -1,0 +1,88 @@
+# 34 — Makelar memutar penghalang (pathfinding) + cutscene pembuka sungguhan
+Tanggal: 2026-12-03
+Branch: adjustment
+Scope: `scripts/boss_makelar.gd`, `scenes/enemies/boss_makelar.tscn`,
+`scenes/levels/lvl_3.tscn`, `data/balance.json`,
+`scripts/ui_prolog.gd`, `scenes/levels/lvl_prolog.tscn`
+
+## Permintaan user
+1. **Makelar (boss Level 3) tidak boleh tersangkut di balik penghalang**; ia
+   harus mencari jalan memutar (pathfinding), bukan berjalan lurus lalu berhenti
+   di belakang pilar saat pemain bersembunyi.
+2. **Pembuka jangan sekadar gambar statis**: buat scene cutscene sungguhan —
+   Disa datang lalu berbicara dengan Ibu sesuai intro; pemain tidak bisa
+   bergerak selama cutscene.
+
+## Perubahan
+### A. Makelar — pathfinding
+- `scenes/enemies/boss_makelar.tscn`: tambah anak `NavAgent`
+  (`NavigationAgent2D`, `path_desired_distance=8`, `target_desired_distance=12`,
+  `path_max_distance=60`, `radius=18`, `avoidance_enabled=false`).
+- `scripts/boss_makelar.gd`
+  - `@onready var nav_agent` dari `NavAgent`.
+  - `_configure_nav_agent()` dipanggil di `_ready()` (nilai juga di-set di
+    scene agar aman).
+  - `_physics_process`: arah kejar diambil dari
+    `nav_agent.get_next_path_position()`; target diperbarui tiap
+    `repath_interval` (bukan tiap frame).
+  - `balance.json` §`boss`: tambah `repath_interval` = 0.2 (di-load
+    `_load_balance`, default `DEFAULT_REPATH_INTERVAL`).
+  - Fallback aman: bila nav mesh belum aktif, `get_next_path_position()`
+    mengembalikan target → tetap gerak garis lurus.
+- `scenes/levels/lvl_3.tscn`: `NavRegion.obstacle_margin` 12 → 22 agar jalur
+  tidak menempel pilar. Layout/posisi pilar **tidak** diubah (disusun user).
+
+### B. Cutscene pembuka
+- `scenes/levels/lvl_prolog.tscn` ditulis ulang: `Node2D` + latar
+  `ColorRect`/`Polygon2D` (langit, tanah, jalan, tepi hutan, rumah Ibu),
+  instance `player.tscn` (Disa) & `npc_ibu.tscn` (Ibu, `enabled=false`,
+  `state_aware=false`), `Marker2D` spawn `default`, dan `CanvasLayer` label
+  "PROLOG".
+- `scripts/ui_prolog.gd` (ditulis ulang):
+  - `_prepare_cutscene()`: `player.set_physics_process(false)`,
+    `InteractionArea.set_process(false)`, `Ibu.enabled=false`, Ibu menghadap
+    Disa.
+  - `_begin()`: tunggu `SETTLE_FRAMES` + reset kamera, lalu `_walk_in()`
+    (Tween `global_position` ke `Ibu.position + stand_offset(-60,0)`,
+    `walk_duration`=1.8 dtk, animasi walk + facing).
+  - `_start_prolog()`: `DialogueManager.show_dialogue_balloon_scene` untuk
+    `data/dialog/prolog.dialogue` (balon yang sama dengan NPC).
+  - `_on_dialogue_ended(resource)`: cocokkan `resource_path` →
+    `SceneManager.change_scene("res://scenes/levels/lvl_village.tscn")`.
+  - Tidak mengubah alur entry: `data/levels.json` `prolog` tetap
+    `res://scenes/levels/lvl_prolog.tscn`; tombol "Mulai" tidak berubah.
+
+## Verifikasi
+### Probe makelar (headless, `lvl_3`)
+Pemain diletakkan di balik pilar; boss dipaksa mengejar tanpa berhenti
+telegraf (`contact_radius=0`, timer besar). 900 frame fisika:
+- Start boss ≈ `(179.3, -93.8)`; pemain `(200, 150)`.
+- Lintasan x: `179 → 291.7 → 200`; y turun sampai `139`.
+- Jarak minimum ke pemain **11.0 px** (target_desired_distance 12) →
+  **sampai** di balik pilar dengan **memutar** (x melebar ke 292), tidak
+  menabrak pilar.
+- `path` nav aktif (2–4 titik); tanpa SCRIPT/PARSE ERROR.
+
+### Probe cutscene pembuka (headless, `lvl_prolog`)
+- `player.is_physics_processing() = false`; `Ibu.enabled = false`.
+- Disa jalan dari `(-260, 40)` → `(80, 40)` = tepat `Ibu(140,40) + (-60,0)`;
+  jarak ke Ibu 400 → 60 px.
+- Balon dialog aktif (`balloon aktif=true`), `_finished=false` selama dialog.
+- Simulasi `dialogue_ended` → `_finished=true` dan
+  `SceneManager._is_transitioning=true` (transisi ke desa diminta).
+- Tanpa SCRIPT/PARSE ERROR.
+
+### Import & smoke
+- Import headless (`--editor --quit`): **exit 0**, tanpa SCRIPT/PARSE ERROR.
+- Run tiap scene 9 dtk: `ui_main_menu`, `lvl_prolog`, `lvl_3`, `lvl_village`
+  → `errors=0`.
+  - `[NavRegionBuilder] NavRegion: area=((-544,-384),(1088,768)) rintangan=3
+    poligon=10`
+  - `[Boss] makelar siap (speed=95.0, damage=12, keberanian=100, waktu=180 dtk)`
+
+## Catatan
+- File probe sementara (`_probe_boss_path.*`, `_probe_prolog.*`) sudah dihapus.
+- `scenes/levels/lvl_village.tscn` yang ter-save ulang oleh Godot saat import
+  (hanya penambahan `uid`/`unique_id`) dikembalikan (`git checkout --`) agar
+  tidak ikut commit; WIP user (`scenes/maps/`, `assets/isometric_tiles/grass/`)
+  tidak disentuh.

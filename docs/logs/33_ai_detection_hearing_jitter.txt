@@ -1,0 +1,64 @@
+# 33 — AI musuh: deteksi cepat tanpa damage, pendengaran radius, fix jitter
+Tanggal: 2026-12-03
+Branch: adjustment
+Scope: `scripts/enemy_patrol.gd`, `scripts/player.gd`, `data/balance.json`
+
+## Permintaan user
+1. Deteksi terlalu lama; lebih baik terdeteksi **tanpa damage**, deteksi lebih
+   cepat (**1 dtk**), dan damage baru diberikan **saat tertangkap**.
+2. Musuh bisa **mendengar** dalam radius tertentu; radius suara pemain **makin
+   besar saat berlari**.
+3. Bug musuh **jitter maju-mundur di tempat**; dugaan karena mengejar keluar
+   area patroli. Investigasi + fix.
+
+## Perubahan
+- `scripts/player.gd`
+  - `_tick_footsteps()` kini memancarkan `SignalBus.noise_emitted(pos,
+    noise_radius)` setiap langkah (SFX tetap opsional; noise tetap jalan walau
+    SFX kosong).
+  - `_load_noise_radii()` membaca `stealth.noise_radius_walk` / `_sprint` dari
+    `data/balance.json` (nilai `@export` jadi cadangan).
+- `scripts/enemy_patrol.gd`
+  - `_on_player_spotted()` **tidak** lagi memanggil `apply_sanity_damage`;
+    sinyal `player_spotted` tetap dipancarkan (statistik) lalu masuk `CHASE`.
+  - Damage sanity sekarang hanya di `_on_caught()` (tertangkap).
+  - `_effective_hear_radius(sound_radius)` = `max(hear_radius, sound_radius)`:
+    jangkauan nyata ditentukan radius suara; langkah lari > jalan.
+  - **Fix jitter:** `_end_chase()` mengosongkan `_has_patrol_target` sehingga
+    saat kembali PATROL dipilih target patroli + `nav_agent.target_position`
+    baru. Sebelumnya target navigasi tertinggal di posisi pemain lama (basi)
+    sementara pengecekan "sampai" memakai `_patrol_target` → musuh berjalan
+    jauh lalu maju-mundur.
+  - `_process_investigate()` juga mengosongkan `_has_patrol_target` saat selesai.
+  - **Leash:** mengejar dibatalkan bila musuh > `chase_leash_distance` dari
+    posisi awal (tidak ditarik keluar area patroli).
+  - `chase_speed` 85 → **140** (lebih cepat dari jalan 120, lebih lambat dari
+    sprint 192, jadi sprint tetap bisa kabur).
+- `data/balance.json` §`stealth`
+  - `detection_rate` 0.6 → **1.0** (meter penuh ±1 dtk; sprint ×1.5).
+  - `hear_radius` 260 → **90** (lantai), tambah `noise_radius_walk` 120,
+    `noise_radius_sprint` 240; hapus `hear_radius_sprint_multiplier` (diganti
+    radius suara nyata).
+  - `chase_speed` 140, tambah `chase_leash_distance` 340.
+
+## Investigasi jitter (root cause)
+- Probe: setelah kejaran, `nav_agent.target_position` tetap di posisi pemain
+  lama (~x=683) sedangkan `_patrol_target` sudah di dekat rumah (~x=73),
+  `_has_patrol_target=true`. `_process_patrol()` memakai `get_next_path_position()`
+  menuju target basi, tetapi pengecekan sampai memakai `_patrol_target` →
+  musuh berjalan ~636 px lalu berbalik/berosilasi di ujung (flips + gerak
+  maju-mundur). Setelah fix: nav target == patrol target, bbox tetap ±150 px
+  dari home, `stuck_flips=0`.
+
+## Verifikasi
+- Probe `lvl_1` (headless):
+  - Deteksi: state `CHASE` setelah **60 frame = 1.00 dtk**; sanity tetap 100.
+  - Tertangkap: sanity 100 → **85** (damage hanya saat tertangkap).
+  - Dengar: radius 120 @ jarak 150 → **tidak** terdengar (PATROL);
+    radius 240 @ jarak 200 → **INVESTIGATE**.
+  - Pasca-kejar: `nav_target == patrol_target`, `stuck_flips=0`, jarak maks dari
+    home 139.6 px (< leash 340).
+  - Emisi langkah player: radius **[120, 240]** (jalan, lari).
+- Import headless: `exit 0`, tanpa SCRIPT/PARSE ERROR.
+- Run `lvl_1`, `lvl_2`, `lvl_3` 10 dtk: `errors=[]`.
+  - lvl_1 nav 1 poligon; lvl_2 1 rintangan/4 poligon; lvl_3 3 rintangan/8 poligon.

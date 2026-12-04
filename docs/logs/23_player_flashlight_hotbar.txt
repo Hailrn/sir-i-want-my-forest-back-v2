@@ -1,0 +1,48 @@
+# Log Prompt 23 — Animasi 8 arah, sprint, senter/baterai, hotbar (pasca-handover)
+Tanggal: 2026-12-03 · Branch: test/qa-final2 · Agent
+
+## Lingkup
+Penyesuaian atas permintaan user: aset final player `assets/Disa/`, animasi 8 arah
+(idle/walk ± senter), area interaksi depan lebih besar, jongkok→sprint, senter+baterai,
+hotbar 6 slot, Rasman memberi senter. Detail: docs/PLAYER_FLASHLIGHT_HOTBAR.md.
+
+## Berkas diubah
+- autoload/game_state.gd (senter/baterai, hotbar_order, sprint noise, meta Rasman)
+- autoload/signal_bus.gd (komentar)
+- scripts/player.gd (animasi arah, sprint, offset interaksi, toggle senter)
+- scripts/enemy_patrol.gd (deteksi/dengar sprint)
+- scripts/npc_shop.gd (pertemuan pertama Rasman → senter)
+- scripts/ui_hud.gd (hotbar, progress isi ulang, indikator daya)
+- scripts/ui_inventory.gd (tombol Pakai + atur urutan hotbar)
+- scripts/ui_options.gd (label aksi)
+- scenes/npc_shop.tscn (ext_resource dialog + balon)
+- data/balance.json, data/items/items.json, data/tutorial.json
+- project.godot (input: sprint/use_item/toggle_flashlight/hotbar_1..6)
+- data/dialog/rasman_first.dialogue (baru)
+
+## Verifikasi 1 — import/parse seluruh proyek
+Perintah: flatpak run org.godotengine.Godot --headless --path . --editor --quit
+Hasil: exit=0; tidak ada SCRIPT ERROR / Parse Error.
+Catatan: hanya muncul warning `TileSetAtlasSource atlas has no tile at ...` dari
+tileset WIP user (assets/isometric tiles/) — bukan dari perubahan ini.
+
+## Verifikasi 2 — run_project + get_debug_output (Godot MCP)
+| Scene | errors | Output kunci |
+|---|---|---|
+| res://scenes/lvl_1.tscn | [] | [GameState] inventory siap (kapasitas 8); add_item bibit x5; set_phase -> MALAM; [Guardian] kuntilanak siap |
+| res://scenes/lvl_village.tscn | [] | [GameState] inventory siap (kapasitas 8); audio placeholder dilewati |
+| res://scenes/ui_main_menu.tscn | [] | [GameState] inventory siap (kapasitas 8) |
+stop_project dijalankan setelah tiap scene.
+
+## Pemeriksaan pendukung
+- 32 animasi di scenes/player.tscn: idle_/walk_/flashlight_idle_/flashlight_walk_
+  untuk 8 arah (right, down_right, down, down_left, left, up_left, up, up_right) —
+  cocok dengan FACING_OCTANTS di scripts/player.gd.
+- JSON valid: data/balance.json, data/items/items.json, data/tutorial.json.
+- Input map: sprint, use_item, use_medicine, toggle_flashlight, hotbar_1..hotbar_6 ada;
+  crouch/use_supplies sudah tidak ada.
+- Tidak ada sisa referensi `crouch` di *.gd/*.tscn/*.json/*.dialogue.
+
+## Tidak tersedia
+- Screenshot (MCP tanpa tool screenshot; tidak ada grim/import) — bukti berupa log teks.
+- Uji tombol secara interaktif (butuh pemain manusia).

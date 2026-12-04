@@ -1,10 +1,10 @@
 {
-	"prolog": null,
-	"village": "res://scenes/lvl_village.tscn",
-	"lvl_1": "res://scenes/lvl_1.tscn",
-	"lvl_2": null,
-	"lvl_3": null,
-	"epilog": null,
-	"lvl_test_a": "res://scenes/lvl_test_a.tscn",
-	"lvl_test_b": "res://scenes/lvl_test_b.tscn"
+	"prolog": "res://scenes/levels/lvl_prolog.tscn",
+	"village": "res://scenes/levels/lvl_village.tscn",
+	"lvl_1": "res://scenes/levels/lvl_1.tscn",
+	"lvl_2": "res://scenes/levels/lvl_2.tscn",
+	"lvl_3": "res://scenes/levels/lvl_3.tscn",
+	"epilog": "res://scenes/levels/lvl_epilog.tscn",
+	"lvl_test_a": "res://scenes/levels/lvl_test_a.tscn",
+	"lvl_test_b": "res://scenes/levels/lvl_test_b.tscn"
 }

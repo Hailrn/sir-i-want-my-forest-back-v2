@@ -34,3 +34,19 @@ Jawaban:
 12. ✅ Sudah
 13. ✅ Konfirmasi
 14. ✅ Sudah
+
+## Pertanyaan & sisa nice-to-have — Prompt 21 (Kedalaman Gameplay)
+Semua butir DoD Prompt 21 sudah dikerjakan dan diverifikasi otomatis (131/131 PASS). Butir
+berikut adalah keputusan rasa/teks yang **butuh manusia / Game Research**, bukan blocker:
+1. **Ambang varian ending** `ending.epilog_b_threshold` = 6 dan `epilog_c_threshold` = 10 di
+   `data/balance.json` masih placeholder (run lengkap biasanya menanam 11 bibit). Perlu playtest
+   untuk memastikan ending B/C tercapai tanpa grind.
+2. **Pacing lingkaran hantu**: `boss.ghost_drain_per_sec` = 4.0 → fase murni ±25 dtk (target prompt
+   25–40 dtk) dan `boss.windup` = 0.65 dtk. Perlu uji rasa (H-25/H-26 di `docs/HUMAN_CHECK.md`).
+3. **Teks** `data/dialog/epilog_{a,b,c}.dialogue` dan label ringkasan/peringkat masih
+   `[PLACEHOLDER — Game Research]`; `data/dialog/epilog.dialogue` lama dibiarkan tidak dipakai.
+4. **Overlay kartu fakta tidak mem-pause gameplay** (asumsi diterima karena level praktis selesai);
+   bila ingin pause penuh, perlu perubahan kecil di `level_objectives`/`ui_fact_card`.
+5. **`fails` dihitung juga saat kalah boss** (termasuk retry); bila ringkasan sebaiknya memisahkan
+   gagal level vs gagal boss, perlu kunci statistik tambahan.
+6. **BUG-014** (`tutorial_seen` tidak direset) tetap terbuka — di luar scope Prompt 21.

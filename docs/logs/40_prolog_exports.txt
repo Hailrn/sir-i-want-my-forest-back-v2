@@ -1,0 +1,57 @@
+# 40 — Cutscene prolog dapat diedit via @export (2026-12-04)
+
+Branch: `adjustment`
+Godot: 4.7.2 stable (flatpak)
+
+## Permintaan user
+Cutscene pembuka (prolog) harus bisa diatur tanpa menyentuh kode: layout, gerak
+Disa, spawn, bus (dari mana datang, parkir, kapan despawn, keluar ke mana), dll.
+
+## Perubahan (`scripts/ui_prolog.gd`)
+Semua nilai yang sebelumnya hardcoded/konstanta kini `@export` bergrup:
+
+- **Movement**
+  - `walk_speed` (px/dtk) — kecepatan jalan Disa di cutscene.
+  - `walk_points: Array[Vector2]` — tujuan jalan berurutan dari terminal ke Ibu.
+  - `exit_point: Vector2` — tujuan Disa pergi setelah dialog.
+  - `spawn_facing` — arah hadap awal Disa saat muncul dari bus (enum 8 arah).
+- **Bus**
+  - `bus_speed` (px/dtk).
+  - `bus_entry_offset: Vector2` — offset awal bus dari titik parkir saat datang
+    (ganti `bus_travel`).
+  - `bus_exit_offset: Vector2` — offset tujuan bus saat pergi/despawn; boleh
+    berbeda dari entry sehingga bus bisa masuk dari kiri lalu keluar ke kanan.
+- **Pacing**
+  - `settle_frames` (ganti `SETTLE_FRAMES`).
+  - `delay_before_walk` (dulu 0,35 dtk) — jeda setelah bus berhenti.
+  - `delay_before_dialog` (dulu 0,25 dtk) — jeda sebelum dialog.
+- **Actors & Scene**
+  - `ibu_facing` — arah hadap Ibu (dulu hardcoded `idle_left`).
+  - `village_scene_path` (ganti `VILLAGE_PATH`) — scene tujuan setelah cutscene.
+  - `player_path`, `ibu_path`, `bus_path`, `camera_path` — NodePath aktor.
+
+## Kesetaraan perilaku
+Default baru **identik** dengan perilaku lama:
+`walk_speed=90`, `walk_points=(-60,-31)→(90,20)→(230,68)→(455,40)`,
+`exit_point=(650,240)`, `spawn_facing="down"`,
+`bus_speed=380`, `bus_entry_offset=(-900,0)`, `bus_exit_offset=(-900,0)`,
+`settle_frames=4`, `delay_before_walk=0.35`, `delay_before_dialog=0.25`,
+`ibu_facing="left"`, `village_scene_path="res://scenes/levels/lvl_village.tscn"`.
+
+## Verifikasi (headless: flatpak run org.godotengine.Godot --headless)
+- Probe membaca seluruh export: nilai default semuanya benar (walk_speed=90.0,
+  walk_points_n=4, exit_point=(650,240), spawn_facing=down,
+  bus_entry_offset=(-900,0), bus_exit_offset=(-900,0), settle_frames=4,
+  delay_before_walk=0.35, delay_before_dialog=0.25, ibu_facing=left,
+  village_scene_path=lvl_village.tscn).
+- `_facing_from`: (1,0)→right, (0,1)→down, (1,1)→down_right (benar).
+- Skene `lvl_prolog` & menu utama dijalankan headless: `errors=[]`.
+- Catatan: cutscene berbasis waktu (tween) tidak dapat diselesaikan dalam
+  headless yang berjalan jauh lebih cepat dari 60 FPS, sehingga probe memeriksa
+  properti + helper, bukan menonton cutscene tuntas.
+- Tidak ada screenshot (MCP tanpa tool screenshot).
+
+## Catatan
+- Tidak ada perubahan pada `lvl_prolog.tscn` (default export dari skrip
+  dipakai; scene tidak menyimpan nilai lama).
+- Perilaku cutscene, dialog, dan alur ke desa tidak berubah.

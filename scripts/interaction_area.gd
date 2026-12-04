@@ -4,6 +4,7 @@ extends Area2D
 ## Melacak `Interactable` terdekat di dalam area deteksi, memunculkan prompt
 ## "[E] <prompt_text>" lewat `ui_interact_prompt.tscn`, dan memicu interaksi
 ## saat aksi `interact` ditekan (atau ditahan untuk `hold_duration > 0`).
+## Saat tahanan berdurasi berlangsung, meminta animasi "working" ke player.
 ## Tidak mengubah gerak player dan tidak menyimpan state permainan.
 
 ## Scene prompt UI (ui_interact_prompt.tscn), diisi lewat Inspector player.tscn.
@@ -55,6 +56,11 @@ func _process(delta: float) -> void:
 				_hold_time = current_target.hold_duration
 				_hold_completed = true
 				current_target.interact(_player)
+
+	# Animasi "working" selama interaksi berdurasi (progress bar) ditahan.
+	var working: bool = current_target != null and current_target.hold_duration > 0.0 and pressed
+	if _player != null and _player.has_method("set_working"):
+		_player.set_working(working)
 
 	_interact_pressed = pressed
 	_update_prompt()

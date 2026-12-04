@@ -14,6 +14,16 @@ extends CanvasLayer
 ## Ikon placeholder untuk semua item (di-swap ilustrator, ASSETS.md).
 @export var item_icon_placeholder: Texture2D
 
+## Item yang bisa dipakai langsung dari layar inventory (R/hotbar juga bisa).
+const USABLE_ITEMS: Array[String] = ["obat", "perbekalan", "baterai"]
+
+## Menu pause global (Prompt 14 bag. A). `ui_inventory` adalah satu-satunya UI
+## yang hadir di SEMUA scene gameplay (desa + level), sehingga di sinilah menu
+## `ui_pause` di-instansiasi sekali per scene tanpa menyentuh scene level/desa
+## (di luar daftar berkas Prompt 14).
+const PAUSE_SCENE_PATH: String = "res://scenes/ui/ui_pause.tscn"
+const PAUSE_GROUP: StringName = &"pause_menu"
+
 ## True saat dialog aktif; Tab tidak boleh membuka inventory (Prompt 16c, D).
 var _dialog_active: bool = false
 
@@ -27,9 +37,10 @@ var _dialog_active: bool = false
 func _ready() -> void:
 	visible = false
 	title_label.text = "[PLACEHOLDER — Game Research] Inventory"
-	hint_label.text = "[PLACEHOLDER — Game Research] Tekan Tab untuk menutup"
+	hint_label.text = "[PLACEHOLDER — Game Research] Tab: tutup · ▲/▼: atur urutan hotbar · Pakai: langsung pakai item"
 	GameState.inventory_changed.connect(refresh)
 	GameState.currency_changed.connect(_on_currency_changed)
+	GameState.hotbar_changed.connect(refresh)
 	# Perubahan stack (mis. bibit 5 -> 4) tidak memancarkan item_added/removed,
 	# hanya `item_property_changed`. Dengarkan sinyal GLoot itu agar label ikut
 	# berubah setiap pemakaian (BUG-006, Prompt 16b).
@@ -38,15 +49,35 @@ func _ready() -> void:
 	# Dialog aktif memblokir Tab inventory (Prompt 16c, BUG-008).
 	SignalBus.dialog_started.connect(_on_dialog_started)
 	SignalBus.dialog_ended.connect(_on_dialog_ended)
+	_setup_pause_menu()
 	refresh()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _dialog_active:
+	if _dialog_active or get_tree().paused:
 		return
 	if event.is_action_pressed("inventory"):
 		visible = not visible
 		get_viewport().set_input_as_handled()
+
+
+## Menyisipkan menu pause global sekali per scene (lihat PAUSE_SCENE_PATH).
+## Menu pause memakai `process_mode = ALWAYS` sehingga tetap menerima input ESC
+## saat tree di-pause.
+func _setup_pause_menu() -> void:
+	if get_tree().get_first_node_in_group(PAUSE_GROUP) != null:
+		return
+	var scene: PackedScene = load(PAUSE_SCENE_PATH) as PackedScene
+	if scene == null:
+		push_warning("[UIInventory] menu pause tidak ditemukan: %s" % PAUSE_SCENE_PATH)
+		return
+	var host: Node = get_tree().current_scene
+	if host == null:
+		host = get_parent()
+	if host == null:
+		return
+	# `_ready` berjalan saat induk masih menyiapkan anak; tunda penambahan.
+	host.add_child.call_deferred(scene.instantiate())
 
 
 ## Saat dialog mulai: tutup inventory bila terbuka dan blokir toggle Tab.
@@ -95,7 +126,45 @@ func _build_row(item: InventoryItem) -> HBoxContainer:
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
 
+	var prototype: Prototype = item.get_prototype()
+	var proto_id: String = prototype.get_prototype_id() if prototype != null else ""
+	if USABLE_ITEMS.has(proto_id):
+		var use_button: Button = Button.new()
+		use_button.text = "Pakai"
+		use_button.pressed.connect(_on_use_pressed.bind(proto_id))
+		row.add_child(use_button)
+
+	# Atur urutan slot hotbar (tidak mengubah isi inventory).
+	var up_button: Button = Button.new()
+	up_button.text = "▲"
+	up_button.tooltip_text = "Naikkan slot hotbar"
+	up_button.pressed.connect(_on_move_pressed.bind(proto_id, -1))
+	row.add_child(up_button)
+	var down_button: Button = Button.new()
+	down_button.text = "▼"
+	down_button.tooltip_text = "Turunkan slot hotbar"
+	down_button.pressed.connect(_on_move_pressed.bind(proto_id, 1))
+	row.add_child(down_button)
+
 	return row
+
+
+## "Pakai" langsung dari inventory (obat/perbekalan/baterai).
+func _on_use_pressed(proto_id: String) -> void:
+	if proto_id == "obat":
+		GameState.use_medicine()
+	elif proto_id == "perbekalan":
+		GameState.use_supplies()
+	elif proto_id == "baterai":
+		GameState.use_battery()
+	refresh()
+
+
+## Menggeser slot hotbar prototipe ini searah `direction` (-1 naik / +1 turun).
+func _on_move_pressed(proto_id: String, direction: int) -> void:
+	var index: int = GameState.hotbar_order.find(proto_id)
+	if index >= 0:
+		GameState.move_hotbar_slot(index, direction)
 
 
 ## Ikon item: tekstur dari `image` prototipe, lalu `item_icon_placeholder`,

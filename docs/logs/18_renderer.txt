@@ -1,0 +1,19 @@
+# Prompt 18 Bagian C — 7 scene utama di renderer Compatibility (gl_compatibility)
+# tanggal: 2026-12-01T11:40:51+07:00
+# perintah per scene: flatpak run org.godotengine.Godot --headless --path . res://scenes/<nama>.tscn --quit-after 240
+# catatan: 'ERROR: 1 resources still in use at exit' adalah artefak shutdown --quit-after (bukan script error), sama seperti Prompt 17.
+
+== ui_main_menu  script_errors=0 warnings=1
+   WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+== lvl_prolog  script_errors=0 warnings=1
+   WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+== lvl_village  script_errors=0 warnings=1
+   WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+== lvl_1  script_errors=0 warnings=1
+   WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+== lvl_2  script_errors=0 warnings=1
+   WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+== lvl_3  script_errors=0 warnings=1
+   WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+== lvl_epilog  script_errors=0 warnings=1
+   WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).

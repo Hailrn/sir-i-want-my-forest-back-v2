@@ -1,0 +1,43 @@
+# 32 — Enemy pathfinding, randomized patrol, chase AI
+Tanggal: 2026-12-03
+Branch: adjustment
+Scope: `scripts/enemy_patrol.gd`, `scenes/enemies/enemy_patrol.tscn`,
+`scripts/nav_region_builder.gd` (baru), `scenes/levels/lvl_1|2|3.tscn`,
+`data/balance.json`
+
+## Perubahan
+- `EnemyPatrol` kini memakai `NavigationAgent2D` untuk:
+  - patroli ke titik **acak** di area `waypoints` (bounding box + `patrol_spread`),
+    fallback lingkaran `patrol_radius`;
+  - investigasi suara (ikut jalur nav);
+  - state baru `CHASE`: mengejar posisi terakhir pemain dengan pathfinding +
+    steering (`velocity.move_toward` dibatasi `chase_acceleration`, kecepatan
+    `chase_speed`), repath tiap `chase_repath_interval`, menyerah setelah
+    `chase_lose_time` tanpa melihat / `chase_duration`, menangkap dalam
+    `catch_distance`.
+- `scripts/nav_region_builder.gd`: membangun `NavigationPolygon` runtime dari
+  batas `../Background` + rintangan `StaticBody2D` (Rectangle/Circle/Capsule/
+  CollisionPolygon). `Area2D` (pintu, OccluderFade) dan `CharacterBody2D`
+  (pemain, bos) diabaikan.
+- `lvl_1`, `lvl_2`, `lvl_3`: node `NavRegion` (`NavigationRegion2D` + builder).
+- `enemy_patrol.tscn`: node `NavAgent` (`NavigationAgent2D`).
+- `data/balance.json` §`stealth`: `chase_speed`, `chase_acceleration`,
+  `chase_repath_interval`, `chase_duration`, `chase_lose_time`,
+  `chase_lose_distance`, `catch_distance`.
+
+## Verifikasi
+- Import headless: `exit 0`, tanpa SCRIPT/PARSE ERROR.
+- `lvl_1` 12 dtk: `NavRegion` area `((-1184,-784),(2368,1568))`, 1 poligon, 0 rintangan.
+- Probe nav per level:
+  - `lvl_2`: 1 rintangan (NPC), 4 poligon; jalur (-160,250)->(60,250) = 4 titik
+    (memutar di atas NPC).
+  - `lvl_3`: 3 rintangan (pilar), 8 poligon; jalur (-120,-190)->(-120,70) = 4 titik
+    (memutar di samping PillarA).
+- Probe kejar `lvl_2`: musuh (-300,250) mengejar pemain (60,250) → bergerak naik
+  ke y≈210, memutar NPC, turun ke y≈243, lalu state `COOLDOWN` setelah jarak
+  ≤ `catch_distance` (tertangkap).
+- `lvl_2` & `lvl_3` run 12 dtk: tanpa runtime error.
+
+Catatan: world navigation map baru aktif setelah ada `NavigationAgent2D` di
+scene (perilaku engine 4.7.2). Karena `EnemyPatrol` memiliki `NavAgent`, map
+aktif otomatis di level yang punya patroli.

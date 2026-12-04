@@ -1,0 +1,8 @@
+~ start
+
+Rasman: [PLACEHOLDER — Game Research] {{GameState.player_name}}? Kau anak Ibu, bukan? Sudah lama kau tidak pulang.
+{{GameState.player_name}}: [PLACEHOLDER — Game Research] Aku perlu masuk ke hutan malam ini, Pak. [#portrait=flat]
+Rasman: [PLACEHOLDER — Game Research] Hutan sekarang gelap dan tidak aman. Bawa senter ini.
+{{GameState.player_name}}: [PLACEHOLDER — Game Research] Terima kasih. Kalau baterainya habis? [#portrait=confused]
+Rasman: [PLACEHOLDER — Game Research] Beli saja di sini. Hati-hati di jalan.
+=> END

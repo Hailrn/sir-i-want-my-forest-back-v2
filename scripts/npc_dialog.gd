@@ -11,10 +11,10 @@ extends Interactable
 @export var dialogue_resource: DialogueResource
 ## Cue awal di dalam resource dialog.
 @export var dialogue_cue: String = "start"
-## Scene balon dialog yang dipakai (scenes/ui_dialogue_balloon.tscn).
+## Scene balon dialog yang dipakai (scenes/ui/ui_dialogue_balloon.tscn).
 @export var balloon_scene: PackedScene
-## Khusus NPC Ibu: pilih resource berdasarkan state (l1_completed >
-## last_fail_pending > belum pernah gagal). Default false agar NPC lain aman.
+## Khusus NPC Ibu: pilih resource berdasarkan state (last_fail_pending >
+## l1_completed > belum pernah gagal). Default false agar NPC lain aman.
 @export var state_aware: bool = false
 
 const IBU_FIRST_PATH: String = "res://data/dialog/village_ibu_first.dialogue"
@@ -43,16 +43,18 @@ func start_dialog() -> void:
 
 
 ## Resource sesuai state untuk Ibu; NPC biasa memakai `dialogue_resource`.
-## Catatan: `last_fail_pending` dibersihkan oleh fail_handler setelah dialog
-## `village_ibu_after_fail` selesai (Bagian C), bukan di sini.
+## `last_fail_pending` didahulukan agar pasca-gagal di level mana pun (termasuk
+## Level 2/3 setelah `l1_completed`) Ibu tetap menawarkan pilihan lanjut /
+## istirahat. `last_fail_pending` dibersihkan oleh fail_handler saat pemain
+## masuk kembali ke level, bukan di sini.
 func _resolve_dialogue() -> DialogueResource:
 	if not state_aware:
 		return dialogue_resource
 	var path: String
-	if GameState.get_meta("l1_completed", false):
-		path = IBU_AFTER_L1_PATH
-	elif GameState.get_meta("last_fail_pending", false):
+	if GameState.get_meta("last_fail_pending", false):
 		path = IBU_AFTER_FAIL_PATH
+	elif GameState.get_meta("l1_completed", false):
+		path = IBU_AFTER_L1_PATH
 	else:
 		path = IBU_FIRST_PATH
 	return load(path) as DialogueResource

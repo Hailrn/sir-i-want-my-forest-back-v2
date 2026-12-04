@@ -1,0 +1,37 @@
+{
+	"show_hints_default": true,
+	"hints": {
+		"move": {
+			"text": "[PLACEHOLDER — Game Research] Bergerak: WASD atau tombol panah. Tahan Shift/Ctrl untuk sprint (lebih cepat, tetapi lebih berisik).",
+			"delay_seconds": 4.0,
+			"duration_seconds": 7.0
+		},
+		"hold_interact": {
+			"text": "[PLACEHOLDER — Game Research] Tahan [E] untuk mencabut sawit sampai bar penuh.",
+			"duration_seconds": 6.0
+		},
+		"sprint_near_patrol": {
+			"text": "[PLACEHOLDER — Game Research] Ada patroli! Jangan sprint (Shift/Ctrl) di dekat mereka, atau bersembunyi di semak.",
+			"duration_seconds": 7.0
+		},
+		"inventory_tab": {
+			"text": "[PLACEHOLDER — Game Research] Tekan Tab untuk membuka tas dan melihat barang bawaan.",
+			"duration_seconds": 6.0
+		},
+		"low_stats": {
+			"text": "[PLACEHOLDER — Game Research] Mental atau HP menipis: pilih item di hotbar (1-6) lalu R untuk memakainya, atau Q untuk obat cepat.",
+			"duration_seconds": 7.0
+		},
+		"hp_vs_sanity": {
+			"text": "[PLACEHOLDER — Game Research] Mental (sanity) turun saat ketahuan atau didekati hantu; HP turun saat diserang. Keduanya habis berarti gagal.",
+			"duration_seconds": 8.0
+		},
+		"whisper": {
+			"text": "[PLACEHOLDER — Game Research] ...jangan tinggalkan kami..."
+		},
+		"flashlight": {
+			"text": "[PLACEHOLDER — Game Research] Senter: tekan F untuk menyalakan. Daya terkuras saat menyala; pilih baterai di hotbar lalu tahan R untuk mengisi ulang.",
+			"duration_seconds": 8.0
+		}
+	}
+}

@@ -1,7 +1,7 @@
 # QA_SPRINT1.md — QA & Integrasi Sprint 1
 
 Prompt: `prompts/15_qa_sprint1.md` · Tanggal: 2026-11-29 · Branch: `feat/core` · Godot 4.7.2 (Flatpak, Forward+)
-Scene integrasi: `scenes/lvl_sprint1_demo.tscn` · Log: `docs/logs/15_qa.txt`
+Scene integrasi: `scenes/levels/lvl_sprint1_demo.tscn` · Log: `docs/logs/15_qa.txt`
 
 Demo scene menggabungkan seluruh fondasi Sprint 1: Player (01), area interaksi + prompt (02),
 NPC Ibu + dialog prolog (03), pintu `LevelExit` ke scene lain (04), dan trigger fase + overlay (05),
@@ -12,7 +12,7 @@ di atas `TileMapLayer` isometrik kecil (placeholder `tile_iso_64x32.png`, tile_m
 > nyata (`Input.action_press`), plus **3× run_project** scene demo apa adanya. Semua temuan tetap harus
 > dikonfirmasi manusia (lihat bagian Review Manusia).
 >
-> Cara uji manual: `flatpak run org.godotengine.Godot --path . res://scenes/lvl_sprint1_demo.tscn`
+> Cara uji manual: `flatpak run org.godotengine.Godot --path . res://scenes/levels/lvl_sprint1_demo.tscn`
 
 ## A. Checklist QA Sprint 1
 
@@ -45,7 +45,7 @@ untuk global signal bus — sudah dicatat sejak Prompt 05, bukan regresi.
 
 Sprint 1 **belum ditandai selesai** — menunggu keputusan manusia. Yang perlu ditinjau:
 
-1. **Jalankan demo manual** `res://scenes/lvl_sprint1_demo.tscn` (WASD/panah gerak, tahan Ctrl/Shift/E
+1. **Jalankan demo manual** `res://scenes/levels/lvl_sprint1_demo.tscn` (WASD/panah gerak, tahan Ctrl/Shift/E
    jongkok, E interaksi, Space/Enter lanjut dialog, panah atas/bawah pilih respons) dan nilai apakah
    rasa gerak isometrik + Y-sort sudah memadai.
 2. **Periksa screenshot** `docs/logs/15_qa_demo_siang.png`, `15_qa_demo_malam.png`, `15_qa_demo_pagi.png`

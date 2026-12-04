@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://wt2uuqwr8x8g"
+path="res://.godot/imported/rasman_first.dialogue-30185419656d2c2be7a28559358b8e54.tres"
+
+[deps]
+
+source_file="res://data/dialog/rasman_first.dialogue"
+dest_files=["res://.godot/imported/rasman_first.dialogue-30185419656d2c2be7a28559358b8e54.tres"]
+
+[params]
+
+defaults=true

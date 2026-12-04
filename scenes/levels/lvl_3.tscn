@@ -1,0 +1,136 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/boss_makelar.tscn" id="2_boss"]
+[ext_resource type="PackedScene" path="res://scenes/environment/env_altar.tscn" id="3_altar"]
+[ext_resource type="Script" path="res://scripts/boss_ghost_effects.gd" id="4_ghost"]
+[ext_resource type="PackedScene" path="res://scenes/hud/ui_hud.tscn" id="5_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ui_inventory.tscn" id="6_inventory"]
+[ext_resource type="PackedScene" path="res://scenes/hud/ui_tutorial_hint.tscn" id="7_tutorial"]
+[ext_resource type="PackedScene" path="res://scenes/system/occluder_fade.tscn" id="8_occluder"]
+[ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="9_audio"]
+[ext_resource type="PackedScene" path="res://scenes/system/forest_recovery.tscn" id="10_recovery"]
+[ext_resource type="Script" path="res://scripts/nav_region_builder.gd" id="11_nav"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_obstacle_wide"]
+size = Vector2(120, 50)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_obstacle_tall"]
+size = Vector2(80, 80)
+
+[node name="Lvl3" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Background" type="ColorRect" parent="."]
+z_index = -2
+offset_left = -560.0
+offset_top = -400.0
+offset_right = 560.0
+offset_bottom = 400.0
+color = Color(0.117647, 0.0862745, 0.0784314, 1)
+
+[node name="NavRegion" type="NavigationRegion2D" parent="."]
+script = ExtResource("11_nav")
+obstacle_margin = 34.0
+
+[node name="ArenaFloor" type="ColorRect" parent="."]
+z_index = -1
+offset_left = -460.0
+offset_top = -300.0
+offset_right = 460.0
+offset_bottom = 300.0
+color = Color(0.176471, 0.133333, 0.117647, 1)
+
+[node name="ZoneArena" type="Label" parent="."]
+z_index = 3
+offset_left = -140.0
+offset_top = -330.0
+offset_right = 140.0
+offset_bottom = -306.0
+theme_override_colors/font_color = Color(0.921569, 0.760784, 0.4, 1)
+theme_override_font_sizes/font_size = 18
+text = "ARENA MAKELAR"
+horizontal_alignment = 1
+
+[node name="ZoneAltar" type="Label" parent="."]
+z_index = 3
+offset_left = -390.0
+offset_top = 210.0
+offset_right = -210.0
+offset_bottom = 234.0
+theme_override_colors/font_color = Color(0.6, 0.79, 0.58, 1)
+theme_override_font_sizes/font_size = 15
+text = "ALTAR SESAJEN"
+horizontal_alignment = 1
+
+[node name="PillarA" type="StaticBody2D" parent="."]
+position = Vector2(-120, -60)
+
+[node name="Body" type="ColorRect" parent="PillarA"]
+offset_left = -60.0
+offset_top = -25.0
+offset_right = 60.0
+offset_bottom = 25.0
+color = Color(0.286275, 0.219608, 0.188235, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PillarA"]
+shape = SubResource("RectangleShape2D_obstacle_wide")
+
+[node name="PillarB" type="StaticBody2D" parent="."]
+position = Vector2(200, 40)
+
+[node name="Body" type="ColorRect" parent="PillarB"]
+offset_left = -60.0
+offset_top = -25.0
+offset_right = 60.0
+offset_bottom = 25.0
+color = Color(0.286275, 0.219608, 0.188235, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PillarB"]
+shape = SubResource("RectangleShape2D_obstacle_wide")
+
+[node name="PillarC" type="StaticBody2D" parent="."]
+position = Vector2(-300, -180)
+
+[node name="Body" type="ColorRect" parent="PillarC"]
+offset_left = -40.0
+offset_top = -40.0
+offset_right = 40.0
+offset_bottom = 40.0
+color = Color(0.286275, 0.219608, 0.188235, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PillarC"]
+shape = SubResource("RectangleShape2D_obstacle_tall")
+
+[node name="Altar" parent="." instance=ExtResource("3_altar")]
+position = Vector2(-300, 160)
+
+[node name="Boss" parent="." instance=ExtResource("2_boss")]
+position = Vector2(220, -140)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(0, 260)
+
+[node name="default" type="Marker2D" parent="." groups=["spawn_points"]]
+position = Vector2(0, 260)
+
+[node name="BossGhostEffects" type="Node2D" parent="."]
+script = ExtResource("4_ghost")
+boss_path = NodePath("../Boss")
+altar_path = NodePath("../Altar")
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]
+
+[node name="InventoryUI" parent="." instance=ExtResource("6_inventory")]
+
+[node name="TutorialHint" parent="." instance=ExtResource("7_tutorial")]
+
+[node name="OccluderFade" parent="PillarA" instance=ExtResource("8_occluder")]
+
+[node name="OccluderFade" parent="PillarB" instance=ExtResource("8_occluder")]
+
+[node name="OccluderFade" parent="PillarC" instance=ExtResource("8_occluder")]
+
+[node name="AudioCues" parent="." instance=ExtResource("9_audio")]
+
+[node name="ForestRecovery" parent="." instance=ExtResource("10_recovery")]

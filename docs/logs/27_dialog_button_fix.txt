@@ -1,0 +1,44 @@
+# Log Prompt 23e — Perbaikan tombol balon dialog tidak bisa diklik
+Tanggal: 2026-12-03 · Branch: adjustment · Agent
+
+## Laporan user
+"tombol skip dialognya kok gabisa dipilih ya, bikin jadi bisa dong."
+
+## Diagnosis (BUG-016)
+`scenes/ui/ui_dialogue_balloon.tscn`:
+- `Balloon/ResponsesCenter` (`CenterContainer`, anchor full-rect, `mouse_filter = PASS`)
+  berada **setelah** `Balloon/Panel` sehingga berada di atasnya dalam urutan input.
+- Godot menghentikan pencarian kontrol pada kontrol pertama yang bukan `IGNORE`; `PASS`
+  tetap "terpilih". Klik karenanya dikonsumsi `ResponsesCenter` dan diteruskan ke
+  `Balloon` (STOP) — tombol "Lanjut ▸" / "Lewati semua" di dalam `Panel` tidak pernah
+  menerima klik.
+
+Bukti awal (headless, window 64×64) tidak konklusif, jadi diuji di **window nyata**
+(3072×1728) dengan `Viewport.push_input(event, true)`:
+```
+filter=PASS   hovered=ResponsesCenter:<CenterContainer#...>
+filter=STOP   hovered=ResponsesCenter:<CenterContainer#...>
+filter=IGNORE hovered=Balloon:<Control#...>   (klik jatuh ke tombol)
+```
+dan klik nyata:
+```
+filter=PASS/STOP  -> pressed_fired=false
+filter=IGNORE     -> pressed_fired=true
+```
+
+## Perbaikan
+`scenes/ui/ui_dialogue_balloon.tscn`: `Balloon/ResponsesCenter` → `mouse_filter = 2`
+(IGNORE). Anak-anaknya (`ResponsesMenu`, tombol pilihan) tetap menerima input.
+
+## Verifikasi
+1. Window nyata: klik tombol "Lewati semua" → `pressed_fired=true`.
+2. Setelah perbaikan, tombol pilihan respons tetap bisa diklik
+   (`hovered=Response0`, dialog prolog `responses=2`).
+3. Import/parse proyek (`--headless --editor --quit`): exit 0.
+4. `run_project` `lvl_1`/`lvl_2` (`errors=[]`); `lvl_village` hanya menampilkan
+   error tileset WIP user (`TileSetAtlasSource`), tidak terkait perubahan ini.
+
+## Tidak diubah (di luar laporan)
+- Klik di area kosong untuk maju/lewati animasi ketik masih dikonsumsi root `Balloon`
+  (STOP). Bila ingin "klik di mana saja untuk lanjut", perlu mengubah `mouse_filter`
+  `Balloon`/`Panel` atau menambah handler `gui_input`. Menunggu keputusan user.

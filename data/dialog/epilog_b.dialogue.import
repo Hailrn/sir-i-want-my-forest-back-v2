@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://djycjby570vs6"
+path="res://.godot/imported/epilog_b.dialogue-1d0b45c6da74dcdc52f25367dc4be6f0.tres"
+
+[deps]
+
+source_file="res://data/dialog/epilog_b.dialogue"
+dest_files=["res://.godot/imported/epilog_b.dialogue-1d0b45c6da74dcdc52f25367dc4be6f0.tres"]
+
+[params]
+
+defaults=true

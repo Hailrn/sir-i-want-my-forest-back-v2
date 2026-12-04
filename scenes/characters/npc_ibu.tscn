@@ -1,0 +1,156 @@
+[gd_scene format=3 uid="uid://dtqjxid7878s4"]
+
+[ext_resource type="Script" uid="uid://ckqf2tkb1wag5" path="res://scripts/npc_dialog.gd" id="1_npc"]
+[ext_resource type="Resource" uid="uid://bf44lbup50jd" path="res://data/dialog/prolog.dialogue" id="2_prolog"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ui_dialogue_balloon.tscn" id="3_balloon"]
+[ext_resource type="Texture2D" uid="uid://dpfj0qhl2ap8q" path="res://assets/Ibu/StepMom.png" id="4_dfa7c"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_48jqd"]
+size = Vector2(12, 9)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ibu"]
+radius = 40.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_npc_solid"]
+size = Vector2(26, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_exp8y"]
+atlas = ExtResource("4_dfa7c")
+region = Rect2(22, 0, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m15f3"]
+atlas = ExtResource("4_dfa7c")
+region = Rect2(1153, 503, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8sfp2"]
+atlas = ExtResource("4_dfa7c")
+region = Rect2(399, 0, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xfbas"]
+atlas = ExtResource("4_dfa7c")
+region = Rect2(776, 503, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8fuoi"]
+atlas = ExtResource("4_dfa7c")
+region = Rect2(776, 0, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gfedb"]
+atlas = ExtResource("4_dfa7c")
+region = Rect2(22, 503, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8fvcj"]
+atlas = ExtResource("4_dfa7c")
+region = Rect2(399, 503, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_efpe4"]
+atlas = ExtResource("4_dfa7c")
+region = Rect2(1153, 0, 377, 464)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_48jqd"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_exp8y")
+}],
+"loop": 1,
+"name": &"idle_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m15f3")
+}],
+"loop": 1,
+"name": &"idle_down_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8sfp2")
+}],
+"loop": 1,
+"name": &"idle_down_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xfbas")
+}],
+"loop": 1,
+"name": &"idle_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8fuoi")
+}],
+"loop": 1,
+"name": &"idle_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gfedb")
+}],
+"loop": 1,
+"name": &"idle_up",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8fvcj")
+}],
+"loop": 1,
+"name": &"idle_up_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_efpe4")
+}],
+"loop": 1,
+"name": &"idle_up_right",
+"speed": 5.0
+}]
+
+[node name="Ibu" type="Area2D" unique_id=2127633792 groups=["npc_ibu"]]
+script = ExtResource("1_npc")
+dialogue_resource = ExtResource("2_prolog")
+balloon_scene = ExtResource("3_balloon")
+prompt_text = "[PLACEHOLDER — Game Research] Bicara dengan Ibu"
+
+[node name="Body" type="ColorRect" parent="." unique_id=639384486]
+visible = false
+offset_left = -16.0
+offset_top = -36.0
+offset_right = 16.0
+color = Color(0.639216, 0.427451, 0.443137, 1)
+
+[node name="NameLabel" type="Label" parent="." unique_id=1576150427]
+visible = false
+offset_left = -32.0
+offset_top = -58.0
+offset_right = 32.0
+offset_bottom = -36.0
+text = "IBU"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="." unique_id=334137717]
+position = Vector2(0, -5.5)
+shape = SubResource("RectangleShape2D_48jqd")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=163747704]
+position = Vector2(0, -16)
+shape = SubResource("CircleShape2D_ibu")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=731764424]
+position = Vector2(0, -19.3)
+scale = Vector2(0.085, 0.085)
+sprite_frames = SubResource("SpriteFrames_48jqd")
+animation = &"idle_down"
+
+[node name="SolidBody" type="StaticBody2D" parent="."]
+position = Vector2(0, -9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SolidBody"]
+shape = SubResource("RectangleShape2D_npc_solid")

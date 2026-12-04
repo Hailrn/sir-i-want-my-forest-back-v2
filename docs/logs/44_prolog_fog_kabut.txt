@@ -1,0 +1,60 @@
+# 44 — Overlay asap/kabut prolog + monolog kedua
+
+Tanggal: 2026-12-05 · branch: `adjustment` · permintaan user
+(AGENTS.md, PROGRESS.md, DECISIONS.md, ASSETS.md, docs/GDD.md dibaca di awal)
+
+## Tujuan
+Di scene prolog, tambahkan **overlay asap/kabut**. Setelah Disa bergerak sekali,
+ia berdialog lagi soal kabut ("Kenapa tempat ini berkabut?", "Apakah dulu juga
+begini?", "Terlalu lama kuliah di kota membuatku lupa dengan daerah ini",
+"Sepertinya ada yang tidak beres. Aku harus cepat mencari Ibu!").
+
+## Perubahan
+- **`scenes/environment/env_fog_overlay.tscn` (baru)** — `CanvasLayer` (layer 1)
+  berisi `ColorRect` layar penuh dengan `ShaderMaterial` shader **inline**
+  (`Shader` sub-resource): value-noise + fbm bergerak via `TIME`, wisps
+  (`smoothstep`) + haze dasar, lebih tebal ke bawah (`bottom_heavy`). Uniform
+  yang bisa diatur: `fog_color`, `density`, `speed`, `scale`, `bottom_heavy`.
+  `mouse_filter = IGNORE` agar tidak menangkap klik. Placeholder — tanpa berkas
+  gambar/audio baru (AGENTS.md §2, D-008).
+- **`scenes/levels/lvl_prolog.tscn`** — instance `env_fog_overlay.tscn` sebagai
+  node `FogOverlay` (layer 1) **sebelum** node `UI`, sehingga label bab &
+  balon dialog tetap di atas kabut. Muncul juga saat prolog jadi latar menu
+  (menyatu).
+- **`data/dialog/prolog_fog_monolog.dialogue` (baru)** — 4 baris Disa (potret
+  `confused`/`confused`/`flat`/`confused`), teks diberi user + polesan ringan,
+  tetap ditandai `[PLACEHOLDER — Game Research]`.
+- **`scripts/ui_prolog.gd`** — alur dipecah dua dialog:
+  - konstanta `FOG_DIALOGUE_PATH`;
+  - `_start_dialogue(path, balloon)` (helper, ciutkan duplikasi);
+  - `_after_monologue()` — Disa bergerak **sekali** (segmen pertama jalur), lalu
+    memicu monolog kabut;
+  - `_start_fog_dialogue()` — memutar monolog kabut;
+  - `_finish_sequence()` — melanjutkan **sisa** jalur (`_walk_remaining`) lalu
+    `SceneManager.change_scene(village_scene_path)`;
+  - `_on_dialogue_ended()` kini bercabang per `resource_path` (monolog pertama →
+    `_after_monologue`, monolog kabut → `_finish_sequence`).
+  - Header doc diperbarui (langkah 5–6 + catatan overlay).
+
+## Verifikasi
+- Import: `flatpak run org.godotengine.Godot --headless --editor --quit` → exit 0,
+  tanpa SCRIPT/SHADER ERROR; `.import` untuk dialogue baru tergenerasi.
+- Probe headless sementara (dihapus): `lvl_prolog` → node `FogOverlay` ada,
+  `Fog` = `ColorRect` + `ShaderMaterial`, `mouse_filter = IGNORE`; monolog
+  pertama terpicu; setelah disimulasikan selesai, Disa berjalan lalu **monolog
+  kabut terpicu** → **PASS** (log: `[Prolog] memutar monolog …` →
+  `[Prolog] Disa menyadari kabut (monolog kedua)`).
+- Render (window, Compatibility; screenshot): `44_prolog_fog.png` (prolog, bus +
+  kabut tampak) & `44_menu_fog.png` (latar menu menyatu + kabut + tombol kiri).
+  Tidak ada SHADER ERROR.
+- `run_project` menu/prolog tetap exit 0.
+
+## Catatan / asumsi
+- "Bergerak sekali" dimaknai satu segmen jalur (menuju waypoint pertama
+  `WalkPath/Walk1`); bila user ingin berhenti setelah lebih dari satu segmen,
+  tinggal ubah indeks di `_after_monologue`.
+- Kabut tampil sejak awal cutscene sehingga juga terlihat di latar menu utama
+  (efek atmosfer, disengaja).
+- Intensitas kabut diatur uniform di material `Fog` (Inspector) bila terlalu
+  tebal/tipis.
+- Teks dialog memakai kalimat dari user, tetap `[PLACEHOLDER — Game Research]`.

@@ -47,6 +47,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Menu simpan/muat (`scenes/ui/ui_save_menu.tscn`, Panel + Label + Button + ConfirmationDialog; daftar slot dibangun runtime) | Skin panel simpan/muat | inline `scenes/ui/ui_save_menu.tscn` → `assets/final/ui/save_menu.png` | ⬜ |
 | Popup input nama (`scenes/ui/ui_name_input.tscn`, Panel + Label + LineEdit + Button) | Skin popup nama | inline `scenes/ui/ui_name_input.tscn` → `assets/final/ui/name_input.png` | ⬜ |
 | Cutscene prolog isometrik (`scenes/levels/lvl_prolog.tscn`: `TileMapLayer` rumput + jalan/terminal/bus/rumah/pohon `Polygon2D`, `player.tscn`, `npc_ibu.tscn`) | Latar isometrik final + bus/terminal/rumah + sprite masuk Disa & Ibu | inline di `scenes/levels/lvl_prolog.tscn` → `assets/final/ui/story_prolog.png` (+ aset env final) | ⬜ |
+| Overlay asap/kabut prolog (`scenes/environment/env_fog_overlay.tscn`, `ColorRect` + shader fbm inline, `CanvasLayer` layer 1) | Layer kabut/asap final (mis. `AnimatedSprite2D`/tekstur asap) | inline di `scenes/environment/env_fog_overlay.tscn` → `assets/final/env/fog_overlay.png` | ⬜ |
 | Ilustrasi epilog (`scenes/levels/lvl_epilog.tscn`, ColorRect + Label) | Ilustrasi cerita epilog/pemulihan hutan | inline di `scenes/levels/lvl_epilog.tscn` → `assets/final/ui/story_epilog.png` | ⬜ |
 | Kartu fakta karhutla (`scenes/ui/ui_fact_card.tscn`, Panel + Label) | Skin kartu fakta | inline di `scenes/ui/ui_fact_card.tscn` → `assets/final/ui/fact_card.png` | ⬜ |
 | Layar akhir "TAMAT" (`scenes/ui/ui_end_screen.tscn`) | Skin layar akhir | inline di `scenes/ui/ui_end_screen.tscn` → `assets/final/ui/end_screen.png` | ⬜ |
@@ -229,3 +230,8 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 ## Catatan 2026-12-05 (menu utama & prolog menyatu)
 - Menu utama kini memakai `lvl_prolog.tscn` (`auto_start=false`) sebagai **latar hidup** di dalam `SubViewportContainer`/`SubViewport`; HUD menu (5 tombol yang sudah ada) pindah ke `CanvasLayer MenuHUD` di sisi kiri dengan panel bayangan `TextureRect` + `GradientTexture2D` bawaan (gelap→transparan).
 - **Tidak ada berkas gambar/audio baru**: latar memakai placeholder prolog yang sudah tercatat; bayangan memakai gradient bawaan (inline di `scenes/ui/ui_main_menu.tscn`) dan akan menyatu dengan skin menu final `assets/final/ui/main_menu.png`.
+
+## Catatan 2026-12-05 (overlay asap/kabut prolog)
+- Overlay kabut baru `scenes/environment/env_fog_overlay.tscn` dibuat dari `CanvasLayer` + `ColorRect` + `ShaderMaterial` dengan shader **inline** (fbm bergerak memakai `TIME`, uniform `fog_color`/`density`/`speed`/`scale`/`bottom_heavy`). **Tanpa berkas gambar/audio baru.**
+- Swap ke aset final (AGENTS.md §7): ganti `ColorRect` dengan `AnimatedSprite2D`/`TextureRect` bertema asap (butuh persetujuan user karena mengubah node), atau beri material/tekstur kabut final. Baris tabel "Overlay asap/kabut prolog" di atas.
+- Monolog kedua (`data/dialog/prolog_fog_monolog.dialogue`) tanpa aset baru; teks masih `[PLACEHOLDER — Game Research]` meski kalimat awal diberikan user.

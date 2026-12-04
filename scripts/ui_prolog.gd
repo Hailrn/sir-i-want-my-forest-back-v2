@@ -17,8 +17,14 @@ extends Node2D
 ##   2. Disa turun dari bus — belum berjalan ke mana-mana.
 ##   3. Bus pergi meninggalkan terminal.
 ##   4. Disa berbicara pada diri sendiri (`data/dialog/prolog_monolog.dialogue`).
-##   5. Setelah dialog, Disa berjalan menyusuri jalur lalu layar memudar dan
-##      pindah ke desa.
+##   5. Disa bergerak sekali (satu segmen jalur), lalu berhenti dan berbicara
+##      tentang kabut/asap yang menyelimuti kampung
+##      (`data/dialog/prolog_fog_monolog.dialogue`).
+##   6. Setelah dialog kedua, Disa berjalan menyusuri sisa jalur, lalu layar
+##      memudar dan pindah ke desa.
+##
+## Scene ini memakai overlay asap/kabut (`scenes/environment/env_fog_overlay.tscn`)
+## sebagai placeholder atmosfer (AGENTS.md §2, D-008).
 ##
 ## Pertemuan pertama dengan Ibu TIDAK terjadi di scene ini; scene pertemuan itu
 ## dibuat terpisah nanti.
@@ -29,6 +35,8 @@ extends Node2D
 ## (AGENTS.md §2, D-008).
 
 const MONOLOGUE_DIALOGUE_PATH: String = "res://data/dialog/prolog_monolog.dialogue"
+## Monolog kedua: Disa menyadari kabut/asap setelah bergerak sekali.
+const FOG_DIALOGUE_PATH: String = "res://data/dialog/prolog_fog_monolog.dialogue"
 const BALLOON_SCENE_PATH: String = "res://scenes/ui/ui_dialogue_balloon.tscn"
 ## Urutan oktan (45°) untuk pemetaan arah -> nama animasi 8 arah.
 const FACING_OCTANTS: Array[StringName] = [
@@ -126,6 +134,8 @@ var _chapter_label: CanvasItem = null
 var _start_requested: bool = false
 ## True bila bus sedang di posisi parkir (`_bus_home`).
 var _bus_is_home: bool = false
+## Sisa titik jalan setelah Disa berhenti bicara soal kabut (menuju keluar).
+var _walk_remaining: Array[Vector2] = []
 
 
 func _ready() -> void:
@@ -469,33 +479,66 @@ func _facing_from(delta: Vector2) -> StringName:
 
 
 func _start_monologue() -> void:
-	var resource: DialogueResource = load(MONOLOGUE_DIALOGUE_PATH) as DialogueResource
-	if resource == null:
-		push_warning("[Prolog] dialogue tidak ditemukan: %s" % MONOLOGUE_DIALOGUE_PATH)
-		_finish_sequence()
-		return
-	var balloon: PackedScene = load(BALLOON_SCENE_PATH) as PackedScene
 	print("[Prolog] memutar monolog (cutscene isometrik)")
+	if not _start_dialogue(MONOLOGUE_DIALOGUE_PATH, load(BALLOON_SCENE_PATH) as PackedScene):
+		_after_monologue()
+
+
+## Putar sebuah berkas dialog; kembalikan `false` bila berkas/balloon tak ada.
+func _start_dialogue(path: String, balloon: PackedScene) -> bool:
+	var resource: DialogueResource = load(path) as DialogueResource
+	if resource == null:
+		push_warning("[Prolog] dialogue tidak ditemukan: %s" % path)
+		return false
+	if balloon == null:
+		push_warning("[Prolog] balloon tidak ditemukan: %s" % BALLOON_SCENE_PATH)
+		return false
 	DialogueManager.show_dialogue_balloon_scene(balloon, resource, "start")
+	return true
 
 
 func _on_dialogue_ended(resource: DialogueResource) -> void:
-	if _finished:
+	if _finished or resource == null:
 		return
-	if resource == null or resource.resource_path != MONOLOGUE_DIALOGUE_PATH:
-		return
-	_finish_sequence()
+	match resource.resource_path:
+		MONOLOGUE_DIALOGUE_PATH:
+			_after_monologue()
+		FOG_DIALOGUE_PATH:
+			_finish_sequence()
 
 
-## Setelah monolog: Disa berjalan menyusuri jalur, lalu layar memudar ke desa.
+## Setelah monolog pertama: Disa bergerak sekali (satu segmen jalur), lalu berhenti
+## dan berbicara tentang kabut/asap yang menyelimuti kampung.
+func _after_monologue() -> void:
+	var points: Array[Vector2] = get_walk_points()
+	var head: Array[Vector2] = []
+	_walk_remaining.clear()
+	for i: int in points.size():
+		if i == 0:
+			head.append(points[i])
+		else:
+			_walk_remaining.append(points[i])
+	_walk_remaining.append(get_exit_point())
+	await _walk_path(head, walk_speed)
+	if not is_inside_tree():
+		return
+	_start_fog_dialogue()
+
+
+## Monolog kedua: Disa menyadari ada yang tidak beres dengan kabut di kampungnya.
+func _start_fog_dialogue() -> void:
+	print("[Prolog] Disa menyadari kabut (monolog kedua)")
+	if not _start_dialogue(FOG_DIALOGUE_PATH, load(BALLOON_SCENE_PATH) as PackedScene):
+		_finish_sequence()
+
+
+## Setelah monolog kabut: Disa melanjutkan jalan ke luar, lalu pindah ke desa.
 func _finish_sequence() -> void:
 	if _finished:
 		return
 	_finished = true
-	print("[Prolog] monolog selesai -> Disa berjalan -> desa")
-	var path: Array[Vector2] = get_walk_points()
-	path.append(get_exit_point())
-	await _walk_path(path, walk_speed)
+	print("[Prolog] monolog kabut selesai -> Disa berjalan -> desa")
+	await _walk_path(_walk_remaining, walk_speed)
 	if not is_inside_tree():
 		return
 	SceneManager.change_scene(village_scene_path)

@@ -1,0 +1,69 @@
+Prompt 35 — Perbaikan potret balon dialog + menyambung desa ke village_map
+Tanggal : 2026-12-06
+Branch  : adjustment
+Scope   : scenes/ui/ui_dialogue_balloon.tscn, scripts/ui_dialogue_balloon.gd,
+          scenes/maps/village_map.tscn, scenes/levels/lvl_village.tscn
+
+== A. Potret balon dialog tidak lagi melewati garis bawah ==
+Masalah  : potret karakter (mis. Disa) menembus/melewati garis kayu bawah balon
+           saat ekspresi tinggi.
+Perbaikan:
+  - ui_dialogue_balloon.tscn : PortraitFrame offset_bottom 223 -> 193 (dasar
+    bingkai naik ke garis dalam panel).
+  - Portrait (TextureRect) di-anchor ke BAWAH bingkai (anchor_top/bottom = 1),
+    stretch_mode = 0 (keep aspect), grow_vertical = 0.
+  - scripts/ui_dialogue_balloon.gd : fungsi baru _fit_portrait_to_bottom()
+    (dipanggil dari _update_portrait()): skala lebar potret = lebar bingkai
+    (tinggi ikut rasio asli), lalu offset_top = -drawn_height supaya DASAR
+    potret menempel garis bawah bingkai. Kelebihan tinggi muncul di atas
+    (ditoleransi), bukan di bawah. Semua ekspresi memakai garis bawah sama.
+
+Verifikasi (probe windowed qa_tmp/probe_balloon.gd):
+  - 4 ekspresi (flat/happy/angry/confused): offset_bottom ke-4 = 641 (identik),
+    lebar = lebar bingkai -> dasar rata, tidak ada yang melewati garis bawah.
+  - headless lvl_prolog: errors=[] (hanya warning benign).
+
+== B. village_map diratakan (flatten) untuk Y-sort benar ==
+Masalah  : pembungkus grup biasa (Node/Node2D ber-y_sort) membuat Godot
+           menggambar satu grup sebagai SATU blok (Y-sort berbasis blok),
+           sehingga pemain tidak bisa berada di antara objek dua grup.
+Perbaikan:
+  - scenes/maps/village_map.tscn : grup organisasi Fences/Houses/Decor/Trees/
+    Bushes/Lamps/Props DIHAPUS; seluruh instance environment kini anak langsung
+    dari root VillageMap (Node2D + y_sort_enabled). Posisi semua node tidak
+    berubah (96 anak: 1 TileMapLayer + 79 StaticBody2D + 15 Area2D).
+  - Pola ini menyamai lvl_1/lvl_2 (flat siblings).
+
+== C. lvl_village menyambung ke village_map (inherited scene) ==
+Perbaikan:
+  - scenes/levels/lvl_village.tscn ditulis ulang sebagai SCENE TURUNAN
+    (instance = village_map.tscn) -> root LvlVillage. Perubahan map otomatis
+    ikut; node gameplay & env berbagi satu daftar sibling ber-Y-sort.
+  - Node gameplay dipertahankan persis (nama/UID/ekspor gating gate tidak
+    berubah): Player, default (spawn_points), Ibu (state_aware), Shop,
+    FailHandler, NpcMission, NpcWage, DepartDoor (lvl_1, l1_completed),
+    Level2Door (lvl_2), Level3Door (lvl_3, l2_completed, gate_requires_meta,
+    debug_bypass_gate), InventoryUI, AudioCues.
+  - Background (ColorRect lama) dijadikan backdrop gelap z_index=-20,
+    (-1100,-700)-(1100,700); Label "DESA" (Title) disembunyikan
+    (visible=false, TIDAK dihapus) karena map baru sudah punya nama tempat.
+  - Posisi gameplay (SEMENTARA, menunggu revisi user):
+      Player/default (-120,248) · Ibu (-300,104) · Shop (232,208)
+      NpcMission (32,48) · NpcWage (-300,240)
+      DepartDoor (-176,160) · Level2Door (176,112) · Level3Door (-368,176)
+
+Verifikasi:
+  - Import headless exit 0.
+  - Load village_map / lvl_village / lvl_1 / lvl_2 errors=[].
+  - Render windowed (qa_tmp/probe_village.gd, probe_village2.gd):
+    overview + tampilan pemain; uji pemain di belakang rumah (atap menutupi),
+    ketiga gerbang terlihat & bisa dilewati.
+  - headless lvl_village: SCRIPT ERROR/Parse Error = 0
+    (hanya "9 ObjectDB instances were leaked" + warning UID/Concave benign).
+  - Screenshot: docs/logs/51_village_wiring.png (overview),
+    docs/logs/51_dialogue_portrait.png (balon+potret).
+
+== Catatan ==
+  - Posisi NPC/gerbang masih provisional; user akan merevisi sendiri.
+  - Working tree user WIP TIDAK disentuh (env_fence_*, env_house, lvl_prolog,
+    ui_main_menu, aset baru).

@@ -1,0 +1,59 @@
+Log 50 — Bus prolog pakai aset asli (animasi 2 frame)
+Tanggal: 2026-12-05 · Branch: adjustment
+
+Tujuan
+- Mengganti bus placeholder (kumpulan `Polygon2D`) di `scenes/levels/lvl_prolog.tscn`
+  dengan aset bus asli dari user di `assets/bus/` (`Bus1.png`, `Bus2.png`), yang
+  merupakan satu bus dengan animasi 2 frame (bob idle, geser +8 px).
+
+Perubahan kunci
+- `scenes/levels/lvl_prolog.tscn`:
+  * ext_resource baru: `assets/bus/Bus1.png` (uid `uid://djtpvj1b5jodu`) dan
+    `assets/bus/Bus2.png` (uid `uid://b74e5r6rvlxh6`).
+  * `sub_resource SpriteFrames` baru: animasi `idle` (2 frame, `speed = 4.0`,
+    `loop = true`).
+  * Node `Bus` tetap `Node2D` di path yang sama (skrip cutscene memakai
+    `bus_path = ^"Bus"`), tetapi:
+    - `rotation` (-0.4067) dan `skew` (-0.499) DIHAPUS — aset sudah digambar
+      isometrik 2:1, jadi tidak perlu dirotasi/di-skew lagi (kalau tetap
+      dipakai, bus akan miring salah).
+    - Anak polygon placeholder (`Front`/`Top`/`Side`/`Window1-3`/`Wheel1-2`/
+      `Headlight`) dan label `BusLabel` ("[PLACEHOLDER — Game Research] BUS
+      DESA") DIGANTI dengan satu `AnimatedSprite2D` bernama `Sprite`.
+  * `Sprite` (AnimatedSprite2D): `scale = 0.2`, `offset = (-10, -321)`,
+    `autoplay = "idle"`. Origin node = **titik sentuh roda (tengah-bawah)** bus,
+    supaya penempatan di jalan intuitif dan Y-sort benar.
+- Aset `assets/bus/` sebelumnya untracked; kini ikut di-commit.
+
+Kalibrasi (kenapa angka ini)
+- Isi gambar (alpha>0): x 168..1132, y 324..961 (1280×1280), jadi lebar 965,
+  tinggi 638, tengah-x 650, bawah 961.
+  `offset = (640-650, 640-961) = (-10, -321)` menaruh dasar roda di origin.
+- Skala 0.2 → panjang ≈ 193 px, setara footprint bus placeholder lama (188 px),
+  sehingga komposisi awal (posisi parkir In3/Out1 = (-193, 28), jalur masuk/keluar
+  marker) tetap pas. Dibanding karakter Disa (±36 px) bus ≈ 5× panjang — wajar.
+- Orientasi: aset menghadap kanan-atas (depan di kanan), searah jalan prolog
+  (arah 26,57° = iso 2:1). Bus datang dari kiri-bawah (In1) → depan menghadap
+  arah jalan, jadi TIDAK perlu flip.
+
+Verifikasi
+- Probe windowed (`qa_tmp/probe_prolog_bus.tscn`, skrip cutscene dimatikan):
+  bus tampil di atas jalan, duduk sejajar jalur; [SHOT] done tanpa error.
+  Screenshot: `docs/logs/50_prolog_bus.png` (dekat) &
+  `docs/logs/50_prolog_bus_wide.png` (lebar, dengan Disa untuk skala).
+- Probe animasi: `playing=true anim=idle speed=4.0 loop=true`, frame bergantian
+  0→1→0 saat berjalan (2 frame).
+- Run headless `lvl_prolog.tscn`: bus datang → Disa muncul → bus pergi → monolog;
+  `errors=[]` (tidak ada SCRIPT/parse error).
+- Run headless `ui_main_menu.tscn` (memakai prolog sebagai latar, `auto_start=false`):
+  `errors=[]`.
+- Warning lama yang tetap muncul (bukan dari perubahan ini): `1 resources still
+  in use at exit` saat probe keluar.
+
+Catatan untuk user
+- Jika bus terasa kurang besar/kecil, cukup ubah `Sprite.scale` (mis. 0.24) —
+  tidak perlu ubah offset.
+- Animasi `idle` (2 frame) membuat bus memantul halus juga saat berjalan; kalau
+  mau hanya berhenti yang beranimasi, beri tahu.
+- Aset bus disimpan apa adanya di `assets/bus/` (belum `assets/final/`),
+  mengikuti kebiasaan aset user yang lain.

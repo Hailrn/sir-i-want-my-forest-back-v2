@@ -1,0 +1,45 @@
+extends StaticBody2D
+## env_house — rumah desa (untuk dirangkai jadi `lvl_village`).
+##
+## Objek statis (penghalang) dengan slot tekstur. `variant` 0–8 memilih satu sel
+## dari lembar `variant_sheet` (`Variant_Rumah.png`, 3×3); bila `variant` < 0,
+## dipakai `texture` tunggal (default `Rumah_1.png`). Daerah irisan tiap varian
+## ada di `variant_regions` (diisi di scene) agar tiap rumah pas di origin.
+##
+## Origin node = titik dasar (kaki) rumah supaya mudah di-Y-sort di desa. Pintu
+## ditandai node `Door` (`Marker2D`) sebagai calon titik interaksi pindah map
+## (AGENTS §2: mekanisme interaksi) — logika interaksi menyusul.
+##
+## Bentuk/ukuran `CollisionShape2D` hanya perkiraan; penempatan akhir saat
+## merangkai desa.
+
+## Tekstur rumah tunggal (dipakai bila `variant` < 0). Default `Rumah_1.png`.
+@export var texture: Texture2D
+## Lembar 9 varian rumah (`Variant_Rumah.png`).
+@export var variant_sheet: Texture2D
+## Indeks varian 0–8 dari `variant_sheet`; -1 = pakai `texture` tunggal.
+@export_range(-1, 8, 1) var variant: int = 0
+## Daerah tiap varian pada lembar (urut 0–8, kiri→kanan lalu atas→bawah).
+@export var variant_regions: Array[Rect2] = []
+
+@onready var _sprite: Sprite2D = $Sprite
+
+
+func _ready() -> void:
+	_apply_texture()
+
+
+## Menyalin tekstur varian/tunggal ke `Sprite` dan menaruh dasarnya di origin.
+func _apply_texture() -> void:
+	if _sprite == null:
+		return
+	if variant >= 0 and variant_sheet != null and variant < variant_regions.size():
+		var region: Rect2 = variant_regions[variant]
+		var atlas: AtlasTexture = AtlasTexture.new()
+		atlas.atlas = variant_sheet
+		atlas.region = region
+		_sprite.texture = atlas
+		_sprite.offset = Vector2(0.0, -region.size.y * 0.5)
+	elif texture != null:
+		_sprite.texture = texture
+		_sprite.offset = Vector2(0.0, -float(texture.get_height()) * 0.5)

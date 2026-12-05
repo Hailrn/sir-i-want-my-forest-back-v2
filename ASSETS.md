@@ -71,6 +71,12 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Telegraf serangan boss (`Line2D` cincin runtime di `boss_makelar.gd`) | Efek telegraf serangan final | runtime `scripts/boss_makelar.gd` → `assets/final/ui/boss_telegraph.png` | ⬜ |
 | Ringkasan run (`scenes/ui/ui_end_summary.tscn`: ColorRect + Label/Button) | Skin layar ringkasan + ikon statistik | inline `scenes/ui/ui_end_summary.tscn` → `assets/final/ui/end_summary.png` | ⬜ |
 | Varian teks epilog A/B/C (`data/dialog/epilog_{a,b,c}.dialogue`) | Teks epilog final (3 tingkat pemulihan) | `data/dialog/` (Game Research) | ⬜ |
+| Rumah desa (9 varian) `scenes/environment/env_house.tscn` | Sprite rumah isometrik final (9 varian) | `assets/buildings/Variant_Rumah.png` (lembar 3×3), `assets/buildings/Rumah_1.png` (tunggal) | ✅ |
+| Halte bus desa `scenes/environment/env_bus_station.tscn` | Sprite halte/terminal final | `assets/buildings/bus_station.png` | ✅ |
+| Props desa: tong `env_barrel.tscn`, peti `env_crate.tscn` | Sprite props final | `assets/buildings/barrel.png` (tong region `3,2,60,94`; peti region `80,31,67,82`) | ✅ |
+| Props desa: api unggun `env_campfire.tscn`, kursi `env_chair.tscn`, pagar `env_fence_1/2.tscn`, jerami `env_hay.tscn`, lampu `env_lamp.tscn`, kotak surat `env_mailbox.tscn`, orang-orangan `env_scarecrow.tscn` | Sprite props final | `assets/buildings/{campfire,chair,fence1,fence2,hay,lamp,mailbox,scarecrow}.png` | ✅ |
+| Pohon beranimasi `scenes/environment/env_tree.tscn` (2 frame) | Sprite pohon final (menggantikan baris "Pohon asli (3 jenis)") | `assets/Plants/Pohon_1.png`, `assets/Plants/Pohon_2.png` | ✅ |
+| Semak bersembunyi `scenes/environment/env_bush.tscn` (polos + varian berbunga via `@export texture`) | Sprite semak final (menggantikan baris "Semak") | `assets/Environments/preview_aset_baru 12.png` (polos), `preview_aset_baru 13.png` (berbunga) | ✅ |
 
 ## Catatan Prompt 17
 - **Ikon export** `icon.svg` di root dibuat sebagai **placeholder** (SVG 128×128: pohon + tanah + siluet) untuk `export_presets.cfg` (`application/icon="res://icon.svg"`, `modify_resources=true`). Ikon final menyusul dengan nama berkas sama; tidak perlu mengubah preset.
@@ -236,3 +242,10 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 - Overlay kabut baru `scenes/environment/env_fog_overlay.tscn` dibuat dari `CanvasLayer` + `ColorRect` + `ShaderMaterial` dengan shader **inline** (fbm bergerak memakai `TIME`, uniform `fog_color`/`density`/`speed`/`scale`/`bottom_heavy`). **Tanpa berkas gambar/audio baru.**
 - Swap ke aset final (AGENTS.md §7): ganti `ColorRect` dengan `AnimatedSprite2D`/`TextureRect` bertema asap (butuh persetujuan user karena mengubah node), atau beri material/tekstur kabut final. Baris tabel "Overlay asap/kabut prolog" di atas.
 - Monolog kedua (`data/dialog/prolog_fog_monolog.dialogue`) tanpa aset baru; teks masih `[PLACEHOLDER — Game Research]` meski kalimat awal diberikan user.
+
+## Catatan 2026-12-05 (scene per aset building desa)
+- **Satu scene per aset building** dibuat di `scenes/environment/` (origin = kaki, `scale`=1, collision perkiraan): `env_house` (9 varian rumah), `env_bus_station`, `env_barrel`/`env_crate` (dipisah dari `barrel.png`), `env_campfire`, `env_chair`, `env_fence_1`/`env_fence_2`, `env_hay`, `env_lamp`, `env_mailbox`, `env_scarecrow`, `env_tree` (animasi 2 frame). Aset disimpan apa adanya di `assets/buildings/` dan `assets/Plants/` (bukan `assets/final/`) mengikuti permintaan user; baris tabel di atas menandai sumber tiap scene.
+- **Semak** `env_bush.tscn`: `ColorRect`/`Label` placeholder diganti `Sprite2D` + `preview_aset_baru 12.png`; varian berbunga `13.png` lewat `@export var texture` (`scripts/env_bush.gd`). Mekanik sembunyi tidak berubah.
+- **Aset murni hiasan** `assets/Environments/` (cloud/moon/sun/smoke) **tidak** dibuat scene dan **tidak** di-commit (belum dipakai); `assets/Items/*.png` (ikon item) juga dibiarkan belum tersentuh.
+- **Lampu & api unggun** memakai `PointLight2D` dengan pola tekstur gradient bawaan (`GradientTexture2D`, seperti senter di `player.tscn`) — tanpa berkas gambar cahaya baru.
+- Teks/gaya tidak ada (props visual). Collision final diperiksa user saat merangkai `lvl_village`.

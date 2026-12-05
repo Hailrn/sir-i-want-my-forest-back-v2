@@ -1,0 +1,73 @@
+Scene per aset building desa + semak & pohon — 2026-12-05
+Branch: adjustment
+
+Permintaan user: buat satu scene per aset building di assets/buildings/,
+disesuaikan dengan fungsinya, supaya user bisa merangkai map desa (lvl_village)
+sendiri dan mengecek collision belakangan. Terapkan juga 2 aset bush ke mekanik
+sembunyi di semak yang sudah ada. Aset assets/Environments/ (awan/bulan/matahari/
+asap) murni hiasan -> tidak dibuat scene.
+
+Keputusan (question + analisis aset):
+- Rumah: Variant_Rumah.png 3x3 = 9 varian -> SATU scene env_house.tscn dengan
+  @export var variant (0-8) memilih sel lewat AtlasTexture; variant < 0 pakai
+  tekstur tunggal (Rumah_1.png).
+- barrel.png (berisi tong + peti) dipisah 2 scene: env_barrel.tscn (region
+  3,2,60,94) + env_crate.tscn (region 80,31,67,82), keduanya AtlasTexture.
+- Pohon_1/Pohon_2 = 1 pohon beranimasi (2 frame) -> env_tree.tscn dengan
+  AnimatedSprite2D (loop, 2 frame).
+- Semua building scale = 1, origin = titik dasar (kaki) konten supaya mudah
+  di-Y-sort; collision = perkiraan (rectangle kecil di kaki), untuk disesuaikan
+  user.
+- Lamp/campfire pakai PointLight2D (pola gradient dari player.tscn): lamp menyala
+  saat MALAM, campfire berkedip.
+
+Scene baru (scenes/environment/):
+- env_house.tscn        (scripts/env_house.gd, StaticBody2D, Door Marker2D)
+- env_bus_station.tscn  (StaticBody2D, booth wall + 3 pilar)
+- env_barrel.tscn       (StaticBody2D, AtlasTexture)
+- env_crate.tscn        (StaticBody2D, AtlasTexture)
+- env_campfire.tscn     (StaticBody2D, PointLight2D kedip — scripts/env_campfire.gd)
+- env_chair.tscn        (StaticBody2D)
+- env_fence_1.tscn      (StaticBody2D)
+- env_fence_2.tscn      (StaticBody2D)
+- env_hay.tscn          (StaticBody2D)
+- env_lamp.tscn         (StaticBody2D, PointLight2D malam — scripts/env_lamp.gd)
+- env_mailbox.tscn      (StaticBody2D)
+- env_scarecrow.tscn    (StaticBody2D)
+- env_tree.tscn         (StaticBody2D, AnimatedSprite2D 2 frame)
+
+Skrip baru: scripts/env_house.gd, scripts/env_campfire.gd, scripts/env_lamp.gd.
+
+Diubah:
+- scripts/env_bush.gd  : tambah @export var texture (mengisi Sprite2D "Sprite"
+  bila diisi; kosong = tekstur scene). Mekanik sembunyi (body_entered -> pemain
+  is_hidden=true, enemy_patrol mengabaikan) TIDAK berubah.
+- scenes/environment/env_bush.tscn : ganti ColorRect/Label placeholder jadi
+  Sprite2D + AtlasTexture dari assets/Environments/preview_aset_baru 12.png
+  (semak polos); collision lama dipertahankan. Varian berbunga
+  (preview_aset_baru 13.png) lewat slot texture.
+
+Aset (baru, dipakai scene):
+- assets/buildings/: Variant_Rumah.png, barrel.png, campfire.png, chair.png,
+  fence1.png, fence2.png, hay.png, lamp.png, mailbox.png, scarecrow.png (+ .import)
+- assets/Plants/: Pohon_1.png, Pohon_2.png (+ .import)
+- assets/Environments/: preview_aset_baru 12.png, preview_aset_baru 13.png (+ .import)
+  (cloud/moon/sun/smoke sengaja TIDAK di-commit — murni hiasan, belum dipakai.)
+
+Verifikasi:
+- Import headless (--editor --quit): exit 0, tanpa SCRIPT/Parse/Shader ERROR.
+- Probe sementara qa_tmp/probe_buildings.tscn (dihapus sebelum commit):
+  [PROBE] PASS — env_house: variant_regions 9, Sprite jadi AtlasTexture
+  region varian 0 benar, Door Marker2D ada; env_bush: tekstur terpasang, is_hidden
+  tetap false sebelum masuk; env_tree: 2 frame idle; env_lamp: siang energy 0 /
+  malam > 0; env_campfire: PointLight2D ada; semua scene building bisa dimuat +
+  punya Sprite bertekstur + CollisionShape2D.
+- Run headless semua scene (grid): tanpa SCRIPT/Parse/Shader ERROR.
+- Screenshot (window nyata): docs/logs/46_buildings.png.
+
+Catatan:
+- Collision semua building masih PERKIRAAN (kaki) — user mengecek/menyesuaikan
+  penempatan sendiri saat merangkai desa.
+- env_bus_station/environment lain belum dipasang di lvl_village; aset lama
+  bus_station.png masih dipakai lvl_prolog.tscn (tidak diubah).
+- Tidak mengubah keputusan DECISIONS.md yang terkunci (D-xxx).

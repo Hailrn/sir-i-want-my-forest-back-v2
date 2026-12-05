@@ -7,9 +7,17 @@ extends Area2D
 
 ## Bila false, semak tidak menyembunyikan (mis. saat scene dimuat ulang).
 @export var hide_enabled: bool = true
+## Slot tekstur semak (AGENTS §2). Kosong = pakai tekstur default scene
+## (semak polos); isi untuk varian lain (mis. semak berbunga).
+@export var texture: Texture2D
+
+@onready var _sprite: Sprite2D = get_node_or_null("Sprite") as Sprite2D
 
 
 func _ready() -> void:
+	if _sprite != null and texture != null:
+		_sprite.texture = texture
+		_sprite.offset = Vector2(0.0, -float(texture.get_height()) * 0.5)
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 

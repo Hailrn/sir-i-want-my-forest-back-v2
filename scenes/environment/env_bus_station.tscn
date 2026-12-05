@@ -1,0 +1,37 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/buildings/bus_station.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_booth"]
+size = Vector2(150, 100)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pillar_a"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pillar_b"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pillar_c"]
+size = Vector2(24, 24)
+
+[node name="BusStation" type="StaticBody2D"]
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+offset = Vector2(0.5, -254.5)
+
+[node name="BoothWall" type="CollisionShape2D" parent="."]
+position = Vector2(-230, -50)
+shape = SubResource("RectangleShape2D_booth")
+
+[node name="PillarA" type="CollisionShape2D" parent="."]
+position = Vector2(-40, -14)
+shape = SubResource("RectangleShape2D_pillar_a")
+
+[node name="PillarB" type="CollisionShape2D" parent="."]
+position = Vector2(90, -14)
+shape = SubResource("RectangleShape2D_pillar_b")
+
+[node name="PillarC" type="CollisionShape2D" parent="."]
+position = Vector2(220, -14)
+shape = SubResource("RectangleShape2D_pillar_c")

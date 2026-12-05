@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/env_house.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/buildings/Rumah_1.png" id="2_single"]
+[ext_resource type="Texture2D" path="res://assets/buildings/Variant_Rumah.png" id="3_sheet"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_house"]
+size = Vector2(170, 56)
+
+[node name="House" type="StaticBody2D"]
+script = ExtResource("1_script")
+texture = ExtResource("2_single")
+variant_sheet = ExtResource("3_sheet")
+variant = 0
+variant_regions = Array[Rect2]([Rect2(163, 9, 326, 320), Rect2(584, 9, 329, 320), Rect2(1029, 9, 332, 320), Rect2(163, 348, 326, 320), Rect2(584, 348, 329, 320), Rect2(1029, 348, 332, 320), Rect2(163, 686, 326, 321), Rect2(584, 686, 329, 321), Rect2(1029, 686, 332, 321)])
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("3_sheet")
+offset = Vector2(0, -160)
+
+[node name="Door" type="Marker2D" parent="."]
+position = Vector2(-40, -40)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -28)
+shape = SubResource("RectangleShape2D_house")

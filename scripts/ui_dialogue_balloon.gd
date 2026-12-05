@@ -184,6 +184,38 @@ func _update_portrait() -> void:
 	portrait_rect.texture = _resolved_portrait
 	portrait_rect.visible = _resolved_portrait != null
 	portrait_placeholder.visible = _resolved_portrait == null
+	_fit_portrait_to_bottom()
+
+
+## Ratakan **dasar** potret ke garis bawah bingkai potret.
+##
+## Potret diperbesar memenuhi lebar bingkai (tinggi mengikuti rasio asli), lalu
+## digeser ke bawah sehingga dasarnya menempel garis bawah bingkai. Karena itu
+## kelebihan tinggi potret muncul di **atas** (dapat ditoleransi), bukan di
+## bawah (dipatok rapi). Semua ekspresi memakai garis bawah yang sama.
+func _fit_portrait_to_bottom() -> void:
+	if _resolved_portrait == null or portrait_rect == null:
+		return
+	var frame: Control = portrait_rect.get_parent() as Control
+	if frame == null:
+		return
+	var tex_size: Vector2 = _resolved_portrait.get_size()
+	if tex_size.x <= 0.0 or tex_size.y <= 0.0:
+		return
+	var frame_width: float = frame.size.x
+	if frame_width <= 0.0:
+		# Tata letak belum siap: coba lagi setelah satu frame.
+		_fit_portrait_to_bottom.call_deferred()
+		return
+	var drawn_height: float = tex_size.y * (frame_width / tex_size.x)
+	portrait_rect.anchor_left = 0.0
+	portrait_rect.anchor_right = 1.0
+	portrait_rect.anchor_top = 1.0
+	portrait_rect.anchor_bottom = 1.0
+	portrait_rect.offset_left = 0.0
+	portrait_rect.offset_right = 0.0
+	portrait_rect.offset_bottom = 0.0
+	portrait_rect.offset_top = -drawn_height
 
 
 ## Pilih potret untuk baris aktif dari library (karakter + tag ekspresi).

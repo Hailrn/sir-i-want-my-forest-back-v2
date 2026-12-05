@@ -27,17 +27,19 @@ extends StaticBody2D
 ## Daerah tiap varian pada lembar (urut 0–8, kiri→kanan lalu atas→bawah).
 @export var variant_regions: Array[Rect2] = []
 ## Balik rumah secara horizontal (cermin) — variasi arah tanpa aset tambahan.
-## Setter langsung memperbarui `Sprite` di editor (`@tool`).
+## Mencerminkan SELURUH rumah: sprite, `CollisionShape2D`, dan `Door` (levat skala
+## -1 pada node ini), jadi collision ikut terbalik. Setter memperbarui di editor.
 @export var flip_h: bool = false:
 	set(value):
 		flip_h = value
-		_apply_texture()
+		_apply_flip()
 
 @onready var _sprite: Sprite2D = $Sprite
 
 
 func _ready() -> void:
 	_apply_texture()
+	_apply_flip()
 
 
 ## Menyalin tekstur varian/tunggal ke `Sprite` dan menaruh dasarnya di origin.
@@ -54,4 +56,10 @@ func _apply_texture() -> void:
 	elif texture != null:
 		_sprite.texture = texture
 		_sprite.offset = Vector2(0.0, -float(texture.get_height()) * 0.5)
-	_sprite.flip_h = flip_h
+
+
+## Mencerminkan seluruh rumah secara horizontal dengan skala -1 pada node ini,
+## sehingga collision (dan `Door`) mengikuti sprite. Idempoten: hanya mengubah
+## tanda skala-x, bukan mengakumulasi, jadi aman dibolak-balik.
+func _apply_flip() -> void:
+	scale.x = -absf(scale.x) if flip_h else absf(scale.x)

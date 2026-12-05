@@ -96,4 +96,27 @@ Permintaan user: fitur balik horizontal untuk aset rumah.
   screenshot `docs/logs/47_house_flip.png` (varian 0 & 4 normal vs flip —
   pintu & tanaman ikut tercermin).
 
+## Revisi (2026-12-05) — collision ikut flip
+Masalah user: collision box tidak ikut tercermin saat rumah di-flip (collision
+asimetris: `ConvexPolygonShape2D` di posisi (-2, -49)).
+Perbaikan: flip tidak lagi hanya `Sprite2D.flip_h`, tetapi lewat **skala -1 pada
+node root `House`** (`_apply_flip()`: `scale.x = -1` bila `flip_h`). Efeknya
+SELURUH rumah (sprite + `CollisionShape2D` + `Door`) tercermin sekaligus, dan
+tampil langsung di editor (`@tool`). Idempoten (mengubah tanda, bukan
+mengakumulasi) sehingga aman dibolak-balik.
+- scripts/env_house.gd: `_apply_flip()` dipanggil dari `_ready()` + setter
+  `flip_h`; baris `_sprite.flip_h = flip_h` dihapus (dulu ganda dengan skala).
+- scenes/environment/env_house.tscn: memperbaiki baris rusak `flip_h = null`
+  (tidak valid untuk `bool`) yang muncul di scene; tidak mengubah collision
+  (`ConvexPolygonShape2D` posisi (-2,-49)) & `Sprite.scale=0.5` milik user.
+Verifikasi: import headless exit 0; probe PASS — physics point-query di dalam
+poligon asli hanya kena rumah normal, titik cerminnya hanya kena rumah flip
+(collision benar-benar ikut tercermin); screenshot dengan garis collision debug
+`docs/logs/48_house_flip_collision.png`.
+Catatan: Godot memberi warning `Concave polygon is assigned to
+ConvexPolygonShape2D` karena titik polygon user cekung — Godot hanya memakai
+convex hull-nya. Bila bentuk cekung diinginkan, pakai `CollisionPolygon2D`
+(build_mode Solid) atau pecah jadi beberapa `ConvexPolygonShape2D`.
+
+
 

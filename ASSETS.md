@@ -33,20 +33,22 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Cahaya sinar senter (`Player/FlashlightLight/Light`: PointLight2D, tekstur = gradient radial; `Beam` = sprite sinar opsional) | Tekstur cahaya senter (mask radial) | `scenes/characters/player.tscn` → `assets/final/effects/flashlight_light.png` | ⬜ |
 | Panel UI objektif (`ui_objectives.tscn`) | Skin HUD objektif final | inline `scenes/hud/ui_objectives.tscn` → `assets/final/ui/objectives_panel.png` | ⬜ |
 | NPC desa Level 1 (Misi/Upah, ColorRect + Label "WARGA") | Sprite + potret NPC warga | inline di `scenes/levels/lvl_village.tscn` → `assets/final/npc/warga.png` | ⬜ |
-| Pintu Level 2 (ColorRect + Label "PINTU L2") | Sprite gerbang/pintu | inline di `scenes/levels/lvl_village.tscn` → `assets/final/env/level2_gate.png` | ⬜ |
+| Gerbang area Level 2 di desa (`Level2Door`, Polygon2D zona + papan "HUTAN → LEVEL 2") | Sprite gerbang/pintu | `scenes/environment/env_level_gate.tscn` → `assets/final/env/level2_gate.png` | ⬜ |
+| Gerbang area Level 1 di desa (`DepartDoor`, Polygon2D zona + papan "HUTAN → LEVEL 1") | Sprite gerbang/pintu | `scenes/environment/env_level_gate.tscn` → `assets/final/env/level1_gate.png` | ⬜ |
 | Zona Level 1 (Label teks: jalan/hutan/sawit/semak) | Environment art + penanda zona | inline di `scenes/levels/lvl_1.tscn` → `assets/final/env/lvl1_zones.png` | ⬜ |
 | Zona Level 2 (Label teks: jalan masuk/area gelap/gudang/truk/sawit) | Environment art + penanda zona | inline di `scenes/levels/lvl_2.tscn` → `assets/final/env/lvl2_zones.png` | ⬜ |
 | Area gelap Level 2 (overlay `ColorRect` alfa 0.5–0.55) | Efek visibilitas/senter final | inline di `scenes/levels/lvl_2.tscn` → `assets/final/env/lvl2_dark.png` | ⬜ |
 | Pintu Level 3 (`Level3Door`, ColorRect + Label "PINTU L3") | Sprite gerbang/pintu | inline di `scenes/levels/lvl_2.tscn` → `assets/final/env/level3_gate.png` | ⬜ |
 | NPC briefing Level 2 (ColorRect + Label "WARGA") | Sprite + potret NPC warga | inline di `scenes/levels/lvl_2.tscn` → `assets/final/npc/warga.png` | ⬜ |
 | Arena Level 3 (Label zona + ColorRect penghalang) | Environment art + penanda zona | inline di `scenes/levels/lvl_3.tscn` → `assets/final/env/lvl3_zones.png` | ⬜ |
-| Pintu Level 3 di desa (`Level3Door` desa, ColorRect + Label "PINTU L3") | Sprite gerbang/pintu | inline di `scenes/levels/lvl_village.tscn` → `assets/final/env/level3_gate.png` | ⬜ |
+| Gerbang area Level 3 di desa (`Level3Door` desa, Polygon2D zona + papan "JALAN → LEVEL 3") | Sprite gerbang/pintu | `scenes/environment/env_level_gate.tscn` → `assets/final/env/level3_gate.png` | ⬜ |
 | Bar keberanian boss (`scenes/hud/ui_boss_bar.tscn`) | Skin HUD boss | inline di `scenes/hud/ui_boss_bar.tscn` → `assets/final/ui/boss_bar.png` | ⬜ |
-| Menu utama (`scenes/ui/ui_main_menu.tscn`, ColorRect + Label/Button) | Skin menu + ilustrasi latar | inline di `scenes/ui/ui_main_menu.tscn` → `assets/final/ui/main_menu.png` | ⬜ |
+| Menu utama (`scenes/ui/ui_main_menu.tscn` — latar cutscene prolog di `SubViewport` + HUD `CanvasLayer` dengan `TextureRect` gradient bayangan + 5 `TextureButton`) | Skin menu + ilustrasi latar | inline di `scenes/ui/ui_main_menu.tscn` → `assets/final/ui/main_menu.png` | ⬜ |
 | Menu pause (`scenes/ui/ui_pause.tscn`, Panel + Button) | Skin pause final | inline di `scenes/ui/ui_pause.tscn` → `assets/final/ui/pause_menu.png` | ⬜ |
 | Menu simpan/muat (`scenes/ui/ui_save_menu.tscn`, Panel + Label + Button + ConfirmationDialog; daftar slot dibangun runtime) | Skin panel simpan/muat | inline `scenes/ui/ui_save_menu.tscn` → `assets/final/ui/save_menu.png` | ⬜ |
 | Popup input nama (`scenes/ui/ui_name_input.tscn`, Panel + Label + LineEdit + Button) | Skin popup nama | inline `scenes/ui/ui_name_input.tscn` → `assets/final/ui/name_input.png` | ⬜ |
 | Cutscene prolog isometrik (`scenes/levels/lvl_prolog.tscn`: `TileMapLayer` rumput + jalan/terminal/bus/rumah/pohon `Polygon2D`, `player.tscn`, `npc_ibu.tscn`) | Latar isometrik final + bus/terminal/rumah + sprite masuk Disa & Ibu | inline di `scenes/levels/lvl_prolog.tscn` → `assets/final/ui/story_prolog.png` (+ aset env final) | ⬜ |
+| Overlay asap/kabut prolog (`scenes/environment/env_fog_overlay.tscn`, `ColorRect` + shader fbm inline, `CanvasLayer` layer 1) | Layer kabut/asap final (mis. `AnimatedSprite2D`/tekstur asap) | inline di `scenes/environment/env_fog_overlay.tscn` → `assets/final/env/fog_overlay.png` | ⬜ |
 | Ilustrasi epilog (`scenes/levels/lvl_epilog.tscn`, ColorRect + Label) | Ilustrasi cerita epilog/pemulihan hutan | inline di `scenes/levels/lvl_epilog.tscn` → `assets/final/ui/story_epilog.png` | ⬜ |
 | Kartu fakta karhutla (`scenes/ui/ui_fact_card.tscn`, Panel + Label) | Skin kartu fakta | inline di `scenes/ui/ui_fact_card.tscn` → `assets/final/ui/fact_card.png` | ⬜ |
 | Layar akhir "TAMAT" (`scenes/ui/ui_end_screen.tscn`) | Skin layar akhir | inline di `scenes/ui/ui_end_screen.tscn` → `assets/final/ui/end_screen.png` | ⬜ |
@@ -69,6 +71,12 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Telegraf serangan boss (`Line2D` cincin runtime di `boss_makelar.gd`) | Efek telegraf serangan final | runtime `scripts/boss_makelar.gd` → `assets/final/ui/boss_telegraph.png` | ⬜ |
 | Ringkasan run (`scenes/ui/ui_end_summary.tscn`: ColorRect + Label/Button) | Skin layar ringkasan + ikon statistik | inline `scenes/ui/ui_end_summary.tscn` → `assets/final/ui/end_summary.png` | ⬜ |
 | Varian teks epilog A/B/C (`data/dialog/epilog_{a,b,c}.dialogue`) | Teks epilog final (3 tingkat pemulihan) | `data/dialog/` (Game Research) | ⬜ |
+| Rumah desa (9 varian) `scenes/environment/env_house.tscn` | Sprite rumah isometrik final (9 varian) | `assets/buildings/Variant_Rumah.png` (lembar 3×3), `assets/buildings/Rumah_1.png` (tunggal) | ✅ |
+| Halte bus desa `scenes/environment/env_bus_station.tscn` | Sprite halte/terminal final | `assets/buildings/bus_station.png` | ✅ |
+| Props desa: tong `env_barrel.tscn`, peti `env_crate.tscn` | Sprite props final | `assets/buildings/barrel.png` (tong region `3,2,60,94`; peti region `80,31,67,82`) | ✅ |
+| Props desa: api unggun `env_campfire.tscn`, kursi `env_chair.tscn`, pagar `env_fence_1/2.tscn`, jerami `env_hay.tscn`, lampu `env_lamp.tscn`, kotak surat `env_mailbox.tscn`, orang-orangan `env_scarecrow.tscn` | Sprite props final | `assets/buildings/{campfire,chair,fence1,fence2,hay,lamp,mailbox,scarecrow}.png` | ✅ |
+| Pohon statis 5 varian `scenes/environment/env_tree.tscn` (`variant` 0–4, tanpa animasi) | Sprite pohon final (menggantikan baris "Pohon asli (3 jenis)") | `assets/Plants/Pohon.png` (5 sel 138×213) | ✅ |
+| Semak bersembunyi `scenes/environment/env_bush.tscn` (2 varian: polos + berbuah via `variant`) | Sprite semak final (menggantikan baris "Semak") | `assets/Environments/bush2.png` (polos), `bush1.png` (berbuah) | ✅ |
 
 ## Catatan Prompt 17
 - **Ikon export** `icon.svg` di root dibuat sebagai **placeholder** (SVG 128×128: pohon + tanah + siluet) untuk `export_presets.cfg` (`application/icon="res://icon.svg"`, `modify_resources=true`). Ikon final menyusul dengan nama berkas sama; tidak perlu mengubah preset.
@@ -225,3 +233,25 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 - **Kamera cutscene**: `CutsceneCamera` (`Camera2D` zoom 1) menggantikan kamera player (zoom 3) selama prolog. Tidak ada aset baru.
 - **Makelar**: perubahan hanya angka nav/collider dan logika anti-tersangkut; tidak ada aset baru. Collider badan menjadi 26×18 di `(0,-9)` (collider kaki).
 - Semua teks cerita tetap `[PLACEHOLDER — Game Research]`; latar final menyusul (baris tabel prolog masih ⬜).
+
+## Catatan 2026-12-05 (menu utama & prolog menyatu)
+- Menu utama kini memakai `lvl_prolog.tscn` (`auto_start=false`) sebagai **latar hidup** di dalam `SubViewportContainer`/`SubViewport`; HUD menu (5 tombol yang sudah ada) pindah ke `CanvasLayer MenuHUD` di sisi kiri dengan panel bayangan `TextureRect` + `GradientTexture2D` bawaan (gelap→transparan).
+- **Tidak ada berkas gambar/audio baru**: latar memakai placeholder prolog yang sudah tercatat; bayangan memakai gradient bawaan (inline di `scenes/ui/ui_main_menu.tscn`) dan akan menyatu dengan skin menu final `assets/final/ui/main_menu.png`.
+
+## Catatan 2026-12-05 (overlay asap/kabut prolog)
+- Overlay kabut baru `scenes/environment/env_fog_overlay.tscn` dibuat dari `CanvasLayer` + `ColorRect` + `ShaderMaterial` dengan shader **inline** (fbm bergerak memakai `TIME`, uniform `fog_color`/`density`/`speed`/`scale`/`bottom_heavy`). **Tanpa berkas gambar/audio baru.**
+- Swap ke aset final (AGENTS.md §7): ganti `ColorRect` dengan `AnimatedSprite2D`/`TextureRect` bertema asap (butuh persetujuan user karena mengubah node), atau beri material/tekstur kabut final. Baris tabel "Overlay asap/kabut prolog" di atas.
+- Monolog kedua (`data/dialog/prolog_fog_monolog.dialogue`) tanpa aset baru; teks masih `[PLACEHOLDER — Game Research]` meski kalimat awal diberikan user.
+
+## Catatan 2026-12-05 (scene per aset building desa)
+- **Satu scene per aset building** dibuat di `scenes/environment/` (origin = kaki, `scale`=1, collision perkiraan): `env_house` (9 varian rumah), `env_bus_station`, `env_barrel`/`env_crate` (dipisah dari `barrel.png`), `env_campfire`, `env_chair`, `env_fence_1`/`env_fence_2`, `env_hay`, `env_lamp`, `env_mailbox`, `env_scarecrow`, `env_tree` (animasi 2 frame). Aset disimpan apa adanya di `assets/buildings/` dan `assets/Plants/` (bukan `assets/final/`) mengikuti permintaan user; baris tabel di atas menandai sumber tiap scene.
+- **Semak** `env_bush.tscn`: `ColorRect`/`Label` placeholder diganti `Sprite2D` + `preview_aset_baru 12.png`; varian berbunga `13.png` lewat `@export var texture` (`scripts/env_bush.gd`). Mekanik sembunyi tidak berubah.
+- **Aset murni hiasan** `assets/Environments/` (cloud/moon/sun/smoke) **tidak** dibuat scene dan **tidak** di-commit (belum dipakai); `assets/Items/*.png` (ikon item) juga dibiarkan belum tersentuh.
+- **Lampu & api unggun** memakai `PointLight2D` dengan pola tekstur gradient bawaan (`GradientTexture2D`, seperti senter di `player.tscn`) — tanpa berkas gambar cahaya baru.
+- Teks/gaya tidak ada (props visual). Collision final diperiksa user saat merangkai `lvl_village`.
+
+## Catatan 2026-12-05 (hias map desa + Y-sort + varian semak/pohon)
+- **Map desa** `scenes/maps/village_map.tscn` dihias memakai scene aset yang sudah ada tanpa mengubah kerangka (tile/rumah/pagar tetap): grup `Decor` → `Trees` (15 pohon, `Pohon.png`), `Bushes` (14, `bush1`/`bush2`), `Lamps` (9), `Props` (mailbox/barrel/crate/hay/scarecrow/campfire/kursi). Skala disesuaikan dengan rumah (`Sprite.scale = 0.5`): pohon 0.80, lampu 0.55, props 0.60.
+- **Y-sort**: root `VillageMap` dan semua grup jadi `Node2D` + `y_sort_enabled = true` (root Node→Node2D), `TileMapLayer` `z_index = -10`. Pembungkus `Node` biasa mematikan Y-sort; Node2D ber-ys menyortir dengan benar.
+- **Semak** `env_bush.tscn`: 2 varian — `variant` 0 polos `bush2.png`, 1 berbuah `bush1.png` (aset menggantikan `preview_aset_baru 12/13.png` yang dihapus user). Default tetap polos.
+- **Pohon** `env_tree.tscn`: diganti statis 5 varian dari `Pohon.png` (`variant` 0–4), tanpa animasi (menggantikan `Pohon_1/Pohon_2` 2 frame).

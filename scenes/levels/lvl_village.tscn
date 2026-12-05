@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/ui_dialogue_balloon.tscn" id="8_balloon"]
 [ext_resource type="Resource" uid="uid://dbx14lvjsu1ix" path="res://data/dialog/lvl1_intro.dialogue" id="9_intro"]
 [ext_resource type="Resource" uid="uid://dxwdhewxnw2wd" path="res://data/dialog/lvl1_wage.dialogue" id="10_wage"]
-[ext_resource type="PackedScene" path="res://scenes/environment/env_level_exit.tscn" id="12_exit"]
+[ext_resource type="PackedScene" path="res://scenes/environment/env_level_gate.tscn" id="12_gate"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ui_inventory.tscn" id="13_inventory"]
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="14_audio"]
 
@@ -128,26 +128,26 @@ position = Vector2(0, -9)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="NpcWage/SolidBody"]
 shape = SubResource("RectangleShape2D_npc_solid")
 
-[node name="DepartDoor" parent="." unique_id=1674031164 instance=ExtResource("12_exit")]
+[node name="DepartDoor" parent="." unique_id=1674031164 instance=ExtResource("12_gate")]
 position = Vector2(200, -150)
 target_level_id = &"lvl_1"
 gate_meta = &"l1_completed"
-gate_message = "[PLACEHOLDER — Game Research] Level 1 sudah selesai. Lanjutkan misi lewat pintu Level 2."
-prompt_text = "[PLACEHOLDER — Game Research] Berangkat ke hutan (Level 1)"
+gate_message = "[PLACEHOLDER — Game Research] Level 1 sudah selesai. Lanjutkan misi lewat gerbang Level 2."
+sign_text = "HUTAN → LEVEL 1"
 
-[node name="Level2Door" parent="." unique_id=1006300393 instance=ExtResource("12_exit")]
+[node name="Level2Door" parent="." unique_id=1006300393 instance=ExtResource("12_gate")]
 position = Vector2(260, 60)
 target_level_id = &"lvl_2"
-prompt_text = "[PLACEHOLDER — Game Research] Jalan ke Level 2"
+sign_text = "HUTAN → LEVEL 2"
 
-[node name="Level3Door" parent="." unique_id=1990586646 instance=ExtResource("12_exit")]
+[node name="Level3Door" parent="." unique_id=1990586646 instance=ExtResource("12_gate")]
 position = Vector2(320, 160)
 target_level_id = &"lvl_3"
 gate_meta = &"l2_completed"
 gate_message = "[PLACEHOLDER — Game Research] Selesaikan Level 2 dulu sebelum menghadapi makelar."
 gate_requires_meta = true
 debug_bypass_gate = true
-prompt_text = "[PLACEHOLDER — Game Research] Menuju arena makelar (Level 3)"
+sign_text = "JALAN → LEVEL 3"
 
 [node name="InventoryUI" parent="." unique_id=1390400298 instance=ExtResource("13_inventory")]
 

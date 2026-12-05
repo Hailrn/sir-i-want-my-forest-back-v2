@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="Shader" id="Shader_fog"]
+code = "shader_type canvas_item;\n\n// Placeholder overlay asap/kabut (AGENTS.md §2, D-008). Dipakai ulang oleh\n// scene luar; ganti dengan aset final (mis. animated sprite) bila diminta user.\nuniform vec4 fog_color : source_color = vec4(0.84, 0.87, 0.84, 1.0);\nuniform float density : hint_range(0.0, 1.0) = 0.7;\nuniform float speed : hint_range(0.0, 0.5) = 0.02;\nuniform float scale : hint_range(0.5, 12.0) = 3.5;\nuniform bool bottom_heavy = true;\n\nfloat hash(vec2 p) {\n\tp = fract(p * vec2(123.34, 456.21));\n\tp += dot(p, p + 45.32);\n\treturn fract(p.x * p.y);\n}\n\nfloat value_noise(vec2 p) {\n\tvec2 i = floor(p);\n\tvec2 f = fract(p);\n\tfloat a = hash(i);\n\tfloat b = hash(i + vec2(1.0, 0.0));\n\tfloat c = hash(i + vec2(0.0, 1.0));\n\tfloat d = hash(i + vec2(1.0, 1.0));\n\tvec2 u = f * f * (3.0 - 2.0 * f);\n\treturn mix(mix(a, b, u.x), mix(c, d, u.x), u.y);\n}\n\nfloat fbm(vec2 p) {\n\tfloat v = 0.0;\n\tfloat amp = 0.5;\n\tfor (int i = 0; i < 5; i++) {\n\t\tv += amp * value_noise(p);\n\t\tp *= 2.0;\n\t\tamp *= 0.5;\n\t}\n\treturn v;\n}\n\nvoid fragment() {\n\tvec2 uv = UV * scale;\n\tvec2 flow = vec2(TIME * speed, TIME * speed * 0.35);\n\tfloat n = fbm(uv + flow) * 0.65 + fbm(uv * 1.9 - flow * 1.4) * 0.35;\n\tfloat band = bottom_heavy ? mix(0.5, 1.0, UV.y) : 1.0;\n\tfloat wisp = smoothstep(0.42, 0.9, n);\n\tfloat alpha = clamp((wisp * density + 0.05) * band, 0.0, 1.0);\n\tCOLOR = vec4(fog_color.rgb, alpha * fog_color.a);\n}\n"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fog"]
+shader = SubResource("Shader_fog")
+
+[node name="EnvFogOverlay" type="CanvasLayer"]
+layer = 1
+
+[node name="Fog" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_fog")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

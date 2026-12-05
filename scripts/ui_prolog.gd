@@ -4,13 +4,27 @@ extends Node2D
 ## berjalan pelan menghampiri Ibu, lalu berbicara (Sprint 3 Prompt 14; revisi
 ## pasca-handover 23m).
 ##
-## Alur:
+## Dua mode:
+##   * `auto_start = true` — scene mandiri: bus datang, Disa turun, bus pergi,
+##     monolog, lalu Disa berjalan ke desa.
+##   * `auto_start = false` — latar menu utama: bus datang dan pergi berulang
+##     kali (tanpa penumpang) sampai `start_sequence()` dipanggil, lalu satu bus
+##     terakhir berhenti menurunkan Disa dan cutscene dimulai. Kamera berada pada
+##     `menu_camera_offset` lalu digeser "ke kanan" ke posisi normal.
+##
+## Alur cutscene:
 ##   1. Bus (placeholder kotak isometrik) datang dari luar layar lalu berhenti.
 ##   2. Disa turun dari bus — belum berjalan ke mana-mana.
 ##   3. Bus pergi meninggalkan terminal.
 ##   4. Disa berbicara pada diri sendiri (`data/dialog/prolog_monolog.dialogue`).
-##   5. Setelah dialog, Disa berjalan menyusuri jalur lalu layar memudar dan
-##      pindah ke desa.
+##   5. Disa bergerak sekali (satu segmen jalur), lalu berhenti dan berbicara
+##      tentang kabut/asap yang menyelimuti kampung
+##      (`data/dialog/prolog_fog_monolog.dialogue`).
+##   6. Setelah dialog kedua, Disa berjalan menyusuri sisa jalur, lalu layar
+##      memudar dan pindah ke desa.
+##
+## Scene ini memakai overlay asap/kabut (`scenes/environment/env_fog_overlay.tscn`)
+## sebagai placeholder atmosfer (AGENTS.md §2, D-008).
 ##
 ## Pertemuan pertama dengan Ibu TIDAK terjadi di scene ini; scene pertemuan itu
 ## dibuat terpisah nanti.
@@ -21,6 +35,8 @@ extends Node2D
 ## (AGENTS.md §2, D-008).
 
 const MONOLOGUE_DIALOGUE_PATH: String = "res://data/dialog/prolog_monolog.dialogue"
+## Monolog kedua: Disa menyadari kabut/asap setelah bergerak sekali.
+const FOG_DIALOGUE_PATH: String = "res://data/dialog/prolog_fog_monolog.dialogue"
 const BALLOON_SCENE_PATH: String = "res://scenes/ui/ui_dialogue_balloon.tscn"
 ## Urutan oktan (45°) untuk pemetaan arah -> nama animasi 8 arah.
 const FACING_OCTANTS: Array[StringName] = [
@@ -82,6 +98,25 @@ const FACING_OCTANTS: Array[StringName] = [
 @export var ibu_path: NodePath = ^"Ibu"
 @export var bus_path: NodePath = ^"Bus"
 @export var camera_path: NodePath = ^"CutsceneCamera"
+## Label bab ("PROLOG") yang disembunyikan saat scene menjadi latar menu.
+@export var chapter_label_path: NodePath = ^"UI/ChapterLabel"
+
+@export_group("Menu Background")
+## Bila `false`, scene dipakai sebagai latar menu utama: bus datang dan pergi
+## berulang-ulang tanpa menurunkan penumpang sampai `start_sequence()` dipanggil
+## (tombol "Mulai"), baru cutscene sungguhan dimulai. `true` = cutscene penuh
+## seperti scene mandiri (perilaku lama).
+@export var auto_start: bool = true
+## Lama bus berhenti di terminal (dtk) pada setiap putaran latar menu.
+@export var menu_bus_stop: float = 0.7
+## Jeda antar-bus (dtk) pada latar menu.
+@export var menu_bus_gap: float = 0.8
+## Offset kamera saat menjadi latar menu. Nilai x negatif membuat isi cutscene
+## tampak di sisi kanan layar (ruang kiri dipakai HUD menu); kamera lalu digeser
+## "ke kanan" kembali ke posisi normal saat cutscene dimulai.
+@export var menu_camera_offset: Vector2 = Vector2(-150, 0)
+## Lama kamera bergeser dari posisi latar menu ke posisi cutscene normal (dtk).
+@export var camera_pan_duration: float = 0.8
 
 ## True setelah berpindah scene agar transisi tidak terpicu dua kali.
 var _finished: bool = false
@@ -91,6 +126,16 @@ var _bus: Node2D = null
 var _cutscene_camera: Camera2D = null
 ## Posisi parkir bus (diambil dari scene).
 var _bus_home: Vector2 = Vector2.ZERO
+## Posisi normal kamera cutscene (sebelum offset latar menu).
+var _camera_home: Vector2 = Vector2.ZERO
+## Label bab ("PROLOG") di dalam cutscene; disembunyikan selama mode latar menu.
+var _chapter_label: CanvasItem = null
+## True bila `start_sequence()` sudah dipanggil (tombol Mulai ditekan).
+var _start_requested: bool = false
+## True bila bus sedang di posisi parkir (`_bus_home`).
+var _bus_is_home: bool = false
+## Sisa titik jalan setelah Disa berhenti bicara soal kabut (menuju keluar).
+var _walk_remaining: Array[Vector2] = []
 
 
 func _ready() -> void:
@@ -103,6 +148,7 @@ func _ready() -> void:
 	_ibu = get_node_or_null(ibu_path) as Node2D
 	_bus = get_node_or_null(bus_path) as Node2D
 	_cutscene_camera = get_node_or_null(camera_path) as Camera2D
+	_chapter_label = get_node_or_null(chapter_label_path) as CanvasItem
 	_prepare_cutscene()
 	_begin.call_deferred()
 
@@ -231,8 +277,15 @@ func _prepare_cutscene() -> void:
 		if player_cam != null:
 			player_cam.enabled = false
 	if _cutscene_camera != null:
+		_camera_home = _cutscene_camera.position
+		if not auto_start:
+			# Latar menu: geser kamera agar isi cutscene tampak di sisi kanan.
+			_cutscene_camera.position = _camera_home + menu_camera_offset
 		_cutscene_camera.enabled = true
 		_cutscene_camera.make_current()
+	if not auto_start and _chapter_label != null:
+		# Label bab hanya relevan setelah cutscene dimulai.
+		_chapter_label.visible = false
 	if _ibu is Interactable:
 		(_ibu as Interactable).enabled = false
 	var ibu_sprite: AnimatedSprite2D = _get_ibu_sprite()
@@ -252,21 +305,94 @@ func _begin() -> void:
 	# Beri SceneManager waktu menempatkan Player di spawn point & fade masuk.
 	for i: int in settle_frames:
 		await get_tree().process_frame
-	# 1. Bus datang.
-	if _bus != null:
+	if auto_start:
+		# Mode scene mandiri: bus datang lalu cutscene penuh.
 		await _bus_arrive()
-	# 2. Disa turun dari bus — muncul saja, belum berjalan.
+		_bus_is_home = true
+		await _play_drop_sequence()
+	else:
+		# Mode latar menu: bus berulang sampai tombol "Mulai" ditekan.
+		await _menu_idle_loop()
+
+
+## Dipakai saat scene menjadi latar menu utama: bus datang dan pergi berulang
+## kali tanpa menurunkan penumpang, sampai `start_sequence()` dipanggil.
+func _menu_idle_loop() -> void:
+	while not _start_requested:
+		if not _bus_is_home:
+			_reset_bus_to_entry()
+			await _bus_arrive()
+			_bus_is_home = true
+		await _wait_until_start(menu_bus_stop)
+		if _start_requested:
+			break
+		await _bus_leave()
+		_bus_is_home = false
+		await _wait_until_start(menu_bus_gap)
+	# Pastikan ada bus yang parkir untuk menurunkan Disa.
+	if not _bus_is_home:
+		_reset_bus_to_entry()
+		await _bus_arrive()
+		_bus_is_home = true
+	await _pan_camera_to_home()
+	await _play_drop_sequence()
+
+
+## Dipanggil menu utama saat tombol "Mulai" ditekan: hentikan putaran bus latar
+## dan mulai cutscene prolog sungguhan.
+func start_sequence() -> void:
+	_start_requested = true
+	if _chapter_label != null:
+		_chapter_label.visible = true
+
+
+## Bus berhenti (Disa turun) lalu pergi; setelah monolog Disa berjalan ke desa.
+func _play_drop_sequence() -> void:
+	# 1. Disa turun dari bus — muncul saja, belum berjalan.
 	if _player != null:
 		_player.visible = true
 		_player.set("facing", StringName(spawn_facing))
 		_player.set("_is_moving", false)
 		_player.call("_update_animation")
 	await _wait(delay_after_exit)
-	# 3. Bus pergi meninggalkan terminal.
+	# 2. Bus pergi meninggalkan terminal.
 	await _bus_leave()
-	# 4. Disa berbicara pada diri sendiri.
+	_bus_is_home = false
+	# 3. Disa berbicara pada diri sendiri.
 	await _wait(delay_before_monologue)
 	_start_monologue()
+
+
+## Geser bus kembali ke titik masuk (di luar layar) untuk putaran berikutnya.
+func _reset_bus_to_entry() -> void:
+	if _bus == null:
+		return
+	var pts: Array[Vector2] = get_bus_entry_points()
+	if not pts.is_empty():
+		_bus.global_position = pts[0]
+	else:
+		_bus.global_position = _bus_home + bus_entry_offset
+
+
+## Tunggu `seconds` detik, tetapi berhenti lebih awal bila `start_sequence()`
+## dipanggil (agar tombol "Mulai" langsung direspons).
+func _wait_until_start(seconds: float) -> void:
+	var elapsed: float = 0.0
+	while elapsed < seconds and not _start_requested:
+		await get_tree().process_frame
+		elapsed += get_process_delta_time()
+
+
+## Geser kamera dari posisi latar menu ke posisi cutscene normal (ke kanan).
+func _pan_camera_to_home() -> void:
+	if _cutscene_camera == null:
+		return
+	if _cutscene_camera.position.is_equal_approx(_camera_home):
+		return
+	var tween: Tween = create_tween()
+	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(_cutscene_camera, "position", _camera_home, camera_pan_duration)
+	await tween.finished
 
 
 ## Animasi bus datang dari luar layar lalu berhenti di terminal.
@@ -353,33 +479,66 @@ func _facing_from(delta: Vector2) -> StringName:
 
 
 func _start_monologue() -> void:
-	var resource: DialogueResource = load(MONOLOGUE_DIALOGUE_PATH) as DialogueResource
-	if resource == null:
-		push_warning("[Prolog] dialogue tidak ditemukan: %s" % MONOLOGUE_DIALOGUE_PATH)
-		_finish_sequence()
-		return
-	var balloon: PackedScene = load(BALLOON_SCENE_PATH) as PackedScene
 	print("[Prolog] memutar monolog (cutscene isometrik)")
+	if not _start_dialogue(MONOLOGUE_DIALOGUE_PATH, load(BALLOON_SCENE_PATH) as PackedScene):
+		_after_monologue()
+
+
+## Putar sebuah berkas dialog; kembalikan `false` bila berkas/balloon tak ada.
+func _start_dialogue(path: String, balloon: PackedScene) -> bool:
+	var resource: DialogueResource = load(path) as DialogueResource
+	if resource == null:
+		push_warning("[Prolog] dialogue tidak ditemukan: %s" % path)
+		return false
+	if balloon == null:
+		push_warning("[Prolog] balloon tidak ditemukan: %s" % BALLOON_SCENE_PATH)
+		return false
 	DialogueManager.show_dialogue_balloon_scene(balloon, resource, "start")
+	return true
 
 
 func _on_dialogue_ended(resource: DialogueResource) -> void:
-	if _finished:
+	if _finished or resource == null:
 		return
-	if resource == null or resource.resource_path != MONOLOGUE_DIALOGUE_PATH:
-		return
-	_finish_sequence()
+	match resource.resource_path:
+		MONOLOGUE_DIALOGUE_PATH:
+			_after_monologue()
+		FOG_DIALOGUE_PATH:
+			_finish_sequence()
 
 
-## Setelah monolog: Disa berjalan menyusuri jalur, lalu layar memudar ke desa.
+## Setelah monolog pertama: Disa bergerak sekali (satu segmen jalur), lalu berhenti
+## dan berbicara tentang kabut/asap yang menyelimuti kampung.
+func _after_monologue() -> void:
+	var points: Array[Vector2] = get_walk_points()
+	var head: Array[Vector2] = []
+	_walk_remaining.clear()
+	for i: int in points.size():
+		if i == 0:
+			head.append(points[i])
+		else:
+			_walk_remaining.append(points[i])
+	_walk_remaining.append(get_exit_point())
+	await _walk_path(head, walk_speed)
+	if not is_inside_tree():
+		return
+	_start_fog_dialogue()
+
+
+## Monolog kedua: Disa menyadari ada yang tidak beres dengan kabut di kampungnya.
+func _start_fog_dialogue() -> void:
+	print("[Prolog] Disa menyadari kabut (monolog kedua)")
+	if not _start_dialogue(FOG_DIALOGUE_PATH, load(BALLOON_SCENE_PATH) as PackedScene):
+		_finish_sequence()
+
+
+## Setelah monolog kabut: Disa melanjutkan jalan ke luar, lalu pindah ke desa.
 func _finish_sequence() -> void:
 	if _finished:
 		return
 	_finished = true
-	print("[Prolog] monolog selesai -> Disa berjalan -> desa")
-	var path: Array[Vector2] = get_walk_points()
-	path.append(get_exit_point())
-	await _walk_path(path, walk_speed)
+	print("[Prolog] monolog kabut selesai -> Disa berjalan -> desa")
+	await _walk_path(_walk_remaining, walk_speed)
 	if not is_inside_tree():
 		return
 	SceneManager.change_scene(village_scene_path)

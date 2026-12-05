@@ -19,6 +19,18 @@
 [ext_resource type="Texture2D" uid="uid://5q16s4tntqfi" path="res://assets/HUD/Button-Keluar.png" id="11_g0w0v"]
 [ext_resource type="Texture2D" uid="uid://baxy6uhfdkfwm" path="res://assets/HUD/Button-Keluar-clicked.png" id="12_qixd2"]
 [ext_resource type="Texture2D" uid="uid://cuyx13tf54js6" path="res://assets/HUD/Button-Keluar-hover.png" id="13_qr86p"]
+[ext_resource type="PackedScene" path="res://scenes/levels/lvl_prolog.tscn" id="20_prolog"]
+
+[sub_resource type="Gradient" id="Gradient_shadow"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.035, 0.055, 0.035, 0.95, 0.035, 0.055, 0.035, 0.7, 0.035, 0.055, 0.035, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_shadow"]
+gradient = SubResource("Gradient_shadow")
+width = 640
+height = 8
+fill_from = Vector2(0, 0)
+fill_to = Vector2(1, 0)
 
 [node name="UIMainMenu" type="Control" unique_id=572643578]
 layout_mode = 3
@@ -38,25 +50,46 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.101961, 0.145098, 0.109804, 1)
 
-[node name="Center" type="CenterContainer" parent="." unique_id=454027921]
+[node name="World" type="SubViewportContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 120.92
-offset_top = 281.0
-offset_right = -879.08
-offset_bottom = -127.0
 grow_horizontal = 2
 grow_vertical = 2
-scale = Vector2(0.83, 0.83)
-pivot_offset = Vector2(-4, -6)
+mouse_filter = 2
+stretch = true
 
-[node name="VBox" type="VBoxContainer" parent="Center" unique_id=336582665]
+[node name="SubViewport" type="SubViewport" parent="World"]
+handle_input_locally = false
+gui_disable_input = true
+size = Vector2i(1280, 720)
+
+[node name="Prolog" parent="World/SubViewport" instance=ExtResource("20_prolog")]
+auto_start = false
+
+[node name="MenuHUD" type="CanvasLayer" parent="."]
+
+[node name="Shadow" type="TextureRect" parent="MenuHUD"]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_right = 640.0
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_shadow")
+expand_mode = 1
+
+[node name="Center" type="CenterContainer" parent="MenuHUD" unique_id=454027921]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_right = 560.0
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="MenuHUD/Center" unique_id=336582665]
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="StartButton" type="TextureButton" parent="Center/VBox" unique_id=22968802]
+[node name="StartButton" type="TextureButton" parent="MenuHUD/Center/VBox" unique_id=22968802]
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 texture_normal = ExtResource("2_k5r58")
@@ -65,7 +98,7 @@ texture_hover = ExtResource("4_2r7qm")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="ContinueButton" type="TextureButton" parent="Center/VBox" unique_id=745401721]
+[node name="ContinueButton" type="TextureButton" parent="MenuHUD/Center/VBox" unique_id=745401721]
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 texture_normal = ExtResource("5_6268i")
@@ -74,7 +107,7 @@ texture_hover = ExtResource("7_i0rqx")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="LoadButton" type="TextureButton" parent="Center/VBox" unique_id=1717083280]
+[node name="LoadButton" type="TextureButton" parent="MenuHUD/Center/VBox" unique_id=1717083280]
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 texture_normal = ExtResource("8_g2c8w")
@@ -83,7 +116,7 @@ texture_hover = ExtResource("10_11s1v")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="OptionsButton" type="TextureButton" parent="Center/VBox" unique_id=1384808327]
+[node name="OptionsButton" type="TextureButton" parent="MenuHUD/Center/VBox" unique_id=1384808327]
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 texture_normal = ExtResource("8_hhpx0")
@@ -92,7 +125,7 @@ texture_hover = ExtResource("10_hq1t2")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="QuitButton" type="TextureButton" parent="Center/VBox" unique_id=2126327945]
+[node name="QuitButton" type="TextureButton" parent="MenuHUD/Center/VBox" unique_id=2126327945]
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 texture_normal = ExtResource("11_g0w0v")

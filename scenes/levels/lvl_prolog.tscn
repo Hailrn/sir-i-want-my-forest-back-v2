@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://dtqjxid7878s4" path="res://scenes/characters/npc_ibu.tscn" id="3_ibu"]
 [ext_resource type="Texture2D" uid="uid://defo0bwto3eq3" path="res://assets/buildings/bus_station.png" id="3_lkeh3"]
 [ext_resource type="TileSet" uid="uid://is2su4ned7ii" path="res://assets/isometric_tiles/grass/grass_tileset.tres" id="4_tiles"]
+[ext_resource type="PackedScene" path="res://scenes/environment/env_fog_overlay.tscn" id="5_fog"]
 
 [node name="LvlProlog" type="Node2D" unique_id=278660263]
 y_sort_enabled = true
@@ -119,6 +120,8 @@ position = Vector2(728, -432)
 [node name="CutsceneCamera" type="Camera2D" parent="." unique_id=520993239]
 position = Vector2(-158, -17)
 zoom = Vector2(3, 3)
+
+[node name="FogOverlay" parent="." instance=ExtResource("5_fog")]
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=499055149]
 

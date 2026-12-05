@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/env_tree.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cypa875drt2nj" path="res://assets/Plants/Pohon.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tree0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(3, 24, 138, 213)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_tree"]
+radius = 20.0
+
+[node name="Tree" type="StaticBody2D"]
+script = ExtResource("1_script")
+variant_sheet = ExtResource("2_sheet")
+variant_regions = Array[Rect2]([Rect2(3, 24, 138, 213), Rect2(153, 24, 138, 213), Rect2(303, 24, 138, 213), Rect2(3, 274, 138, 213), Rect2(153, 274, 138, 213)])
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = SubResource("AtlasTexture_tree0")
+offset = Vector2(0, -106.5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -12)
+shape = SubResource("CircleShape2D_tree")

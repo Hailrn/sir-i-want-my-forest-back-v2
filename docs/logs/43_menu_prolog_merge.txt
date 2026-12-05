@@ -1,0 +1,60 @@
+# 43 — Menu utama & prolog menyatu (latar cutscene + loop bus)
+
+Tanggal: 2026-12-05 · branch: `adjustment` · permintaan user
+(AGENTS.md, PROGRESS.md, DECISIONS.md, ASSETS.md, docs/GDD.md dibaca di awal)
+
+## Tujuan
+Menyatukan menu utama dan cutscene prolog menjadi satu layar: cutscene prolog
+isometrik menjadi **latar hidup** di sisi kanan, HUD menu (tombol) di kiri dengan
+panel bayangan. Sebelum "Mulai" ditekan, bus datang/pergi berulang-ulang;
+setelah ditekan, HUD menu digeser keluar layar, kamera bergeser "ke kanan", dan
+satu bus berhenti menurunkan Disa lalu cutscene berjalan seperti biasa.
+
+## Perubahan
+- `scenes/ui/ui_main_menu.tscn` — root tetap `Control`. Ditambah:
+  - `World` (`SubViewportContainer`, full-screen, `mouse_filter=IGNORE`,
+    `stretch=true`) → `SubViewport` (`handle_input_locally=false`,
+    `gui_disable_input=true`) → instance `lvl_prolog.tscn` (`auto_start=false`).
+    SubViewport mengisolasi kamera cutscene (yang di-reset `CutsceneCamera`)
+    agar tidak menggeser UI menu; balon dialog ditambahkan Dialogue Manager ke
+    `current_scene` (menu), bukan ke SubViewport.
+  - `MenuHUD` (`CanvasLayer`) berisi `Shadow` (`TextureRect` + `GradientTexture2D`
+    bawaan, gelap→transparan; ruang HUD menu) dan `Center/VBox` (5 tombol yang
+    sudah ada: Mulai/Lanjutkan/Muat/Opsi/Keluar) yang dipindah ke dalam layer.
+  - `Background` (ColorRect) dipertahankan di belakang world.
+- `scripts/ui_main_menu.gd` — `@onready` diperbarui ke `MenuHUD/Center/VBox/*`,
+  ditambah `World/SubViewport/Prolog` dan `MenuHUD`; `PROLOG_DEFAULT_PATH`/
+  `PROLOG_LEVEL_ID` (kini tak dipakai) dihapus. Tombol "Mulai" tidak lagi
+  `SceneManager.change_scene`: `GameState.reset_new_game()` →
+  `MenuHUD.offset` ditween keluar layar (ke atas, `@export menu_slide_distance`
+  = 780, `menu_slide_duration` = 0.6) → `Prolog.start_sequence()`.
+- `scripts/ui_prolog.gd` — mode baru via `@export auto_start` (default `true`,
+  perilaku lama). Bila `false`: `_menu_idle_loop()` menjalankan bus datang/pergi
+  berulang (jeda `menu_bus_stop`=0.7, `menu_bus_gap`=0.8) tanpa menurunkan Disa;
+  `start_sequence()` menghentikan loop, memastikan satu bus parkir, menggeser
+  kamera dari `menu_camera_offset` (-150,0) ke posisi normal (`camera_pan_duration`
+  =0.8 s), lalu `_play_drop_sequence()` (Disa muncul → bus pergi → monolog →
+  jalan ke desa). Label bab "PROLOG" disembunyikan selama mode latar menu.
+
+## Verifikasi
+- Import: `flatpak run org.godotengine.Godot --headless --editor --quit` → exit 0,
+  tanpa SCRIPT ERROR.
+- Probe headless sementara (dihapus): latar menu → `auto_start=false`, Player
+  tersembunyi, bus bergerak (loop) selama 4 dtk; setelah "Mulai" → `MenuHUD.offset.y`
+  < -100, kamera kembali ke posisi home, Player muncul → **PASS**.
+- `run_project` (headless, `--quit-after`): `ui_main_menu` & `lvl_prolog`
+  (mandiri) → exit 0, without SCRIPT ERROR / "Node not found".
+- Screenshot (window nyata, Compatibility): `43_menu_prolog_idle.png` (latar menu
+  + tombol + bayangan + bus lewat) dan `43_menu_prolog_cutscene.png` (kamera sudah
+  di posisi normal, Disa diturunkan bus, label PROLOG muncul).
+
+## Catatan / asumsi
+- Scene prolog tetap ada sebagai scene mandiri (`data/levels.json` id `prolog`,
+  smoke check, label save) dan tidak diubah perilakunya (default `auto_start=true`).
+- Posisi kamera latar menu diatur `@export menu_camera_offset` di node `Prolog`
+  (Inspector) — nilai default -150 px (kamera ke kiri → isi cutscene di kanan).
+- Karena cutscene kini berjalan di dalam scene `ui_main_menu.tscn`,
+  `GameState._accumulate_play_time()` (yang mengecualikan `ui_main_menu.tscn`)
+  tidak menghitung detik cutscene prolog pada `run_stats.play_seconds` (durasi
+  singkat; tidak mengubah aturan lain).
+- Semua teks tetap `[PLACEHOLDER — Game Research]`.

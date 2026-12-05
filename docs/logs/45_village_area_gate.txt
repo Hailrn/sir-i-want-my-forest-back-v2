@@ -1,0 +1,45 @@
+Gerbang level berbasis area (walk-through) — 2026-12-05
+Branch: adjustment
+
+Permintaan user: sediakan 2 mekanisme pindah map — (1) interaksi (mis. pintu rumah,
+aset belum ada) dan (2) area pemicu yang dilewati. Transisi ke hutan/level 1–3
+memakai mekanisme area.
+
+Keputusan user (question):
+- Cakupan: 3 gerbang desa → Level 1/2/3 (DepartDoor, Level2Door, Level3Door).
+- Cara: langsung pindah (fade) begitu pemain menyentuh area, tanpa tombol.
+- Visual: zona samar + papan "HUTAN →".
+
+Perubahan:
+- Baru: scripts/env_level_gate.gd (Area2D, extends Area2D — bukan Interactable).
+  - Ekspor: target_level_id, spawn_id, gate_meta, gate_message, gate_requires_meta,
+    debug_bypass_gate, enabled, sign_text, player_node_name.
+  - body_entered -> pemain ("Player") -> cek gating (sama seperti env_level_exit) ->
+    SceneManager.change_scene(path, spawn_id). _transitioning mencegah pemicu ganda.
+  - Gating terkunci: tampilkan pesan overlay singkat (2 dtk), tidak pindah.
+- Baru: scenes/environment/env_level_gate.tscn (Area2D collision_layer=0/mask=1,
+  Polygon2D "Zone" hijau samar + Line2D tepi, ColorRect "SignBoard" + Label "SignLabel",
+  CollisionShape2D 112x46).
+- Ubah: scenes/levels/lvl_village.tscn — DepartDoor/Level2Door/Level3Door kini
+  instance env_level_gate.tscn (bukan env_level_exit.tscn). prompt_text dihapus,
+  sign_text ditambahkan: "HUTAN → LEVEL 1", "HUTAN → LEVEL 2", "JALAN → LEVEL 3".
+  gate_meta/gate_requires_meta/debug_bypass_gate dipertahankan apa adanya.
+
+Yang tidak diubah:
+- env_level_exit.tscn / env_level_exit.gd tetap ada (dipakai pintu/interaksi lain:
+  lvl_1 ExitDoor pulang, lvl_2 Level3Door, scene uji).
+- lvl_1 ExitDoor (pulang ke desa) tetap interaksi.
+- lvl_2 Level3Door tetap interaksi.
+
+Verifikasi:
+- Import headless: exit 0, tanpa SCRIPT/Parse/Shader ERROR.
+- Probe sementara qa_tmp/probe_gate.tscn (dihapus sebelum commit):
+  [PROBE] PASS — 3 gerbang desa memakai env_level_gate & bukan interaksi;
+  gerbang terkunci tidak pindah + pesan muncul; gerbang terbuka terpicu saat
+  pemain masuk + enabled=false setelah transisi.
+- Run lvl_village headless 120 frame: tanpa SCRIPT/Parse/Shader ERROR.
+- Screenshot (window nyata): docs/logs/45_village_gate1.png, 45_village_gate2.png.
+
+Catatan: semua teks papan diberi tanda [PLACEHOLDER — Game Research] di mana ada
+pesan gating; teks papan arah (HUTAN/JALAN → LEVEL n) adalah penunjuk arah, isi
+final ditulis Game Research bila perlu.

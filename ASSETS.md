@@ -33,14 +33,15 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Cahaya sinar senter (`Player/FlashlightLight/Light`: PointLight2D, tekstur = gradient radial; `Beam` = sprite sinar opsional) | Tekstur cahaya senter (mask radial) | `scenes/characters/player.tscn` → `assets/final/effects/flashlight_light.png` | ⬜ |
 | Panel UI objektif (`ui_objectives.tscn`) | Skin HUD objektif final | inline `scenes/hud/ui_objectives.tscn` → `assets/final/ui/objectives_panel.png` | ⬜ |
 | NPC desa Level 1 (Misi/Upah, ColorRect + Label "WARGA") | Sprite + potret NPC warga | inline di `scenes/levels/lvl_village.tscn` → `assets/final/npc/warga.png` | ⬜ |
-| Pintu Level 2 (ColorRect + Label "PINTU L2") | Sprite gerbang/pintu | inline di `scenes/levels/lvl_village.tscn` → `assets/final/env/level2_gate.png` | ⬜ |
+| Gerbang area Level 2 di desa (`Level2Door`, Polygon2D zona + papan "HUTAN → LEVEL 2") | Sprite gerbang/pintu | `scenes/environment/env_level_gate.tscn` → `assets/final/env/level2_gate.png` | ⬜ |
+| Gerbang area Level 1 di desa (`DepartDoor`, Polygon2D zona + papan "HUTAN → LEVEL 1") | Sprite gerbang/pintu | `scenes/environment/env_level_gate.tscn` → `assets/final/env/level1_gate.png` | ⬜ |
 | Zona Level 1 (Label teks: jalan/hutan/sawit/semak) | Environment art + penanda zona | inline di `scenes/levels/lvl_1.tscn` → `assets/final/env/lvl1_zones.png` | ⬜ |
 | Zona Level 2 (Label teks: jalan masuk/area gelap/gudang/truk/sawit) | Environment art + penanda zona | inline di `scenes/levels/lvl_2.tscn` → `assets/final/env/lvl2_zones.png` | ⬜ |
 | Area gelap Level 2 (overlay `ColorRect` alfa 0.5–0.55) | Efek visibilitas/senter final | inline di `scenes/levels/lvl_2.tscn` → `assets/final/env/lvl2_dark.png` | ⬜ |
 | Pintu Level 3 (`Level3Door`, ColorRect + Label "PINTU L3") | Sprite gerbang/pintu | inline di `scenes/levels/lvl_2.tscn` → `assets/final/env/level3_gate.png` | ⬜ |
 | NPC briefing Level 2 (ColorRect + Label "WARGA") | Sprite + potret NPC warga | inline di `scenes/levels/lvl_2.tscn` → `assets/final/npc/warga.png` | ⬜ |
 | Arena Level 3 (Label zona + ColorRect penghalang) | Environment art + penanda zona | inline di `scenes/levels/lvl_3.tscn` → `assets/final/env/lvl3_zones.png` | ⬜ |
-| Pintu Level 3 di desa (`Level3Door` desa, ColorRect + Label "PINTU L3") | Sprite gerbang/pintu | inline di `scenes/levels/lvl_village.tscn` → `assets/final/env/level3_gate.png` | ⬜ |
+| Gerbang area Level 3 di desa (`Level3Door` desa, Polygon2D zona + papan "JALAN → LEVEL 3") | Sprite gerbang/pintu | `scenes/environment/env_level_gate.tscn` → `assets/final/env/level3_gate.png` | ⬜ |
 | Bar keberanian boss (`scenes/hud/ui_boss_bar.tscn`) | Skin HUD boss | inline di `scenes/hud/ui_boss_bar.tscn` → `assets/final/ui/boss_bar.png` | ⬜ |
 | Menu utama (`scenes/ui/ui_main_menu.tscn` — latar cutscene prolog di `SubViewport` + HUD `CanvasLayer` dengan `TextureRect` gradient bayangan + 5 `TextureButton`) | Skin menu + ilustrasi latar | inline di `scenes/ui/ui_main_menu.tscn` → `assets/final/ui/main_menu.png` | ⬜ |
 | Menu pause (`scenes/ui/ui_pause.tscn`, Panel + Button) | Skin pause final | inline di `scenes/ui/ui_pause.tscn` → `assets/final/ui/pause_menu.png` | ⬜ |

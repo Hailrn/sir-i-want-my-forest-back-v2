@@ -71,3 +71,17 @@ Catatan:
 - env_bus_station/environment lain belum dipasang di lvl_village; aset lama
   bus_station.png masih dipakai lvl_prolog.tscn (tidak diubah).
 - Tidak mengubah keputusan DECISIONS.md yang terkunci (D-xxx).
+
+## Revisi (2026-12-05) — rumah tampil 9 di editor
+Masalah user: saat instance env_house.tscn dipasang, di EDITOR terlihat 9 rumah.
+Sebab: Sprite default memakai lembar utuh Variant_Rumah.png (9 varian); skrip
+hanya menggantinya jadi 1 varian saat runtime (_ready), dan skrip belum @tool
+sehingga editor tidak menjalankannya.
+Perbaikan:
+- scripts/env_house.gd: `@tool` + setter pada `variant` (ubah nilai di Inspector
+  -> Sprite langsung diperbarui di editor).
+- scenes/environment/env_house.tscn: Sprite default kini sub-resource
+  AtlasTexture region varian 0 -> editor menampilkan 1 rumah sejak awal.
+Verifikasi: import headless exit 0; probe PASS (default = AtlasTexture varian 0;
+variant=4/8 update region; variant=-1 pakai tekstur tunggal Rumah_1.png).
+

@@ -1,3 +1,4 @@
+@tool
 extends StaticBody2D
 ## env_house — rumah desa (untuk dirangkai jadi `lvl_village`).
 ##
@@ -18,7 +19,11 @@ extends StaticBody2D
 ## Lembar 9 varian rumah (`Variant_Rumah.png`).
 @export var variant_sheet: Texture2D
 ## Indeks varian 0–8 dari `variant_sheet`; -1 = pakai `texture` tunggal.
-@export_range(-1, 8, 1) var variant: int = 0
+## Setter membuat `Sprite` diperbarui langsung di editor (`@tool`) saat nilai diubah.
+@export_range(-1, 8, 1) var variant: int = 0:
+	set(value):
+		variant = value
+		_apply_texture()
 ## Daerah tiap varian pada lembar (urut 0–8, kiri→kanan lalu atas→bawah).
 @export var variant_regions: Array[Rect2] = []
 

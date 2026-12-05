@@ -1,16 +1,17 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://dhec18c2s3elo"]
 
-[ext_resource type="Texture2D" path="res://assets/buildings/fence1.png" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://bfnheijfbp1h8" path="res://assets/buildings/fence1.png" id="1_tex"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence1"]
-size = Vector2(84, 12)
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_40073"]
+points = PackedVector2Array(-13, 6, 18, -10, 12, -13, -18, 3)
 
-[node name="Fence1" type="StaticBody2D"]
+[node name="Fence1" type="StaticBody2D" unique_id=1426472349]
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=433224817]
+scale = Vector2(0.4, 0.4)
 texture = ExtResource("1_tex")
 offset = Vector2(0, -56)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=25323271]
 position = Vector2(0, -6)
-shape = SubResource("RectangleShape2D_fence1")
+shape = SubResource("ConvexPolygonShape2D_40073")

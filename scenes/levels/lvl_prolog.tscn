@@ -21,7 +21,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("8_bus2")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 4.0
 }]
@@ -33,6 +33,7 @@ walk_speed = 70.0
 spawn_facing = "down_right"
 bus_entry_offset = Vector2(-900, 900)
 bus_exit_offset = Vector2(900, -900)
+menu_camera_offset = Vector2(-100, -30)
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1344572752]
 modulate = Color(1, 0.78039217, 0.40392157, 0.22352941)
@@ -61,11 +62,13 @@ polygon = PackedVector2Array(-629, 268, -660, 261, 418, -288, 450, -271)
 [node name="Bus" type="Node2D" parent="." unique_id=1339968311]
 position = Vector2(-193, 28)
 
-[node name="Sprite" type="AnimatedSprite2D" parent="Bus"]
+[node name="Sprite" type="AnimatedSprite2D" parent="Bus" unique_id=1253395605]
+position = Vector2(49.999996, 16.999998)
 scale = Vector2(0.2, 0.2)
-offset = Vector2(-10, -321)
 sprite_frames = SubResource("SpriteFrames_bus")
+animation = &"idle"
 autoplay = "idle"
+offset = Vector2(-10, -321)
 
 [node name="Ibu" parent="." unique_id=498281885 instance=ExtResource("3_ibu")]
 position = Vector2(660, -168)

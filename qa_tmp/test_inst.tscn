@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/env_tree.tscn" id="1_tree"]
+
+[node name="Root" type="Node2D"]
+
+[node name="T1" parent="." instance=ExtResource("1_tree")]
+position = Vector2(10, 20)
+variant = 3

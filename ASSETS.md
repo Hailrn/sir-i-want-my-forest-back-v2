@@ -259,3 +259,8 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 ## Catatan 2026-12-05 (bus prolog pakai aset asli)
 - **Bus prolog** `scenes/levels/lvl_prolog.tscn`: bus placeholder (`Polygon2D` kotak isometrik + label "BUS DESA") diganti `AnimatedSprite2D` memakai aset user `assets/bus/Bus1.png` + `Bus2.png` (1 bus, 2 frame animasi idle). SpriteFrames `idle` (speed 4, loop), `Sprite.scale = 0.2`, `offset = (-10, -321)` → origin di dasar roda. `rotation`/`skew` placeholder dihapus karena aset sudah digambar isometrik 2:1. Node `Bus` tetap `Node2D` di path `^"Bus"` sehingga skrip `ui_prolog.gd` (jalur datang/pergi via marker) tidak berubah.
 - Aset `assets/bus/` disimpan apa adanya (belum `assets/final/`), mengikuti aset user lain.
+
+## Catatan 2026-12-06 (potret balon & desa pakai village_map)
+- **Potret balon dialog** `scenes/ui/ui_dialogue_balloon.tscn`/`scripts/ui_dialogue_balloon.gd`: potret kini rata **bawah** bingkai (`Portrait` di-anchor bawah + `stretch_mode=0`; dasar bingkai 223→193). Tanpa aset baru — memakai potret yang sudah ada di `data/portraits.tres`. Menunggu aset potret final; panduan `docs/DIALOG_PORTRAITS.md`.
+- **Desa** `scenes/levels/lvl_village.tscn` kini **scene turunan** `scenes/maps/village_map.tscn`; seluruh objek `scenes/environment/` (rumah/pagar/pohon/semak/lampu/props) dipakai langsung dari map. Aset masih `assets/buildings/` & `assets/Plants/` apa adanya (belum `assets/final/`). Backdrop gelap = `ColorRect` (bukan aset). Label "DESA" (`Title`) disembunyikan, bukan dihapus.
+- Posisi NPC/gerbang masih **provisional** (user akan merevisi saat merangkai desa); tidak ada baris tabel baru sampai penempatan final.

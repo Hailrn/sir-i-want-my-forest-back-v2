@@ -26,6 +26,12 @@ extends StaticBody2D
 		_apply_texture()
 ## Daerah tiap varian pada lembar (urut 0–8, kiri→kanan lalu atas→bawah).
 @export var variant_regions: Array[Rect2] = []
+## Balik rumah secara horizontal (cermin) — variasi arah tanpa aset tambahan.
+## Setter langsung memperbarui `Sprite` di editor (`@tool`).
+@export var flip_h: bool = false:
+	set(value):
+		flip_h = value
+		_apply_texture()
 
 @onready var _sprite: Sprite2D = $Sprite
 
@@ -48,3 +54,4 @@ func _apply_texture() -> void:
 	elif texture != null:
 		_sprite.texture = texture
 		_sprite.offset = Vector2(0.0, -float(texture.get_height()) * 0.5)
+	_sprite.flip_h = flip_h

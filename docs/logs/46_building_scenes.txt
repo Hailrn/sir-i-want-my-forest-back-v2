@@ -85,3 +85,15 @@ Perbaikan:
 Verifikasi: import headless exit 0; probe PASS (default = AtlasTexture varian 0;
 variant=4/8 update region; variant=-1 pakai tekstur tunggal Rumah_1.png).
 
+## Tambahan (2026-12-05) — flip horizontal rumah
+Permintaan user: fitur balik horizontal untuk aset rumah.
+- scripts/env_house.gd: `@export var flip_h: bool` (setter -> `_apply_texture()`
+  menyalin nilai ke `Sprite2D.flip_h`; bekerja live di editor karena `@tool`).
+- Tidak ada aset baru; memakai `flip_h` bawaan `Sprite2D` (cermin di tempat,
+  offset tetap). CollisionShape2D simetris di kaki sehingga tak perlu diubah.
+- Verifikasi: import headless exit 0; probe PASS (flip_h true/false benar untuk
+  beberapa instance & tetap AtlasTexture; toggle on/off idempotent);
+  screenshot `docs/logs/47_house_flip.png` (varian 0 & 4 normal vs flip —
+  pintu & tanaman ikut tercermin).
+
+

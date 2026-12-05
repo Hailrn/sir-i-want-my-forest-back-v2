@@ -47,7 +47,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Menu pause (`scenes/ui/ui_pause.tscn`, Panel + Button) | Skin pause final | inline di `scenes/ui/ui_pause.tscn` → `assets/final/ui/pause_menu.png` | ⬜ |
 | Menu simpan/muat (`scenes/ui/ui_save_menu.tscn`, Panel + Label + Button + ConfirmationDialog; daftar slot dibangun runtime) | Skin panel simpan/muat | inline `scenes/ui/ui_save_menu.tscn` → `assets/final/ui/save_menu.png` | ⬜ |
 | Popup input nama (`scenes/ui/ui_name_input.tscn`, Panel + Label + LineEdit + Button) | Skin popup nama | inline `scenes/ui/ui_name_input.tscn` → `assets/final/ui/name_input.png` | ⬜ |
-| Cutscene prolog isometrik (`scenes/levels/lvl_prolog.tscn`: `TileMapLayer` rumput + jalan/terminal/bus/rumah/pohon `Polygon2D`, `player.tscn`, `npc_ibu.tscn`) | Latar isometrik final + bus/terminal/rumah + sprite masuk Disa & Ibu | inline di `scenes/levels/lvl_prolog.tscn` → `assets/final/ui/story_prolog.png` (+ aset env final) | ⬜ |
+| Cutscene prolog isometrik (`scenes/levels/lvl_prolog.tscn`: `TileMapLayer` rumput + jalan/terminal/rumah/pohon `Polygon2D`; bus `AnimatedSprite2D` dari `assets/bus/`; `player.tscn`, `npc_ibu.tscn`) | Latar isometrik final + terminal/rumah + sprite masuk Disa & Ibu | inline di `scenes/levels/lvl_prolog.tscn` → `assets/final/ui/story_prolog.png` (+ aset env final) | ⬜ |
 | Overlay asap/kabut prolog (`scenes/environment/env_fog_overlay.tscn`, `ColorRect` + shader fbm inline, `CanvasLayer` layer 1) | Layer kabut/asap final (mis. `AnimatedSprite2D`/tekstur asap) | inline di `scenes/environment/env_fog_overlay.tscn` → `assets/final/env/fog_overlay.png` | ⬜ |
 | Ilustrasi epilog (`scenes/levels/lvl_epilog.tscn`, ColorRect + Label) | Ilustrasi cerita epilog/pemulihan hutan | inline di `scenes/levels/lvl_epilog.tscn` → `assets/final/ui/story_epilog.png` | ⬜ |
 | Kartu fakta karhutla (`scenes/ui/ui_fact_card.tscn`, Panel + Label) | Skin kartu fakta | inline di `scenes/ui/ui_fact_card.tscn` → `assets/final/ui/fact_card.png` | ⬜ |
@@ -255,3 +255,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 - **Y-sort**: root `VillageMap` dan semua grup jadi `Node2D` + `y_sort_enabled = true` (root Node→Node2D), `TileMapLayer` `z_index = -10`. Pembungkus `Node` biasa mematikan Y-sort; Node2D ber-ys menyortir dengan benar.
 - **Semak** `env_bush.tscn`: 2 varian — `variant` 0 polos `bush2.png`, 1 berbuah `bush1.png` (aset menggantikan `preview_aset_baru 12/13.png` yang dihapus user). Default tetap polos.
 - **Pohon** `env_tree.tscn`: diganti statis 5 varian dari `Pohon.png` (`variant` 0–4), tanpa animasi (menggantikan `Pohon_1/Pohon_2` 2 frame).
+
+## Catatan 2026-12-05 (bus prolog pakai aset asli)
+- **Bus prolog** `scenes/levels/lvl_prolog.tscn`: bus placeholder (`Polygon2D` kotak isometrik + label "BUS DESA") diganti `AnimatedSprite2D` memakai aset user `assets/bus/Bus1.png` + `Bus2.png` (1 bus, 2 frame animasi idle). SpriteFrames `idle` (speed 4, loop), `Sprite.scale = 0.2`, `offset = (-10, -321)` → origin di dasar roda. `rotation`/`skew` placeholder dihapus karena aset sudah digambar isometrik 2:1. Node `Bus` tetap `Node2D` di path `^"Bus"` sehingga skrip `ui_prolog.gd` (jalur datang/pergi via marker) tidak berubah.
+- Aset `assets/bus/` disimpan apa adanya (belum `assets/final/`), mengikuti aset user lain.

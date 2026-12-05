@@ -26,5 +26,6 @@ offset = Vector2(0, -160)
 position = Vector2(-40, -40)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=426282876]
+y_sort_enabled = true
 position = Vector2(-2, -49)
 shape = SubResource("ConvexPolygonShape2D_1lmki")

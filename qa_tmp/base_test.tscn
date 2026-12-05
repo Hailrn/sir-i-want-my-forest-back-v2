@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[node name="BaseRoot" type="Node2D"]
+y_sort_enabled = true
+
+[node name="ChildA" type="Node2D" parent="."]
+
+[node name="Sub" type="Polygon2D" parent="ChildA"]
+color = Color(1, 0, 0, 1)
+polygon = PackedVector2Array(-10, -10, 10, -10, 10, 10, -10, 10)

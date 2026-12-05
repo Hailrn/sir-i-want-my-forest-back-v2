@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://q0jtpve7lfyr"
-path="res://.godot/imported/preview_aset_baru 12.png-b27d305027b60b6a511ff55a59420d9e.ctex"
+uid="uid://dxdb82nw68vat"
+path="res://.godot/imported/sun 1.png-faf402abb8a43eff8ff9cc16d4aed7c5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/Environments/preview_aset_baru 12.png"
-dest_files=["res://.godot/imported/preview_aset_baru 12.png-b27d305027b60b6a511ff55a59420d9e.ctex"]
+source_file="res://assets/Environments/sun 1.png"
+dest_files=["res://.godot/imported/sun 1.png-faf402abb8a43eff8ff9cc16d4aed7c5.ctex"]
 
 [params]
 

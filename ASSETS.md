@@ -75,8 +75,8 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Halte bus desa `scenes/environment/env_bus_station.tscn` | Sprite halte/terminal final | `assets/buildings/bus_station.png` | ✅ |
 | Props desa: tong `env_barrel.tscn`, peti `env_crate.tscn` | Sprite props final | `assets/buildings/barrel.png` (tong region `3,2,60,94`; peti region `80,31,67,82`) | ✅ |
 | Props desa: api unggun `env_campfire.tscn`, kursi `env_chair.tscn`, pagar `env_fence_1/2.tscn`, jerami `env_hay.tscn`, lampu `env_lamp.tscn`, kotak surat `env_mailbox.tscn`, orang-orangan `env_scarecrow.tscn` | Sprite props final | `assets/buildings/{campfire,chair,fence1,fence2,hay,lamp,mailbox,scarecrow}.png` | ✅ |
-| Pohon beranimasi `scenes/environment/env_tree.tscn` (2 frame) | Sprite pohon final (menggantikan baris "Pohon asli (3 jenis)") | `assets/Plants/Pohon_1.png`, `assets/Plants/Pohon_2.png` | ✅ |
-| Semak bersembunyi `scenes/environment/env_bush.tscn` (polos + varian berbunga via `@export texture`) | Sprite semak final (menggantikan baris "Semak") | `assets/Environments/preview_aset_baru 12.png` (polos), `preview_aset_baru 13.png` (berbunga) | ✅ |
+| Pohon statis 5 varian `scenes/environment/env_tree.tscn` (`variant` 0–4, tanpa animasi) | Sprite pohon final (menggantikan baris "Pohon asli (3 jenis)") | `assets/Plants/Pohon.png` (5 sel 138×213) | ✅ |
+| Semak bersembunyi `scenes/environment/env_bush.tscn` (2 varian: polos + berbuah via `variant`) | Sprite semak final (menggantikan baris "Semak") | `assets/Environments/bush2.png` (polos), `bush1.png` (berbuah) | ✅ |
 
 ## Catatan Prompt 17
 - **Ikon export** `icon.svg` di root dibuat sebagai **placeholder** (SVG 128×128: pohon + tanah + siluet) untuk `export_presets.cfg` (`application/icon="res://icon.svg"`, `modify_resources=true`). Ikon final menyusul dengan nama berkas sama; tidak perlu mengubah preset.
@@ -249,3 +249,9 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 - **Aset murni hiasan** `assets/Environments/` (cloud/moon/sun/smoke) **tidak** dibuat scene dan **tidak** di-commit (belum dipakai); `assets/Items/*.png` (ikon item) juga dibiarkan belum tersentuh.
 - **Lampu & api unggun** memakai `PointLight2D` dengan pola tekstur gradient bawaan (`GradientTexture2D`, seperti senter di `player.tscn`) — tanpa berkas gambar cahaya baru.
 - Teks/gaya tidak ada (props visual). Collision final diperiksa user saat merangkai `lvl_village`.
+
+## Catatan 2026-12-05 (hias map desa + Y-sort + varian semak/pohon)
+- **Map desa** `scenes/maps/village_map.tscn` dihias memakai scene aset yang sudah ada tanpa mengubah kerangka (tile/rumah/pagar tetap): grup `Decor` → `Trees` (15 pohon, `Pohon.png`), `Bushes` (14, `bush1`/`bush2`), `Lamps` (9), `Props` (mailbox/barrel/crate/hay/scarecrow/campfire/kursi). Skala disesuaikan dengan rumah (`Sprite.scale = 0.5`): pohon 0.80, lampu 0.55, props 0.60.
+- **Y-sort**: root `VillageMap` dan semua grup jadi `Node2D` + `y_sort_enabled = true` (root Node→Node2D), `TileMapLayer` `z_index = -10`. Pembungkus `Node` biasa mematikan Y-sort; Node2D ber-ys menyortir dengan benar.
+- **Semak** `env_bush.tscn`: 2 varian — `variant` 0 polos `bush2.png`, 1 berbuah `bush1.png` (aset menggantikan `preview_aset_baru 12/13.png` yang dihapus user). Default tetap polos.
+- **Pohon** `env_tree.tscn`: diganti statis 5 varian dari `Pohon.png` (`variant` 0–4), tanpa animasi (menggantikan `Pohon_1/Pohon_2` 2 frame).

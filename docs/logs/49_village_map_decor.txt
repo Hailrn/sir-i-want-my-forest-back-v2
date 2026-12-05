@@ -1,0 +1,54 @@
+Log 49 — Hias map desa + Y-sort + varian bush/pohon
+Tanggal: 2026-12-05 · Branch: adjustment
+
+Tujuan
+- Menghias kerangka `scenes/maps/village_map.tscn` (buatan user) memakai scene aset
+  yang sudah ada (lampu, bush, kursi, hay, barrel, crate, mailbox, scarecrow,
+  campfire, pohon) tanpa mengubah bentuk kerangka (tile_map_data, posisi rumah,
+  pagar).
+- Semak: 2 varian (polos `bush2.png`, berbuah `bush1.png`).
+- Pohon: 5 varian statis dari `assets/Plants/Pohon.png` (tanpa animasi).
+- Memastikan ordering/overlap benar lewat Y-sort.
+
+Perubahan kunci
+- `scenes/maps/village_map.tscn`: node grup baru `Decor` (Trees/Bushes/Lamps/Props)
+  berisi instance scene aset. Kerangka lama tidak diubah.
+- Y-sort: root `VillageMap` Node -> Node2D + `y_sort_enabled = true`; grup
+  `Fences`, `Houses`, `Decor`, `Trees`, `Bushes`, `Lamps`, `Props` menjadi
+  `Node2D` + `y_sort_enabled = true`; `TileMapLayer` diberi `z_index = -10`
+  (tanah selalu di belakang).
+  Alasan: probe membuktikan pembungkus `Node` biasa MEMATIKAN Y-sort; Node2D
+  ber-`y_sort_enabled` (termasuk antar-grup bersaudara) men-sort dengan benar.
+- `scripts/env_bush.gd` + `scenes/environment/env_bush.tscn`: 2 varian
+  (variant 0 polos `bush2.png`, variant 1 berbuah `bush1.png`), `@tool`.
+  Default tetap polos agar level gameplay (lvl_1/lvl_2/lvl_test_iso) tak berubah.
+- `scripts/env_tree.gd` + `scenes/environment/env_tree.tscn`: 5 varian statis
+  (`variant` 0–4) dari `Pohon.png`, `AtlasTexture`, tanpa animasi.
+
+Jumlah dekorasi (tanpa mengubah kerangka)
+- Pohon 15 (mengikuti tepi diamond, bukan sudut tajam)
+- Semak 14 (tersebar merata di grass interior)
+- Lampu 9 (di tepi jalan `G`)
+- Props 14: mailbox x3, barrel x2, crate x2, hay x3, scarecrow x1 (di lahan P),
+  campfire x1 + kursi x2 (camp di tepi lahan)
+
+Verifikasi
+- Probe Y-sort sintetik: root Node2D+ys, 4 struktur; hasil: direct=SORTED,
+  plain-Node=UNSORTED, Node2D+ys=SORTED, dua grup Node2D+ys bersaudara=SORTED.
+  => dipilih Node2D+ys untuk root & semua grup.
+- Probe render map (windowed, DISPLAY=:0): [SHOT] done, tanpa SCRIPT/parse error.
+  Screenshot: docs/logs/49_village_map_decor.png
+- Load headless tanpa error:
+  scenes/maps/village_map.tscn, scenes/levels/lvl_village.tscn,
+  scenes/levels/lvl_1.tscn, scenes/levels/lvl_2.tscn -> tidak ada SCRIPT ERROR.
+- Cek kedekatan: hanya Campfire<->Chair2 (35.8) yang disengaja; tidak ada
+  item menumpuk di atap rumah.
+- Warning yang muncul (bukan error, sudah ada sebelumnya):
+  * `Concave polygon is assigned to ConvexPolygonShape2D` (polygon rumah user).
+  * `invalid UID: uid://p2jhxolpx2h` -> fallback ke path env_bush (aman).
+  * `ObjectDB instances leaked` / `resources still in use` saat quit probe.
+
+Catatan untuk user
+- Rule Y-sort: root & grup harus Node2D + `y_sort_enabled`. Bila nanti menambah
+  node di `village_map`, taruh di bawah grup Node2D ber-ys atau `Decor`.
+- TileMapLayer sengaja `z_index=-10` supaya tanah tidak menutup objek ber-y<0.

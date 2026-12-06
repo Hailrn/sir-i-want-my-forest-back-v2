@@ -198,225 +198,218 @@ variant = 1
 position = Vector2(161, -154)
 variant = 2
 
-[node name="Tree1" parent="." instance=ExtResource("11_tree")]
+[node name="Tree1" parent="." unique_id=1471383529 instance=ExtResource("11_tree")]
 position = Vector2(-800, -48)
 scale = Vector2(0.8, 0.8)
 variant = 1
 
-[node name="Tree2" parent="." instance=ExtResource("11_tree")]
+[node name="Tree2" parent="." unique_id=735433352 instance=ExtResource("11_tree")]
 position = Vector2(-704, -96)
 scale = Vector2(0.8, 0.8)
 variant = 1
 
-[node name="Tree3" parent="." instance=ExtResource("11_tree")]
+[node name="Tree3" parent="." unique_id=324778534 instance=ExtResource("11_tree")]
 position = Vector2(-448, -224)
 scale = Vector2(0.8, 0.8)
 variant = 2
 
-[node name="Tree4" parent="." instance=ExtResource("11_tree")]
+[node name="Tree4" parent="." unique_id=1470811093 instance=ExtResource("11_tree")]
 position = Vector2(-352, -272)
 scale = Vector2(0.8, 0.8)
 variant = 1
 
-[node name="Tree5" parent="." instance=ExtResource("11_tree")]
+[node name="Tree5" parent="." unique_id=565351960 instance=ExtResource("11_tree")]
 position = Vector2(-224, -336)
 scale = Vector2(0.8, 0.8)
 variant = 4
 
-[node name="Tree6" parent="." instance=ExtResource("11_tree")]
+[node name="Tree6" parent="." unique_id=963389054 instance=ExtResource("11_tree")]
 position = Vector2(-128, -384)
 scale = Vector2(0.8, 0.8)
 variant = 1
 
-[node name="Tree7" parent="." instance=ExtResource("11_tree")]
+[node name="Tree7" parent="." unique_id=78236075 instance=ExtResource("11_tree")]
 position = Vector2(64, -384)
 scale = Vector2(0.8, 0.8)
 variant = 3
 
-[node name="Tree8" parent="." instance=ExtResource("11_tree")]
+[node name="Tree8" parent="." unique_id=2021615800 instance=ExtResource("11_tree")]
 position = Vector2(256, -288)
 scale = Vector2(0.8, 0.8)
 variant = 1
 
-[node name="Tree9" parent="." instance=ExtResource("11_tree")]
+[node name="Tree9" parent="." unique_id=1470306093 instance=ExtResource("11_tree")]
 position = Vector2(480, -176)
 scale = Vector2(0.8, 0.8)
 variant = 1
 
-[node name="Tree10" parent="." instance=ExtResource("11_tree")]
+[node name="Tree10" parent="." unique_id=453727512 instance=ExtResource("11_tree")]
 position = Vector2(576, -128)
 scale = Vector2(0.8, 0.8)
 variant = 1
 
-[node name="Tree11" parent="." instance=ExtResource("11_tree")]
+[node name="Tree11" parent="." unique_id=1618009104 instance=ExtResource("11_tree")]
 position = Vector2(704, -64)
 scale = Vector2(0.8, 0.8)
 variant = 2
 
-[node name="Tree12" parent="." instance=ExtResource("11_tree")]
+[node name="Tree12" parent="." unique_id=83881549 instance=ExtResource("11_tree")]
 position = Vector2(704, 64)
 scale = Vector2(0.8, 0.8)
 variant = 1
 
-[node name="Tree13" parent="." instance=ExtResource("11_tree")]
+[node name="Tree13" parent="." unique_id=1998347906 instance=ExtResource("11_tree")]
 position = Vector2(-32, 400)
 scale = Vector2(0.8, 0.8)
 variant = 4
 
-[node name="Tree14" parent="." instance=ExtResource("11_tree")]
+[node name="Tree14" parent="." unique_id=1935298957 instance=ExtResource("11_tree")]
 position = Vector2(-608, 112)
 scale = Vector2(0.8, 0.8)
 variant = 1
 
-[node name="Tree15" parent="." instance=ExtResource("11_tree")]
+[node name="Tree15" parent="." unique_id=1621478114 instance=ExtResource("11_tree")]
 position = Vector2(-736, 48)
 scale = Vector2(0.8, 0.8)
 variant = 3
 
-[node name="Bush1" parent="." instance=ExtResource("6_y2rfq")]
+[node name="Bush1" parent="." unique_id=16115019 instance=ExtResource("6_y2rfq")]
 position = Vector2(-736, -48)
-variant = 0
 
-[node name="Bush2" parent="." instance=ExtResource("6_y2rfq")]
+[node name="Bush2" parent="." unique_id=2085373850 instance=ExtResource("6_y2rfq")]
 position = Vector2(-544, -48)
 variant = 1
 
-[node name="Bush3" parent="." instance=ExtResource("6_y2rfq")]
+[node name="Bush3" parent="." unique_id=686348945 instance=ExtResource("6_y2rfq")]
 position = Vector2(-384, -64)
-variant = 0
 
-[node name="Bush4" parent="." instance=ExtResource("6_y2rfq")]
+[node name="Bush4" parent="." unique_id=492767513 instance=ExtResource("6_y2rfq")]
 position = Vector2(-128, -96)
 variant = 1
 
-[node name="Bush5" parent="." instance=ExtResource("6_y2rfq")]
+[node name="Bush5" parent="." unique_id=1372958200 instance=ExtResource("6_y2rfq")]
 position = Vector2(-320, -192)
-variant = 0
 
-[node name="Bush6" parent="." instance=ExtResource("6_y2rfq")]
+[node name="Bush6" parent="." unique_id=449775958 instance=ExtResource("6_y2rfq")]
 position = Vector2(-192, -288)
 variant = 1
 
-[node name="Bush7" parent="." instance=ExtResource("6_y2rfq")]
+[node name="Bush7" parent="." unique_id=254667941 instance=ExtResource("6_y2rfq")]
 position = Vector2(-64, -352)
-variant = 0
 
-[node name="Bush8" parent="." instance=ExtResource("6_y2rfq")]
+[node name="Bush8" parent="." unique_id=817943955 instance=ExtResource("6_y2rfq")]
 position = Vector2(0, -128)
 variant = 1
 
-[node name="Bush9" parent="." instance=ExtResource("6_y2rfq")]
+[node name="Bush9" parent="." unique_id=1161687226 instance=ExtResource("6_y2rfq")]
 position = Vector2(64, -320)
-variant = 0
 
-[node name="Bush10" parent="." instance=ExtResource("6_y2rfq")]
+[node name="Bush10" parent="." unique_id=419993877 instance=ExtResource("6_y2rfq")]
 position = Vector2(192, -288)
 variant = 1
 
-[node name="Bush11" parent="." instance=ExtResource("6_y2rfq")]
+[node name="Bush11" parent="." unique_id=552436386 instance=ExtResource("6_y2rfq")]
 position = Vector2(320, -224)
-variant = 0
 
-[node name="Bush12" parent="." instance=ExtResource("6_y2rfq")]
+[node name="Bush12" parent="." unique_id=406569076 instance=ExtResource("6_y2rfq")]
 position = Vector2(448, -128)
 variant = 1
 
-[node name="Bush13" parent="." instance=ExtResource("6_y2rfq")]
+[node name="Bush13" parent="." unique_id=729363236 instance=ExtResource("6_y2rfq")]
 position = Vector2(576, -64)
-variant = 0
 
-[node name="Bush14" parent="." instance=ExtResource("6_y2rfq")]
+[node name="Bush14" parent="." unique_id=1033640245 instance=ExtResource("6_y2rfq")]
 position = Vector2(768, 0)
 variant = 1
 
-[node name="Lamp1" parent="." instance=ExtResource("12_lamp")]
+[node name="Lamp1" parent="." unique_id=301958207 instance=ExtResource("12_lamp")]
 position = Vector2(-192, -64)
 scale = Vector2(0.55, 0.55)
 
-[node name="Lamp2" parent="." instance=ExtResource("12_lamp")]
+[node name="Lamp2" parent="." unique_id=1954555328 instance=ExtResource("12_lamp")]
 position = Vector2(-544, -144)
 scale = Vector2(0.55, 0.55)
 
-[node name="Lamp3" parent="." instance=ExtResource("12_lamp")]
+[node name="Lamp3" parent="." unique_id=1378170572 instance=ExtResource("12_lamp")]
 position = Vector2(-384, -160)
 scale = Vector2(0.55, 0.55)
 
-[node name="Lamp4" parent="." instance=ExtResource("12_lamp")]
+[node name="Lamp4" parent="." unique_id=1334787061 instance=ExtResource("12_lamp")]
 position = Vector2(-224, -240)
 scale = Vector2(0.55, 0.55)
 
-[node name="Lamp5" parent="." instance=ExtResource("12_lamp")]
+[node name="Lamp5" parent="." unique_id=505527016 instance=ExtResource("12_lamp")]
 position = Vector2(64, -224)
 scale = Vector2(0.55, 0.55)
 
-[node name="Lamp6" parent="." instance=ExtResource("12_lamp")]
+[node name="Lamp6" parent="." unique_id=1595576602 instance=ExtResource("12_lamp")]
 position = Vector2(224, -176)
 scale = Vector2(0.55, 0.55)
 
-[node name="Lamp7" parent="." instance=ExtResource("12_lamp")]
+[node name="Lamp7" parent="." unique_id=332010643 instance=ExtResource("12_lamp")]
 position = Vector2(384, -224)
 scale = Vector2(0.55, 0.55)
 
-[node name="Lamp8" parent="." instance=ExtResource("12_lamp")]
+[node name="Lamp8" parent="." unique_id=720659812 instance=ExtResource("12_lamp")]
 position = Vector2(384, 192)
 scale = Vector2(0.55, 0.55)
 
-[node name="Lamp9" parent="." instance=ExtResource("12_lamp")]
+[node name="Lamp9" parent="." unique_id=1483108178 instance=ExtResource("12_lamp")]
 position = Vector2(96, 80)
 scale = Vector2(0.55, 0.55)
 
-[node name="Mail_House" parent="." instance=ExtResource("16_mailbox")]
+[node name="Mail_House" parent="." unique_id=638151847 instance=ExtResource("16_mailbox")]
 position = Vector2(0, -64)
 scale = Vector2(0.6, 0.6)
 
-[node name="Mail_House9" parent="." instance=ExtResource("16_mailbox")]
+[node name="Mail_House9" parent="." unique_id=689831309 instance=ExtResource("16_mailbox")]
 position = Vector2(256, 32)
 scale = Vector2(0.6, 0.6)
 
-[node name="Mail_House10" parent="." instance=ExtResource("16_mailbox")]
+[node name="Mail_House10" parent="." unique_id=1270522697 instance=ExtResource("16_mailbox")]
 position = Vector2(480, -16)
 scale = Vector2(0.6, 0.6)
 
-[node name="Barrel1" parent="." instance=ExtResource("14_barrel")]
+[node name="Barrel1" parent="." unique_id=131550410 instance=ExtResource("14_barrel")]
 position = Vector2(-448, 128)
 scale = Vector2(0.6, 0.6)
 
-[node name="Crate1" parent="." instance=ExtResource("15_crate")]
+[node name="Crate1" parent="." unique_id=1881057302 instance=ExtResource("15_crate")]
 position = Vector2(-352, 48)
 scale = Vector2(0.6, 0.6)
 
-[node name="Barrel2" parent="." instance=ExtResource("14_barrel")]
+[node name="Barrel2" parent="." unique_id=992521597 instance=ExtResource("14_barrel")]
 position = Vector2(-512, 96)
 scale = Vector2(0.6, 0.6)
 
-[node name="Crate2" parent="." instance=ExtResource("15_crate")]
+[node name="Crate2" parent="." unique_id=1257688667 instance=ExtResource("15_crate")]
 position = Vector2(-416, 48)
 scale = Vector2(0.6, 0.6)
 
-[node name="Hay1" parent="." instance=ExtResource("13_hay")]
+[node name="Hay1" parent="." unique_id=1498795216 instance=ExtResource("13_hay")]
 position = Vector2(256, 96)
 scale = Vector2(0.6, 0.6)
 
-[node name="Hay2" parent="." instance=ExtResource("13_hay")]
+[node name="Hay2" parent="." unique_id=414110631 instance=ExtResource("13_hay")]
 position = Vector2(-384, 0)
 scale = Vector2(0.6, 0.6)
 
-[node name="Hay3" parent="." instance=ExtResource("13_hay")]
+[node name="Hay3" parent="." unique_id=1448617159 instance=ExtResource("13_hay")]
 position = Vector2(160, 272)
 scale = Vector2(0.6, 0.6)
 
-[node name="Scarecrow" parent="." instance=ExtResource("17_scarecrow")]
+[node name="Scarecrow" parent="." unique_id=1869803105 instance=ExtResource("17_scarecrow")]
 position = Vector2(-64, 96)
 scale = Vector2(0.6, 0.6)
 
-[node name="Campfire" parent="." instance=ExtResource("18_campfire")]
+[node name="Campfire" parent="." unique_id=1895645826 instance=ExtResource("18_campfire")]
 position = Vector2(96, 304)
 scale = Vector2(0.6, 0.6)
 
-[node name="Chair1" parent="." instance=ExtResource("19_chair")]
+[node name="Chair1" parent="." unique_id=1153532053 instance=ExtResource("19_chair")]
 position = Vector2(32, 336)
 scale = Vector2(0.6, 0.6)
 
-[node name="Chair2" parent="." instance=ExtResource("19_chair")]
+[node name="Chair2" parent="." unique_id=1249421739 instance=ExtResource("19_chair")]
 position = Vector2(128, 320)
 scale = Vector2(0.6, 0.6)

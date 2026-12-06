@@ -2,16 +2,18 @@
 extends Node2D
 ## prolog_village — Prolog 2: pertemuan pertama Disa dengan Ibu di desa.
 ##
-## Dipasang sebagai node `PrologVillage` di `scenes/levels/lvl_village.tscn`.
-## Saat pemain **pertama kali** masuk desa (meta `prolog_village_done` belum
-## true), cutscene berjalan otomatis:
+## Dipasang sebagai scene mandiri `scenes/levels/lvl_prolog2.tscn` (node
+## `PrologVillage`), yang memakai `scenes/maps/village_map.tscn` sebagai latar.
+## Scene ini dimasuki dari Prolog 1 (`lvl_prolog.tscn`) setelah cutscene
+## kedatangan selesai. Saat dimuat:
 ##   1. Disa ditempatkan di `PrologSpawn`, lalu berjalan sendiri melewati
 ##      `WalkPath` menuju `TalkPoint` di dekat Ibu.
 ##   2. Dialog `data/dialog/prolog.dialogue` dimulai otomatis (Disa bertanya
 ##      kenapa desa berkabut, Ibu menjelaskan hutan dibakar, pemain mengisi
 ##      nama lewat popup, lalu Ibu menyuruh Disa berjalan keliling desa).
-##   3. Setelah dialog selesai, kendali dikembalikan ke pemain dan meta
-##      `prolog_village_done` diset true. Kunjungan berikutnya langsung bebas.
+##   3. Setelah dialog selesai, `prolog_village_done` diset true dan scene
+##      berpindah ke desa sungguhan (`village_scene_path`, default
+##      `lvl_village.tscn`) tempat pemain bebas berjalan keliling kampung.
 ##
 ## Jalur auto-walk mudah diubah: geser `Marker2D` di bawah `WalkPath` (urut dari
 ## atas ke bawah), `PrologSpawn`, dan `TalkPoint` langsung di viewport. Garis
@@ -19,8 +21,9 @@ extends Node2D
 ## `walk_points`/`talk_point` sebagai cadangan.
 ##
 ## Selama cutscene input pemain dibekukan (fisika & area interaksi mati), Ibu
-## tidak bisa diinteraksi, dan gerbang level dinonaktifkan sementara agar
-## auto-walk tidak memicu perpindahan scene. Semua dikembalikan setelah selesai.
+## tidak bisa diinteraksi, dan gerbang level (bila ada di scene) dinonaktifkan
+## sementara agar auto-walk tidak memicu perpindahan scene. Semua dikembalikan
+## sebelum berpindah ke desa.
 
 const DONE_META: StringName = &"prolog_village_done"
 const BALLOON_SCENE_PATH: String = "res://scenes/ui/ui_dialogue_balloon.tscn"
@@ -58,11 +61,17 @@ const FACING_OCTANTS: Array[StringName] = [
 ## Arah hadap Ibu selama cutscene (nama sufiks animasi `idle_*`).
 @export_enum("right", "down_right", "down", "down_left", "left", "up_left", "up", "up_right") var ibu_facing: String = "down"
 
+@export_group("Scene")
+## Scene desa tujuan setelah Prolog 2 selesai (pemain bebas berjalan keliling).
+@export_file("*.tscn") var village_scene_path: String = "res://scenes/levels/lvl_village.tscn"
+
 @export_group("Pacing")
 ## Jumlah frame tunggu agar SceneManager selesai menempatkan Player + fade masuk.
 @export var settle_frames: int = 4
 ## Batas tunggu (dtk) sampai transisi fade SceneManager selesai.
 @export var max_transition_wait: float = 3.0
+## Jeda (dtk) setelah dialog Prolog 2 selesai sebelum berpindah ke desa.
+@export var post_dialogue_delay: float = 0.6
 
 var _player: Node2D = null
 var _ibu: Node2D = null
@@ -80,8 +89,6 @@ func _ready() -> void:
 		return
 	_player = get_node_or_null(player_path) as Node2D
 	_ibu = get_node_or_null(ibu_path) as Node2D
-	if GameState.get_meta(DONE_META, false):
-		return
 	_begin.call_deferred()
 
 
@@ -181,6 +188,10 @@ func _begin() -> void:
 		await get_tree().process_frame
 		waited += get_process_delta_time()
 	if not is_inside_tree():
+		return
+	if GameState.get_meta(DONE_META, false):
+		# Sudah pernah menyelesaikan Prolog 2 (mis. muat save) -> langsung desa.
+		_go_to_village()
 		return
 	_running = true
 	_prepare_cutscene()
@@ -323,8 +334,8 @@ func _on_dialogue_ended(resource: DialogueResource) -> void:
 	_finish_cutscene()
 
 
-## Kembalikan kendali pemain, aktifkan lagi Ibu & gerbang, lalu tandai Prolog 2
-## selesai agar tidak terulang pada kunjungan berikutnya.
+## Tandai Prolog 2 selesai, kembalikan kendali pemain/Ibu/gerbang sebentar, lalu
+## berpindah ke desa sungguhan tempat pemain bebas berjalan keliling kampung.
 func _finish_cutscene() -> void:
 	if not _running:
 		return
@@ -344,4 +355,29 @@ func _finish_cutscene() -> void:
 		if is_instance_valid(node):
 			node.set("enabled", true)
 	_disabled_gates.clear()
-	print("[PrologVillage] Prolog 2 selesai; pemain bebas berjalan keliling desa")
+	print("[PrologVillage] Prolog 2 selesai; berpindah ke desa")
+	_go_to_village()
+
+
+## Berpindah ke scene desa (`village_scene_path`) setelah jeda singkat, menunggu
+## sampai transisi scene sebelumnya benar-benar selesai lebih dulu.
+func _go_to_village() -> void:
+	if village_scene_path.is_empty():
+		push_warning("[PrologVillage] village_scene_path kosong; tetap di Prolog 2")
+		return
+	if post_dialogue_delay > 0.0:
+		await _wait(post_dialogue_delay)
+	if not is_inside_tree():
+		return
+	var waited: float = 0.0
+	while SceneManager.is_transitioning() and waited < max_transition_wait:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	if not is_inside_tree():
+		return
+	SceneManager.change_scene(village_scene_path)
+
+
+## Tunggu `seconds` detik memakai timer scene (aman bila node dihapus).
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(maxf(seconds, 0.0)).timeout

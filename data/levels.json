@@ -1,5 +1,6 @@
 {
 	"prolog": "res://scenes/levels/lvl_prolog.tscn",
+	"prolog2": "res://scenes/levels/lvl_prolog2.tscn",
 	"village": "res://scenes/levels/lvl_village.tscn",
 	"lvl_1": "res://scenes/levels/lvl_1.tscn",
 	"lvl_2": "res://scenes/levels/lvl_2.tscn",

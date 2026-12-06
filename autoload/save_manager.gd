@@ -38,6 +38,7 @@ const SAVABLE_SCENES: Array[String] = [
 ## Nama level yang ramah untuk ditampilkan di daftar slot.
 const SCENE_LABELS: Dictionary = {
 	"res://scenes/levels/lvl_prolog.tscn": "Prolog",
+	"res://scenes/levels/lvl_prolog2.tscn": "Prolog 2",
 	"res://scenes/levels/lvl_village.tscn": "Desa",
 	"res://scenes/levels/lvl_1.tscn": "Level 1",
 	"res://scenes/levels/lvl_2.tscn": "Level 2",

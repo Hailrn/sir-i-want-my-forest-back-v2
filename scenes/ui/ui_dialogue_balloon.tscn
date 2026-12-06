@@ -60,9 +60,9 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
 [node name="PortraitFrame" type="Control" parent="Balloon/Panel" unique_id=1833125267]
 anchors_preset = 0
-offset_left = 44.0
+offset_left = 70.0
 offset_top = 30.0
-offset_right = 237.0
+offset_right = 257.0
 offset_bottom = 193.0
 mouse_filter = 2
 

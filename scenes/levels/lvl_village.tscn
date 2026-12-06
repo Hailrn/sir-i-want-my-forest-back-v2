@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" uid="uid://nogxfttv15xv" path="res://scenes/environment/env_level_gate.tscn" id="10_gate"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ui_inventory.tscn" id="11_inventory"]
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="12_audio"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npc_warga_laki.tscn" id="13_warga_laki"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npc_warga_cewe.tscn" id="14_warga_cewe"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_village_npc"]
 radius = 40.0
@@ -54,67 +56,15 @@ position = Vector2(142, 196)
 [node name="FailHandler" type="Node" parent="." index="101" unique_id=1280106067]
 script = ExtResource("5_fail_handler")
 
-[node name="NpcMission" type="Area2D" parent="." index="102" unique_id=1647664286]
+[node name="NpcMission" parent="." index="102" unique_id=1647664286 instance=ExtResource("13_warga_laki")]
 position = Vector2(32, 48)
-script = ExtResource("6_npc")
 dialogue_resource = ExtResource("8_intro")
-balloon_scene = ExtResource("7_balloon")
 prompt_text = "[PLACEHOLDER — Game Research] Dengar rencana"
 
-[node name="Body" type="ColorRect" parent="NpcMission" index="0" unique_id=424642005]
-offset_left = -16.0
-offset_top = -36.0
-offset_right = 16.0
-color = Color(0.501961, 0.454902, 0.32549, 1)
-
-[node name="NameLabel" type="Label" parent="NpcMission" index="1" unique_id=1695120842]
-offset_left = -44.0
-offset_top = -58.0
-offset_right = 44.0
-offset_bottom = -36.0
-text = "WARGA"
-horizontal_alignment = 1
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="NpcMission" index="2" unique_id=157330824]
-position = Vector2(0, -16)
-shape = SubResource("CircleShape2D_village_npc")
-
-[node name="SolidBody" type="StaticBody2D" parent="NpcMission" index="3" unique_id=1163058387]
-position = Vector2(0, -9)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="NpcMission/SolidBody" index="0" unique_id=82381299]
-shape = SubResource("RectangleShape2D_npc_solid")
-
-[node name="NpcWage" type="Area2D" parent="." index="103" unique_id=2146535458]
+[node name="NpcWage" parent="." index="103" unique_id=2146535458 instance=ExtResource("14_warga_cewe")]
 position = Vector2(-300, 240)
-script = ExtResource("6_npc")
 dialogue_resource = ExtResource("9_wage")
-balloon_scene = ExtResource("7_balloon")
 prompt_text = "[PLACEHOLDER — Game Research] Lapor hasil (pagi)"
-
-[node name="Body" type="ColorRect" parent="NpcWage" index="0" unique_id=1366489418]
-offset_left = -16.0
-offset_top = -36.0
-offset_right = 16.0
-color = Color(0.576471, 0.454902, 0.360784, 1)
-
-[node name="NameLabel" type="Label" parent="NpcWage" index="1" unique_id=1420820173]
-offset_left = -44.0
-offset_top = -58.0
-offset_right = 44.0
-offset_bottom = -36.0
-text = "WARGA"
-horizontal_alignment = 1
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="NpcWage" index="2" unique_id=611949688]
-position = Vector2(0, -16)
-shape = SubResource("CircleShape2D_village_npc")
-
-[node name="SolidBody" type="StaticBody2D" parent="NpcWage" index="3" unique_id=1527969037]
-position = Vector2(0, -9)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="NpcWage/SolidBody" index="0" unique_id=874743768]
-shape = SubResource("RectangleShape2D_npc_solid")
 
 [node name="DepartDoor" parent="." index="104" unique_id=1674031164 instance=ExtResource("10_gate")]
 position = Vector2(412, -201)

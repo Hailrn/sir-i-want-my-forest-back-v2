@@ -1,6 +1,6 @@
 ~ start
 
-Rasman: [PLACEHOLDER — Game Research] {{GameState.player_name}}? Kau anak Ibu, bukan? Sudah lama kau tidak pulang.
+Rasman: [PLACEHOLDER — Game Research] {{GameState.player_name}}? Kau anak Viona, bukan? Sudah lama kau tidak pulang.
 Rasman: [PLACEHOLDER — Game Research] Kenapa kau menebang sawit itu sendirian? Hutan sekarang gelap dan tidak aman. [#portrait=confused]
 {{GameState.player_name}}: [PLACEHOLDER — Game Research] Hutan ini milik kami. Aku tidak akan diam saja. [#portrait=flat]
 Rasman: [PLACEHOLDER — Game Research] Aku juga tidak suka orang-orang serakah yang membakar hutan kita. Kalau kau sungguh-sungguh, aku bisa menolongmu.

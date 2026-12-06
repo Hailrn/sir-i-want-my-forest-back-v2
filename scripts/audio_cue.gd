@@ -37,7 +37,6 @@ const DIRECTION_NAMES: Array[String] = [
 @export var ambient_stream: AudioStream
 
 @export_group("SFX")
-@export var palm_pull_stream: AudioStream
 @export var plant_stream: AudioStream
 @export var sapling_trampled_stream: AudioStream
 @export var damage_stream: AudioStream
@@ -47,6 +46,10 @@ const DIRECTION_NAMES: Array[String] = [
 @export var ritual_completed_stream: AudioStream
 @export var boss_defeated_stream: AudioStream
 @export var guardian_sign_stream: AudioStream
+## SFX saat hantu masuk fase serang.
+@export var guardian_attack_stream: AudioStream
+## SFX saat senter dinyalakan/dimatikan.
+@export var flashlight_stream: AudioStream
 
 var _caption_duration: float = DEFAULT_CAPTION_DURATION
 var _pulse_alpha: float = DEFAULT_PULSE_ALPHA
@@ -56,6 +59,7 @@ var _logged: Dictionary = {}
 var _last_sanity: int = 0
 var _last_hp: int = 0
 var _last_forest_health: int = 0
+var _last_flashlight_on: bool = false
 var _caption_layer: CanvasLayer = null
 var _caption_label: Label = null
 var _edge_top: ColorRect = null
@@ -75,7 +79,6 @@ func _ready() -> void:
 	_last_sanity = GameState.sanity
 	_last_hp = GameState.hp
 	_last_forest_health = GameState.forest_health
-	SignalBus.noise_emitted.connect(_on_noise_emitted)
 	SignalBus.sapling_trampled.connect(_on_sapling_trampled)
 	SignalBus.forest_health_changed.connect(_on_forest_health_changed)
 	SignalBus.stats_changed.connect(_on_stats_changed)
@@ -84,6 +87,9 @@ func _ready() -> void:
 	SignalBus.ritual_completed.connect(_on_ritual_completed)
 	SignalBus.boss_defeated.connect(_on_boss_defeated)
 	SignalBus.guardian_sign.connect(_on_guardian_sign)
+	SignalBus.guardian_attack_phase.connect(_on_guardian_attack_phase)
+	GameState.flashlight_changed.connect(_on_flashlight_changed)
+	_last_flashlight_on = GameState.flashlight_on
 	_start_music()
 	_start_ambient()
 
@@ -91,10 +97,6 @@ func _ready() -> void:
 # ---------------------------------------------------------------------------
 # Cue sinyal
 # ---------------------------------------------------------------------------
-
-func _on_noise_emitted(_position: Vector2, _radius: float) -> void:
-	_play(sfx_player, palm_pull_stream, "palm_pull")
-
 
 func _on_sapling_trampled(_position: Vector2) -> void:
 	_play(sfx_player_2, sapling_trampled_stream, "sapling_trampled")
@@ -142,6 +144,20 @@ func _on_guardian_sign(position: Vector2, variant_id: String) -> void:
 	if not bool(Settings.get_value("show_sound_captions")):
 		return
 	_show_caption(position, variant_id)
+
+
+## Fase serang hantu: SFX menjerit.
+func _on_guardian_attack_phase() -> void:
+	_play(sfx_player_2, guardian_attack_stream, "guardian_attack")
+
+
+## Senter hidup/mati: mainkan SFX saat status berubah (bukan tiap tick
+## pengurasan daya, karena `flashlight_changed` juga dipancarkan terus).
+func _on_flashlight_changed(on: bool, _charge: float, _max: float) -> void:
+	if on == _last_flashlight_on:
+		return
+	_last_flashlight_on = on
+	_play(sfx_player, flashlight_stream, "flashlight")
 
 
 # ---------------------------------------------------------------------------

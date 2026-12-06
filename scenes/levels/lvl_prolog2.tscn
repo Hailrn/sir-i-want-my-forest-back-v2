@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/dialog/warga_laki_2.dialogue" id="9_laki2"]
 [ext_resource type="Resource" path="res://data/dialog/warga_cewe_1.dialogue" id="10_cewe1"]
 [ext_resource type="Resource" path="res://data/dialog/warga_cewe_2.dialogue" id="11_cewe2"]
+[ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="12_audio"]
 
 [node name="LvlProlog2" unique_id=1964572070 instance=ExtResource("1_map")]
 
@@ -86,3 +87,5 @@ gate_meta = &"l2_completed"
 gate_message = "[PLACEHOLDER — Game Research] Aku masih belum mau ke sini."
 gate_requires_meta = true
 sign_text = "JALAN → LEVEL 3"
+
+[node name="AudioCues" parent="." instance=ExtResource("12_audio")]

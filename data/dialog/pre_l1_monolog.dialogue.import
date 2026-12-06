@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://ci4k1ntkxi6ul"
+path="res://.godot/imported/pre_l1_monolog.dialogue-5fe4493b2c868b66bb7f56049355bf55.tres"
+
+[deps]
+
+source_file="res://data/dialog/pre_l1_monolog.dialogue"
+dest_files=["res://.godot/imported/pre_l1_monolog.dialogue-5fe4493b2c868b66bb7f56049355bf55.tres"]
+
+[params]
+
+defaults=true

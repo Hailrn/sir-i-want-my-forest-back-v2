@@ -1,28 +1,32 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://4yj2k1oi3q8e"]
 
-[ext_resource type="Script" path="res://scripts/enemy_patrol.gd" id="1_enemy"]
+[ext_resource type="Script" uid="uid://0jr38nie2rpc" path="res://scripts/enemy_patrol.gd" id="1_enemy"]
+[ext_resource type="Texture2D" uid="uid://ca6qovip6evo" path="res://assets/Disa/portrait_angy.png" id="2_0gclo"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_enemy"]
 size = Vector2(26, 18)
 
-[node name="EnemyPatrol" type="CharacterBody2D"]
+[node name="EnemyPatrol" type="CharacterBody2D" unique_id=1852725192]
 motion_mode = 1
 script = ExtResource("1_enemy")
 waypoints = Array[Vector2]([Vector2(120, 0), Vector2(120, 90), Vector2(0, 90), Vector2(0, 0)])
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=457693897]
+position = Vector2(0, -12.075)
+scale = Vector2(0.035, 0.035)
+texture = ExtResource("2_0gclo")
+
+[node name="Placeholder" type="Node2D" parent="." unique_id=237230234]
 visible = false
 
-[node name="Placeholder" type="Node2D" parent="."]
-
-[node name="Body" type="ColorRect" parent="Placeholder"]
+[node name="Body" type="ColorRect" parent="Placeholder" unique_id=195117792]
 offset_left = -13.0
 offset_top = -36.0
 offset_right = 13.0
 offset_bottom = -4.0
 color = Color(0.647059, 0.160784, 0.160784, 1)
 
-[node name="NameLabel" type="Label" parent="Placeholder"]
+[node name="NameLabel" type="Label" parent="Placeholder" unique_id=1538531272]
 offset_left = -28.0
 offset_top = -54.0
 offset_right = 28.0
@@ -30,10 +34,10 @@ offset_bottom = -34.0
 text = "MUSUH"
 horizontal_alignment = 1
 
-[node name="DetectionIndicator" type="Node2D" parent="."]
+[node name="DetectionIndicator" type="Node2D" parent="." unique_id=2107662777]
 position = Vector2(0, -40)
 
-[node name="AlertIcon" type="Label" parent="DetectionIndicator"]
+[node name="AlertIcon" type="Label" parent="DetectionIndicator" unique_id=533887892]
 visible = false
 offset_left = -24.0
 offset_top = -40.0
@@ -44,7 +48,7 @@ theme_override_font_sizes/font_size = 30
 text = "!"
 horizontal_alignment = 1
 
-[node name="WarnIcon" type="Label" parent="DetectionIndicator"]
+[node name="WarnIcon" type="Label" parent="DetectionIndicator" unique_id=1932005683]
 visible = false
 offset_left = -24.0
 offset_top = -40.0
@@ -55,32 +59,28 @@ theme_override_font_sizes/font_size = 26
 text = "?"
 horizontal_alignment = 1
 
-[node name="Meter" type="ProgressBar" parent="DetectionIndicator"]
+[node name="Meter" type="ProgressBar" parent="DetectionIndicator" unique_id=333576721]
 visible = false
 offset_left = -22.0
-offset_top = 0.0
 offset_right = 22.0
 offset_bottom = 8.0
 show_percentage = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=306646135]
 position = Vector2(0, -9)
 shape = SubResource("RectangleShape2D_enemy")
 
-[node name="NavAgent" type="NavigationAgent2D" parent="."]
+[node name="NavAgent" type="NavigationAgent2D" parent="." unique_id=2086349786]
 path_desired_distance = 6.0
-target_desired_distance = 10.0
 path_max_distance = 40.0
-avoidance_enabled = false
 radius = 12.0
 
-[node name="VisionArea" type="Area2D" parent="."]
+[node name="VisionArea" type="Area2D" parent="." unique_id=1651238605]
 collision_layer = 2
-collision_mask = 1
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="VisionArea"]
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="VisionArea" unique_id=1129925616]
 
-[node name="RayCast2D" type="RayCast2D" parent="VisionArea"]
+[node name="RayCast2D" type="RayCast2D" parent="VisionArea" unique_id=752433170]
 
-[node name="VisionCone" type="Polygon2D" parent="VisionArea"]
+[node name="VisionCone" type="Polygon2D" parent="VisionArea" unique_id=504872781]
 color = Color(1, 0.85, 0.25, 0.18)

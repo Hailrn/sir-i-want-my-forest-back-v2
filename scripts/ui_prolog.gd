@@ -26,8 +26,9 @@ extends Node2D
 ## Scene ini memakai overlay asap/kabut (`scenes/environment/env_fog_overlay.tscn`)
 ## sebagai placeholder atmosfer (AGENTS.md §2, D-008).
 ##
-## Pertemuan pertama dengan Ibu TIDAK terjadi di scene ini; scene pertemuan itu
-## dibuat terpisah nanti.
+## Pertemuan pertama dengan Ibu TIDAK terjadi di scene ini; itu Prolog 2 yang
+## berjalan otomatis saat pemain pertama kali masuk desa (`lvl_village.tscn`,
+## dikendalikan `scripts/prolog_village.gd`).
 ##
 ## Selama cutscene input pemain dibekukan (fisika & area interaksi mati) dan
 ## kamera memakai `CutsceneCamera` agar seluruh stasiun–desa terlihat. Visual

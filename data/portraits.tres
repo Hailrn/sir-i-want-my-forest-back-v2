@@ -1,10 +1,27 @@
-[gd_resource type="Resource" script_class="DialogPortraitLibrary" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="DialogPortraitLibrary" load_steps=11 format=3]
 
 [ext_resource type="Script" uid="uid://4kkdvaj65mkn" path="res://scripts/dialog_portrait_library.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://bx5tsmuc5na28" path="res://assets/Disa/portrait_flat.png" id="2_flat"]
 [ext_resource type="Texture2D" uid="uid://wn2labv666mj" path="res://assets/Disa/portrait_happy.png" id="3_happy"]
 [ext_resource type="Texture2D" uid="uid://ca6qovip6evo" path="res://assets/Disa/portrait_angy.png" id="4_angry"]
 [ext_resource type="Texture2D" uid="uid://bq3asa4o4hw21" path="res://assets/Disa/portrait_confuse.png" id="5_confused"]
+[ext_resource type="Texture2D" uid="uid://c7cm0aaixiv1x" path="res://assets/Ibu/Portrait.png" id="6_ibu"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ibu_flat"]
+atlas = ExtResource("6_ibu")
+region = Rect2(0, 0, 611, 611)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ibu_happy"]
+atlas = ExtResource("6_ibu")
+region = Rect2(611, 0, 611, 611)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ibu_angry"]
+atlas = ExtResource("6_ibu")
+region = Rect2(0, 611, 611, 611)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ibu_confused"]
+atlas = ExtResource("6_ibu")
+region = Rect2(611, 611, 611, 611)
 
 [resource]
 script = ExtResource("1_script")
@@ -13,5 +30,9 @@ portraits = {
 "Disa/angry": ExtResource("4_angry"),
 "Disa/confused": ExtResource("5_confused"),
 "Disa/flat": ExtResource("2_flat"),
-"Disa/happy": ExtResource("3_happy")
+"Disa/happy": ExtResource("3_happy"),
+"Ibu/angry": SubResource("AtlasTexture_ibu_angry"),
+"Ibu/confused": SubResource("AtlasTexture_ibu_confused"),
+"Ibu/flat": SubResource("AtlasTexture_ibu_flat"),
+"Ibu/happy": SubResource("AtlasTexture_ibu_happy")
 }

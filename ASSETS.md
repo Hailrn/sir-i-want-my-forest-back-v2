@@ -7,7 +7,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Label hello (ColorRect latar + Label teks) di `scenes/levels/lvl_hello.tscn` | — (scene uji Sprint 0, tak perlu aset final) | inline di `scenes/levels/lvl_hello.tscn` | ⬜ |
 | Player Disa (ColorRect + Label "DISA") | Sprite Disa idle/jalan/sprint + animasi bekerja, 8 arah, dengan/tanpa senter (32 animasi + 1 "working") | `assets/Disa/Idle.png`, `Movements.png`, `Idle-Flashlight.png`, `Movements-flashlight.png`, `Working.png` (+ `Dialog-Portrait.png`, varian `*-fixed`) | ✅ |
 | Potret dialog Disa (ekspresi per baris) | Potret ekspresi: flat/happy/angry/confused | `assets/Disa/portrait_flat.png`, `portrait_happy.png`, `portrait_angy.png`, `portrait_confuse.png` → peta `data/portraits.tres` | ✅ |
-| NPC Ibu | Sprite + potret dialog Ibu | `assets/placeholders/npc_ibu.svg` → `assets/final/npc/ibu.png` | ⬜ |
+| NPC Ibu | Sprite + potret dialog Ibu | `assets/Ibu/StepMom.png` (idle 8 arah) + `assets/Ibu/Idle-front-animated.png` (idle depan 2 frame) + `assets/Ibu/Portrait.png` (potret dialog 4 ekspresi) → final `assets/final/npc/ibu.png` | ⬜ |
 | NPC Penyedia/Shop (Pak/Bu Rasman) | Sprite + potret | `assets/placeholders/npc_shop.svg` → `assets/final/npc/rasman.png` | ⬜ |
 | Musuh patroli | Sprite anak buah | `assets/placeholders/enemy_patrol.svg` → `assets/final/enemies/patrol.png` | ⬜ |
 | Penjaga hutan (varian hantu) | Sprite hantu terpilih | `assets/placeholders/enemy_guardian.svg` → `assets/final/enemies/guardian_*.png` | ⬜ |
@@ -276,3 +276,8 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 - **Label indikator Halusinasi** dibangun **runtime** di `scripts/ui_hud.gd` (`Label` bawaan, teks `[PLACEHOLDER — Game Research] Halusinasi %d%%`); tidak ada berkas gambar baru. Hanya tampil di level hutan saat intensitas > 0.
 - **HallucinationDirector** (`scenes/system/hallucination_director.tscn`) tidak punya visual sendiri; musuh ekstra memakai scene `enemy_patrol.tscn` yang sudah ada. Tidak ada aset baru.
 - Penggelapan halusinasi memakai `CanvasModulate` (`env_darkness`), bukan aset gambar.
+
+## Catatan 2026-12-07 (aset Ibu: idle depan + potret dialog)
+- **Idle depan Ibu** `scenes/characters/npc_ibu.tscn`: animasi `idle_down` diganti 2 frame dari `assets/Ibu/Idle-front-animated.png` (2 `AtlasTexture` pada `AnimatedSprite2D`; `autoplay="idle_down"`); 7 arah lainnya tetap dari `assets/Ibu/StepMom.png`. Tidak ada node baru (tanpa `ColorRect`/`Label` lagi).
+- **Potret dialog Ibu** `data/portraits.tres`: 4 `AtlasTexture` dari kuadran `assets/Ibu/Portrait.png` (611×611): TL=`flat`, TR=`happy`, BL=`angry`, BR=`confused`. Dipakai baris dialog lewat tag `[#portrait=...]`; Disa tetap punya potretnya sendiri.
+- Aset `assets/Ibu/` dipakai apa adanya (belum `assets/final/`), mengikuti aset user lain; baris tabel "NPC Ibu" di atas tetap ⬜ sampai dipindah ke `assets/final/npc/`.

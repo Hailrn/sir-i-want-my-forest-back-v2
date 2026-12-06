@@ -4,6 +4,7 @@
 [ext_resource type="Resource" uid="uid://bf44lbup50jd" path="res://data/dialog/prolog.dialogue" id="2_prolog"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ui_dialogue_balloon.tscn" id="3_balloon"]
 [ext_resource type="Texture2D" uid="uid://dpfj0qhl2ap8q" path="res://assets/Ibu/StepMom.png" id="4_dfa7c"]
+[ext_resource type="Texture2D" uid="uid://dujpkl10cafc5" path="res://assets/Ibu/Idle-front-animated.png" id="5_idle_front"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_48jqd"]
 size = Vector2(12, 9)
@@ -46,11 +47,22 @@ region = Rect2(399, 503, 377, 464)
 atlas = ExtResource("4_dfa7c")
 region = Rect2(1153, 0, 377, 464)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle_front_1"]
+atlas = ExtResource("5_idle_front")
+region = Rect2(0, 0, 322, 447)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle_front_2"]
+atlas = ExtResource("5_idle_front")
+region = Rect2(341, 0, 320, 447)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_48jqd"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_exp8y")
+"texture": SubResource("AtlasTexture_idle_front_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_front_2")
 }],
 "loop": 1,
 "name": &"idle_down",
@@ -148,6 +160,7 @@ position = Vector2(0, -19.3)
 scale = Vector2(0.085, 0.085)
 sprite_frames = SubResource("SpriteFrames_48jqd")
 animation = &"idle_down"
+autoplay = "idle_down"
 
 [node name="SolidBody" type="StaticBody2D" parent="."]
 position = Vector2(0, -9)

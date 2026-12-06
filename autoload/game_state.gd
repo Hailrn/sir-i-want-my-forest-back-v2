@@ -67,6 +67,18 @@ const DEFAULT_STAMINA_MAX: float = 100.0
 const DEFAULT_STAMINA_DRAIN_PER_SEC: float = 20.0
 const DEFAULT_STAMINA_REGEN_PER_SEC: float = 12.0
 const DEFAULT_STAMINA_SPRINT_RESUME: float = 40.0
+## Nilai cadangan sistem halusinasi (difficulty naik seiring sanity turun;
+## dari `data/balance.json` bagian `hallucination`). Aktif hanya di level hutan
+## lewat node `HallucinationDirector` di lvl_1/2/3.
+const DEFAULT_HALLUCINATION_START_SANITY: int = 75
+const DEFAULT_HALLUCINATION_SANITY_ZERO_FAILS: bool = false
+const DEFAULT_HALLUCINATION_ENEMY_SPEED_MAX: float = 1.8
+const DEFAULT_HALLUCINATION_ENEMY_HEAR_MAX: float = 2.0
+const DEFAULT_HALLUCINATION_DARKEN_MAX: float = 0.55
+const DEFAULT_HALLUCINATION_EXTRA_ENEMIES_MAX: int = 2
+const DEFAULT_HALLUCINATION_EXTRA_SPAWN_INTENSITY: float = 0.6
+const DEFAULT_HALLUCINATION_EXTRA_SPAWN_DISTANCE: float = 360.0
+const DEFAULT_HALLUCINATION_SPAWN_CHECK_INTERVAL: float = 5.0
 ## Meta run yang dibersihkan `reset_new_game()` (BUG-011, Prompt 18;
 ## Prompt 21 menambah checkpoint & kartu fakta yang sudah dilihat).
 const RUN_META_KEYS: Array[StringName] = [
@@ -214,6 +226,20 @@ var stamina_regen_per_sec: float = DEFAULT_STAMINA_REGEN_PER_SEC
 var stamina_sprint_resume: float = DEFAULT_STAMINA_SPRINT_RESUME
 ## Akumulator damage HP pecahan saat kelaparan (agar `hp` int turun bertahap).
 var _hunger_damage_accum: float = 0.0
+
+## Halusinasi (difficulty scaling seiring sanity turun). Saat sanity turun dari
+## `start_sanity` menuju 0, intensitas naik 0..1 secara kontinu; musuh jadi lebih
+## cepat & peka, area makin gelap, dan musuh ekstra muncul (dibatasi). Saat
+## `sanity_zero_fails` false, sanity 0 **tidak** memicu gagal (mode brutal).
+var hallucination_start_sanity: int = DEFAULT_HALLUCINATION_START_SANITY
+var hallucination_sanity_zero_fails: bool = DEFAULT_HALLUCINATION_SANITY_ZERO_FAILS
+var hallucination_enemy_speed_max: float = DEFAULT_HALLUCINATION_ENEMY_SPEED_MAX
+var hallucination_enemy_hear_max: float = DEFAULT_HALLUCINATION_ENEMY_HEAR_MAX
+var hallucination_darken_max: float = DEFAULT_HALLUCINATION_DARKEN_MAX
+var hallucination_extra_enemies_max: int = DEFAULT_HALLUCINATION_EXTRA_ENEMIES_MAX
+var hallucination_extra_spawn_intensity: float = DEFAULT_HALLUCINATION_EXTRA_SPAWN_INTENSITY
+var hallucination_extra_spawn_distance: float = DEFAULT_HALLUCINATION_EXTRA_SPAWN_DISTANCE
+var hallucination_spawn_check_interval: float = DEFAULT_HALLUCINATION_SPAWN_CHECK_INTERVAL
 
 ## Snapshot aman untuk aturan fail (D-012): currency + isi inventory yang
 ## tidak boleh hilang saat pemain gagal. Diambil saat shop ditutup dan saat
@@ -849,6 +875,37 @@ func refresh_survival_active() -> void:
 
 
 # ---------------------------------------------------------------------------
+# Halusinasi (difficulty scaling seiring sanity turun)
+# ---------------------------------------------------------------------------
+
+## Intensitas halusinasi 0..1 berdasarkan sanity saat ini. 0 saat sanity >=
+## `start_sanity` (default 75), naik kontinu sampai 1 saat sanity 0.
+func get_hallucination_intensity() -> float:
+	if hallucination_start_sanity <= 0:
+		return 0.0
+	var ratio: float = float(hallucination_start_sanity - sanity) / float(hallucination_start_sanity)
+	return clampf(ratio, 0.0, 1.0)
+
+
+## Pengali kecepatan musuh (patroli & hantu) akibat halusinasi: 1.0 saat normal,
+## naik sampai `hallucination_enemy_speed_max` saat sanity 0.
+func hallucination_enemy_speed_multiplier() -> float:
+	return lerpf(1.0, hallucination_enemy_speed_max, get_hallucination_intensity())
+
+
+## Pengali jangkauan dengar musuh akibat halusinasi: 1.0 saat normal, naik
+## sampai `hallucination_enemy_hear_max` saat sanity 0.
+func hallucination_enemy_hear_multiplier() -> float:
+	return lerpf(1.0, hallucination_enemy_hear_max, get_hallucination_intensity())
+
+
+## Besar penggelapan tambahan (0..`hallucination_darken_max`) akibat halusinasi.
+## Dibaca `env_darkness` untuk menggandakan warna modulate fase (tidak hitam).
+func hallucination_darken_amount() -> float:
+	return hallucination_darken_max * get_hallucination_intensity()
+
+
+# ---------------------------------------------------------------------------
 # New game (BUG-011, Prompt 18)
 # ---------------------------------------------------------------------------
 
@@ -1211,6 +1268,15 @@ func _load_balance() -> void:
 	stamina_drain_per_sec = DEFAULT_STAMINA_DRAIN_PER_SEC
 	stamina_regen_per_sec = DEFAULT_STAMINA_REGEN_PER_SEC
 	stamina_sprint_resume = DEFAULT_STAMINA_SPRINT_RESUME
+	hallucination_start_sanity = DEFAULT_HALLUCINATION_START_SANITY
+	hallucination_sanity_zero_fails = DEFAULT_HALLUCINATION_SANITY_ZERO_FAILS
+	hallucination_enemy_speed_max = DEFAULT_HALLUCINATION_ENEMY_SPEED_MAX
+	hallucination_enemy_hear_max = DEFAULT_HALLUCINATION_ENEMY_HEAR_MAX
+	hallucination_darken_max = DEFAULT_HALLUCINATION_DARKEN_MAX
+	hallucination_extra_enemies_max = DEFAULT_HALLUCINATION_EXTRA_ENEMIES_MAX
+	hallucination_extra_spawn_intensity = DEFAULT_HALLUCINATION_EXTRA_SPAWN_INTENSITY
+	hallucination_extra_spawn_distance = DEFAULT_HALLUCINATION_EXTRA_SPAWN_DISTANCE
+	hallucination_spawn_check_interval = DEFAULT_HALLUCINATION_SPAWN_CHECK_INTERVAL
 	flashlight_charge_max = DEFAULT_FLASHLIGHT_CHARGE_MAX
 	flashlight_drain_per_sec = DEFAULT_FLASHLIGHT_DRAIN_PER_SEC
 	battery_restore = DEFAULT_BATTERY_RESTORE
@@ -1286,6 +1352,26 @@ func _load_balance() -> void:
 			stamina_regen_per_sec = maxf(0.0, float(survival["stamina_regen_per_sec"]))
 		if survival.has("stamina_sprint_resume"):
 			stamina_sprint_resume = clampf(float(survival["stamina_sprint_resume"]), 0.0, stamina_max)
+	var hallucination: Variant = data.get("hallucination")
+	if hallucination is Dictionary:
+		if hallucination.has("start_sanity"):
+			hallucination_start_sanity = clampi(int(hallucination["start_sanity"]), 1, sanity_max)
+		if hallucination.has("sanity_zero_fails"):
+			hallucination_sanity_zero_fails = bool(hallucination["sanity_zero_fails"])
+		if hallucination.has("enemy_speed_max"):
+			hallucination_enemy_speed_max = maxf(1.0, float(hallucination["enemy_speed_max"]))
+		if hallucination.has("enemy_hear_max"):
+			hallucination_enemy_hear_max = maxf(1.0, float(hallucination["enemy_hear_max"]))
+		if hallucination.has("darken_max"):
+			hallucination_darken_max = clampf(float(hallucination["darken_max"]), 0.0, 0.95)
+		if hallucination.has("extra_enemies_max"):
+			hallucination_extra_enemies_max = maxi(0, int(hallucination["extra_enemies_max"]))
+		if hallucination.has("extra_spawn_intensity"):
+			hallucination_extra_spawn_intensity = clampf(float(hallucination["extra_spawn_intensity"]), 0.0, 1.0)
+		if hallucination.has("extra_spawn_distance"):
+			hallucination_extra_spawn_distance = maxf(0.0, float(hallucination["extra_spawn_distance"]))
+		if hallucination.has("spawn_check_interval"):
+			hallucination_spawn_check_interval = maxf(0.5, float(hallucination["spawn_check_interval"]))
 	var checkpoint: Variant = data.get("checkpoint")
 	if checkpoint is Dictionary:
 		if checkpoint.has("enabled"):

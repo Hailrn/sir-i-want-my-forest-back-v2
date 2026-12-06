@@ -82,6 +82,8 @@ var _hunger_title: Label = null
 var _hunger_bar: ProgressBar = null
 var _stamina_title: Label = null
 var _stamina_bar: ProgressBar = null
+## Indikator halusinasi (tampil saat sanity turun di level hutan).
+var _hallucination_title: Label = null
 
 
 func _ready() -> void:
@@ -106,6 +108,7 @@ func _ready() -> void:
 	_build_flashlight_indicator()
 	_build_recharge_bar()
 	_build_survival_indicator()
+	_build_hallucination_indicator()
 	_refresh_hotbar()
 	_refresh_flashlight(GameState.flashlight_on, GameState.flashlight_charge, GameState.flashlight_charge_max)
 	_refresh(GameState.sanity, GameState.hp)
@@ -116,6 +119,7 @@ func _process(delta: float) -> void:
 	_update_recharge(delta)
 	_update_recharge_bar_position()
 	_update_survival()
+	_update_hallucination()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -447,6 +451,32 @@ func _update_survival() -> void:
 		hunger_percent, " — makan perbekalan!" if starving else ""]
 	_stamina_title.text = "Stamina %d%%%s" % [
 		stamina_percent, " (lelah)" if GameState.sprint_locked else ""]
+
+
+## Indikator halusinasi (placeholder): tampil saat sanity turun di level hutan,
+## memperlihatkan seberapa kuat difficulty (musuh cepat/peka, gelap, musuh extra).
+func _build_hallucination_indicator() -> void:
+	if _hallucination_title != null:
+		return
+	_hallucination_title = Label.new()
+	_hallucination_title.name = "HallucinationTitle"
+	_hallucination_title.position = Vector2(8, 306)
+	_hallucination_title.size = Vector2(232, 20)
+	_hallucination_title.add_theme_font_size_override("font_size", 14)
+	_hallucination_title.modulate = Color(0.85, 0.55, 0.95)
+	_hallucination_title.visible = false
+	panel.add_child(_hallucination_title)
+
+
+func _update_hallucination() -> void:
+	if _hallucination_title == null:
+		return
+	var intensity: float = GameState.get_hallucination_intensity()
+	var visible_now: bool = GameState.survival_enabled and intensity > 0.0 and not _dialog_active
+	_hallucination_title.visible = visible_now
+	if not visible_now:
+		return
+	_hallucination_title.text = "[PLACEHOLDER — Game Research] Halusinasi %d%%" % int(round(intensity * 100.0))
 
 
 ## Nama item untuk label hotbar (placeholder prefix dibuang agar ringkas).

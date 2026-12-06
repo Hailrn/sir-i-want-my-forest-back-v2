@@ -20,6 +20,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Bar Forest Health (HUD) | Skin HUD final | `assets/placeholders/ui_*` → `assets/final/ui/hud_forest_health.png` | ⬜ |
 | Bar Sanity & HP (HUD) | Skin HUD final | `assets/placeholders/ui_*` → `assets/final/ui/hud_stats.png` | ⬜ |
 | Bar Kelaparan & Stamina (HUD, dibangun runtime di `scripts/ui_hud.gd` dengan `ProgressBar`/`Label` bawaan) | Skin HUD final | runtime `scripts/ui_hud.gd` → `assets/final/ui/hud_survival.png` | ⬜ |
+| Label indikator Halusinasi (HUD, dibangun runtime di `scripts/ui_hud.gd`, teks placeholder) | Ikon/skin HUD final | runtime `scripts/ui_hud.gd` → `assets/final/ui/hud_hallucination.png` | ⬜ |
 | Altar sesajen | Sprite altar | `assets/placeholders/env_altar.svg` → `assets/final/env/altar.png` | ⬜ |
 | Ikon item (bibit, obat, perbekalan, baterai, senter, sesajen) | Ikon final | `assets/placeholders/item_*.svg` → `assets/final/items/*.png` | ⬜ |
 | UI: HUD, dialog, shop, menu | Skin UI final | `assets/placeholders/ui_*` → `assets/final/ui/*` | ⬜ |
@@ -270,3 +271,8 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 - **Bar Kelaparan & Stamina** dibangun **runtime** di `scripts/ui_hud.gd` (dua `ProgressBar` + `Label` bawaan, ditambahkan ke `Panel` HUD saat `_ready`); tidak ada berkas gambar baru. Bar hanya tampil saat `GameState.survival_enabled` (level hutan `lvl_1`/`lvl_2`/`lvl_3`). Baris tabel "Bar Kelaparan & Stamina (HUD)" di atas, target skin final `assets/final/ui/hud_survival.png`.
 - **Node `SurvivalNeeds`** (`scenes/system/survival_needs.tscn`) tidak punya visual sendiri; hanya logika. Tidak ada aset baru.
 - Teks label `Kelaparan %d%% — makan perbekalan!` dan `Stamina %d%% (lelah)` adalah placeholder fungsional; skin/ikon final menyusul.
+
+## Catatan 2026-12-07 (sistem halusinasi)
+- **Label indikator Halusinasi** dibangun **runtime** di `scripts/ui_hud.gd` (`Label` bawaan, teks `[PLACEHOLDER — Game Research] Halusinasi %d%%`); tidak ada berkas gambar baru. Hanya tampil di level hutan saat intensitas > 0.
+- **HallucinationDirector** (`scenes/system/hallucination_director.tscn`) tidak punya visual sendiri; musuh ekstra memakai scene `enemy_patrol.tscn` yang sudah ada. Tidak ada aset baru.
+- Penggelapan halusinasi memakai `CanvasModulate` (`env_darkness`), bukan aset gambar.

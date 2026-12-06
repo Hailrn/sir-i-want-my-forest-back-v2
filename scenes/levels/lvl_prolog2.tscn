@@ -25,10 +25,10 @@ offset_bottom = 700.0
 color = Color(0.101961, 0.121569, 0.101961, 1)
 
 [node name="Player" parent="." index="96" unique_id=1895536122 instance=ExtResource("2_player")]
-position = Vector2(-88, 117)
+position = Vector2(-515, -198)
 
 [node name="default" type="Marker2D" parent="." index="97" unique_id=751449398 groups=["spawn_points"]]
-position = Vector2(-88, 117)
+position = Vector2(-515, -198)
 
 [node name="Ibu" parent="." index="98" unique_id=1283742038 instance=ExtResource("3_ibu")]
 position = Vector2(-300, 104)
@@ -72,7 +72,6 @@ dialogue_resource = ExtResource("11_cewe2")
 [node name="GateL1" parent="." index="104" instance=ExtResource("7_gate")]
 position = Vector2(412, -201)
 target_level_id = &"pre_l1"
-sign_text = "HUTAN → LEVEL 1"
 
 [node name="GateL2" parent="." index="105" instance=ExtResource("7_gate")]
 position = Vector2(343, 235)
@@ -80,7 +79,6 @@ target_level_id = &"lvl_2"
 gate_meta = &"l1_completed"
 gate_message = "[PLACEHOLDER — Game Research] Aku masih belum mau ke sini."
 gate_requires_meta = true
-sign_text = "JALAN → LEVEL 2"
 
 [node name="GateL3" parent="." index="106" instance=ExtResource("7_gate")]
 position = Vector2(-439, 185)
@@ -88,6 +86,5 @@ target_level_id = &"lvl_3"
 gate_meta = &"l2_completed"
 gate_message = "[PLACEHOLDER — Game Research] Aku masih belum mau ke sini."
 gate_requires_meta = true
-sign_text = "JALAN → LEVEL 3"
 
 [node name="AudioCues" parent="." instance=ExtResource("12_audio")]

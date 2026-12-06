@@ -304,3 +304,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 - **Berkas baru:** `assets/sfx/dialogue_type_tick.wav` (satu tick SFX ketik dialog; hasil potongan dari paket `Pixel game text dialogue sound effect.mp3`).
 - **Dialog ulang Ibu:** `data/dialog/prolog2_ibu_after.dialogue` (**baru**) — Ibu mengarahkan Disa ke utara (investigasi pertama); dipakai `lvl_prolog2` `Ibu` untuk interaksi ulang (tanpa prompt nama).
 - Semua teks baru masih `[PLACEHOLDER — Game Research]`; potret memakai `confused`/`flat`/`angry` yang sudah ada di `data/portraits.tres`.
+
+## Catatan 2026-12-07 (spawn Prolog 2 + label gerbang)
+- **Papan penunjuk gerbang tidak dipakai lagi**: `scenes/environment/env_level_gate.tscn` masih punya node `SignBoard` (`ColorRect` cokelat) + `SignLabel`, tetapi `sign_text` default kini `""` sehingga keduanya `visible=false`. Node tidak dihapus (bisa dipakai lagi bila papan penunjuk jadi dipakai). Zona `Zone`/`ZoneEdge` (diamond hijau) tetap tampil.
+- **Spawn Prolog 2** disamakan dengan awal jalur auto-walk `(-515,-198)`; tidak ada aset baru.

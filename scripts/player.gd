@@ -94,6 +94,11 @@ var facing: StringName = &"down"
 var is_working: bool = false
 ## True saat dialog terbuka; input gerak dibekukan (Prompt 03).
 var _dialog_active: bool = false
+## True saat pemain sedang melakukan interaksi (menahan aksi `interact` di depan
+## target). Selama true, input gerak dibekukan agar Disa diam di tempat sampai
+## interaksi selesai/dilepas (permintaan user 2026-12-07). Diatur
+## `InteractionArea` tiap frame.
+var is_interacting: bool = false
 ## True saat pemain berada di dalam semak tempat bersembunyi (stealth, Prompt 09).
 var is_hidden: bool = false
 
@@ -160,8 +165,9 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	# Input 8 arah: get_vector sudah menormalisasi diagonal (panjang <= 1).
-	# Saat dialog terbuka, input gerak dikosongkan agar Disa berhenti (Prompt 03).
-	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down") if not _dialog_active else Vector2.ZERO
+	# Saat dialog terbuka atau interaksi berlangsung, input gerak dikosongkan
+	# agar Disa berhenti dan diam di tempat (Prompt 03; permintaan user 2026-12-07).
+	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down") if not _movement_locked() else Vector2.ZERO
 	_is_moving = input_dir != Vector2.ZERO
 	is_sprinting = _is_moving and Input.is_action_pressed("sprint") and GameState.can_sprint()
 	noise_radius = noise_radius_sprint if is_sprinting else noise_radius_walk
@@ -271,6 +277,23 @@ func set_working(value: bool) -> void:
 		return
 	is_working = value
 	_update_animation()
+
+
+## Membekukan/melanjutkan input gerak selama interaksi berlangsung. Dipanggil
+## `InteractionArea` tiap frame: begitu pemain menahan aksi `interact` di depan
+## objek, Disa langsung berhenti dan tidak bisa jalan sampai interaksi
+## selesai/aksi dilepas (permintaan user 2026-12-07).
+func set_interacting(value: bool) -> void:
+	if is_interacting == value:
+		return
+	is_interacting = value
+	if value:
+		velocity = Vector2.ZERO
+
+
+## True bila input gerak harus diabaikan: dialog terbuka atau interaksi aktif.
+func _movement_locked() -> bool:
+	return _dialog_active or is_interacting
 
 
 ## Memutar animasi idle/walk sesuai arah hadap; set `flashlight_*` bila menyala.

@@ -1,0 +1,37 @@
+# Log 54 — Disa diam di tempat saat interaksi (permintaan user, branch `adjustment`)
+
+Tanggal: 2026-12-07
+Godot: 4.7.2.stable.flathub.ed1daf0bf (Compatibility)
+Scene diverifikasi: `res://scenes/levels/lvl_1.tscn` (+ probe headless sementara)
+
+## Ringkasan
+Sesuai jawaban user (opsi "bekukan gerak saat interaksi"): selama pemain menahan
+aksi `interact` di depan target, input gerak dibekukan sehingga Disa **diam di
+tempat** (tidak bisa jalan sambil mencabut/menanam/ritual/tokoh/dialog). Begitu
+aksi dilepas atau interaksi selesai, gerak normal kembali.
+
+## Implementasi
+- `scripts/player.gd`
+  - flag baru `is_interacting` + `set_interacting(value)`: saat true, `velocity`
+    di-nol-kan agar berhenti seketika.
+  - `_movement_locked()` = `_dialog_active or is_interacting`; `_physics_process`
+    mengosongkan `input_dir` saat terkunci (dialog sudah punya perilaku ini).
+- `scripts/interaction_area.gd`
+  - tiap frame: `interacting = current_target != null and Input.is_action_pressed("interact")`
+    lalu `player.set_interacting(interacting)` (defensif `has_method`).
+  - berlaku untuk semua `Interactable`: cabut sawit, tanam, ritual altar, dialog
+    NPC/toko, pintu level, bukti, kamera, dll.
+
+## Verifikasi
+1. Probe headless sementara (`qa_tmp/probe_interaction_lock.*`, **dihapus sebelum
+   commit**): **6/6 PASS** — target terdeteksi; `is_interacting` true saat tahan;
+   velocity 0; `dx=0` saat menekan arah gerak selama interaksi; `is_interacting`
+   false setelah lepas; gerak normal lagi (`dx≈43.8 px`).
+2. `run_project` `lvl_1`: tanpa parse/script error; hanya warning pre-existing
+   (`game_state.gd:1196`, `scene_manager.gd:84`, `ui_save_menu.gd:150`).
+3. `stop_project` setelah selesai.
+
+## Catatan
+- Ada jeda maksimal ~1 idle frame (~16 ms, ~2 px) sebelum kunci aktif karena
+  `InteractionArea` memakai `_process`; dapat diabaikan.
+- Tidak ada bug baru. Perilaku dicatat sebagai asumsi AS-131 di `DECISIONS.md`.

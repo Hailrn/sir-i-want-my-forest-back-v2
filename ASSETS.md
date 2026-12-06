@@ -7,7 +7,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Label hello (ColorRect latar + Label teks) di `scenes/levels/lvl_hello.tscn` | — (scene uji Sprint 0, tak perlu aset final) | inline di `scenes/levels/lvl_hello.tscn` | ⬜ |
 | Player Disa (ColorRect + Label "DISA") | Sprite Disa idle/jalan/sprint + animasi bekerja, 8 arah, dengan/tanpa senter (32 animasi + 1 "working") | `assets/Disa/Idle.png`, `Movements.png`, `Idle-Flashlight.png`, `Movements-flashlight.png`, `Working.png` (+ `Dialog-Portrait.png`, varian `*-fixed`) | ✅ |
 | Potret dialog Disa (ekspresi per baris) | Potret ekspresi: flat/happy/angry/confused | `assets/Disa/portrait_flat.png`, `portrait_happy.png`, `portrait_angy.png`, `portrait_confuse.png` → peta `data/portraits.tres` | ✅ |
-| NPC Ibu | Sprite + potret dialog Ibu | `assets/placeholders/npc_ibu.svg` → `assets/final/npc/ibu.png` | ⬜ |
+| NPC Ibu | Sprite + potret dialog Ibu | `assets/Ibu/StepMom.png` (idle 8 arah) + `assets/Ibu/Idle-front-animated.png` (idle depan 2 frame) + `assets/Ibu/Portrait.png` (potret dialog 4 ekspresi) → final `assets/final/npc/ibu.png` | ⬜ |
 | NPC Penyedia/Shop (Pak/Bu Rasman) | Sprite + potret | `assets/placeholders/npc_shop.svg` → `assets/final/npc/rasman.png` | ⬜ |
 | Musuh patroli | Sprite anak buah | `assets/placeholders/enemy_patrol.svg` → `assets/final/enemies/patrol.png` | ⬜ |
 | Penjaga hutan (varian hantu) | Sprite hantu terpilih | `assets/placeholders/enemy_guardian.svg` → `assets/final/enemies/guardian_*.png` | ⬜ |
@@ -19,6 +19,8 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Petak tanah bekas sawit (soil patch) | Sprite tanah gundul/bekas tebang | `assets/placeholders/env_soil_patch.svg` → `assets/final/env/soil_patch.png` | ⬜ |
 | Bar Forest Health (HUD) | Skin HUD final | `assets/placeholders/ui_*` → `assets/final/ui/hud_forest_health.png` | ⬜ |
 | Bar Sanity & HP (HUD) | Skin HUD final | `assets/placeholders/ui_*` → `assets/final/ui/hud_stats.png` | ⬜ |
+| Bar Kelaparan & Stamina (HUD, dibangun runtime di `scripts/ui_hud.gd` dengan `ProgressBar`/`Label` bawaan) | Skin HUD final | runtime `scripts/ui_hud.gd` → `assets/final/ui/hud_survival.png` | ⬜ |
+| Label indikator Halusinasi (HUD, dibangun runtime di `scripts/ui_hud.gd`, teks placeholder) | Ikon/skin HUD final | runtime `scripts/ui_hud.gd` → `assets/final/ui/hud_hallucination.png` | ⬜ |
 | Altar sesajen | Sprite altar | `assets/placeholders/env_altar.svg` → `assets/final/env/altar.png` | ⬜ |
 | Ikon item (bibit, obat, perbekalan, baterai, senter, sesajen) | Ikon final | `assets/placeholders/item_*.svg` → `assets/final/items/*.png` | ⬜ |
 | UI: HUD, dialog, shop, menu | Skin UI final | `assets/placeholders/ui_*` → `assets/final/ui/*` | ⬜ |
@@ -264,3 +266,45 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 - **Potret balon dialog** `scenes/ui/ui_dialogue_balloon.tscn`/`scripts/ui_dialogue_balloon.gd`: potret kini rata **bawah** bingkai (`Portrait` di-anchor bawah + `stretch_mode=0`; dasar bingkai 223→193). Tanpa aset baru — memakai potret yang sudah ada di `data/portraits.tres`. Menunggu aset potret final; panduan `docs/DIALOG_PORTRAITS.md`.
 - **Desa** `scenes/levels/lvl_village.tscn` kini **scene turunan** `scenes/maps/village_map.tscn`; seluruh objek `scenes/environment/` (rumah/pagar/pohon/semak/lampu/props) dipakai langsung dari map. Aset masih `assets/buildings/` & `assets/Plants/` apa adanya (belum `assets/final/`). Backdrop gelap = `ColorRect` (bukan aset). Label "DESA" (`Title`) disembunyikan, bukan dihapus.
 - Posisi NPC/gerbang masih **provisional** (user akan merevisi saat merangkai desa); tidak ada baris tabel baru sampai penempatan final.
+
+## Catatan 2026-12-06 (mekanik kelaparan + stamina)
+- **Bar Kelaparan & Stamina** dibangun **runtime** di `scripts/ui_hud.gd` (dua `ProgressBar` + `Label` bawaan, ditambahkan ke `Panel` HUD saat `_ready`); tidak ada berkas gambar baru. Bar hanya tampil saat `GameState.survival_enabled` (level hutan `lvl_1`/`lvl_2`/`lvl_3`). Baris tabel "Bar Kelaparan & Stamina (HUD)" di atas, target skin final `assets/final/ui/hud_survival.png`.
+- **Node `SurvivalNeeds`** (`scenes/system/survival_needs.tscn`) tidak punya visual sendiri; hanya logika. Tidak ada aset baru.
+- Teks label `Kelaparan %d%% — makan perbekalan!` dan `Stamina %d%% (lelah)` adalah placeholder fungsional; skin/ikon final menyusul.
+
+## Catatan 2026-12-07 (sistem halusinasi)
+- **Label indikator Halusinasi** dibangun **runtime** di `scripts/ui_hud.gd` (`Label` bawaan, teks `[PLACEHOLDER — Game Research] Halusinasi %d%%`); tidak ada berkas gambar baru. Hanya tampil di level hutan saat intensitas > 0.
+- **HallucinationDirector** (`scenes/system/hallucination_director.tscn`) tidak punya visual sendiri; musuh ekstra memakai scene `enemy_patrol.tscn` yang sudah ada. Tidak ada aset baru.
+- Penggelapan halusinasi memakai `CanvasModulate` (`env_darkness`), bukan aset gambar.
+
+## Catatan 2026-12-07 (aset Ibu: idle depan + potret dialog)
+- **Idle depan Ibu** `scenes/characters/npc_ibu.tscn`: animasi `idle_down` diganti 2 frame dari `assets/Ibu/Idle-front-animated.png` (2 `AtlasTexture` pada `AnimatedSprite2D`; `autoplay="idle_down"`); 7 arah lainnya tetap dari `assets/Ibu/StepMom.png`. Tidak ada node baru (tanpa `ColorRect`/`Label` lagi).
+- **Potret dialog Ibu** `data/portraits.tres`: 4 `AtlasTexture` dari kuadran `assets/Ibu/Portrait.png` (611×611): TL=`flat`, TR=`happy`, BL=`angry`, BR=`confused`. Dipakai baris dialog lewat tag `[#portrait=...]`; Disa tetap punya potretnya sendiri.
+- Aset `assets/Ibu/` dipakai apa adanya (belum `assets/final/`), mengikuti aset user lain; baris tabel "NPC Ibu" di atas tetap ⬜ sampai dipindah ke `assets/final/npc/`.
+- **Jendela potret balon** (berlaku **semua** karakter): `PortraitFrame` di `scenes/ui/ui_dialogue_balloon.tscn` digeser kanan (`offset_left` 44→70, `offset_right` 237→257) agar pas dengan jendela potret pada artwork `assets/HUD/Box dialog2.png`; tinggi bingkai (30..193) tidak diubah.
+
+## Catatan 2026-12-07 (NPC warga + Rasman + tunas sawit)
+- **Warga desa (NPC dasar)** `scenes/characters/npc_warga_laki.tscn` + `npc_warga_cewe.tscn`: `AnimatedSprite2D` 8 arah dari `assets/NPC/NPCLaki.png` (pria) dan `assets/NPC/NPCCewe.png` (wanita) — sama 1536×1024, region `Rect2(22+384·col, {0|503}, 377, 464)`, `position (0,-19.3)`, `scale 0.085`; idle sekali-frame per arah (aset masih lembar besar, belum `assets/final/`). Tidak ada `ColorRect`/`Label` (disembunyikan/`visible=false`).
+- **Rasman** `scenes/characters/npc_shop.tscn`: sprite placeholder `ColorRect`/`Label` diganti `AnimatedSprite2D` 8 arah dari `assets/Rasman/Rasman-Idle.png` (1536×1024, layout sama). Dipakai di koridor `lvl_pre_l1` (muncul setelah sawit dicabut) dan sebagai `Shop` di `lvl_village`.
+- **Tunas sawit** `scenes/levels/lvl_pre_l1.tscn`: `env_palm_oil.tscn` dengan `ColorRect`/`Label` bawaan disembunyikan + `Sprite2D` anak bertekstur `assets/Plants/Tunas Sawit.png` (`offset (0,-56)`, `scale 0.45`); setelah dicabut muncul `env_soil_patch` bawaan.
+- **Potret dialog** `data/portraits.tres`: penambahan `Rasman/flat` (`assets/Rasman/Portrait_.png`), `Warga Laki/flat` (`assets/NPC/NPCLaki-Portrait.png`), `Warga Cewe/flat` (`assets/NPC/NPCCewe-Portrait.png`). Semua aset user dipakai apa adanya (belum `assets/final/`).
+- **Koridor pra-Level-1** latar masih placeholder (`ColorRect` tanah/jalan + `env_tree`); tileset hutan final menyusul.
+
+## Catatan 2026-12-07 (implementasi audio + revisi NPC/dialog)
+- **Berkas audio user kini dipakai** (sebelumnya slot kosong). `scenes/system/audio_cues.tscn` mengisi slot SFX: `plant`=`assets/sfx/digging-dirt.mp3`, `sapling_trampled`=`Walk Dirt - Sound Effect for editing.mp3`, `damage`=`Taking an Eye Sound Effect.mp3`, `forest_health`=`Item Pickup Sound Effects - 10 Variations (Royalty-Free).mp3`, `phase_change`=`Creepy Whoosh (Horror Sound) - Sound Effect for editing.mp3`, `objectives_complete`=`Map Writing Tip (PC Version) Sound Effect.mp3`, `ritual_completed`=`Demonic Woman Scream (Horror Screech) - Sound Effect for editing.mp3`, `boss_defeated`=`Horror Laugh (Low Pitched) - Sound Effect for editing.mp3`, `guardian_sign`=`Creepy Forest Sting - Sound Effect for editing.mp3`, `guardian_attack`=`Tense Horror Ambience (Fast Violin Strike Noise) - Sound Effect for editing.mp3`, `flashlight`=`flashlight-switch-102792.mp3`. Cabut sawit = `assets/sfx/Chopping Tree - Sound Effect.mp3` (dipasang di `env_palm_oil.tscn` `pull_sfx`, **bukan** lagi lewat cue global).
+- **Langkah kaki**: `scenes/characters/player.tscn` `footstep_sfx`=`assets/sfx/Footsteps Sand Sound Effect.mp3` (di `player.gd`, dibuat runtime).
+- **BGM menu**: `assets/bgm/BGM_JAZZ_HORROR.wav` di `ui_main_menu.tscn` (`music_stream`), import diubah `edit/loop_mode=1` (berulang). Level lain **tanpa** BGM/ambient.
+- **SFX ketik dialog**: `assets/sfx/dialogue_type_tick.wav` (**baru**, potongan 11 ms dari `assets/sfx/Pixel game text dialogue sound effect.mp3` memakai `atrim`+fade) dipakai balon dialog (`ui_dialogue_balloon.tscn` `type_sfx`) — satu tick per huruf. Berkas aslinya berisi deretan tick panjang, jadi tidak dipakai utuh.
+- **Belum dipakai**: `assets/sfx/ganti baterai.mp3`, `schorsch1964-night-atmosphere-with-crickets-374652.mp3` (lihat AS-135/AS-136).
+- **Sprite NPC desa**: `lvl_village` `NpcMission`/`NpcWage` memakai `npc_warga_laki.tscn`/`npc_warga_cewe.tscn` (`assets/NPC/NPCLaki.png`/`NPCCewe.png`) — tidak ada lagi NPC tanpa sprite di desa.
+- **Dialog koridor**: monolog pembuka (`data/dialog/pre_l1_monolog.dialogue`) + dialog terkejut (`pre_l1_surprise.dialogue`) baru; teks `[PLACEHOLDER — Game Research]`. Ibu MC disebut "Viona" oleh NPC lain.
+
+## Catatan 2026-12-07 (perbaikan SFX "kebablasan")
+- **Tidak ada aset dipotong/hilang.** Perbaikan dilakukan di kode: `scripts/player.gd` menghentikan SFX langkah saat pemain berhenti; `scripts/env_palm_oil.gd` memutar **satu tebasan** (`pull_sfx_start`/`pull_sfx_duration`); `scripts/audio_cue.gd` memotong tiap cue ke satu variasi lewat `DEFAULT_SFX_BOUNDS` + token `_play_id`. Batas tiap cue memakai **berkas asli** dan bersifat **provisional**.
+- **Berkas baru:** `assets/sfx/dialogue_type_tick.wav` (satu tick SFX ketik dialog; hasil potongan dari paket `Pixel game text dialogue sound effect.mp3`).
+- **Dialog ulang Ibu:** `data/dialog/prolog2_ibu_after.dialogue` (**baru**) — Ibu mengarahkan Disa ke utara (investigasi pertama); dipakai `lvl_prolog2` `Ibu` untuk interaksi ulang (tanpa prompt nama).
+- Semua teks baru masih `[PLACEHOLDER — Game Research]`; potret memakai `confused`/`flat`/`angry` yang sudah ada di `data/portraits.tres`.
+
+## Catatan 2026-12-07 (spawn Prolog 2 + label gerbang)
+- **Papan penunjuk gerbang tidak dipakai lagi**: `scenes/environment/env_level_gate.tscn` masih punya node `SignBoard` (`ColorRect` cokelat) + `SignLabel`, tetapi `sign_text` default kini `""` sehingga keduanya `visible=false`. Node tidak dihapus (bisa dipakai lagi bila papan penunjuk jadi dipakai). Zona `Zone`/`ZoneEdge` (diamond hijau) tetap tampil.
+- **Spawn Prolog 2** disamakan dengan awal jalur auto-walk `(-515,-198)`; tidak ada aset baru.

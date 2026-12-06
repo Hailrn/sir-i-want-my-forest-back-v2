@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dlnnaj32vbhp1"
+path="res://.godot/imported/Footsteps Sand Sound Effect.mp3-5d71df81708d5a10b24346d33eefdfe1.mp3str"
+
+[deps]
+
+source_file="res://assets/sfx/Footsteps Sand Sound Effect.mp3"
+dest_files=["res://.godot/imported/Footsteps Sand Sound Effect.mp3-5d71df81708d5a10b24346d33eefdfe1.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

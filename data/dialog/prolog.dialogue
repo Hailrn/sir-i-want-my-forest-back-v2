@@ -1,19 +1,11 @@
 ~ start
 
-Ibu: ...
+Ibu: [PLACEHOLDER — Game Research] ...
 do GameState.ask_player_name()
-Ibu: [PLACEHOLDER — Game Research] {{GameState.player_name}} kamu akhirnya pulang!
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Ibu, kenapa langit di atas hutan gelap sekali? Ada asap. [#portrait=confused]
-Ibu: [PLACEHOLDER — Game Research] Hutan kita dibakar sejak semalam. Jangan kau lihat-lihat ke sana.
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Siapa yang berani membakar hutan kita, Bu? [#portrait=angry]
-Ibu: [PLACEHOLDER — Game Research] Sudah, jangan dibahas di sini. Nanti ada yang mendengar.
-
-- [PLACEHOLDER — Game Research] Aku akan menyelidikinya diam-diam.
-	{{GameState.player_name}}: [PLACEHOLDER — Game Research] Tenang, Bu. Aku akan cari tahu tanpa membuat keributan. [#portrait=flat]
-	Ibu: [PLACEHOLDER — Game Research] Hati-hati, Nak. Hutan di malam hari tidak seperti dulu lagi.
-	=> END
-
-- [PLACEHOLDER — Game Research] Aku hanya sebentar saja, Bu.
-	{{GameState.player_name}}: [PLACEHOLDER — Game Research] Aku cuma mampir, tidak akan pergi ke mana-mana. [#portrait=flat]
-	Ibu: [PLACEHOLDER — Game Research] Baiklah. Tapi jangan pergi saat gelap, Nak.
-	=> END
+Ibu: [PLACEHOLDER — Game Research] {{GameState.player_name}}, kamu akhirnya pulang. [#portrait=happy]
+{{GameState.player_name}}: [PLACEHOLDER — Game Research] Ibu, kenapa desa kita berkabut? Asapnya tebal sekali. [#portrait=confused]
+Ibu: [PLACEHOLDER — Game Research] Orang-orang serakah membakar hutan kita untuk kebun mereka. Sebagian besar hutan di sekitar kampung sudah habis. [#portrait=angry]
+{{GameState.player_name}}: [PLACEHOLDER — Game Research] Siapa yang tega membakar hutan kita, Bu? [#portrait=angry]
+Ibu: [PLACEHOLDER — Game Research] Sudah, jangan dibahas di sini. Nanti ada yang mendengar. [#portrait=confused]
+Ibu: [PLACEHOLDER — Game Research] Sekarang jalan-jalan dulu keliling kampung. Segarkan ingatanmu, lalu kita bicara lagi. [#portrait=flat]
+=> END

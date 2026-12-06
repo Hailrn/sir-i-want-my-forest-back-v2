@@ -1,0 +1,6 @@
+~ start
+
+Warga Laki: [PLACEHOLDER — Game Research] Belum pernah kulihat kau di sini. Kau anak Viona, ya? Sudah lama tak pulang.
+{{GameState.player_name}}: [PLACEHOLDER — Game Research] Benar, Pak. Aku baru sampai. [#portrait=flat]
+Warga Laki: [PLACEHOLDER — Game Research] Bicaralah dengan Viona dulu sebelum ke hutan. Jangan jalan sendiri.
+=> END

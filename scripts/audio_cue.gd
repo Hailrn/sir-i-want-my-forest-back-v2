@@ -24,6 +24,24 @@ const DEFAULT_CAPTION_DURATION: float = 2.5
 const DEFAULT_PULSE_ALPHA: float = 0.55
 const DEFAULT_PULSE_DURATION: float = 0.5
 const EDGE_THICKNESS: float = 8.0
+## Potongan cue SFX: `cue_id` -> `[mulai, selesai]` (detik). Berkas SFX user
+## berupa **paket** berisi deretan variasi (mis. `digging-dirt` 132 dtk,
+## `Item Pickup ... 10 Variations` 40 dtk), jadi tiap cue dipotong ke satu
+## variasi pertama agar tidak "kebablasan". `mulai` melewati keheningan awal.
+## Cue yang tidak ada di sini diputar utuh.
+const DEFAULT_SFX_BOUNDS: Dictionary = {
+	"plant": [0.0, 1.2],
+	"sapling_trampled": [0.15, 0.5],
+	"damage": [1.0, 2.8],
+	"forest_health": [2.45, 3.0],
+	"phase_change": [1.0, 5.4],
+	"objectives_complete": [0.15, 1.8],
+	"ritual_completed": [0.15, 3.75],
+	"boss_defeated": [0.1, 6.25],
+	"guardian_sign": [0.0, 3.4],
+	"guardian_attack": [0.6, 2.6],
+	"flashlight": [0.1, 0.5],
+}
 ## Nama arah 8 penjuru (indeks hasil pembulatan sudut, layar Y ke bawah).
 const DIRECTION_NAMES: Array[String] = [
 	"kanan", "kanan bawah", "bawah", "kiri bawah",
@@ -55,6 +73,9 @@ var _caption_duration: float = DEFAULT_CAPTION_DURATION
 var _pulse_alpha: float = DEFAULT_PULSE_ALPHA
 var _pulse_duration: float = DEFAULT_PULSE_DURATION
 var _logged: Dictionary = {}
+## Token per pemutar (`AudioStreamPlayer`) untuk membatalkan penjadwalan stop
+## cue lama bila pemutar yang sama dipakai cue baru (mis. `plant` lalu `damage`).
+var _play_id: Dictionary = {}
 
 var _last_sanity: int = 0
 var _last_hp: int = 0
@@ -290,7 +311,30 @@ func _play(player: AudioStreamPlayer, stream: AudioStream, cue_id: String) -> vo
 	if player == null:
 		return
 	player.stream = stream
-	player.play()
+	var bounds: Array = DEFAULT_SFX_BOUNDS.get(cue_id, [])
+	# Token baru: penjadwalan stop cue sebelumnya pada pemutar ini dibatalkan.
+	var play_id: int = int(_play_id.get(player, 0)) + 1
+	_play_id[player] = play_id
+	if bounds.size() == 2:
+		var from: float = maxf(0.0, float(bounds[0]))
+		var to: float = maxf(from + 0.02, float(bounds[1]))
+		player.play(from)
+		_schedule_stop(player, play_id, to - from)
+	else:
+		player.play()
+
+
+## Hentikan pemutar setelah `seconds` detik, hanya bila belum dipakai cue lain
+## (token `play_id`) — supaya cue berikutnya pada pemutar yang sama tidak ikut
+## terpotong. Berkas SFX berupa paket variasi, jadi ini memotong ke satu variasi.
+func _schedule_stop(player: AudioStreamPlayer, play_id: int, seconds: float) -> void:
+	var timer: SceneTreeTimer = get_tree().create_timer(maxf(seconds, 0.05))
+	timer.timeout.connect(func() -> void:
+		if not is_instance_valid(player):
+			return
+		if int(_play_id.get(player, 0)) != play_id:
+			return
+		player.stop())
 
 
 func _log_once(cue_id: String, message: String) -> void:

@@ -408,10 +408,12 @@ func _on_stats_changed(sanity: int, hp: int) -> void:
 ## memancarkan `SignalBus.noise_emitted` dengan radius suara aktif, sehingga
 ## musuh bisa mendengar (sprint = radius lebih besar, lebih mudah terdengar).
 func _tick_footsteps(delta: float) -> void:
-	if _dialog_active:
-		return
-	if velocity.length() < 8.0:
+	if _dialog_active or velocity.length() < 8.0:
+		# Berhenti melangkah (atau sedang dialog): matikan SFX langkah yang masih
+		# berbunyi. Berkas `Footsteps Sand` berisi **deretan** langkah, jadi tanpa
+		# ini suara tetap terdengar beberapa detik setelah pemain berhenti.
 		_footstep_timer = 0.0
+		_stop_footsteps()
 		return
 	_footstep_timer -= delta
 	if _footstep_timer > 0.0:
@@ -421,6 +423,12 @@ func _tick_footsteps(delta: float) -> void:
 	if _footstep_player != null and footstep_sfx != null:
 		_footstep_player.stream = footstep_sfx
 		_footstep_player.play()
+
+
+## Hentikan SFX langkah kaki yang sedang diputar (dipanggil saat pemain berhenti).
+func _stop_footsteps() -> void:
+	if _footstep_player != null and _footstep_player.playing:
+		_footstep_player.stop()
 
 
 ## Membaca radius suara langkah dari `data/balance.json` §`stealth`

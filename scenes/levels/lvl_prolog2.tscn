@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/dialog/warga_cewe_1.dialogue" id="10_cewe1"]
 [ext_resource type="Resource" path="res://data/dialog/warga_cewe_2.dialogue" id="11_cewe2"]
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="12_audio"]
+[ext_resource type="Resource" path="res://data/dialog/prolog2_ibu_after.dialogue" id="13_ibu_after"]
 
 [node name="LvlProlog2" unique_id=1964572070 instance=ExtResource("1_map")]
 
@@ -31,6 +32,7 @@ position = Vector2(-88, 117)
 
 [node name="Ibu" parent="." index="98" unique_id=1283742038 instance=ExtResource("3_ibu")]
 position = Vector2(-300, 104)
+dialogue_resource = ExtResource("13_ibu_after")
 
 [node name="PrologVillage" type="Node2D" parent="." index="99" unique_id=1513933715]
 z_index = 100

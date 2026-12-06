@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://bb52rsfwhkxbn" path="res://addons/dialogue_manager/nodes/responses_menu/dialogue_responses_menu.gd" id="3_responses"]
 [ext_resource type="FontFile" uid="uid://bacfpqoupqtwi" path="res://assets/Fonts/Architects_Daughter/ArchitectsDaughter-Regular.ttf" id="4_8iwfh"]
 [ext_resource type="Resource" path="res://data/portraits.tres" id="5_portraits"]
+[ext_resource type="AudioStream" path="res://assets/sfx/dialogue_type_tick.wav" id="6_typesfx"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
 texture = ExtResource("3_pu5jp")
@@ -32,6 +33,7 @@ corner_radius_bottom_left = 6
 layer = 100
 script = ExtResource("1_balloon")
 portrait_library = ExtResource("5_portraits")
+type_sfx = ExtResource("6_typesfx")
 
 [node name="Balloon" type="Control" parent="." unique_id=390907488]
 unique_name_in_owner = true

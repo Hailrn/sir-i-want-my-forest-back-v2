@@ -30,6 +30,12 @@ var noise_radius: float = DEFAULT_NOISE_RADIUS
 @export var pull_sfx: AudioStream
 ## Bus audio untuk `pull_sfx`.
 @export var pull_sfx_bus: StringName = &"SFX"
+## Titik mulai (detik) di dalam `pull_sfx`. Berkas `Chopping Tree` berisi
+## **deretan** tebasan; 0.5 dtk melewati keheningan awal ke tebasan pertama.
+@export var pull_sfx_start: float = 0.5
+## Lama putar (detik) `pull_sfx` dihitung dari `pull_sfx_start`. 0 = putar utuh.
+## Dipakai agar suara cabut tidak "bablas" sampai beberapa tebasan.
+@export var pull_sfx_duration: float = 0.5
 
 ## Warna partikel placeholder saat sawit tercabut (Prompt 19).
 const PARTICLE_COLOR: Color = Color(0.55, 0.4, 0.22, 1.0)
@@ -87,7 +93,9 @@ func interact(player: Node) -> void:
 
 
 ## Memutar SFX cabut pada node induk agar tetap berbunyi walau sawit ini
-## di-`queue_free`. No-op bila `pull_sfx` kosong (kebijakan placeholder).
+## di-`queue_free`. Hanya satu tebasan yang diputar (`pull_sfx_start` +
+## `pull_sfx_duration`) agar berkas deretan tebasan tidak berbunyi sampai habis.
+## No-op bila `pull_sfx` kosong (kebijakan placeholder).
 func _play_pull_sfx() -> void:
 	if pull_sfx == null:
 		return
@@ -99,7 +107,13 @@ func _play_pull_sfx() -> void:
 	player.bus = pull_sfx_bus
 	player.stream = pull_sfx
 	parent.add_child(player)
-	player.play()
+	player.play(maxf(pull_sfx_start, 0.0))
+	if pull_sfx_duration > 0.0:
+		var timer: SceneTreeTimer = get_tree().create_timer(pull_sfx_duration)
+		timer.timeout.connect(func() -> void:
+			if is_instance_valid(player):
+				player.stop()
+				player.queue_free())
 	player.finished.connect(player.queue_free)
 
 

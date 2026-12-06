@@ -11,9 +11,10 @@ extends Node2D
 ##   2. Dialog `data/dialog/prolog.dialogue` dimulai otomatis (Disa bertanya
 ##      kenapa desa berkabut, Ibu menjelaskan hutan dibakar, pemain mengisi
 ##      nama lewat popup, lalu Ibu menyuruh Disa berjalan keliling desa).
-##   3. Setelah dialog selesai, `prolog_village_done` diset true dan scene
-##      berpindah ke desa sungguhan (`village_scene_path`, default
-##      `lvl_village.tscn`) tempat pemain bebas berjalan keliling kampung.
+##   3. Setelah dialog selesai, `prolog_village_done` diset true. Bila
+##      `advance_to_village` true (default) scene berpindah ke desa sungguhan
+##      (`village_scene_path`, default `lvl_village.tscn`); bila false pemain
+##      tetap di `lvl_prolog2` dan bebas menjelajah desa.
 ##
 ## Jalur auto-walk mudah diubah: geser `Marker2D` di bawah `WalkPath` (urut dari
 ## atas ke bawah), `PrologSpawn`, dan `TalkPoint` langsung di viewport. Garis
@@ -64,6 +65,10 @@ const FACING_OCTANTS: Array[StringName] = [
 @export_group("Scene")
 ## Scene desa tujuan setelah Prolog 2 selesai (pemain bebas berjalan keliling).
 @export_file("*.tscn") var village_scene_path: String = "res://scenes/levels/lvl_village.tscn"
+## Bila true (perilaku lama): setelah dialog Ibu, scene berpindah ke
+## `village_scene_path`. Bila false: pemain tetap di `lvl_prolog2` dan bebas
+## menjelajah desa (NPC + gerbang level ada di scene ini).
+@export var advance_to_village: bool = true
 
 @export_group("Pacing")
 ## Jumlah frame tunggu agar SceneManager selesai menempatkan Player + fade masuk.
@@ -191,7 +196,8 @@ func _begin() -> void:
 		return
 	if GameState.get_meta(DONE_META, false):
 		# Sudah pernah menyelesaikan Prolog 2 (mis. muat save) -> langsung desa.
-		_go_to_village()
+		if advance_to_village:
+			_go_to_village()
 		return
 	_running = true
 	_prepare_cutscene()
@@ -355,8 +361,11 @@ func _finish_cutscene() -> void:
 		if is_instance_valid(node):
 			node.set("enabled", true)
 	_disabled_gates.clear()
-	print("[PrologVillage] Prolog 2 selesai; berpindah ke desa")
-	_go_to_village()
+	if advance_to_village:
+		print("[PrologVillage] Prolog 2 selesai; berpindah ke desa")
+		_go_to_village()
+	else:
+		print("[PrologVillage] Prolog 2 selesai; pemain bebas menjelajah desa")
 
 
 ## Berpindah ke scene desa (`village_scene_path`) setelah jeda singkat, menunggu

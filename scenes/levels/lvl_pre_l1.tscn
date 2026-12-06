@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://du0x7b8t8uv4m" path="res://scenes/characters/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/environment/env_palm_oil.tscn" id="2_palm"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npc_shop.tscn" id="3_rasman"]
+[ext_resource type="PackedScene" uid="uid://nogxfttv15xv" path="res://scenes/environment/env_level_gate.tscn" id="4_gate"]
+[ext_resource type="PackedScene" path="res://scenes/environment/env_tree.tscn" id="5_tree"]
+[ext_resource type="Script" path="res://scripts/pre_level1_forest.gd" id="6_forest"]
+[ext_resource type="Texture2D" path="res://assets/Plants/Tunas Sawit.png" id="7_tunas"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ui_inventory.tscn" id="8_inventory"]
+
+[node name="LvlPreL1" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Background" type="ColorRect" parent="."]
+z_index = -20
+offset_left = -1300.0
+offset_top = -700.0
+offset_right = 1400.0
+offset_bottom = 700.0
+color = Color(0.0705882, 0.0980392, 0.0784314, 1)
+
+[node name="Ground" type="ColorRect" parent="."]
+z_index = -2
+offset_left = -1000.0
+offset_top = -180.0
+offset_right = 1150.0
+offset_bottom = 220.0
+color = Color(0.113725, 0.176471, 0.117647, 1)
+
+[node name="Path" type="ColorRect" parent="."]
+z_index = -1
+offset_left = -1000.0
+offset_top = 30.0
+offset_right = 1150.0
+offset_bottom = 96.0
+color = Color(0.286275, 0.247059, 0.164706, 1)
+
+[node name="Tree1" parent="." instance=ExtResource("5_tree")]
+position = Vector2(-820, -120)
+variant = 1
+
+[node name="Tree2" parent="." instance=ExtResource("5_tree")]
+position = Vector2(-560, -150)
+
+[node name="Tree3" parent="." instance=ExtResource("5_tree")]
+position = Vector2(-300, -130)
+variant = 2
+
+[node name="Tree4" parent="." instance=ExtResource("5_tree")]
+position = Vector2(-40, -155)
+variant = 3
+
+[node name="Tree5" parent="." instance=ExtResource("5_tree")]
+position = Vector2(220, -125)
+
+[node name="Tree6" parent="." instance=ExtResource("5_tree")]
+position = Vector2(480, -150)
+variant = 1
+
+[node name="Tree7" parent="." instance=ExtResource("5_tree")]
+position = Vector2(740, -130)
+variant = 4
+
+[node name="Tree8" parent="." instance=ExtResource("5_tree")]
+position = Vector2(1000, -145)
+
+[node name="Tree9" parent="." instance=ExtResource("5_tree")]
+position = Vector2(-700, 250)
+variant = 2
+
+[node name="Tree10" parent="." instance=ExtResource("5_tree")]
+position = Vector2(-430, 270)
+
+[node name="Tree11" parent="." instance=ExtResource("5_tree")]
+position = Vector2(-160, 250)
+variant = 1
+
+[node name="Tree12" parent="." instance=ExtResource("5_tree")]
+position = Vector2(110, 275)
+variant = 3
+
+[node name="Tree13" parent="." instance=ExtResource("5_tree")]
+position = Vector2(380, 250)
+
+[node name="Tree14" parent="." instance=ExtResource("5_tree")]
+position = Vector2(650, 270)
+variant = 4
+
+[node name="Tree15" parent="." instance=ExtResource("5_tree")]
+position = Vector2(920, 255)
+variant = 2
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(-820, 90)
+
+[node name="default" type="Marker2D" parent="." groups=["spawn_points"]]
+position = Vector2(-820, 90)
+
+[node name="TunasSawit" parent="." instance=ExtResource("2_palm")]
+position = Vector2(0, 70)
+
+[node name="Body" parent="TunasSawit" index="0"]
+visible = false
+
+[node name="Label" parent="TunasSawit" index="1"]
+visible = false
+
+[node name="TunasSprite" type="Sprite2D" parent="TunasSawit"]
+texture = ExtResource("7_tunas")
+offset = Vector2(0, -56)
+scale = Vector2(0.45, 0.45)
+
+[node name="Rasman" parent="." instance=ExtResource("3_rasman")]
+visible = false
+position = Vector2(560, 70)
+open_shop_after_first_meet = false
+
+[node name="GateExit" parent="." instance=ExtResource("4_gate")]
+position = Vector2(980, 70)
+target_level_id = &"lvl_1"
+gate_meta = &"pre_l1_ready"
+gate_message = "[PLACEHOLDER — Game Research] Selesaikan dulu urusanmu dengan Rasman sebelum masuk hutan."
+gate_requires_meta = true
+sign_text = "HUTAN → LEVEL 1"
+
+[node name="PreLevel1Forest" type="Node2D" parent="."]
+script = ExtResource("6_forest")
+
+[node name="InventoryUI" parent="." instance=ExtResource("8_inventory")]

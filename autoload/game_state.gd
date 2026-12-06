@@ -91,6 +91,7 @@ const RUN_META_KEYS: Array[StringName] = [
 	&"checkpoint",
 	&"fact_card_seen",
 	&"rasman_flashlight_given",
+	&"pre_l1_ready",
 	&"prolog_village_done",
 ]
 ## Meta checkpoint objektif (Prompt 21; lihat DECISIONS D-019).

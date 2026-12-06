@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=4 uid="uid://dwuurck7tqnfo"]
+[gd_scene format=3 uid="uid://dwuurck7tqnfo"]
 
 [ext_resource type="PackedScene" uid="uid://5yffmo5hga2f" path="res://scenes/maps/village_map.tscn" id="1_map"]
 [ext_resource type="PackedScene" uid="uid://du0x7b8t8uv4m" path="res://scenes/characters/player.tscn" id="2_player"]
@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://c1kuvmyn5kumq" path="res://scenes/ui/ui_dialogue_balloon.tscn" id="7_balloon"]
 [ext_resource type="Resource" uid="uid://dbx14lvjsu1ix" path="res://data/dialog/lvl1_intro.dialogue" id="8_intro"]
 [ext_resource type="Resource" uid="uid://dxwdhewxnw2wd" path="res://data/dialog/lvl1_wage.dialogue" id="9_wage"]
-[ext_resource type="PackedScene" path="res://scenes/environment/env_level_gate.tscn" id="10_gate"]
+[ext_resource type="PackedScene" uid="uid://nogxfttv15xv" path="res://scenes/environment/env_level_gate.tscn" id="10_gate"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ui_inventory.tscn" id="11_inventory"]
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="12_audio"]
 
@@ -19,9 +19,9 @@ radius = 40.0
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_npc_solid"]
 size = Vector2(26, 18)
 
-[node name="LvlVillage" instance=ExtResource("1_map")]
+[node name="LvlVillage" unique_id=416572249 instance=ExtResource("1_map")]
 
-[node name="Background" type="ColorRect" parent="." unique_id=313215868]
+[node name="Background" type="ColorRect" parent="." index="95" unique_id=313215868]
 z_index = -20
 offset_left = -1100.0
 offset_top = -700.0
@@ -29,7 +29,7 @@ offset_right = 1100.0
 offset_bottom = 700.0
 color = Color(0.101961, 0.121569, 0.101961, 1)
 
-[node name="Title" type="Label" parent="." unique_id=2116644067]
+[node name="Title" type="Label" parent="." index="96" unique_id=2116644067]
 visible = false
 offset_left = -400.0
 offset_top = -90.0
@@ -38,36 +38,36 @@ offset_bottom = -60.0
 text = "DESA"
 horizontal_alignment = 1
 
-[node name="Player" parent="." unique_id=498911619 instance=ExtResource("2_player")]
+[node name="Player" parent="." index="97" unique_id=498911619 instance=ExtResource("2_player")]
 position = Vector2(-120, 248)
 
-[node name="default" type="Marker2D" parent="." unique_id=1170891119 groups=["spawn_points"]]
+[node name="default" type="Marker2D" parent="." index="98" unique_id=1170891119 groups=["spawn_points"]]
 position = Vector2(-120, 248)
 
-[node name="Ibu" parent="." unique_id=217503157 instance=ExtResource("3_ibu")]
+[node name="Ibu" parent="." index="99" unique_id=217503157 instance=ExtResource("3_ibu")]
 position = Vector2(-300, 104)
 state_aware = true
 
-[node name="Shop" parent="." unique_id=711050802 instance=ExtResource("4_shop")]
-position = Vector2(232, 208)
+[node name="Shop" parent="." index="100" unique_id=711050802 instance=ExtResource("4_shop")]
+position = Vector2(142, 196)
 
-[node name="FailHandler" type="Node" parent="." unique_id=1280106067]
+[node name="FailHandler" type="Node" parent="." index="101" unique_id=1280106067]
 script = ExtResource("5_fail_handler")
 
-[node name="NpcMission" type="Area2D" parent="." unique_id=1647664286]
+[node name="NpcMission" type="Area2D" parent="." index="102" unique_id=1647664286]
 position = Vector2(32, 48)
 script = ExtResource("6_npc")
 dialogue_resource = ExtResource("8_intro")
 balloon_scene = ExtResource("7_balloon")
 prompt_text = "[PLACEHOLDER — Game Research] Dengar rencana"
 
-[node name="Body" type="ColorRect" parent="NpcMission" unique_id=424642005]
+[node name="Body" type="ColorRect" parent="NpcMission" index="0" unique_id=424642005]
 offset_left = -16.0
 offset_top = -36.0
 offset_right = 16.0
 color = Color(0.501961, 0.454902, 0.32549, 1)
 
-[node name="NameLabel" type="Label" parent="NpcMission" unique_id=1695120842]
+[node name="NameLabel" type="Label" parent="NpcMission" index="1" unique_id=1695120842]
 offset_left = -44.0
 offset_top = -58.0
 offset_right = 44.0
@@ -75,30 +75,30 @@ offset_bottom = -36.0
 text = "WARGA"
 horizontal_alignment = 1
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="NpcMission" unique_id=157330824]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NpcMission" index="2" unique_id=157330824]
 position = Vector2(0, -16)
 shape = SubResource("CircleShape2D_village_npc")
 
-[node name="SolidBody" type="StaticBody2D" parent="NpcMission" unique_id=1163058387]
+[node name="SolidBody" type="StaticBody2D" parent="NpcMission" index="3" unique_id=1163058387]
 position = Vector2(0, -9)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="NpcMission/SolidBody" unique_id=82381299]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NpcMission/SolidBody" index="0" unique_id=82381299]
 shape = SubResource("RectangleShape2D_npc_solid")
 
-[node name="NpcWage" type="Area2D" parent="." unique_id=2146535458]
+[node name="NpcWage" type="Area2D" parent="." index="103" unique_id=2146535458]
 position = Vector2(-300, 240)
 script = ExtResource("6_npc")
 dialogue_resource = ExtResource("9_wage")
 balloon_scene = ExtResource("7_balloon")
 prompt_text = "[PLACEHOLDER — Game Research] Lapor hasil (pagi)"
 
-[node name="Body" type="ColorRect" parent="NpcWage" unique_id=1366489418]
+[node name="Body" type="ColorRect" parent="NpcWage" index="0" unique_id=1366489418]
 offset_left = -16.0
 offset_top = -36.0
 offset_right = 16.0
 color = Color(0.576471, 0.454902, 0.360784, 1)
 
-[node name="NameLabel" type="Label" parent="NpcWage" unique_id=1420820173]
+[node name="NameLabel" type="Label" parent="NpcWage" index="1" unique_id=1420820173]
 offset_left = -44.0
 offset_top = -58.0
 offset_right = 44.0
@@ -106,30 +106,33 @@ offset_bottom = -36.0
 text = "WARGA"
 horizontal_alignment = 1
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="NpcWage" unique_id=611949688]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NpcWage" index="2" unique_id=611949688]
 position = Vector2(0, -16)
 shape = SubResource("CircleShape2D_village_npc")
 
-[node name="SolidBody" type="StaticBody2D" parent="NpcWage" unique_id=1527969037]
+[node name="SolidBody" type="StaticBody2D" parent="NpcWage" index="3" unique_id=1527969037]
 position = Vector2(0, -9)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="NpcWage/SolidBody" unique_id=874743768]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NpcWage/SolidBody" index="0" unique_id=874743768]
 shape = SubResource("RectangleShape2D_npc_solid")
 
-[node name="DepartDoor" parent="." unique_id=1674031164 instance=ExtResource("10_gate")]
-position = Vector2(-176, 160)
+[node name="DepartDoor" parent="." index="104" unique_id=1674031164 instance=ExtResource("10_gate")]
+position = Vector2(412, -201)
 target_level_id = &"lvl_1"
 gate_meta = &"l1_completed"
 gate_message = "[PLACEHOLDER — Game Research] Level 1 sudah selesai. Lanjutkan misi lewat gerbang Level 2."
 sign_text = "HUTAN → LEVEL 1"
 
-[node name="Level2Door" parent="." unique_id=1006300393 instance=ExtResource("10_gate")]
-position = Vector2(176, 112)
+[node name="Level2Door" parent="." index="105" unique_id=1006300393 instance=ExtResource("10_gate")]
+position = Vector2(343, 235)
 target_level_id = &"lvl_2"
+gate_meta = &"l1_completed"
+gate_message = "[PLACEHOLDER — Game Research] Aku masih belum mau ke sini."
+gate_requires_meta = true
 sign_text = "HUTAN → LEVEL 2"
 
-[node name="Level3Door" parent="." unique_id=1990586646 instance=ExtResource("10_gate")]
-position = Vector2(-368, 176)
+[node name="Level3Door" parent="." index="106" unique_id=1990586646 instance=ExtResource("10_gate")]
+position = Vector2(-439, 185)
 target_level_id = &"lvl_3"
 gate_meta = &"l2_completed"
 gate_message = "[PLACEHOLDER — Game Research] Selesaikan Level 2 dulu sebelum menghadapi makelar."
@@ -137,6 +140,6 @@ gate_requires_meta = true
 debug_bypass_gate = true
 sign_text = "JALAN → LEVEL 3"
 
-[node name="InventoryUI" parent="." unique_id=1390400298 instance=ExtResource("11_inventory")]
+[node name="InventoryUI" parent="." index="107" unique_id=1390400298 instance=ExtResource("11_inventory")]
 
-[node name="AudioCues" parent="." unique_id=215951342 instance=ExtResource("12_audio")]
+[node name="AudioCues" parent="." index="108" unique_id=215951342 instance=ExtResource("12_audio")]

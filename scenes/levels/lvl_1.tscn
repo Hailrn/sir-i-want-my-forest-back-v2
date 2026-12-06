@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/items/env_camera_spot.tscn" id="2_camera"]
@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="23_audio"]
 [ext_resource type="PackedScene" path="res://scenes/system/env_darkness.tscn" id="24_darkness"]
 [ext_resource type="Script" path="res://scripts/nav_region_builder.gd" id="25_nav"]
+[ext_resource type="PackedScene" path="res://scenes/system/survival_needs.tscn" id="26_survival"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lvl1"]
 texture = ExtResource("14_tiles")
@@ -238,3 +239,5 @@ script = ExtResource("13_level_objectives")
 script = ExtResource("22_objective_hint")
 
 [node name="AudioCues" parent="." instance=ExtResource("23_audio")]
+
+[node name="SurvivalNeeds" parent="." instance=ExtResource("26_survival")]

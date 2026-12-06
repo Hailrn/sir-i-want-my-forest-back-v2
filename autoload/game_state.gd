@@ -55,6 +55,18 @@ const DEFAULT_FLASHLIGHT_RECHARGE_DURATION: float = 3.0
 ## Nilai cadangan pemulihan sanity dari perbekalan (Prompt 18; dibaca dari
 ## `data/balance.json` bagian `stats.supplies_sanity_restore`).
 const DEFAULT_SUPPLIES_SANITY_RESTORE: int = 20
+## Nilai cadangan mekanik kelaparan & stamina (dari `data/balance.json`
+## bagian `survival`; D-011). Aktif hanya di level hutan (lvl_1/2/3).
+const DEFAULT_HUNGER_MAX: float = 100.0
+const DEFAULT_HUNGER_PER_SEC: float = 0.35
+const DEFAULT_HUNGER_STARVING_THRESHOLD: float = 100.0
+const DEFAULT_HUNGER_HP_PER_SEC: float = 0.5
+const DEFAULT_HUNGER_SPEED_MULTIPLIER: float = 0.6
+const DEFAULT_SUPPLIES_HUNGER_RESTORE: float = 40.0
+const DEFAULT_STAMINA_MAX: float = 100.0
+const DEFAULT_STAMINA_DRAIN_PER_SEC: float = 20.0
+const DEFAULT_STAMINA_REGEN_PER_SEC: float = 12.0
+const DEFAULT_STAMINA_SPRINT_RESUME: float = 40.0
 ## Meta run yang dibersihkan `reset_new_game()` (BUG-011, Prompt 18;
 ## Prompt 21 menambah checkpoint & kartu fakta yang sudah dilihat).
 const RUN_META_KEYS: Array[StringName] = [
@@ -179,6 +191,29 @@ var _calm_timer: float = 0.0
 var _decay_accum: float = 0.0
 ## True saat dialog aktif; gameplay (termasuk peluruhan) dibekukan (D-017).
 var _dialog_active: bool = false
+
+## Kelaparan & stamina (mekanik survival di level hutan). Aktif hanya saat
+## `survival_enabled` true, diatur node `SurvivalNeeds` yang ada di lvl_1/2/3.
+## `hunger` naik terus seiring waktu; bila mencapai `hunger_starving_threshold`
+## pemain "kelaparan": stamina tidak mengisi, HP turun perlahan, gerak melambat.
+var survival_enabled: bool = false
+var hunger: float = 0.0
+var hunger_max: float = DEFAULT_HUNGER_MAX
+var stamina: float = DEFAULT_STAMINA_MAX
+var stamina_max: float = DEFAULT_STAMINA_MAX
+## True saat stamina menyentuh 0; sprint diblokir sampai stamina pulih kembali
+## ke `stamina_sprint_resume` (default 40).
+var sprint_locked: bool = false
+var hunger_per_sec: float = DEFAULT_HUNGER_PER_SEC
+var hunger_starving_threshold: float = DEFAULT_HUNGER_STARVING_THRESHOLD
+var hunger_hp_per_sec: float = DEFAULT_HUNGER_HP_PER_SEC
+var hunger_speed_multiplier: float = DEFAULT_HUNGER_SPEED_MULTIPLIER
+var supplies_hunger_restore: float = DEFAULT_SUPPLIES_HUNGER_RESTORE
+var stamina_drain_per_sec: float = DEFAULT_STAMINA_DRAIN_PER_SEC
+var stamina_regen_per_sec: float = DEFAULT_STAMINA_REGEN_PER_SEC
+var stamina_sprint_resume: float = DEFAULT_STAMINA_SPRINT_RESUME
+## Akumulator damage HP pecahan saat kelaparan (agar `hp` int turun bertahap).
+var _hunger_damage_accum: float = 0.0
 
 ## Snapshot aman untuk aturan fail (D-012): currency + isi inventory yang
 ## tidak boleh hilang saat pemain gagal. Diambil saat shop ditutup dan saat
@@ -713,7 +748,11 @@ func use_supplies() -> bool:
 	if not remove_item(ITEM_SUPPLIES, 1):
 		return false
 	sanity = clampi(sanity + supplies_sanity_restore, 0, sanity_max)
-	print("[GameState] use_supplies: perbekalan dipakai -> sanity %d/%d" % [sanity, sanity_max])
+	# Makan: perbekalan juga menurunkan kelaparan (mekanik survival level).
+	hunger = clampf(hunger - supplies_hunger_restore, 0.0, hunger_max)
+	print("[GameState] use_supplies: perbekalan dipakai -> sanity %d/%d, kelaparan %d/%d" % [
+		sanity, sanity_max, int(round(hunger)), int(round(hunger_max))
+	])
 	_emit_stats_changed()
 	return true
 
@@ -741,6 +780,72 @@ func reset_level_progress() -> void:
 	reset_recklessness()
 	print("[GameState] reset_level_progress -> forest_health 0")
 	SignalBus.forest_health_changed.emit(forest_health)
+
+
+# ---------------------------------------------------------------------------
+# Kelaparan & stamina (mekanik survival level hutan)
+# ---------------------------------------------------------------------------
+
+## True bila pemain sudah "kelaparan" (hunger mencapai ambang).
+func is_starving() -> bool:
+	return hunger >= hunger_starving_threshold
+
+
+## True bila pemain boleh berlari sekarang. Di luar level (mekanik survival
+## nonaktif) selalu boleh. Di level: tidak boleh saat stamina habis (terkunci)
+## atau stamina 0; otomatis aktif kembali saat stamina pulih ke ambang.
+func can_sprint() -> bool:
+	if not survival_enabled:
+		return true
+	return not sprint_locked and stamina > 0.0
+
+
+## Memperbarui kelaparan & stamina satu frame. `sprinting` = pemain sedang
+## berlari. Kelaparan naik terus seiring waktu; stamina terkuras saat lari dan
+## mengisi saat tidak lari **kecuali** saat kelaparan. Saat kelaparan, HP turun
+## perlahan. Dipanggil node `SurvivalNeeds` di lvl_1/2/3.
+func tick_survival(delta: float, sprinting: bool) -> void:
+	if not survival_enabled:
+		return
+	hunger = clampf(hunger + hunger_per_sec * delta, 0.0, hunger_max)
+	var starving: bool = is_starving()
+	if sprinting:
+		stamina = maxf(stamina - stamina_drain_per_sec * delta, 0.0)
+	elif not starving:
+		stamina = minf(stamina + stamina_regen_per_sec * delta, stamina_max)
+	if stamina <= 0.0:
+		if not sprint_locked:
+			sprint_locked = true
+			print("[GameState] stamina habis -> sprint terkunci sampai stamina >= %.0f" % stamina_sprint_resume)
+	elif sprint_locked and stamina >= stamina_sprint_resume:
+		sprint_locked = false
+		print("[GameState] stamina pulih -> sprint aktif kembali")
+	if starving:
+		_hunger_damage_accum += hunger_hp_per_sec * delta
+		while _hunger_damage_accum >= 1.0:
+			_hunger_damage_accum -= 1.0
+			apply_hp_damage(1, "kelaparan")
+	else:
+		_hunger_damage_accum = 0.0
+
+
+## Mengembalikan kelaparan & stamina ke kondisi awal level baru (hunger 0,
+## stamina penuh, sprint tidak terkunci). Dipanggil `SurvivalNeeds` saat masuk
+## level (kecuali sedang memuat save) dan `reset_new_game()`.
+func reset_survival() -> void:
+	hunger = 0.0
+	stamina = stamina_max
+	sprint_locked = false
+	_hunger_damage_accum = 0.0
+	print("[GameState] reset_survival -> hunger 0, stamina %.0f" % stamina)
+
+
+## Menyegarkan `survival_enabled` dari ada/tidaknya node `SurvivalNeeds` di
+## dalam scene aktif (grup `survival_needs`). Dipanggil deferred oleh node itu
+## saat keluar dari tree agar transisi antar-level tidak bergantung urutan
+## `_exit_tree`/`_ready`.
+func refresh_survival_active() -> void:
+	survival_enabled = get_tree().get_nodes_in_group("survival_needs").size() > 0
 
 
 # ---------------------------------------------------------------------------
@@ -774,6 +879,8 @@ func reset_new_game() -> void:
 	run_stats = _default_run_stats()
 	_safe_snapshot.clear()
 	reset_recklessness()
+	reset_survival()
+	survival_enabled = false
 	clear_flashlight()
 	if inventory != null:
 		inventory.clear()
@@ -1009,6 +1116,9 @@ func serialize_run() -> Dictionary:
 		"flashlight_on": flashlight_on,
 		"flashlight_charge": flashlight_charge,
 		"recklessness": recklessness,
+		"hunger": hunger,
+		"stamina": stamina,
+		"sprint_locked": sprint_locked,
 		"hotbar_order": hotbar_order.duplicate(),
 		"meta": meta,
 		"inventory": inventory.serialize() if inventory != null else {},
@@ -1037,6 +1147,10 @@ func apply_run(data: Dictionary) -> void:
 	flashlight_on = bool(data.get("flashlight_on", false))
 	flashlight_charge = clampf(float(data.get("flashlight_charge", 0.0)), 0.0, flashlight_charge_max)
 	recklessness = clampi(int(data.get("recklessness", 0)), 0, recklessness_max)
+	hunger = clampf(float(data.get("hunger", 0.0)), 0.0, hunger_max)
+	stamina = clampf(float(data.get("stamina", stamina_max)), 0.0, stamina_max)
+	sprint_locked = bool(data.get("sprint_locked", false))
+	_hunger_damage_accum = 0.0
 	var hotbar: Variant = data.get("hotbar_order", null)
 	if hotbar is Array:
 		hotbar_order = []
@@ -1087,6 +1201,16 @@ func _load_balance() -> void:
 	medicine_restore = DEFAULT_MEDICINE_RESTORE
 	debug_sanity_damage = DEFAULT_DEBUG_SANITY_DAMAGE
 	supplies_sanity_restore = DEFAULT_SUPPLIES_SANITY_RESTORE
+	hunger_max = DEFAULT_HUNGER_MAX
+	hunger_per_sec = DEFAULT_HUNGER_PER_SEC
+	hunger_starving_threshold = DEFAULT_HUNGER_STARVING_THRESHOLD
+	hunger_hp_per_sec = DEFAULT_HUNGER_HP_PER_SEC
+	hunger_speed_multiplier = DEFAULT_HUNGER_SPEED_MULTIPLIER
+	supplies_hunger_restore = DEFAULT_SUPPLIES_HUNGER_RESTORE
+	stamina_max = DEFAULT_STAMINA_MAX
+	stamina_drain_per_sec = DEFAULT_STAMINA_DRAIN_PER_SEC
+	stamina_regen_per_sec = DEFAULT_STAMINA_REGEN_PER_SEC
+	stamina_sprint_resume = DEFAULT_STAMINA_SPRINT_RESUME
 	flashlight_charge_max = DEFAULT_FLASHLIGHT_CHARGE_MAX
 	flashlight_drain_per_sec = DEFAULT_FLASHLIGHT_DRAIN_PER_SEC
 	battery_restore = DEFAULT_BATTERY_RESTORE
@@ -1139,6 +1263,29 @@ func _load_balance() -> void:
 			debug_sanity_damage = maxi(1, int(stats["debug_sanity_damage"]))
 		if stats.has("supplies_sanity_restore"):
 			supplies_sanity_restore = maxi(1, int(stats["supplies_sanity_restore"]))
+	var survival: Variant = data.get("survival")
+	if survival is Dictionary:
+		if survival.has("hunger_max"):
+			hunger_max = maxf(1.0, float(survival["hunger_max"]))
+		if survival.has("hunger_per_sec"):
+			hunger_per_sec = maxf(0.0, float(survival["hunger_per_sec"]))
+		if survival.has("hunger_starving_threshold"):
+			hunger_starving_threshold = clampf(
+				float(survival["hunger_starving_threshold"]), 1.0, hunger_max)
+		if survival.has("hunger_hp_per_sec"):
+			hunger_hp_per_sec = maxf(0.0, float(survival["hunger_hp_per_sec"]))
+		if survival.has("hunger_speed_multiplier"):
+			hunger_speed_multiplier = clampf(float(survival["hunger_speed_multiplier"]), 0.05, 1.0)
+		if survival.has("supplies_hunger_restore"):
+			supplies_hunger_restore = maxf(0.0, float(survival["supplies_hunger_restore"]))
+		if survival.has("stamina_max"):
+			stamina_max = maxf(1.0, float(survival["stamina_max"]))
+		if survival.has("stamina_drain_per_sec"):
+			stamina_drain_per_sec = maxf(0.0, float(survival["stamina_drain_per_sec"]))
+		if survival.has("stamina_regen_per_sec"):
+			stamina_regen_per_sec = maxf(0.0, float(survival["stamina_regen_per_sec"]))
+		if survival.has("stamina_sprint_resume"):
+			stamina_sprint_resume = clampf(float(survival["stamina_sprint_resume"]), 0.0, stamina_max)
 	var checkpoint: Variant = data.get("checkpoint")
 	if checkpoint is Dictionary:
 		if checkpoint.has("enabled"):

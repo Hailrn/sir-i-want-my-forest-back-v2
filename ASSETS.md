@@ -19,6 +19,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Petak tanah bekas sawit (soil patch) | Sprite tanah gundul/bekas tebang | `assets/placeholders/env_soil_patch.svg` → `assets/final/env/soil_patch.png` | ⬜ |
 | Bar Forest Health (HUD) | Skin HUD final | `assets/placeholders/ui_*` → `assets/final/ui/hud_forest_health.png` | ⬜ |
 | Bar Sanity & HP (HUD) | Skin HUD final | `assets/placeholders/ui_*` → `assets/final/ui/hud_stats.png` | ⬜ |
+| Bar Kelaparan & Stamina (HUD, dibangun runtime di `scripts/ui_hud.gd` dengan `ProgressBar`/`Label` bawaan) | Skin HUD final | runtime `scripts/ui_hud.gd` → `assets/final/ui/hud_survival.png` | ⬜ |
 | Altar sesajen | Sprite altar | `assets/placeholders/env_altar.svg` → `assets/final/env/altar.png` | ⬜ |
 | Ikon item (bibit, obat, perbekalan, baterai, senter, sesajen) | Ikon final | `assets/placeholders/item_*.svg` → `assets/final/items/*.png` | ⬜ |
 | UI: HUD, dialog, shop, menu | Skin UI final | `assets/placeholders/ui_*` → `assets/final/ui/*` | ⬜ |
@@ -264,3 +265,8 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 - **Potret balon dialog** `scenes/ui/ui_dialogue_balloon.tscn`/`scripts/ui_dialogue_balloon.gd`: potret kini rata **bawah** bingkai (`Portrait` di-anchor bawah + `stretch_mode=0`; dasar bingkai 223→193). Tanpa aset baru — memakai potret yang sudah ada di `data/portraits.tres`. Menunggu aset potret final; panduan `docs/DIALOG_PORTRAITS.md`.
 - **Desa** `scenes/levels/lvl_village.tscn` kini **scene turunan** `scenes/maps/village_map.tscn`; seluruh objek `scenes/environment/` (rumah/pagar/pohon/semak/lampu/props) dipakai langsung dari map. Aset masih `assets/buildings/` & `assets/Plants/` apa adanya (belum `assets/final/`). Backdrop gelap = `ColorRect` (bukan aset). Label "DESA" (`Title`) disembunyikan, bukan dihapus.
 - Posisi NPC/gerbang masih **provisional** (user akan merevisi saat merangkai desa); tidak ada baris tabel baru sampai penempatan final.
+
+## Catatan 2026-12-06 (mekanik kelaparan + stamina)
+- **Bar Kelaparan & Stamina** dibangun **runtime** di `scripts/ui_hud.gd` (dua `ProgressBar` + `Label` bawaan, ditambahkan ke `Panel` HUD saat `_ready`); tidak ada berkas gambar baru. Bar hanya tampil saat `GameState.survival_enabled` (level hutan `lvl_1`/`lvl_2`/`lvl_3`). Baris tabel "Bar Kelaparan & Stamina (HUD)" di atas, target skin final `assets/final/ui/hud_survival.png`.
+- **Node `SurvivalNeeds`** (`scenes/system/survival_needs.tscn`) tidak punya visual sendiri; hanya logika. Tidak ada aset baru.
+- Teks label `Kelaparan %d%% — makan perbekalan!` dan `Stamina %d%% (lelah)` adalah placeholder fungsional; skin/ikon final menyusul.

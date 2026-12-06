@@ -82,6 +82,9 @@ const DEFAULT_FOOTSTEP_SPRINT: float = 0.3
 
 ## True saat pemain sprint (tahan aksi `sprint` sambil bergerak).
 var is_sprinting: bool = false
+## Pengali kecepatan dari mekanik survival (kelaparan). 1.0 = normal; diatur
+## node `SurvivalNeeds` saat pemain kelaparan sehingga gerak melambat.
+var speed_multiplier: float = 1.0
 ## Radius suara aktif; mengikuti mode jalan/sprint.
 var noise_radius: float = 0.0
 ## Arah hadap 8 arah (untuk animasi & geser area interaksi depan).
@@ -160,7 +163,7 @@ func _physics_process(delta: float) -> void:
 	# Saat dialog terbuka, input gerak dikosongkan agar Disa berhenti (Prompt 03).
 	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down") if not _dialog_active else Vector2.ZERO
 	_is_moving = input_dir != Vector2.ZERO
-	is_sprinting = _is_moving and Input.is_action_pressed("sprint")
+	is_sprinting = _is_moving and Input.is_action_pressed("sprint") and GameState.can_sprint()
 	noise_radius = noise_radius_sprint if is_sprinting else noise_radius_walk
 	if _is_moving:
 		_update_facing(input_dir, delta)
@@ -168,7 +171,7 @@ func _physics_process(delta: float) -> void:
 		_facing_grace_timer = 0.0
 		_pending_facing = &""
 
-	var speed: float = walk_speed * (sprint_speed_multiplier if is_sprinting else 1.0)
+	var speed: float = walk_speed * (sprint_speed_multiplier if is_sprinting else 1.0) * speed_multiplier
 	# Sumbu Y diskalakan agar gerak tampak isometrik 2:1 (D-013).
 	var target_velocity: Vector2 = Vector2(input_dir.x, input_dir.y * iso_y_scale) * speed
 

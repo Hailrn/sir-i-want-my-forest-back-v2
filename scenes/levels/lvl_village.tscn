@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://5yffmo5hga2f" path="res://scenes/maps/village_map.tscn" id="1_map"]
 [ext_resource type="PackedScene" uid="uid://du0x7b8t8uv4m" path="res://scenes/characters/player.tscn" id="2_player"]
-[ext_resource type="PackedScene" path="res://scenes/characters/npc_ibu.tscn" id="3_ibu"]
+[ext_resource type="PackedScene" uid="uid://dtqjxid7878s4" path="res://scenes/characters/npc_ibu.tscn" id="3_ibu"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npc_shop.tscn" id="4_shop"]
 [ext_resource type="Script" uid="uid://dx48rlaxepeg2" path="res://scripts/fail_handler.gd" id="5_fail_handler"]
 [ext_resource type="Script" uid="uid://ckqf2tkb1wag5" path="res://scripts/npc_dialog.gd" id="6_npc"]
@@ -117,17 +117,17 @@ position = Vector2(0, -9)
 shape = SubResource("RectangleShape2D_npc_solid")
 
 [node name="DepartDoor" parent="." index="104" unique_id=1674031164 instance=ExtResource("10_gate")]
-position = Vector2(-176, 160)
+position = Vector2(418, -196)
 target_level_id = &"lvl_1"
 gate_meta = &"l1_completed"
 gate_message = "[PLACEHOLDER — Game Research] Level 1 sudah selesai. Lanjutkan misi lewat gerbang Level 2."
 
 [node name="Level2Door" parent="." index="105" unique_id=1006300393 instance=ExtResource("10_gate")]
-position = Vector2(176, 112)
+position = Vector2(362, 244)
 target_level_id = &"lvl_2"
 
 [node name="Level3Door" parent="." index="106" unique_id=1990586646 instance=ExtResource("10_gate")]
-position = Vector2(-368, 176)
+position = Vector2(-435, 188)
 target_level_id = &"lvl_3"
 gate_meta = &"l2_completed"
 gate_message = "[PLACEHOLDER — Game Research] Selesaikan Level 2 dulu sebelum menghadapi makelar."

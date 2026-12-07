@@ -29,9 +29,8 @@ extends Area2D
 @export var debug_bypass_gate: bool = false
 ## Bila false, zona diabaikan (tidak memicu perpindahan).
 @export var enabled: bool = true
-## Teks papan penunjuk (placeholder; isi final oleh Game Research). Kosong
-## (default) = papan & label gerbang disembunyikan (Prompt 43).
-@export var sign_text: String = "":
+## Teks papan penunjuk (placeholder; isi final oleh Game Research).
+@export var sign_text: String = "HUTAN →":
 	set(value):
 		sign_text = value
 		if is_node_ready():
@@ -45,24 +44,18 @@ var _transitioning: bool = false
 var _message_shown: bool = false
 var _gate_overlay: CanvasLayer = null
 var _sign_label: Label = null
-var _sign_board: ColorRect = null
 
 
 func _ready() -> void:
 	_sign_label = get_node_or_null("SignLabel") as Label
-	_sign_board = get_node_or_null("SignBoard") as ColorRect
 	_update_sign()
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
 
 func _update_sign() -> void:
-	var show_sign: bool = not sign_text.strip_edges().is_empty()
 	if _sign_label != null:
 		_sign_label.text = sign_text
-		_sign_label.visible = show_sign
-	if _sign_board != null:
-		_sign_board.visible = show_sign
 
 
 func _on_body_entered(body: Node2D) -> void:

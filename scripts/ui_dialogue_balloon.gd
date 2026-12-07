@@ -36,17 +36,6 @@ extends CanvasLayer
 ## Aksi "lewati teks baris aktif" (Prompt 20B). X dipilih karena tidak
 ## bertabrakan dengan aksi gameplay mana pun (lihat DECISIONS).
 const SKIP_ACTION: StringName = &"dialog_skip"
-
-@export_group("Typing SFX")
-## SFX "tick" per huruf saat teks dialog diketik. Berkas `Pixel game text
-## dialogue sound effect` berisi deretan tick panjang, jadi yang dipakai adalah
-## satu tick pendek hasil potongan (`assets/sfx/dialogue_type_tick.wav`).
-@export var type_sfx: AudioStream
-## Bus audio untuk `type_sfx`.
-@export var type_sfx_bus: StringName = &"SFX"
-## Volume (dB) `type_sfx`.
-@export var type_sfx_volume_db: float = -3.0
-
 ## Kecepatan ketik dasar (detik/huruf) bila `data/balance.json` tidak lengkap.
 const DEFAULT_SECONDS_PER_STEP: float = 0.02
 const BALANCE_PATH: String = "res://data/balance.json"
@@ -73,8 +62,6 @@ var _skipping_all: bool = false
 var _seconds_per_step_base: float = DEFAULT_SECONDS_PER_STEP
 ## Tekstur potret yang sedang tampil (hasil resolusi library atau `portrait`).
 var _resolved_portrait: Texture2D
-## Pemutar SFX ketik (dibuat runtime; mengikuti pola Player/audio lain).
-var _type_player: AudioStreamPlayer = null
 
 var dialogue_line: DialogueLine:
 	set(value):
@@ -91,33 +78,11 @@ func _ready() -> void:
 	balloon.hide()
 	_update_portrait()
 	_load_text_speed()
-	_setup_type_sfx()
 	if responses_menu.next_action.is_empty():
 		responses_menu.next_action = next_action
 	continue_button.pressed.connect(_on_continue_pressed)
 	skip_all_button.pressed.connect(skip_all)
 	responses_menu.response_selected.connect(_on_response_selected)
-
-
-## Siapkan pemutar SFX ketik (runtime) dan sambungkan ke sinyal `spoke`
-## DialogueLabel: satu tick per huruf yang muncul.
-func _setup_type_sfx() -> void:
-	if type_sfx == null:
-		return
-	_type_player = AudioStreamPlayer.new()
-	_type_player.name = "TypeSfx"
-	_type_player.bus = type_sfx_bus
-	_type_player.stream = type_sfx
-	_type_player.volume_db = type_sfx_volume_db
-	add_child(_type_player)
-	dialogue_label.spoke.connect(_on_spoke)
-
-
-## Bunyikan tick per huruf; spasi/putus baris dilewati agar tidak berisik.
-func _on_spoke(letter: String, _letter_index: int, _speed: float) -> void:
-	if _type_player == null or letter.strip_edges().is_empty():
-		return
-	_type_player.play()
 
 
 ## Mulai dialog dari `with_dialogue_resource` (opsional) atau resource scene ini.

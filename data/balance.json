@@ -33,29 +33,6 @@
 		"supplies_sanity_restore": 20,
 		"debug_sanity_damage": 25
 	},
-	"survival": {
-		"hunger_max": 100.0,
-		"hunger_per_sec": 0.35,
-		"hunger_starving_threshold": 100.0,
-		"hunger_hp_per_sec": 0.5,
-		"hunger_speed_multiplier": 0.6,
-		"supplies_hunger_restore": 40.0,
-		"stamina_max": 100.0,
-		"stamina_drain_per_sec": 20.0,
-		"stamina_regen_per_sec": 12.0,
-		"stamina_sprint_resume": 40.0
-	},
-	"hallucination": {
-		"start_sanity": 75,
-		"sanity_zero_fails": false,
-		"enemy_speed_max": 1.8,
-		"enemy_hear_max": 2.0,
-		"darken_max": 0.55,
-		"extra_enemies_max": 2,
-		"extra_spawn_intensity": 0.6,
-		"extra_spawn_distance": 360.0,
-		"spawn_check_interval": 5.0
-	},
 	"tutorial": {
 		"low_sanity_threshold": 40,
 		"low_hp_threshold": 40

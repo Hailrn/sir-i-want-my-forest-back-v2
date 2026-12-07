@@ -1,31 +1,9 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/audio_cue.gd" id="1_cue"]
-[ext_resource type="AudioStream" uid="uid://drldb1r2ubeqm" path="res://assets/sfx/digging-dirt.mp3" id="3_plant"]
-[ext_resource type="AudioStream" path="res://assets/sfx/Walk Dirt - Sound Effect for editing.mp3" id="4_trampled"]
-[ext_resource type="AudioStream" path="res://assets/sfx/Taking an Eye Sound Effect.mp3" id="5_damage"]
-[ext_resource type="AudioStream" path="res://assets/sfx/Item Pickup Sound Effects - 10 Variations (Royalty-Free).mp3" id="6_forest"]
-[ext_resource type="AudioStream" path="res://assets/sfx/Creepy Whoosh (Horror Sound) - Sound Effect for editing.mp3" id="7_phase"]
-[ext_resource type="AudioStream" path="res://assets/sfx/Map Writing Tip (PC Version) Sound Effect.mp3" id="8_objectives"]
-[ext_resource type="AudioStream" path="res://assets/sfx/Demonic Woman Scream (Horror Screech) - Sound Effect for editing.mp3" id="9_scream"]
-[ext_resource type="AudioStream" path="res://assets/sfx/Horror Laugh (Low Pitched) - Sound Effect for editing.mp3" id="10_boss"]
-[ext_resource type="AudioStream" path="res://assets/sfx/Creepy Forest Sting - Sound Effect for editing.mp3" id="11_sign"]
-[ext_resource type="AudioStream" path="res://assets/sfx/flashlight-switch-102792.mp3" id="12_flashlight"]
-[ext_resource type="AudioStream" path="res://assets/sfx/Tense Horror Ambience (Fast Violin Strike Noise) - Sound Effect for editing.mp3" id="13_attack"]
 
 [node name="AudioCues" type="Node"]
 script = ExtResource("1_cue")
-plant_stream = ExtResource("3_plant")
-sapling_trampled_stream = ExtResource("4_trampled")
-damage_stream = ExtResource("5_damage")
-forest_health_stream = ExtResource("6_forest")
-phase_change_stream = ExtResource("7_phase")
-objectives_complete_stream = ExtResource("8_objectives")
-ritual_completed_stream = ExtResource("9_scream")
-boss_defeated_stream = ExtResource("10_boss")
-guardian_sign_stream = ExtResource("11_sign")
-flashlight_stream = ExtResource("12_flashlight")
-guardian_attack_stream = ExtResource("13_attack")
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 bus = &"Music"

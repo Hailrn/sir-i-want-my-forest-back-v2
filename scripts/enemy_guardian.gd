@@ -91,7 +91,6 @@ func _ready() -> void:
 	_load_balance()
 	SignalBus.dialog_started.connect(_on_dialog_started)
 	SignalBus.dialog_ended.connect(_on_dialog_ended)
-	add_to_group(&"enemy_guardian")
 	_update_variant_visual()
 	_apply_state_visual()
 	print("[Guardian] %s siap (attack_enabled=%s, speed=%.1f, damage=%d)" % [
@@ -171,8 +170,7 @@ func _process_attack(delta: float) -> void:
 	var to_player: Vector2 = player.global_position - global_position
 	var distance: float = to_player.length()
 	if distance > 1.0:
-		var speed: float = move_speed * GameState.hallucination_enemy_speed_multiplier()
-		global_position += to_player.normalized() * speed * delta
+		global_position += to_player.normalized() * move_speed * delta
 
 	# Sanity turun pelan saat dekat penjaga hutan (GDD §4.2).
 	if distance <= near_radius:

@@ -7,7 +7,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Label hello (ColorRect latar + Label teks) di `scenes/levels/lvl_hello.tscn` | — (scene uji Sprint 0, tak perlu aset final) | inline di `scenes/levels/lvl_hello.tscn` | ⬜ |
 | Player Disa (ColorRect + Label "DISA") | Sprite Disa idle/jalan/sprint + animasi bekerja, 8 arah, dengan/tanpa senter (32 animasi + 1 "working") | `assets/Disa/Idle.png`, `Movements.png`, `Idle-Flashlight.png`, `Movements-flashlight.png`, `Working.png` (+ `Dialog-Portrait.png`, varian `*-fixed`) | ✅ |
 | Potret dialog Disa (ekspresi per baris) | Potret ekspresi: flat/happy/angry/confused | `assets/Disa/portrait_flat.png`, `portrait_happy.png`, `portrait_angy.png`, `portrait_confuse.png` → peta `data/portraits.tres` | ✅ |
-| NPC Ibu | Sprite + potret dialog Ibu | `assets/Ibu/StepMom.png` (idle 8 arah) + `assets/Ibu/Idle-front-animated.png` (idle depan 2 frame) + `assets/Ibu/Portrait.png` (potret dialog 4 ekspresi) → final `assets/final/npc/ibu.png` | ⬜ |
+| NPC Ibu | Sprite + potret dialog Ibu | `assets/placeholders/npc_ibu.svg` → `assets/final/npc/ibu.png` | ⬜ |
 | NPC Penyedia/Shop (Pak/Bu Rasman) | Sprite + potret | `assets/placeholders/npc_shop.svg` → `assets/final/npc/rasman.png` | ⬜ |
 | Musuh patroli | Sprite anak buah | `assets/placeholders/enemy_patrol.svg` → `assets/final/enemies/patrol.png` | ⬜ |
 | Penjaga hutan (varian hantu) | Sprite hantu terpilih | `assets/placeholders/enemy_guardian.svg` → `assets/final/enemies/guardian_*.png` | ⬜ |
@@ -19,8 +19,6 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Petak tanah bekas sawit (soil patch) | Sprite tanah gundul/bekas tebang | `assets/placeholders/env_soil_patch.svg` → `assets/final/env/soil_patch.png` | ⬜ |
 | Bar Forest Health (HUD) | Skin HUD final | `assets/placeholders/ui_*` → `assets/final/ui/hud_forest_health.png` | ⬜ |
 | Bar Sanity & HP (HUD) | Skin HUD final | `assets/placeholders/ui_*` → `assets/final/ui/hud_stats.png` | ⬜ |
-| Bar Kelaparan & Stamina (HUD, dibangun runtime di `scripts/ui_hud.gd` dengan `ProgressBar`/`Label` bawaan) | Skin HUD final | runtime `scripts/ui_hud.gd` → `assets/final/ui/hud_survival.png` | ⬜ |
-| Label indikator Halusinasi (HUD, dibangun runtime di `scripts/ui_hud.gd`, teks placeholder) | Ikon/skin HUD final | runtime `scripts/ui_hud.gd` → `assets/final/ui/hud_hallucination.png` | ⬜ |
 | Altar sesajen | Sprite altar | `assets/placeholders/env_altar.svg` → `assets/final/env/altar.png` | ⬜ |
 | Ikon item (bibit, obat, perbekalan, baterai, senter, sesajen) | Ikon final | `assets/placeholders/item_*.svg` → `assets/final/items/*.png` | ⬜ |
 | UI: HUD, dialog, shop, menu | Skin UI final | `assets/placeholders/ui_*` → `assets/final/ui/*` | ⬜ |

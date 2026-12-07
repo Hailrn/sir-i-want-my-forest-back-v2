@@ -5,9 +5,8 @@ class_name FailHandler
 ##
 ## Dipasang sebagai node di dalam HUD level (`scenes/hud/ui_hud.tscn`) dan di desa
 ## (`scenes/levels/lvl_village.tscn`). Tanggung jawab:
-##   - Di level: saat `SignalBus.stats_changed` menunjukkan HP mencapai 0 (atau
-##     sanity mencapai 0 bila `data/balance.json` §`hallucination.sanity_zero_fails`
-##     true), mulai alur gagal -> `GameState.restore_snapshot()` (D-012:
+##   - Di level: saat `SignalBus.stats_changed` menunjukkan sanity atau HP
+##     mencapai 0, mulai alur gagal -> `GameState.restore_snapshot()` (D-012:
 ##     currency & item terakhir dibeli aman), `reset_level_progress()` (Forest
 ##     Health), fase kembali SIANG, lalu **kembali ke desa**.
 ##   - Di desa: setelah pemain sampai dari level, tampilkan toast singkat
@@ -58,15 +57,10 @@ func _ready() -> void:
 
 
 ## Memicu alur gagal hanya di dalam level (bukan di desa) saat sanity/HP habis.
-## Sanity 0 hanya memicu gagal bila `data/balance.json`
-## §`hallucination.sanity_zero_fails` true (default false = mode brutal);
-## HP 0 selalu memicu gagal.
 func _on_stats_changed(sanity: int, hp: int) -> void:
 	if _busy or _is_village():
 		return
-	var sanity_failed: bool = sanity <= 0 and GameState.hallucination_sanity_zero_fails
-	var hp_failed: bool = hp <= 0
-	if not sanity_failed and not hp_failed:
+	if sanity > 0 and hp > 0:
 		return
 	# Di arena boss, kematian (HP/sanity habis) memakai scene kalah khusus.
 	if _is_boss_level():

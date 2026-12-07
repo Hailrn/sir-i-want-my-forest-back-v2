@@ -82,9 +82,6 @@ const DEFAULT_FOOTSTEP_SPRINT: float = 0.3
 
 ## True saat pemain sprint (tahan aksi `sprint` sambil bergerak).
 var is_sprinting: bool = false
-## Pengali kecepatan dari mekanik survival (kelaparan). 1.0 = normal; diatur
-## node `SurvivalNeeds` saat pemain kelaparan sehingga gerak melambat.
-var speed_multiplier: float = 1.0
 ## Radius suara aktif; mengikuti mode jalan/sprint.
 var noise_radius: float = 0.0
 ## Arah hadap 8 arah (untuk animasi & geser area interaksi depan).
@@ -94,11 +91,6 @@ var facing: StringName = &"down"
 var is_working: bool = false
 ## True saat dialog terbuka; input gerak dibekukan (Prompt 03).
 var _dialog_active: bool = false
-## True saat pemain sedang melakukan interaksi (menahan aksi `interact` di depan
-## target). Selama true, input gerak dibekukan agar Disa diam di tempat sampai
-## interaksi selesai/dilepas (permintaan user 2026-12-07). Diatur
-## `InteractionArea` tiap frame.
-var is_interacting: bool = false
 ## True saat pemain berada di dalam semak tempat bersembunyi (stealth, Prompt 09).
 var is_hidden: bool = false
 
@@ -165,11 +157,10 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	# Input 8 arah: get_vector sudah menormalisasi diagonal (panjang <= 1).
-	# Saat dialog terbuka atau interaksi berlangsung, input gerak dikosongkan
-	# agar Disa berhenti dan diam di tempat (Prompt 03; permintaan user 2026-12-07).
-	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down") if not _movement_locked() else Vector2.ZERO
+	# Saat dialog terbuka, input gerak dikosongkan agar Disa berhenti (Prompt 03).
+	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down") if not _dialog_active else Vector2.ZERO
 	_is_moving = input_dir != Vector2.ZERO
-	is_sprinting = _is_moving and Input.is_action_pressed("sprint") and GameState.can_sprint()
+	is_sprinting = _is_moving and Input.is_action_pressed("sprint")
 	noise_radius = noise_radius_sprint if is_sprinting else noise_radius_walk
 	if _is_moving:
 		_update_facing(input_dir, delta)
@@ -177,7 +168,7 @@ func _physics_process(delta: float) -> void:
 		_facing_grace_timer = 0.0
 		_pending_facing = &""
 
-	var speed: float = walk_speed * (sprint_speed_multiplier if is_sprinting else 1.0) * speed_multiplier
+	var speed: float = walk_speed * (sprint_speed_multiplier if is_sprinting else 1.0)
 	# Sumbu Y diskalakan agar gerak tampak isometrik 2:1 (D-013).
 	var target_velocity: Vector2 = Vector2(input_dir.x, input_dir.y * iso_y_scale) * speed
 
@@ -277,23 +268,6 @@ func set_working(value: bool) -> void:
 		return
 	is_working = value
 	_update_animation()
-
-
-## Membekukan/melanjutkan input gerak selama interaksi berlangsung. Dipanggil
-## `InteractionArea` tiap frame: begitu pemain menahan aksi `interact` di depan
-## objek, Disa langsung berhenti dan tidak bisa jalan sampai interaksi
-## selesai/aksi dilepas (permintaan user 2026-12-07).
-func set_interacting(value: bool) -> void:
-	if is_interacting == value:
-		return
-	is_interacting = value
-	if value:
-		velocity = Vector2.ZERO
-
-
-## True bila input gerak harus diabaikan: dialog terbuka atau interaksi aktif.
-func _movement_locked() -> bool:
-	return _dialog_active or is_interacting
 
 
 ## Memutar animasi idle/walk sesuai arah hadap; set `flashlight_*` bila menyala.
@@ -408,12 +382,10 @@ func _on_stats_changed(sanity: int, hp: int) -> void:
 ## memancarkan `SignalBus.noise_emitted` dengan radius suara aktif, sehingga
 ## musuh bisa mendengar (sprint = radius lebih besar, lebih mudah terdengar).
 func _tick_footsteps(delta: float) -> void:
-	if _dialog_active or velocity.length() < 8.0:
-		# Berhenti melangkah (atau sedang dialog): matikan SFX langkah yang masih
-		# berbunyi. Berkas `Footsteps Sand` berisi **deretan** langkah, jadi tanpa
-		# ini suara tetap terdengar beberapa detik setelah pemain berhenti.
+	if _dialog_active:
+		return
+	if velocity.length() < 8.0:
 		_footstep_timer = 0.0
-		_stop_footsteps()
 		return
 	_footstep_timer -= delta
 	if _footstep_timer > 0.0:
@@ -423,12 +395,6 @@ func _tick_footsteps(delta: float) -> void:
 	if _footstep_player != null and footstep_sfx != null:
 		_footstep_player.stream = footstep_sfx
 		_footstep_player.play()
-
-
-## Hentikan SFX langkah kaki yang sedang diputar (dipanggil saat pemain berhenti).
-func _stop_footsteps() -> void:
-	if _footstep_player != null and _footstep_player.playing:
-		_footstep_player.stop()
 
 
 ## Membaca radius suara langkah dari `data/balance.json` §`stealth`

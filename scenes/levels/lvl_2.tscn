@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/items/env_evidence.tscn" id="2_evidence"]
@@ -24,8 +24,6 @@
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="23_audio"]
 [ext_resource type="PackedScene" path="res://scenes/system/env_darkness.tscn" id="24_darkness"]
 [ext_resource type="Script" path="res://scripts/nav_region_builder.gd" id="25_nav"]
-[ext_resource type="PackedScene" path="res://scenes/system/survival_needs.tscn" id="26_survival"]
-[ext_resource type="PackedScene" path="res://scenes/system/hallucination_director.tscn" id="27_director"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_npc"]
 radius = 40.0
@@ -347,7 +345,3 @@ exit_scene_path = ""
 script = ExtResource("22_objective_hint")
 
 [node name="AudioCues" parent="." instance=ExtResource("23_audio")]
-
-[node name="SurvivalNeeds" parent="." instance=ExtResource("26_survival")]
-
-[node name="HallucinationDirector" parent="." instance=ExtResource("27_director")]

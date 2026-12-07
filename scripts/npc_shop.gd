@@ -15,10 +15,6 @@ extends Interactable
 @export var balloon_scene: PackedScene
 @export var first_meet_dialogue: DialogueResource
 @export var first_meet_cue: String = "start"
-## Bila true (default): setelah dialog pertemuan pertama, toko langsung dibuka.
-## Di koridor pra-Level-1 (`lvl_pre_l1`) di-set false — Rasman hanya berkenalan
-## dan memberi senter; tokonya tetap di desa (`lvl_village`).
-@export var open_shop_after_first_meet: bool = true
 
 ## Meta yang menandai Rasman sudah memberi senter (dibersihkan saat run baru).
 const META_FLASHLIGHT_GIVEN: StringName = &"rasman_flashlight_given"
@@ -70,11 +66,9 @@ func _on_first_meet_ended(resource: DialogueResource) -> void:
 		print("[NpcShop] Rasman memberi senter (daya penuh)")
 	else:
 		push_warning("[NpcShop] gagal memberi senter (inventory penuh?)")
-	if _pending_shop and open_shop_after_first_meet:
+	if _pending_shop:
 		_pending_shop = false
 		_open_shop()
-	else:
-		_pending_shop = false
 
 
 func _open_shop() -> void:

@@ -1,0 +1,91 @@
+SIR I WANT MY FOREST BACK — Log Prompt 45 (penerapan aset HUD, ikon item, objek in-game)
+====================================================================================
+Tanggal        : 2026-12-08
+Branch         : feat/lvl1-uses-level1-map
+Scope          : Terapkan aset baru (HUD board/status bar, ikon item, sprite objek
+                 in-game) sesuai alur swap aset AGENTS.md §7. TANPA mengubah logika
+                 gameplay dan TANPA hardcode path tekstur di logika (lewat @export
+                 /scene/kolom image di items.json).
+
+PERUBAHAN
+---------
+A. Objek in-game (placeholder ColorRect/Label disembunyikan visible=false, bukan
+   dihapus; node/collision/urutan tidak berubah):
+   - scenes/environment/env_tree_sapling.tscn  -> assets/Plants/Bibit_Tanaman_Normal.png
+   - scenes/environment/env_soil_patch.tscn     -> assets/Environments/TanahKosong.png
+   - scenes/items/env_evidence.tscn             -> "assets/items/Bukti Berita.png"
+   - scenes/items/env_camera_spot.tscn          -> assets/items/Kamera.png
+     + scripts/env_camera_spot.gd: sprite.modulate hijau saat terpasang
+   - scenes/environment/env_fence_1.tscn        -> assets/buildings/Fence1(manual).png
+   - scenes/environment/env_fence_2.tscn        -> assets/buildings/Fence2(manual).png
+
+B. Ikon item (data/items/items.json kolom "image", dibaca ui_shop.gd & ui_inventory.gd):
+   - obat       -> MEDKIT.png
+   - perbekalan -> MAKANAN.png
+   - sesajen    -> SAJEN.png (bukan SESAJEN_ULTRA_PRO_MAX.png)
+   - senter     -> Flashlight.png
+   - baterai    -> Baterai.png
+   - bibit      -> assets/items/bibit_icon.tres (AtlasTexture; memotong
+                   Bibit_Tanaman_Normal.png agar tidak transparan berlebih)
+   - TextureRect ikon memakai EXPAND_IGNORE_SIZE + custom_minimum_size 28x28
+     (perbaikan bug: tanpa ini baris membengkak ke ukuran tekstur asli ~3122px).
+
+C. HUD status bar (TextureProgressBar, nine_patch_stretch=true WAJIB):
+   - scenes/hud/ui_hud.tscn: SanityBar/HpBar -> TextureProgressBar;
+     @export baru hunger/stamina bar empty+progress; panel memanjang (bottom 356).
+   - scripts/ui_hud.gd: tipe node, bar hunger/stamina runtime TextureProgressBar,
+     ikon ColorRect lama disembunyikan, offset dirapikan.
+   - Kotak hotbar: @export hotbar_box_texture / hotbar_box_selected_texture ->
+     StyleBoxTexture nine-patch dari Item-Box-Inventory.png /
+     Selected-Item-Box-Inventory.png (slot 52x68).
+   - scenes/hud/ui_forest_health_bar.tscn + scripts/ui_forest_health_bar.gd:
+     Bar -> TextureProgressBar, panel dipindah ke atas (20..104) agar tidak
+     tumpang tindih.
+
+D. Board menu/HUD (latar TextureRect expand_mode=1/stretch_mode=0 + Panel
+   StyleBoxEmpty; judul yang sudah tercetak di board disembunyikan):
+   - scenes/hud/ui_objectives.tscn      -> task-board.png (Title hidden)
+   - scenes/ui/ui_end_summary.tscn      -> journey-summary-board.png (Title hidden)
+   - scenes/ui/ui_end_screen.tscn       -> tamat-board.png (Title hidden;
+     MenuButton -> TextureButton kembali-ke-menu-btn*.png + scripts/ui_end_screen.gd)
+   - scenes/ui/ui_pause.tscn            -> Pause-Menu-Board.png (panel 782x560,
+     Title hidden; MenuButton -> TextureButton kembali-ke-menu-btn*.png;
+     ResumeButton "Lanjut" -> StyleBoxTexture lanjutkan-popup-btn.png)
+   - scenes/ui/ui_save_menu.tscn        -> load-save-board.png (Panel 717x520)
+   - scenes/ui/ui_name_input.tscn       -> siapa-namamu-board.png (Panel 640x354, Title hidden)
+   - scenes/ui/ui_inventory.tscn        -> Inventory-Board.png (Title hidden, offset dirapikan)
+
+E. Dokumentasi: ASSETS.md (baris baru + Catatan 2026-12-08), PROGRESS.md,
+   DECISIONS.md (AS-139).
+
+YANG TIDAK DIPAKAI (menunggu keputusan user)
+--------------------------------------------
+   - assets/HUD/lanjutkan-popup/lanjutkan-popup-outter-box.png & -inner-box.png
+     (tidak ada scene popup khusus; ConfirmationDialog bawaan tidak cocok).
+   - KAPAK.png, SESAJEN_ULTRA_PRO_MAX.png (tidak ada item yang cocok).
+
+VERIFIKASI
+----------
+- Import: `flatpak run org.godotengine.Godot --headless --path . --import` exit 0.
+- Smoke test headless (--quit-after 120) scene: ui_main_menu, LEVEL_1, lvl_2, lvl_3,
+  lvl_village, lvl_pre_l1 -> TIDAK ADA SCRIPT/Parse Error.
+- Probe board (qa_tmp/probe_ui_boards.tscn): 7 board (objectives, end_summary,
+  end_screen, name_input, pause, save_menu, inventory) ter-render, tanpa error.
+  Screenshot: docs/logs/64_hud_boards.png
+- Probe item (qa_tmp/probe_items.tscn): hotbar + inventory dengan 6 item; ikon
+  tampil rapi; baris baris 31px (perbaikan EXPAND_IGNORE_SIZE).
+  Screenshot: docs/logs/64_item_icons.png
+- Review objek in-game: docs/logs/64_ingame_objects.png
+- Catatan warning: ConvexPolygonShape2D non-konveks pada beberapa scene env
+  (sudah ada sebelumnya, tercatat BUG-023).
+
+STATUS DoD
+----------
+[x] Aset objek in-game diterapkan
+[x] Ikon item diterapkan (items.json + shop + inventory)
+[x] HUD status bar + hotbar box diterapkan
+[x] Board menu/HUD diterapkan
+[x] Tidak mengubah logika gameplay / tidak hardcode path di logika
+[x] Import + smoke test tanpa parse/runtime error
+[x] Dokumentasi diperbarui
+[ ] Screenshot in-app: HUD lama dihapus digantikan; lihat gambar di atas

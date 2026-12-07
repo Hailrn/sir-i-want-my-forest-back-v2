@@ -8,7 +8,7 @@ const MAIN_MENU_PATH: String = "res://scenes/ui/ui_main_menu.tscn"
 
 @onready var title_label: Label = $Center/VBox/Title
 @onready var subtitle_label: Label = $Center/VBox/Subtitle
-@onready var menu_button: Button = $Center/VBox/MenuButton
+@onready var menu_button: TextureButton = $Center/VBox/MenuButton
 
 
 func _ready() -> void:

@@ -6,7 +6,7 @@ extends CanvasLayer
 ## angka yang di-hardcode di sini. Bar diperbarui saat `SignalBus.forest_health_changed`
 ## terpancar dan disinkronkan sekali saat `_ready()`.
 
-@onready var bar: ProgressBar = $Panel/Bar
+@onready var bar: TextureProgressBar = $Panel/Bar
 @onready var value_label: Label = $Panel/Value
 
 

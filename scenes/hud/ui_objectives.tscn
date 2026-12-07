@@ -1,4 +1,8 @@
-[gd_scene format=3]
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" uid="uid://blqm0bnhf8pfh" path="res://assets/HUD/task-board.png" id="1_board"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_panel"]
 
 [node name="UIObjectives" type="CanvasLayer"]
 layer = 4
@@ -7,9 +11,22 @@ layer = 4
 offset_left = 980.0
 offset_top = 12.0
 offset_right = 1268.0
-offset_bottom = 260.0
+offset_bottom = 270.0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
+
+[node name="Board" type="TextureRect" parent="Panel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_board")
+expand_mode = 1
+stretch_mode = 0
 
 [node name="Title" type="Label" parent="Panel"]
+visible = false
 offset_left = 10.0
 offset_top = 8.0
 offset_right = 278.0
@@ -18,9 +35,9 @@ theme_override_font_sizes/font_size = 18
 text = "[PLACEHOLDER — Game Research] Objektif"
 
 [node name="List" type="VBoxContainer" parent="Panel"]
-offset_left = 12.0
-offset_top = 40.0
-offset_right = 276.0
-offset_bottom = 240.0
+offset_left = 22.0
+offset_top = 78.0
+offset_right = 266.0
+offset_bottom = 256.0
 theme_override_constants/separation = 6
 theme_override_font_sizes/font_size = 13

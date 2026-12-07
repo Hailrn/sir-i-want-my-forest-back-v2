@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" uid="uid://cstpvveq3d6qs" path="res://assets/Plants/Bibit_Tanaman_Normal.png" id="1_bibit"]
+
+[resource]
+atlas = ExtResource("1_bibit")
+region = Rect2(401, 325, 478, 667)

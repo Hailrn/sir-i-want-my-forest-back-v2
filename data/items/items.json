@@ -4,40 +4,40 @@
 		"description": "[PLACEHOLDER — Game Research] Bibit pohon asli untuk ditanam di petak bekas sawit.",
 		"max_stack_size": 5,
 		"price": 10,
-		"image": ""
+		"image": "res://assets/items/bibit_icon.tres"
 	},
 	"obat": {
 		"name": "[PLACEHOLDER — Game Research] Obat",
 		"description": "[PLACEHOLDER — Game Research] Memulihkan sanity saat tertekan di hutan.",
 		"max_stack_size": 3,
 		"price": 15,
-		"image": ""
+		"image": "res://assets/items/MEDKIT.png"
 	},
 	"perbekalan": {
 		"name": "[PLACEHOLDER — Game Research] Perbekalan",
 		"description": "[PLACEHOLDER — Game Research] Bekal untuk sesi penyelidikan malam; memulihkan sedikit sanity.",
 		"max_stack_size": 3,
 		"price": 8,
-		"image": ""
+		"image": "res://assets/items/MAKANAN.png"
 	},
 	"sesajen": {
 		"name": "[PLACEHOLDER — Game Research] Sesajen",
 		"description": "[PLACEHOLDER — Game Research] Perlengkapan ritual untuk Level 3.",
 		"max_stack_size": 2,
 		"price": 25,
-		"image": ""
+		"image": "res://assets/items/SAJEN.png"
 	},
 	"senter": {
 		"name": "[PLACEHOLDER — Game Research] Senter",
 		"description": "[PLACEHOLDER — Game Research] Senter tua pemberian Rasman; menyala dengan tombol F.",
 		"max_stack_size": 1,
-		"image": ""
+		"image": "res://assets/items/Flashlight.png"
 	},
 	"baterai": {
 		"name": "[PLACEHOLDER — Game Research] Baterai",
 		"description": "[PLACEHOLDER — Game Research] Mengisi ulang daya senter (tahan R saat slot terpilih).",
 		"max_stack_size": 5,
 		"price": 12,
-		"image": ""
+		"image": "res://assets/items/Baterai.png"
 	}
 }

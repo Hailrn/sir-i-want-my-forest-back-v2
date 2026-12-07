@@ -1,6 +1,11 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/env_evidence.gd" id="1_evidence"]
+[ext_resource type="Texture2D" uid="uid://bghwaadthjmnr" path="res://assets/items/Bukti Berita.png" id="2_evidence"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_evidence"]
+atlas = ExtResource("2_evidence")
+region = Rect2(129, 225, 1011, 869)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_evidence"]
 size = Vector2(28, 24)
@@ -9,7 +14,13 @@ size = Vector2(28, 24)
 script = ExtResource("1_evidence")
 prompt_text = "[PLACEHOLDER — Game Research] Periksa bukti"
 
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = SubResource("AtlasTexture_evidence")
+scale = Vector2(0.037, 0.037)
+offset = Vector2(0, -16.1)
+
 [node name="Body" type="ColorRect" parent="."]
+visible = false
 offset_left = -12.0
 offset_top = -28.0
 offset_right = 12.0
@@ -17,6 +28,7 @@ offset_bottom = 0.0
 color = Color(0.847059, 0.847059, 0.611765, 1)
 
 [node name="Label" type="Label" parent="."]
+visible = false
 offset_left = -56.0
 offset_top = -48.0
 offset_right = 56.0

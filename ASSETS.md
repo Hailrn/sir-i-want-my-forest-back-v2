@@ -16,13 +16,13 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Tileset sawit | Tileset/objek sawit | `assets/placeholders/env_palm_oil.svg` → `assets/final/env/palm_oil.png` | ⬜ |
 | Pohon asli (3 jenis) | Sprite pohon | `assets/placeholders/env_tree_*.svg` → `assets/final/env/tree_*.png` | ⬜ |
 | Semak | Sprite semak | `assets/placeholders/env_bush.svg` → `assets/final/env/bush.png` | ⬜ |
-| Petak tanah bekas sawit (soil patch) | Sprite tanah gundul/bekas tebang | `assets/placeholders/env_soil_patch.svg` → `assets/final/env/soil_patch.png` | ⬜ |
-| Bar Forest Health (HUD) | Skin HUD final | `assets/placeholders/ui_*` → `assets/final/ui/hud_forest_health.png` | ⬜ |
-| Bar Sanity & HP (HUD) | Skin HUD final | `assets/placeholders/ui_*` → `assets/final/ui/hud_stats.png` | ⬜ |
-| Bar Kelaparan & Stamina (HUD, dibangun runtime di `scripts/ui_hud.gd` dengan `ProgressBar`/`Label` bawaan) | Skin HUD final | runtime `scripts/ui_hud.gd` → `assets/final/ui/hud_survival.png` | ⬜ |
+| Petak tanah bekas sawit (soil patch) | Sprite tanah gundul/bekas tebang | `assets/Environments/TanahKosong.png` | ✅ |
+| Bar Forest Health (HUD) | Skin HUD final | `assets/HUD/status-bar/forest-health-bar-empty.png` + `forest-health-progress.png` | ✅ |
+| Bar Sanity & HP (HUD) | Skin HUD final | `assets/HUD/status-bar/mental-bar-empty.png` / `mental-progress.png`, `HP-bar-empty.png` / `HP-progress.png` | ✅ |
+| Bar Kelaparan & Stamina (HUD, dibangun runtime di `scripts/ui_hud.gd` sebagai `TextureProgressBar`) | Skin HUD final | `assets/HUD/status-bar/hunger-{bar-empty,progress}.png`, `stamina-{bar-empty,progress}.png` | ✅ |
 | Label indikator Halusinasi (HUD, dibangun runtime di `scripts/ui_hud.gd`, teks placeholder) | Ikon/skin HUD final | runtime `scripts/ui_hud.gd` → `assets/final/ui/hud_hallucination.png` | ⬜ |
 | Altar sesajen | Sprite altar | `assets/placeholders/env_altar.svg` → `assets/final/env/altar.png` | ⬜ |
-| Ikon item (bibit, obat, perbekalan, baterai, senter, sesajen) | Ikon final | `assets/placeholders/item_*.svg` → `assets/final/items/*.png` | ⬜ |
+| Ikon item (bibit, obat, perbekalan, baterai, senter, sesajen) | Ikon final | `assets/items/{MEDKIT,MAKANAN,SAJEN,Flashlight,Baterai}.png` + `assets/items/bibit_icon.tres` | ✅ |
 | UI: HUD, dialog, shop, menu | Skin UI final | `assets/placeholders/ui_*` → `assets/final/ui/*` | ⬜ |
 | Menu Opsi/settings (panel kayu, tombol, tab, slider, toggle, dropdown, scrollbar) | Skin UI settings final | `assets/HUD/settings_hud/*` → tema `data/themes/settings_theme.tres` | ✅ |
 | Ilustrasi cerita (2–3) & scene kalah boss | Ilustrasi | `assets/placeholders/story_*.svg` → `assets/final/ui/story_*.png` | ⬜ |
@@ -30,10 +30,10 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Ambient hutan malam | Audio loop | `assets/placeholders/audio/` → `assets/final/audio/ambient/` | ⬜ |
 | Musik (menu, eksplorasi malam, boss) | 3 trek | `assets/placeholders/audio/` → `assets/final/audio/music/` | ⬜ |
 
-| Titik pasang kamera (ColorRect + Label "KAMERA", berubah hijau + "Terpasang" + toast setelah dipakai) | Sprite kamera pengintai (+ sprite kamera terpasang) | inline `scenes/items/env_camera_spot.tscn` → `assets/final/env/camera_spot.png` | ⬜ |
-| Titik bukti (ColorRect + Label "BUKTI") | Sprite barang bukti | inline `scenes/items/env_evidence.tscn` → `assets/final/env/evidence.png` | ⬜ |
+| Titik pasang kamera (Sprite2D `assets/items/Kamera.png`, modulasi hijau + "Terpasang" + toast setelah dipakai) | Sprite kamera pengintai (+ sprite kamera terpasang) | `assets/items/Kamera.png` | ✅ |
+| Titik bukti (Sprite2D `assets/items/Bukti Berita.png`) | Sprite barang bukti | `assets/items/Bukti Berita.png` | ✅ |
 | Cahaya sinar senter (`Player/FlashlightLight/Light`: PointLight2D, tekstur = gradient radial; `Beam` = sprite sinar opsional) | Tekstur cahaya senter (mask radial) | `scenes/characters/player.tscn` → `assets/final/effects/flashlight_light.png` | ⬜ |
-| Panel UI objektif (`ui_objectives.tscn`) | Skin HUD objektif final | inline `scenes/hud/ui_objectives.tscn` → `assets/final/ui/objectives_panel.png` | ⬜ |
+| Panel UI objektif (`ui_objectives.tscn`, latar `TextureRect` task-board) | Skin HUD objektif final | `assets/HUD/task-board.png` | ✅ |
 | NPC desa Level 1 (Misi/Upah, ColorRect + Label "WARGA") | Sprite + potret NPC warga | inline di `scenes/levels/lvl_village.tscn` → `assets/final/npc/warga.png` | ⬜ |
 | Gerbang area Level 2 di desa (`Level2Door`, Polygon2D zona + papan "HUTAN → LEVEL 2") | Sprite gerbang/pintu | `scenes/environment/env_level_gate.tscn` → `assets/final/env/level2_gate.png` | ⬜ |
 | Gerbang area Level 1 di desa (`DepartDoor`, Polygon2D zona + papan "HUTAN → LEVEL 1") | Sprite gerbang/pintu | `scenes/environment/env_level_gate.tscn` → `assets/final/env/level1_gate.png` | ⬜ |
@@ -46,14 +46,14 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Gerbang area Level 3 di desa (`Level3Door` desa, Polygon2D zona + papan "JALAN → LEVEL 3") | Sprite gerbang/pintu | `scenes/environment/env_level_gate.tscn` → `assets/final/env/level3_gate.png` | ⬜ |
 | Bar keberanian boss (`scenes/hud/ui_boss_bar.tscn`) | Skin HUD boss | inline di `scenes/hud/ui_boss_bar.tscn` → `assets/final/ui/boss_bar.png` | ⬜ |
 | Menu utama (`scenes/ui/ui_main_menu.tscn` — latar cutscene prolog di `SubViewport` + HUD `CanvasLayer` dengan `TextureRect` gradient bayangan + 5 `TextureButton`) | Skin menu + ilustrasi latar | inline di `scenes/ui/ui_main_menu.tscn` → `assets/final/ui/main_menu.png` | ⬜ |
-| Menu pause (`scenes/ui/ui_pause.tscn`, Panel + Button) | Skin pause final | inline di `scenes/ui/ui_pause.tscn` → `assets/final/ui/pause_menu.png` | ⬜ |
-| Menu simpan/muat (`scenes/ui/ui_save_menu.tscn`, Panel + Label + Button + ConfirmationDialog; daftar slot dibangun runtime) | Skin panel simpan/muat | inline `scenes/ui/ui_save_menu.tscn` → `assets/final/ui/save_menu.png` | ⬜ |
-| Popup input nama (`scenes/ui/ui_name_input.tscn`, Panel + Label + LineEdit + Button) | Skin popup nama | inline `scenes/ui/ui_name_input.tscn` → `assets/final/ui/name_input.png` | ⬜ |
+| Menu pause (`scenes/ui/ui_pause.tscn`, latar `TextureRect` + `TextureButton` menu) | Skin pause final | `assets/HUD/Pause-Menu-Board.png`, `assets/HUD/kembali-ke-menu-btn*.png`, `assets/HUD/lanjutkan-popup/lanjutkan-popup-btn.png` | ✅ |
+| Menu simpan/muat (`scenes/ui/ui_save_menu.tscn`, latar `TextureRect` load-save-board; daftar slot dibangun runtime) | Skin panel simpan/muat | `assets/HUD/load-save-board.png` | ✅ |
+| Popup input nama (`scenes/ui/ui_name_input.tscn`, latar `TextureRect` siapa-namamu-board) | Skin popup nama | `assets/HUD/siapa-namamu-board.png` | ✅ |
 | Cutscene prolog isometrik (`scenes/levels/lvl_prolog.tscn`: `TileMapLayer` rumput + jalan/terminal/rumah/pohon `Polygon2D`; bus `AnimatedSprite2D` dari `assets/bus/`; `player.tscn`, `npc_ibu.tscn`) | Latar isometrik final + terminal/rumah + sprite masuk Disa & Ibu | inline di `scenes/levels/lvl_prolog.tscn` → `assets/final/ui/story_prolog.png` (+ aset env final) | ⬜ |
 | Overlay asap/kabut prolog (`scenes/environment/env_fog_overlay.tscn`, `ColorRect` + shader fbm inline, `CanvasLayer` layer 1) | Layer kabut/asap final (mis. `AnimatedSprite2D`/tekstur asap) | inline di `scenes/environment/env_fog_overlay.tscn` → `assets/final/env/fog_overlay.png` | ⬜ |
 | Ilustrasi epilog (`scenes/levels/lvl_epilog.tscn`, ColorRect + Label) | Ilustrasi cerita epilog/pemulihan hutan | inline di `scenes/levels/lvl_epilog.tscn` → `assets/final/ui/story_epilog.png` | ⬜ |
 | Kartu fakta karhutla (`scenes/ui/ui_fact_card.tscn`, Panel + Label) | Skin kartu fakta | inline di `scenes/ui/ui_fact_card.tscn` → `assets/final/ui/fact_card.png` | ⬜ |
-| Layar akhir "TAMAT" (`scenes/ui/ui_end_screen.tscn`) | Skin layar akhir | inline di `scenes/ui/ui_end_screen.tscn` → `assets/final/ui/end_screen.png` | ⬜ |
+| Layar akhir "TAMAT" (`scenes/ui/ui_end_screen.tscn`, latar tamat-board + `TextureButton` kembali) | Skin layar akhir | `assets/HUD/tamat-board.png`, `assets/HUD/kembali-ke-menu-btn*.png` | ✅ |
 | Scene kalah boss (`scenes/levels/lvl_boss_defeat.tscn`, ColorRect + Label) | Ilustrasi oknum menang | inline di `scenes/levels/lvl_boss_defeat.tscn` → `assets/final/ui/story_boss_defeat.png` | ⬜ |
 | Ikon export (`icon.svg` root, dipakai `export_presets.cfg`) | Ikon aplikasi final (pohon/hutan) | `icon.svg` (placeholder Prompt 17) | ⬜ |
 | Petunjuk kontekstual (`scenes/hud/ui_tutorial_hint.tscn`: Panel + Label) | Skin panel petunjuk + ikon tombol | inline `scenes/hud/ui_tutorial_hint.tscn` → `assets/final/ui/tutorial_hint.png` | ⬜ |
@@ -71,7 +71,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Lingkaran hantu ritual (`scenes/system/ritual_circle.tscn`: `Line2D` cincin + `Polygon2D` isi) | Efek lingkaran sihir/hantu final (animasi) | runtime `scripts/ritual_circle.gd` → `assets/final/env/ritual_circle.png` | ⬜ |
 | Pemulihan hutan (`scenes/system/forest_recovery.tscn`: tint tanah + `CPUParticles2D`) | Partikel daun/benih + tekstur tanah pulih per ambang | runtime `scripts/forest_recovery.gd` → `assets/final/env/forest_recovery_*.png` | ⬜ |
 | Telegraf serangan boss (`Line2D` cincin runtime di `boss_makelar.gd`) | Efek telegraf serangan final | runtime `scripts/boss_makelar.gd` → `assets/final/ui/boss_telegraph.png` | ⬜ |
-| Ringkasan run (`scenes/ui/ui_end_summary.tscn`: ColorRect + Label/Button) | Skin layar ringkasan + ikon statistik | inline `scenes/ui/ui_end_summary.tscn` → `assets/final/ui/end_summary.png` | ⬜ |
+| Ringkasan run (`scenes/ui/ui_end_summary.tscn`, latar `TextureRect` journey-summary-board) | Skin layar ringkasan + ikon statistik | `assets/HUD/journey-summary-board.png` | ✅ |
 | Varian teks epilog A/B/C (`data/dialog/epilog_{a,b,c}.dialogue`) | Teks epilog final (3 tingkat pemulihan) | `data/dialog/` (Game Research) | ⬜ |
 | Rumah desa (9 varian) `scenes/environment/env_house.tscn` | Sprite rumah isometrik final (9 varian) | `assets/buildings/Variant_Rumah.png` (lembar 3×3), `assets/buildings/Rumah_1.png` (tunggal) | ✅ |
 | Halte bus desa `scenes/environment/env_bus_station.tscn` | Sprite halte/terminal final | `assets/buildings/bus_station.png` | ✅ |
@@ -79,6 +79,10 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Props desa: api unggun `env_campfire.tscn`, kursi `env_chair.tscn`, pagar `env_fence_1/2.tscn`, jerami `env_hay.tscn`, lampu `env_lamp.tscn`, kotak surat `env_mailbox.tscn`, orang-orangan `env_scarecrow.tscn` | Sprite props final | `assets/buildings/{campfire,chair,fence1,fence2,hay,lamp,mailbox,scarecrow}.png` | ✅ |
 | Pohon statis 5 varian `scenes/environment/env_tree.tscn` (`variant` 0–4, tanpa animasi) | Sprite pohon final (menggantikan baris "Pohon asli (3 jenis)") | `assets/Plants/Pohon.png` (5 sel 138×213) | ✅ |
 | Semak bersembunyi `scenes/environment/env_bush.tscn` (2 varian: polos + berbuah via `variant`) | Sprite semak final (menggantikan baris "Semak") | `assets/Environments/bush2.png` (polos), `bush1.png` (berbuah) | ✅ |
+| Panel Inventory (`scenes/ui/ui_inventory.tscn`, latar `TextureRect` Inventory-Board) | Skin inventory final | `assets/HUD/inventory/Inventory-Board.png` | ✅ |
+| Kotak slot hotbar (runtime di `scripts/ui_hud.gd` via `StyleBoxTexture`) | Bingkai slot normal & terpilih | `assets/HUD/inventory/Item-Box-Inventory.png`, `assets/HUD/inventory/Selected-Item-Box-Inventory.png` | ✅ |
+| Popup lanjutkan (`lanjutkan-popup-outter-box.png`/`lanjutkan-popup-inner-box.png`) | Panel popup notifikasi/konfirmasi | `assets/HUD/lanjutan-popup/…` — **belum ada scene target** | ⬜ |
+| Sprite bibit/pohon muda (`scenes/environment/env_tree_sapling.tscn`) & pagar (`env_fence_1/2.tscn`) | Sprite final | `assets/Plants/Bibit_Tanaman_Normal.png`; `assets/buildings/Fence1(manual).png`, `Fence2(manual).png` | ✅ |
 
 ## Catatan Prompt 17
 - **Ikon export** `icon.svg` di root dibuat sebagai **placeholder** (SVG 128×128: pohon + tanah + siluet) untuk `export_presets.cfg` (`application/icon="res://icon.svg"`, `modify_resources=true`). Ikon final menyusul dengan nama berkas sama; tidak perlu mengubah preset.
@@ -272,3 +276,13 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 - **Sawit** `env_palm_oil.tscn` memakai `assets/Plants/Tunas Sawit.png`; `Label` "SAWIT" disembunyikan lewat override tiap instance di LEVEL_1. Prompt interaksi tetap `[PLACEHOLDER — Game Research]`.
 - **Potret balon dialog** `scenes/ui/ui_dialogue_balloon.tscn`: `Portrait` di dalam `Balloon/Panel/PortraitFrame`; ukuran/posisi diatur otomatis oleh `_fit_portrait_to_bottom()` di `scripts/ui_dialogue_balloon.gd` (satu faktor skala agar muat lebar+tinggi, rata tengah-bawah, `scale` direset). Untuk mengganti gambar/ekspresi, ubah `data/portraits.tres`; untuk mengubah bingkai, ubah offset `PortraitFrame`.
 - **Pemetaan ekspresi potret (Prompt 44b)** — `data/portraits.tres` kini: Disa 4 ekspresi (`assets/Disa/portrait_*.png`); Ibu 4 kuadran `assets/Ibu/Portrait.png` (611×611, **benar**); Rasman 4 ekspresi memakai `assets/Rasman/Rasman-{flat,happy,angry,confuse}.png` (sebelumnya hanya `flat`); Warga Cewe `flat` = kuadran netral `assets/NPC/NPCCewe-Portrait.png`; Warga Laki `flat` = kuadran netral `assets/NPC/NPCLaki-Portrait.png`. **`NPCLaki-Portrait.png` diubah RGB→RGBA** (latar hitam di-floodfill transparan) agar tidak tampil kotak hitam — bila artis mengekspor ulang, pastikan latar transparan. Baris tabel NPC (Ibu/Rasman/Warga) tetap ⬜ karena potret **final** di `assets/final/npc/` belum ada; saat ini memakai aset mentah `assets/`.
+
+## Catatan 2026-12-08 (penerapan aset HUD, ikon item, objek in-game)
+- **Objek in-game**: `env_tree_sapling.tscn` (`assets/Plants/Bibit_Tanaman_Normal.png`, `AtlasTexture` region trim), `env_soil_patch.tscn` (`assets/Environments/TanahKosong.png`), `env_evidence.tscn` (`assets/items/Bukti Berita.png`), `env_camera_spot.tscn` (`assets/items/Kamera.png`, + `sprite.modulate` hijau saat terpasang lewat `scripts/env_camera_spot.gd`), `env_fence_1/2.tscn` (`assets/buildings/Fence1(manual).png` / `Fence2(manual).png`). `ColorRect`/`Label` placeholder lama **disembunyikan** (`visible=false`), bukan dihapus; collision/urutan node tidak berubah.
+- **Ikon item** kini diisi lewat kolom `image` di `data/items/items.json`: `obat`→MEDKIT, `perbekalan`→MAKANAN, `sesajen`→SAJEN, `senter`→Flashlight, `baterai`→Baterai, `bibit`→`assets/items/bibit_icon.tres` (`AtlasTexture` memotong `Bibit_Tanaman_Normal.png` agar ikon tidak transparan berlebih). `scripts/ui_shop.gd` dan `scripts/ui_inventory.gd` membaca kolom ini (fallback `item_icon_placeholder`). `KAPAK.png`/`SESAJEN_ULTRA_PRO_MAX.png` belum dipakai (tidak ada item yang cocok).
+- **HUD status bar**: `SanityBar`/`HpBar` (`scenes/hud/ui_hud.tscn`) dan `Bar` (`scenes/hud/ui_forest_health_bar.tscn`) berganti ke `TextureProgressBar` dengan `nine_patch_stretch = true` (penting: tanpa ini tinggi minimum = ukuran tekstur asli ~4000px). Bar kelaparan/stamina dibangun runtime dari `@export` tekstur di root `ui_hud.tscn`. Ikon `ColorRect` lama (M/+) disembunyikan; tinggi bar disesuaikan (panel HUD memanjang, panel Forest Health dipindah ke atas agar tidak tumpang tindih).
+- **Ikon kotak hotbar**: `scripts/ui_hud.gd` membangun `StyleBoxTexture` (nine-patch) dari `Item-Box-Inventory.png` (normal) dan `Selected-Item-Box-Inventory.png` (terpilih) — dimensi slot 52×68.
+- **Board menu/HUD**: latar `TextureRect` (`expand_mode = 1`, `stretch_mode = 0`) + `Panel` `StyleBoxEmpty` pada `ui_objectives` (task-board), `ui_end_summary` (journey-summary-board), `ui_end_screen` (tamat-board), `ui_pause` (Pause-Menu-Board), `ui_save_menu` (load-save-board), `ui_name_input` (siapa-namamu-board), `ui_inventory` (Inventory-Board). Label judul yang now redundant (TASK/RINGKASAN/SIAPA NAMAMU/TAMAT/PAUSE/INVENTORY sudah tercetak di board) **disembunyikan**.
+- **Tombol kembali**: `ui_end_screen` `MenuButton` dan `ui_pause` `MenuButton` menjadi `TextureButton` memakai `kembali-ke-menu-btn{-hover,-clicked}.png`. Tombol "Lanjut" pause memakai `StyleBoxTexture` dari `lanjutkan-popup-btn.png` (teks tetap di atas banner).
+- **Catatan**: `lanjutkan-popup-outter-box.png`/`-inner-box.png` belum dipakai (tak ada scene popup khusus; `ConfirmationDialog` bawaan tidak cocok). Menunggu keputusan user/scene popup baru.
+- Akses autoload/`GameState` tetap; `ProgressBar` yang tidak punya aset (flashlight, recharge, boss bar) dibiarkan bawaan. Tidak ada tekstur hardcoded di logika — semua lewat `@export`/scene/`items.json`.

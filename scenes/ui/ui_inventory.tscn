@@ -1,6 +1,9 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui_inventory.gd" id="1_inv"]
+[ext_resource type="Texture2D" uid="uid://cj7jtnf4kmyu5" path="res://assets/HUD/inventory/Inventory-Board.png" id="2_board"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_panel"]
 
 [node name="InventoryUI" type="CanvasLayer"]
 layer = 6
@@ -11,27 +14,40 @@ offset_left = 340.0
 offset_top = 90.0
 offset_right = 940.0
 offset_bottom = 560.0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
+
+[node name="Board" type="TextureRect" parent="Panel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_board")
+expand_mode = 1
+stretch_mode = 0
 
 [node name="Title" type="Label" parent="Panel"]
-offset_left = 16.0
-offset_top = 12.0
-offset_right = 584.0
-offset_bottom = 40.0
+visible = false
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 576.0
+offset_bottom = 48.0
 theme_override_font_sizes/font_size = 22
 text = "[PLACEHOLDER — Game Research] Inventory"
 
 [node name="Summary" type="Label" parent="Panel"]
-offset_left = 16.0
-offset_top = 44.0
-offset_right = 584.0
-offset_bottom = 68.0
+offset_left = 40.0
+offset_top = 78.0
+offset_right = 560.0
+offset_bottom = 102.0
 text = "[PLACEHOLDER — Game Research] Slot: 0 / 8 · Uang: 0"
 
 [node name="Items" type="VBoxContainer" parent="Panel"]
-offset_left = 16.0
-offset_top = 80.0
-offset_right = 584.0
-offset_bottom = 420.0
+offset_left = 40.0
+offset_top = 108.0
+offset_right = 560.0
+offset_bottom = 412.0
 theme_override_constants/separation = 6
 
 [node name="EmptyLabel" type="Label" parent="Panel/Items"]
@@ -39,9 +55,9 @@ layout_mode = 2
 text = "[PLACEHOLDER — Game Research] (kosong)"
 
 [node name="Hint" type="Label" parent="Panel"]
-offset_left = 16.0
-offset_top = 428.0
-offset_right = 584.0
-offset_bottom = 452.0
+offset_left = 40.0
+offset_top = 418.0
+offset_right = 560.0
+offset_bottom = 442.0
 theme_override_font_sizes/font_size = 14
 text = "[PLACEHOLDER — Game Research] Tekan Tab untuk menutup"

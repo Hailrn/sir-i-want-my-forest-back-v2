@@ -94,10 +94,14 @@ func _build_row(prototype_id: String, price: int) -> HBoxContainer:
 	return row
 
 
-func _build_icon(_prototype_id: String) -> Control:
-	if item_icon_placeholder != null:
+func _build_icon(prototype_id: String) -> Control:
+	var texture: Texture2D = _prototype_texture(prototype_id)
+	if texture == null:
+		texture = item_icon_placeholder
+	if texture != null:
 		var icon: TextureRect = TextureRect.new()
-		icon.texture = item_icon_placeholder
+		icon.texture = texture
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.custom_minimum_size = Vector2(28, 28)
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		return icon
@@ -105,6 +109,20 @@ func _build_icon(_prototype_id: String) -> Control:
 	placeholder.color = Color(0.36, 0.3, 0.22, 1.0)
 	placeholder.custom_minimum_size = Vector2(28, 28)
 	return placeholder
+
+
+## Tekstur ikon item dari kolom `image` prototipe (`data/items/items.json`).
+func _prototype_texture(prototype_id: String) -> Texture2D:
+	if _protoset == null or _protoset.data == null or not _protoset.data.has(prototype_id):
+		return null
+	var prototype: Variant = _protoset.data[prototype_id]
+	if prototype is Dictionary and prototype.has("image"):
+		var path: String = String(prototype["image"])
+		if path != "" and ResourceLoader.exists(path):
+			var texture: Resource = load(path)
+			if texture is Texture2D:
+				return texture
+	return null
 
 
 func _on_buy_pressed(prototype_id: String, price: int) -> void:

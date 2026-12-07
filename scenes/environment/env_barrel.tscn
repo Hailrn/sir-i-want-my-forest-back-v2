@@ -1,20 +1,20 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://bmceuei6xpqx2"]
 
-[ext_resource type="Texture2D" path="res://assets/buildings/barrel.png" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://b0aav2npc56aj" path="res://assets/buildings/barrel.png" id="1_tex"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_barrel"]
 atlas = ExtResource("1_tex")
 region = Rect2(3, 2, 60, 94)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_barrel"]
-size = Vector2(34, 18)
+size = Vector2(56, 23)
 
-[node name="Barrel" type="StaticBody2D"]
+[node name="Barrel" type="StaticBody2D" unique_id=1313981045]
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1537121295]
 texture = SubResource("AtlasTexture_barrel")
 offset = Vector2(0, -47)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -9)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=488145782]
+position = Vector2(0, -12.5)
 shape = SubResource("RectangleShape2D_barrel")

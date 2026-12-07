@@ -1,20 +1,20 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://cpvvirkem684i"]
 
-[ext_resource type="Texture2D" path="res://assets/buildings/barrel.png" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://b0aav2npc56aj" path="res://assets/buildings/barrel.png" id="1_tex"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_crate"]
 atlas = ExtResource("1_tex")
 region = Rect2(80, 31, 67, 82)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_crate"]
-size = Vector2(46, 24)
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_1gl4w"]
+points = PackedVector2Array(33, -6, -1, -19, -31, -5, 0, 10)
 
-[node name="Crate" type="StaticBody2D"]
+[node name="Crate" type="StaticBody2D" unique_id=720416431]
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1036283265]
 texture = SubResource("AtlasTexture_crate")
 offset = Vector2(0, -41)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=489942142]
 position = Vector2(0, -12)
-shape = SubResource("RectangleShape2D_crate")
+shape = SubResource("ConvexPolygonShape2D_1gl4w")

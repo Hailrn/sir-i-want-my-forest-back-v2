@@ -1,16 +1,16 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://b5bk5tvmvaekf"]
 
-[ext_resource type="Texture2D" path="res://assets/buildings/scarecrow.png" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://cwbi0fajap0xi" path="res://assets/buildings/scarecrow.png" id="1_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_scarecrow"]
-size = Vector2(34, 16)
+size = Vector2(18, 16)
 
-[node name="Scarecrow" type="StaticBody2D"]
+[node name="Scarecrow" type="StaticBody2D" unique_id=742646979]
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=490124233]
 texture = ExtResource("1_tex")
 offset = Vector2(0, -90.5)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -8)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=479812511]
+position = Vector2(0, -9)
 shape = SubResource("RectangleShape2D_scarecrow")

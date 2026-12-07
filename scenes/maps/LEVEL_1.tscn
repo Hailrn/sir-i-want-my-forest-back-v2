@@ -393,7 +393,7 @@ texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
 variant = 1
 
-[node name="Sprite2D5" parent="." unique_id=975915206 instance=ExtResource("90_dry_tree")]
+[node name="pohon gosong" parent="." unique_id=975915206 instance=ExtResource("90_dry_tree")]
 position = Vector2(645, 48.250008)
 scale = Vector2(0.853333, 0.874)
 

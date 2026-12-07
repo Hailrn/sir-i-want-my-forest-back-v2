@@ -1,15 +1,18 @@
 extends CanvasModulate
-## env_darkness — menggelapkan kanvas permainan sesuai fase hari.
+## env_darkness — menggelapkan kanvas permainan sesuai fase hari + halusinasi.
 ##
 ## Dipakai agar `PointLight2D` senter (D-023) benar-benar "menerangi": penggelapan
 ## lewat `CanvasModulate` (kanvas permainan) bukan overlay di `CanvasLayer`, karena
 ## cahaya dijumlahkan *setelah* modulate sehingga tetap menembus gelap.
 ##
-## Warna dibaca dari `data/balance.json` bagian `phase_modulate` (data-driven,
+## Warna fase dibaca dari `data/balance.json` bagian `phase_modulate` (data-driven,
 ## AGENTS §2) — sengaja **tidak** hitam pekat (masih ada visibilitas tanpa senter).
+## Di atas warna fase, sistem halusinasi (`GameState.hallucination_darken_amount()`)
+## meredupkan tambahan saat sanity turun; tetap tidak hitam pekat.
 ## HUD (CanvasLayer terpisah) tidak ikut digelapkan.
 ##
-## Memperbarui diri saat `SignalBus.phase_changed` terpancar.
+## Transisi warna fase dihaluskan (memakai `fade_duration`) dan penggelapan
+## halusinasi diterapkan tiap frame, jadi keduanya terbarui tanpa perlu sinyal.
 
 const BALANCE_PATH: String = "res://data/balance.json"
 
@@ -18,12 +21,36 @@ const BALANCE_PATH: String = "res://data/balance.json"
 
 ## Warna modulate per indeks `GameState.Phase` (SIANG/MALAM/PAGI).
 var _color_by_phase: Array[Color] = []
+## Warna fase saat ini (hasil transisi halus) & target (warna fase aktif).
+var _current: Color = Color.WHITE
+var _target: Color = Color.WHITE
 
 
 func _ready() -> void:
 	_load_balance()
 	SignalBus.phase_changed.connect(_on_phase_changed)
-	_apply_phase(GameState.phase)
+	_target = _phase_color(GameState.phase)
+	_current = _target
+	_apply()
+
+
+func _process(delta: float) -> void:
+	if fade_duration <= 0.0:
+		_current = _target
+	else:
+		_current = _current.lerp(_target, clampf(delta / fade_duration, 0.0, 1.0))
+	_apply()
+
+
+## Menggabungkan warna fase dengan penggelapan halusinasi. Alpha dipertahankan 1
+## agar kanvas tetap opak; hanya kanal RGB yang diredupkan.
+func _apply() -> void:
+	var factor: float = clampf(1.0 - GameState.hallucination_darken_amount(), 0.0, 1.0)
+	color = Color(_current.r * factor, _current.g * factor, _current.b * factor, 1.0)
+
+
+func _phase_color(p: int) -> Color:
+	return _color_by_phase[p] if p >= 0 and p < _color_by_phase.size() else Color.WHITE
 
 
 func _load_balance() -> void:
@@ -44,14 +71,5 @@ func _load_balance() -> void:
 			_color_by_phase[i] = Color(String(modulate_by_phase[key]))
 
 
-func _apply_phase(p: int) -> void:
-	var target: Color = _color_by_phase[p] if p >= 0 and p < _color_by_phase.size() else Color.WHITE
-	if fade_duration <= 0.0:
-		color = target
-		return
-	var tween: Tween = create_tween()
-	tween.tween_property(self, "color", target, fade_duration)
-
-
 func _on_phase_changed(p: int) -> void:
-	_apply_phase(p)
+	_target = _phase_color(p)

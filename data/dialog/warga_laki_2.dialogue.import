@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b3n32cs3r2xfm"
+path="res://.godot/imported/warga_laki_2.dialogue-a28ce71252941e34edfa368b43485332.tres"
+
+[deps]
+
+source_file="res://data/dialog/warga_laki_2.dialogue"
+dest_files=["res://.godot/imported/warga_laki_2.dialogue-a28ce71252941e34edfa368b43485332.tres"]
+
+[params]
+
+defaults=true

@@ -62,6 +62,12 @@ func _process(delta: float) -> void:
 	if _player != null and _player.has_method("set_working"):
 		_player.set_working(working)
 
+	# Bekukan gerak selama interaksi: selama pemain menahan aksi `interact` di
+	# depan target, Disa diam di tempat (permintaan user 2026-12-07).
+	var interacting: bool = current_target != null and pressed
+	if _player != null and _player.has_method("set_interacting"):
+		_player.set_interacting(interacting)
+
 	_interact_pressed = pressed
 	_update_prompt()
 

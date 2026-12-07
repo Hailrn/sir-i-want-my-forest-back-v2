@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/boss_makelar.tscn" id="2_boss"]
@@ -11,6 +11,9 @@
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="9_audio"]
 [ext_resource type="PackedScene" path="res://scenes/system/forest_recovery.tscn" id="10_recovery"]
 [ext_resource type="Script" path="res://scripts/nav_region_builder.gd" id="11_nav"]
+[ext_resource type="PackedScene" path="res://scenes/system/survival_needs.tscn" id="12_survival"]
+[ext_resource type="PackedScene" path="res://scenes/system/hallucination_director.tscn" id="13_director"]
+[ext_resource type="PackedScene" path="res://scenes/system/env_darkness.tscn" id="14_darkness"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_obstacle_wide"]
 size = Vector2(120, 50)
@@ -134,3 +137,9 @@ altar_path = NodePath("../Altar")
 [node name="AudioCues" parent="." instance=ExtResource("9_audio")]
 
 [node name="ForestRecovery" parent="." instance=ExtResource("10_recovery")]
+
+[node name="SurvivalNeeds" parent="." instance=ExtResource("12_survival")]
+
+[node name="EnvDarkness" parent="." instance=ExtResource("14_darkness")]
+
+[node name="HallucinationDirector" parent="." instance=ExtResource("13_director")]

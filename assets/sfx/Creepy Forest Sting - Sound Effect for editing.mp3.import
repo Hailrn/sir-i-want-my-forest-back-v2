@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dlutkewihqvgt"
+path="res://.godot/imported/Creepy Forest Sting - Sound Effect for editing.mp3-b2d57f9e6697bef6569593515629e3b3.mp3str"
+
+[deps]
+
+source_file="res://assets/sfx/Creepy Forest Sting - Sound Effect for editing.mp3"
+dest_files=["res://.godot/imported/Creepy Forest Sting - Sound Effect for editing.mp3-b2d57f9e6697bef6569593515629e3b3.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

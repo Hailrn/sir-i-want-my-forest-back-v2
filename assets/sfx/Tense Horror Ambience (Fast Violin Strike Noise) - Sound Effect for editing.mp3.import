@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://0n76vrdbrx2f"
+path="res://.godot/imported/Tense Horror Ambience (Fast Violin Strike Noise) - Sound Effect for editing.mp3-bb4081bb22ba322da4f8eeaf4a098aee.mp3str"
+
+[deps]
+
+source_file="res://assets/sfx/Tense Horror Ambience (Fast Violin Strike Noise) - Sound Effect for editing.mp3"
+dest_files=["res://.godot/imported/Tense Horror Ambience (Fast Violin Strike Noise) - Sound Effect for editing.mp3-bb4081bb22ba322da4f8eeaf4a098aee.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

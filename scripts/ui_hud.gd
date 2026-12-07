@@ -77,6 +77,13 @@ var _recharge_active: bool = false
 ## Indikator daya senter di panel kiri.
 var _flashlight_title: Label = null
 var _flashlight_bar: ProgressBar = null
+## Indikator kelaparan & stamina (tampil hanya saat mekanik survival aktif).
+var _hunger_title: Label = null
+var _hunger_bar: ProgressBar = null
+var _stamina_title: Label = null
+var _stamina_bar: ProgressBar = null
+## Indikator halusinasi (tampil saat sanity turun di level hutan).
+var _hallucination_title: Label = null
 
 
 func _ready() -> void:
@@ -100,6 +107,8 @@ func _ready() -> void:
 	_build_hotbar()
 	_build_flashlight_indicator()
 	_build_recharge_bar()
+	_build_survival_indicator()
+	_build_hallucination_indicator()
 	_refresh_hotbar()
 	_refresh_flashlight(GameState.flashlight_on, GameState.flashlight_charge, GameState.flashlight_charge_max)
 	_refresh(GameState.sanity, GameState.hp)
@@ -109,6 +118,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_update_recharge(delta)
 	_update_recharge_bar_position()
+	_update_survival()
+	_update_hallucination()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -382,6 +393,90 @@ func _refresh_flashlight(on: bool, charge: float, charge_max: float) -> void:
 	_flashlight_bar.value = charge
 	var percent: int = int(round(charge / maxf(charge_max, 1.0) * 100.0))
 	_flashlight_title.text = "Senter: %s %d%%" % ["ON" if on else "OFF", percent]
+
+
+## Indikator kelaparan & stamina (tampil hanya saat mekanik survival aktif,
+## yaitu di level hutan lvl_1/2/3 lewat node `SurvivalNeeds`).
+func _build_survival_indicator() -> void:
+	if _hunger_bar != null:
+		return
+	panel.offset_bottom = 348.0
+	_hunger_title = Label.new()
+	_hunger_title.name = "HungerTitle"
+	_hunger_title.position = Vector2(8, 220)
+	_hunger_title.size = Vector2(232, 20)
+	_hunger_title.add_theme_font_size_override("font_size", 14)
+	panel.add_child(_hunger_title)
+	_hunger_bar = ProgressBar.new()
+	_hunger_bar.name = "HungerBar"
+	_hunger_bar.position = Vector2(8, 242)
+	_hunger_bar.size = Vector2(232, 14)
+	_hunger_bar.min_value = 0.0
+	panel.add_child(_hunger_bar)
+	_stamina_title = Label.new()
+	_stamina_title.name = "StaminaTitle"
+	_stamina_title.position = Vector2(8, 262)
+	_stamina_title.size = Vector2(232, 20)
+	_stamina_title.add_theme_font_size_override("font_size", 14)
+	panel.add_child(_stamina_title)
+	_stamina_bar = ProgressBar.new()
+	_stamina_bar.name = "StaminaBar"
+	_stamina_bar.position = Vector2(8, 284)
+	_stamina_bar.size = Vector2(232, 14)
+	_stamina_bar.min_value = 0.0
+	panel.add_child(_stamina_bar)
+
+
+## Menyegarkan bar kelaparan/stamina tiap frame; disembunyikan bila mekanik
+## tidak aktif (mis. di desa/scene uji).
+func _update_survival() -> void:
+	if _hunger_bar == null:
+		return
+	var active: bool = GameState.survival_enabled
+	_hunger_title.visible = active
+	_hunger_bar.visible = active
+	_stamina_title.visible = active
+	_stamina_bar.visible = active
+	if not active:
+		return
+	_hunger_bar.max_value = maxf(GameState.hunger_max, 1.0)
+	_hunger_bar.value = GameState.hunger
+	_stamina_bar.max_value = maxf(GameState.stamina_max, 1.0)
+	_stamina_bar.value = GameState.stamina
+	var starving: bool = GameState.is_starving()
+	_hunger_bar.modulate = Color(1.0, 0.4, 0.4) if starving else Color.WHITE
+	var hunger_percent: int = int(round(GameState.hunger / maxf(GameState.hunger_max, 1.0) * 100.0))
+	var stamina_percent: int = int(round(GameState.stamina / maxf(GameState.stamina_max, 1.0) * 100.0))
+	_hunger_title.text = "Kelaparan %d%%%s" % [
+		hunger_percent, " — makan perbekalan!" if starving else ""]
+	_stamina_title.text = "Stamina %d%%%s" % [
+		stamina_percent, " (lelah)" if GameState.sprint_locked else ""]
+
+
+## Indikator halusinasi (placeholder): tampil saat sanity turun di level hutan,
+## memperlihatkan seberapa kuat difficulty (musuh cepat/peka, gelap, musuh extra).
+func _build_hallucination_indicator() -> void:
+	if _hallucination_title != null:
+		return
+	_hallucination_title = Label.new()
+	_hallucination_title.name = "HallucinationTitle"
+	_hallucination_title.position = Vector2(8, 306)
+	_hallucination_title.size = Vector2(232, 20)
+	_hallucination_title.add_theme_font_size_override("font_size", 14)
+	_hallucination_title.modulate = Color(0.85, 0.55, 0.95)
+	_hallucination_title.visible = false
+	panel.add_child(_hallucination_title)
+
+
+func _update_hallucination() -> void:
+	if _hallucination_title == null:
+		return
+	var intensity: float = GameState.get_hallucination_intensity()
+	var visible_now: bool = GameState.survival_enabled and intensity > 0.0 and not _dialog_active
+	_hallucination_title.visible = visible_now
+	if not visible_now:
+		return
+	_hallucination_title.text = "[PLACEHOLDER — Game Research] Halusinasi %d%%" % int(round(intensity * 100.0))
 
 
 ## Nama item untuk label hotbar (placeholder prefix dibuang agar ringkas).

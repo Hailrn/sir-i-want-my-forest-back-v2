@@ -3,53 +3,46 @@
 [ext_resource type="TileSet" uid="uid://is2su4ned7ii" path="res://assets/isometric_tiles/grass/grass_tileset.tres" id="1_jiqeh"]
 [ext_resource type="PackedScene" path="res://scenes/environment/env_tree.tscn" id="2_v4pgp"]
 [ext_resource type="Texture2D" uid="uid://bd1h8dr2tt5fs" path="res://assets/Plants/Pohon kering.png" id="3_7i2el"]
-[ext_resource type="Texture2D" uid="uid://botv73wmcudiq" path="res://assets/buildings/Bangku2.png" id="4_p4fut"]
-[ext_resource type="Texture2D" uid="uid://cybfac1ekyc77" path="res://assets/buildings/Bangku1.png" id="5_ityce"]
-[ext_resource type="Texture2D" uid="uid://cprbl7208nepu" path="res://assets/buildings/Campfire2.png" id="5_k73av"]
-[ext_resource type="Texture2D" uid="uid://c3f4u78jvhe02" path="res://assets/buildings/Campfire1.png" id="6_ityce"]
-[ext_resource type="Texture2D" uid="uid://le2nr34oov6b" path="res://assets/buildings/Campfire3.png" id="7_5vv8b"]
-[ext_resource type="Texture2D" uid="uid://fccq2scok7p5" path="res://assets/Plants/Tunas Sawit.png" id="9_5vv8b"]
-[ext_resource type="Texture2D" uid="uid://fljm6declsw0" path="res://assets/buildings/Bush.png" id="10_b04av"]
-[ext_resource type="Texture2D" uid="uid://dt7g4do2uwh57" path="res://assets/buildings/TiangListrik.png" id="11_peiy5"]
-[ext_resource type="Texture2D" uid="uid://cq81aqiwhvsoe" path="res://assets/buildings/ParkLamp.png" id="12_yw6xk"]
+[ext_resource type="PackedScene" uid="uid://du0x7b8t8uv4m" path="res://scenes/characters/player.tscn" id="80_player"]
+[ext_resource type="PackedScene" path="res://scenes/items/env_camera_spot.tscn" id="81_camera"]
+[ext_resource type="PackedScene" path="res://scenes/items/env_evidence.tscn" id="82_evidence"]
+[ext_resource type="PackedScene" uid="uid://4yj2k1oi3q8e" path="res://scenes/enemies/enemy_patrol.tscn" id="83_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/hud/ui_hud.tscn" id="84_hud"]
+[ext_resource type="PackedScene" path="res://scenes/hud/ui_forest_health_bar.tscn" id="85_forest"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ui_inventory.tscn" id="86_inventory"]
+[ext_resource type="PackedScene" path="res://scenes/hud/ui_objectives.tscn" id="87_objectives"]
+[ext_resource type="PackedScene" path="res://scenes/hud/ui_phase_overlay.tscn" id="88_phase"]
+[ext_resource type="Script" uid="uid://bh87baxqa6gmf" path="res://scripts/level_objectives.gd" id="89_level_objectives"]
+[ext_resource type="PackedScene" path="res://scenes/environment/env_dry_tree.tscn" id="90_dry_tree"]
+[ext_resource type="PackedScene" path="res://scenes/environment/env_bush_forest.tscn" id="91_bush_forest"]
+[ext_resource type="PackedScene" path="res://scenes/environment/env_palm_oil.tscn" id="92_palm_oil"]
+[ext_resource type="PackedScene" path="res://scenes/environment/env_power_pole.tscn" id="93_power_pole"]
+[ext_resource type="PackedScene" uid="uid://4xxrhhr3ix8k" path="res://scenes/environment/env_park_lamp.tscn" id="94_park_lamp"]
+[ext_resource type="PackedScene" uid="uid://dlyy0y3xa676c" path="res://scenes/environment/env_bench_1.tscn" id="95_bench_1"]
+[ext_resource type="PackedScene" uid="uid://bax62of14x8nd" path="res://scenes/environment/env_bench_2.tscn" id="96_bench_2"]
+[ext_resource type="PackedScene" uid="uid://c685ir1q6d220" path="res://scenes/environment/env_campfire_animated.tscn" id="97_campfire_anim"]
+[ext_resource type="Script" uid="uid://b63py5uhcwjeg" path="res://scripts/interactable.gd" id="98_interactable"]
+[ext_resource type="PackedScene" path="res://scenes/hud/ui_tutorial_hint.tscn" id="99_tutorial"]
+[ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="100_audio"]
+[ext_resource type="PackedScene" path="res://scenes/system/env_darkness.tscn" id="101_darkness"]
+[ext_resource type="Script" uid="uid://di0fvwge6obq0" path="res://scripts/nav_region_builder.gd" id="102_nav"]
+[ext_resource type="Script" uid="uid://badou331hpynk" path="res://scripts/objective_hint.gd" id="103_objective_hint"]
+[ext_resource type="Script" uid="uid://bof7qhaajse58" path="res://scripts/level_1_setup.gd" id="104_level_start"]
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_b04av"]
 load_path = "res://.godot/imported/Pohon.png-056446adc6097cd108f25ad0335ad25d.ctex"
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_peiy5"]
-atlas = ExtResource("5_k73av")
-region = Rect2(0, 0, 250, 250)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_yw6xk"]
-atlas = ExtResource("6_ityce")
-region = Rect2(0, 0, 250, 250)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_box07"]
-atlas = ExtResource("7_5vv8b")
-region = Rect2(0, 0, 250, 250)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_q28cj"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_peiy5")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_yw6xk")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_box07")
-}],
-"loop": 1,
-"name": &"default",
-"speed": 5.0
-}]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
+size = Vector2(44, 40)
 
 [node name="Level1" type="Node2D" unique_id=1927326327]
 
+[node name="LevelStartSetup" type="Node" parent="." unique_id=549553244]
+script = ExtResource("104_level_start")
+
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=2036407031]
 z_index = -5
-tile_map_data = PackedByteArray("AAD/////AAAAAAAAAAD//wAAAAAAAAAAAAD+/wEAAAAAAAAAAAD//wIAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAEAAAAAAAAAAAD//wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AAAAAAAAAAAAAP7/AAAAAAAAAAD+/wMAAAAAAAAAAAD+/wIAAAAAAAAAAAD//wQAAAAAAAAAAAD//wUAAAAAAAAAAAAAAAQAAAAAAAAAAAD//wMAAAAAAAAAAAD+/wUAAAAAAAAAAAAAAP3/AAAAAAAAAAAAAPz/AAAAAAAAAAD///3/AAAAAAAAAAD///7/AAAAAAAAAAD+////AAAAAAAAAAD+/wAAAAAAAAAAAAD///v/AAAAAAAAAAD///z/AAAAAAAAAAD+//3/AAAAAAAAAAD+//7/AAAAAAAAAAD9////AAAAAAAAAAD9/wAAAAAAAAAAAAD9/wEAAAAAAAAAAAD9/wMABQAAAAAAAAD+/wQAAAAAAAAAAAD//wYAAAAAAAAAAAAAAAMAAAAAAAAAAAABAAAAAAAAAAAAAAABAP7/AAAAAAAAAAABAP3/AAAAAAAAAAABAPz/AAAAAAAAAAABAP//AAAAAAAAAAAAAAYAAAAAAAAAAAAAAAcAAwAAAAAAAAABAAYAAwAAAAAAAAABAAUAAwAAAAAAAAABAAQAAAAAAAAAAAABAAMAAAAAAAAAAAABAAIAAAAAAAAAAAABAAEAAAAAAAAAAAACAP7/AAAAAAAAAAAAAAUAAAAAAAAAAAACAAQAAwAAAAAAAAACAAIAAAAAAAAAAAACAAEAAAAAAAAAAAACAAAAAAAAAAAAAAACAP//AAAAAAAAAAAAAPv/AAAAAAAAAAAAAPr/AAAAAAAAAAAAAPn/AAAAAAAAAAD///n/AwAAAAAAAAD///r/AwAAAAAAAAD+//n/AAAAAAAAAAD+//r/AAAAAAAAAAD+//v/AwAAAAAAAAD+//z/AwAAAAAAAAD9//3/AwAAAAAAAAD9//7/AwAAAAAAAAD8////AwAAAAAAAAD8/wEAAgAAAAAAAAD8/wIAAgAAAAAAAAD8/wMABQAAAAAAAAD8/wQABgAAAAAAAAD8/wUAAQAAAAAAAAD8/wYAAAAAAAAAAAD8/wcAAAAAAAAAAAD9/wgAAAAAAAAAAAD9/wkAAAAAAAAAAAD+/wgAAQAAAAAAAAD+/wcAAgAAAAAAAAD+/wYAAgAAAAAAAAD///j/AAAAAAAAAAD9/wYAAQAAAAAAAAD9/wcAAQAAAAAAAAD9/wIAAgAAAAAAAAD9/wQABgAAAAAAAAD9/wUAAgAAAAAAAAD+/wkAAQAAAAAAAAD//woAAQAAAAAAAAD//wsABAAAAAAAAAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAABAAoAAAAAAAAAAAABAAkAAAAAAAAAAAABAAgAAwAAAAAAAAABAAcAAwAAAAAAAAD//wcAAAAAAAAAAAD//wgAAgAAAAAAAAAAAAoAAwAAAAAAAAD//wkABAAAAAAAAAD+/wsAAAAAAAAAAAD//wwAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAkAAwAAAAAAAAAAAAgAAwAAAAAAAAACAAgAAAAAAAAAAAACAAcAAAAAAAAAAAACAAYAAwAAAAAAAAACAAUAAwAAAAAAAAACAAMAAwAAAAAAAAADAAIAAwAAAAAAAAADAAEAAwAAAAAAAAADAAAAAAAAAAAAAAADAP//AAAAAAAAAAADAP7/AAAAAAAAAAADAP3/AAAAAAAAAAADAPz/AAAAAAAAAAACAPv/BAAAAAAAAAACAPz/AAAAAAAAAAACAP3/AAAAAAAAAAADAPv/AgAAAAAAAAADAPr/AgAAAAAAAAADAPn/BQAAAAAAAAADAPj/AwAAAAAAAAADAPf/AwAAAAAAAAADAPb/AAAAAAAAAAACAPX/AAAAAAAAAAACAPb/AQAAAAAAAAABAPf/AwAAAAAAAAABAPj/AQAAAAAAAAABAPn/AgAAAAAAAAABAPr/AAAAAAAAAAABAPv/AAAAAAAAAAACAPr/AwAAAAAAAAACAPj/AAAAAAAAAAABAPb/AAAAAAAAAAAAAPf/AQAAAAAAAAABAPX/AQAAAAAAAAACAPf/AgAAAAAAAAACAPn/AwAAAAAAAAD///f/AAAAAAAAAAAAAPj/AwAAAAAAAAD///b/AAAAAAAAAAD+//f/AAAAAAAAAAD+//j/AAAAAAAAAAD9//n/AAAAAAAAAAD9//r/AAAAAAAAAAD8//v/AAAAAAAAAAD9//z/AAAAAAAAAAD8//3/AAAAAAAAAAD8//7/AAAAAAAAAAD8/wAABAAAAAAAAAD7/wEAAgAAAAAAAAD7/wIAAAAAAAAAAAD7/wMAAAAAAAAAAAD9//v/AAAAAAAAAAD7/wUAAAAAAAAAAAD7/wYAAAAAAAAAAAD7/wcAAAAAAAAAAAD7/wgAAAAAAAAAAAD6/wkAAAAAAAAAAAD7/woAAAAAAAAAAAD6/wsAAAAAAAAAAAD6/wwAAAAAAAAAAAD6/w0AAAAAAAAAAAD7/w4AAAAAAAAAAAD7/w8AAAAAAAAAAAD8/w4AAAAAAAAAAAD8/w0AAAAAAAAAAAD8/wwAAAAAAAAAAAD8/wsAAAAAAAAAAAD9/woAAAAAAAAAAAD8/wkAAAAAAAAAAAD9/wsAAAAAAAAAAAD+/woAAAAAAAAAAAD+/wwAAAAAAAAAAAD9/w0AAAAAAAAAAAD+/w4AAAAAAAAAAAD//w4AAAAAAAAAAAD//w0AAAAAAAAAAAAAAA0AAAAAAAAAAAABAAwAAAAAAAAAAAACAAoAAAAAAAAAAAACAAkAAAAAAAAAAAADAAYAAAAAAAAAAAADAAQAAwAAAAAAAAADAAMAAwAAAAAAAAAEAAAAAwAAAAAAAAAEAAIAAwAAAAAAAAAEAAEAAwAAAAAAAAAEAP//AwAAAAAAAAAEAP7/AAAAAAAAAAAEAP3/AgAAAAAAAAAEAPz/AgAAAAAAAAAEAPv/AAAAAAAAAAAEAPr/AAAAAAAAAAD9/wwAAAAAAAAAAAD+/w0AAAAAAAAAAAD7/wsAAAAAAAAAAAD7/wwAAAAAAAAAAAD7/wkAAAAAAAAAAAD8/wgAAAAAAAAAAAD8/woAAAAAAAAAAAD7/w0AAAAAAAAAAAADAAgAAAAAAAAAAAADAAcAAAAAAAAAAAADAAUAAAAAAAAAAAAEAAMAAAAAAAAAAAAEAAQAAAAAAAAAAAAEAAUAAAAAAAAAAAAEAAYAAAAAAAAAAAADAAkAAAAAAAAAAAAEAAgAAAAAAAAAAAAEAAcAAAAAAAAAAAAFAAQAAAAAAAAAAAAFAAMAAAAAAAAAAAAGAAIAAAAAAAAAAAAFAAEAAAAAAAAAAAAGAAAAAAAAAAAAAAAFAP//BQAAAAAAAAAGAP7/AAAAAAAAAAAFAP3/AAAAAAAAAAAFAPz/AAAAAAAAAAAFAAAAAwAAAAAAAAAFAP7/AgAAAAAAAAAFAAIAAAAAAAAAAAADAAoAAAAAAAAAAAACAAsAAAAAAAAAAAACAAwAAAAAAAAAAAABAA0AAAAAAAAAAAABAA4AAAAAAAAAAAAAAA4AAAAAAAAAAAD///X/AAAAAAAAAAAAAPT/AAAAAAAAAAAAAPP/AAAAAAAAAAABAPL/AAAAAAAAAAAAAPX/AwAAAAAAAAAAAPb/BgAAAAAAAAABAPT/BwAAAAAAAAABAPP/AAAAAAAAAAACAPT/AAAAAAAAAAAEAPn/AAAAAAAAAAAFAPr/AAAAAAAAAAAFAPv/AAAAAAAAAAAGAPz/AAAAAAAAAAAGAP3/AAAAAAAAAAAGAP//AAAAAAAAAAAGAAEAAAAAAAAAAAAHAAAAAAAAAAAAAAAHAP//AAAAAAAAAAAHAP7/AAAAAAAAAAAEAPj/AAAAAAAAAAD8//r/AAAAAAAAAAD8//z/AAAAAAAAAAD7//3/AAAAAAAAAAD7//7/AgAAAAAAAAD7////AgAAAAAAAAD7/wAAAgAAAAAAAAD6/wEAAAAAAAAAAAD6/wIAAAAAAAAAAAD5/wMAAAAAAAAAAAD6/wMAAAAAAAAAAAD6/wQAAAAAAAAAAAD6/wUAAAAAAAAAAAD6/wYAAAAAAAAAAAD5/wcAAAAAAAAAAAD5/wgAAAAAAAAAAAD7/wQAAAAAAAAAAAD6/wcAAAAAAAAAAAD6/wgAAAAAAAAAAAD6/woAAAAAAAAAAAD5/wsAAAAAAAAAAAD5/wkAAAAAAAAAAAD5/wUAAAAAAAAAAAD5/wYAAAAAAAAAAAD4/wcAAAAAAAAAAAD4/wgAAAAAAAAAAAD4/wYAAAAAAAAAAAD4/wUAAAAAAAAAAAD5/wQAAAAAAAAAAAD5/wIAAAAAAAAAAAD5/wEAAAAAAAAAAAD6/wAAAAAAAAAAAAD4/wMAAAAAAAAAAAD4/wQAAAAAAAAAAAD5/wAAAAAAAAAAAAD5////AAAAAAAAAAD6//7/AgAAAAAAAAD5//3/BgAAAAAAAAD6//z/BwAAAAAAAAD6//v/AAAAAAAAAAD7//r/AAAAAAAAAAD7//n/AAAAAAAAAAD7//j/AAAAAAAAAAD6//n/AAAAAAAAAAD6//3/AgAAAAAAAAD6////AgAAAAAAAAD7//z/AAAAAAAAAAD7//v/AAAAAAAAAAD8//n/AAAAAAAAAAD8//j/AAAAAAAAAAD9//j/AAAAAAAAAAD8//f/AAAAAAAAAAD9//b/AAAAAAAAAAD9//X/AAAAAAAAAAD+//T/AAAAAAAAAAD9//P/AAAAAAAAAAD9//f/AAAAAAAAAAD+//b/AAAAAAAAAAD+//X/AAAAAAAAAAD///T/AAAAAAAAAAD///P/AAAAAAAAAAAAAPL/AAAAAAAAAAAAAPH/AAAAAAAAAAACAPL/AAAAAAAAAAACAPP/AAAAAAAAAAD//w8AAAAAAAAAAAD//xAAAAAAAAAAAAACAA0AAAAAAAAAAAADAAwAAAAAAAAAAAADAAsAAAAAAAAAAAAFAAYAAAAAAAAAAAAFAAUAAAAAAAAAAAAGAAQAAAAAAAAAAAAGAAYAAAAAAAAAAAAFAAcAAAAAAAAAAAAFAAgAAAAAAAAAAAAEAAkAAAAAAAAAAAAFAAoAAAAAAAAAAAAEAAsAAAAAAAAAAAAEAAwAAAAAAAAAAAADAA0AAAAAAAAAAAADAA4AAAAAAAAAAAACAA8AAAAAAAAAAAACABAAAAAAAAAAAAAEAAoAAAAAAAAAAAAGAAUAAAAAAAAAAAAHAAQAAAAAAAAAAAAHAAMAAAAAAAAAAAAIAAIAAAAAAAAAAAAGAAMAAAAAAAAAAAAFAAkAAAAAAAAAAAAHAAEAAAAAAAAAAAAHAAIAAAAAAAAAAAACAA4AAAAAAAAAAAABAA8AAAAAAAAAAAABABAAAAAAAAAAAAAAABEAAAAAAAAAAAAAABIAAAAAAAAAAAD//xMAAAAAAAAAAAD//xIAAAAAAAAAAAD//xEAAAAAAAAAAAAAABAAAAAAAAAAAAD+/xEAAAAAAAAAAAD+/xIAAAAAAAAAAAD+/xAAAAAAAAAAAAD9/xEAAAAAAAAAAAD9/xAAAAAAAAAAAAD9/w8AAAAAAAAAAAD9/w4AAAAAAAAAAAD8/w8AAAAAAAAAAAD+/w8AAAAAAAAAAAAAAA8AAAAAAAAAAAADAPT/AAAAAAAAAAADAPX/AAAAAAAAAAAEAPb/AwAAAAAAAAAEAPf/AAAAAAAAAAAFAPb/AAAAAAAAAAAFAPj/AAAAAAAAAAAEAPX/AwAAAAAAAAAFAPT/AwAAAAAAAAAEAPP/AAAAAAAAAAAFAPL/AAAAAAAAAAAFAPH/AAAAAAAAAAAGAPL/AwAAAAAAAAAGAPH/AwAAAAAAAAAFAPP/AwAAAAAAAAAFAPX/AAAAAAAAAAAEAPT/AAAAAAAAAAAGAPT/AAAAAAAAAAAGAPP/AAAAAAAAAAAHAPL/AAAAAAAAAAAGAPD/AAAAAAAAAAAFAPn/AAAAAAAAAAAGAPr/AAAAAAAAAAAGAPv/AAAAAAAAAAAHAPz/AAAAAAAAAAAHAP3/AAAAAAAAAAAIAAAAAAAAAAAAAAAIAAEAAAAAAAAAAAAIAAMAAAAAAAAAAAAIAAQAAAAAAAAAAAAHAAUAAAAAAAAAAAAHAAYAAAAAAAAAAAAGAAcAAAAAAAAAAAAGAAgAAAAAAAAAAAABABEAAAAAAAAAAAABABIAAAAAAAAAAAD+/xMAAAAAAAAAAAAAABMAAAAAAAAAAAAIAP7/AAAAAAAAAAAIAP//AAAAAAAAAAABAPD/AAAAAAAAAAABAPH/AAAAAAAAAAAAAO//AAAAAAAAAAAAAPD/AAAAAAAAAAD///H/AAAAAAAAAAD+//P/AAAAAAAAAAD///L/AAAAAAAAAAD+//H/AAAAAAAAAAD+//L/AAAAAAAAAAD9//T/AAAAAAAAAAD5//v/AAAAAAAAAAD5//z/AAAAAAAAAAD4//3/AAAAAAAAAAD5//7/AAAAAAAAAAD4////AAAAAAAAAAD4/wAAAAAAAAAAAAD4/wEAAAAAAAAAAAD4/wIAAAAAAAAAAAD3/wMAAAAAAAAAAAD3/wQAAAAAAAAAAAD3/wIAAAAAAAAAAAD2/wEAAAAAAAAAAAD2/wAAAAAAAAAAAAD2////AAAAAAAAAAD3//7/AAAAAAAAAAD3//3/AAAAAAAAAAD3////AAAAAAAAAAD4//7/AAAAAAAAAAD4//z/AAAAAAAAAAD4//v/AAAAAAAAAAD6//j/AAAAAAAAAAD6//f/AAAAAAAAAAD7//f/AAAAAAAAAAD8//b/AAAAAAAAAAD8//X/AAAAAAAAAAD///D/AAAAAAAAAAD//+//AAAAAAAAAAD//+7/AAAAAAAAAAD+/+//AAAAAAAAAAD+//D/AAAAAAAAAAD9//H/AAAAAAAAAAD9//L/AAAAAAAAAAD8//P/AAAAAAAAAAD8//T/AAAAAAAAAAD6//r/AAAAAAAAAAD5//n/AAAAAAAAAAD//+3/AAAAAAAAAAAAAO7/AAAAAAAAAAD7//X/AAAAAAAAAAD7//b/AAAAAAAAAAD5//r/AAAAAAAAAAD3/wAAAAAAAAAAAAD3/wEAAAAAAAAAAAAJAAAAAAAAAAAAAAAJAAEAAAAAAAAAAAAJAAIAAAAAAAAAAAD1/wEAAAAAAAAAAAD2/wIAAAAAAAAAAAD3/wUAAAAAAAAAAAD//xQAAAAAAAAAAAD//xUAAAAAAAAAAAAAABQAAAAAAAAAAAD2/wMAAAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAD/////AAAAAAAAAAD//wAAAAAAAAAAAAD+/wEAAAAAAAAAAAD//wIAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAEAAAAAAAAAAAD//wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AAAAAAAAAAAAAP7/AAAAAAAAAAD+/wMAAAAAAAAAAAD+/wIAAAAAAAAAAAD//wQAAAAAAAAAAAD//wUAAAAAAAAAAAAAAAQAAAAAAAAAAAD//wMAAAAAAAAAAAD+/wUAAAAAAAAAAAAAAP3/AAAAAAAAAAAAAPz/AAAAAAAAAAD///3/AAAAAAAAAAD///7/AAAAAAAAAAD+////AAAAAAAAAAD+/wAAAAAAAAAAAAD///v/AAAAAAAAAAD///z/AAAAAAAAAAD+//3/AAAAAAAAAAD+//7/AAAAAAAAAAD9////AAAAAAAAAAD9/wAAAAAAAAAAAAD9/wEAAAAAAAAAAAD9/wMABQAAAAAAAAD+/wQAAAAAAAAAAAD//wYAAAAAAAAAAAAAAAMAAAAAAAAAAAABAAAAAAAAAAAAAAABAP7/AAAAAAAAAAABAP3/AAAAAAAAAAABAPz/AAAAAAAAAAABAP//AAAAAAAAAAAAAAYAAAAAAAAAAAAAAAcAAwAAAAAAAAABAAYAAwAAAAAAAAABAAUAAwAAAAAAAAABAAQAAAAAAAAAAAABAAMAAAAAAAAAAAABAAIAAAAAAAAAAAABAAEAAAAAAAAAAAACAP7/AAAAAAAAAAAAAAUAAAAAAAAAAAACAAQAAwAAAAAAAAACAAIAAAAAAAAAAAACAAEAAAAAAAAAAAACAAAAAAAAAAAAAAACAP//AAAAAAAAAAAAAPv/AAAAAAAAAAAAAPr/AAAAAAAAAAAAAPn/AAAAAAAAAAD///n/AwAAAAAAAAD///r/AwAAAAAAAAD+//n/AAAAAAAAAAD+//r/AAAAAAAAAAD+//v/AwAAAAAAAAD+//z/AwAAAAAAAAD9//3/AwAAAAAAAAD9//7/AwAAAAAAAAD8////AwAAAAAAAAD8/wEAAgAAAAAAAAD8/wIAAgAAAAAAAAD8/wMABQAAAAAAAAD8/wQABgAAAAAAAAD8/wUAAQAAAAAAAAD8/wYAAAAAAAAAAAD8/wcAAAAAAAAAAAD9/wgAAAAAAAAAAAD9/wkAAAAAAAAAAAD+/wgAAQAAAAAAAAD+/wcAAgAAAAAAAAD+/wYAAgAAAAAAAAD///j/AAAAAAAAAAD9/wYAAQAAAAAAAAD9/wcAAQAAAAAAAAD9/wIAAgAAAAAAAAD9/wQABgAAAAAAAAD9/wUAAgAAAAAAAAD+/wkAAQAAAAAAAAD//woAAQAAAAAAAAD//wsABAAAAAAAAAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAABAAoAAAAAAAAAAAABAAkAAAAAAAAAAAABAAgAAwAAAAAAAAABAAcAAwAAAAAAAAD//wcAAAAAAAAAAAD//wgAAgAAAAAAAAAAAAoAAwAAAAAAAAD//wkABAAAAAAAAAD+/wsAAAAAAAAAAAD//wwAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAkAAwAAAAAAAAAAAAgAAwAAAAAAAAACAAgAAAAAAAAAAAACAAcAAAAAAAAAAAACAAYAAwAAAAAAAAACAAUAAwAAAAAAAAACAAMAAwAAAAAAAAADAAIAAwAAAAAAAAADAAEAAwAAAAAAAAADAAAAAAAAAAAAAAADAP//AAAAAAAAAAADAP7/AAAAAAAAAAADAP3/AAAAAAAAAAADAPz/AAAAAAAAAAACAPv/BAAAAAAAAAACAPz/AAAAAAAAAAACAP3/AAAAAAAAAAADAPv/AgAAAAAAAAADAPr/AgAAAAAAAAADAPn/BQAAAAAAAAADAPj/AwAAAAAAAAADAPf/AwAAAAAAAAADAPb/AAAAAAAAAAACAPX/AAAAAAAAAAACAPb/AQAAAAAAAAABAPf/AwAAAAAAAAABAPj/AQAAAAAAAAABAPn/AgAAAAAAAAABAPr/AAAAAAAAAAABAPv/AAAAAAAAAAACAPr/AwAAAAAAAAACAPj/AAAAAAAAAAABAPb/AAAAAAAAAAAAAPf/AQAAAAAAAAABAPX/AQAAAAAAAAACAPf/AgAAAAAAAAACAPn/AwAAAAAAAAD///f/AAAAAAAAAAAAAPj/AwAAAAAAAAD///b/AAAAAAAAAAD+//f/AAAAAAAAAAD+//j/AAAAAAAAAAD9//n/AAAAAAAAAAD9//r/AAAAAAAAAAD8//v/AAAAAAAAAAD9//z/AAAAAAAAAAD8//3/AAAAAAAAAAD8//7/AAAAAAAAAAD8/wAABAAAAAAAAAD7/wEAAgAAAAAAAAD7/wIAAAAAAAAAAAD7/wMAAAAAAAAAAAD9//v/AAAAAAAAAAD7/wUAAAAAAAAAAAD7/wYAAAAAAAAAAAD7/wcAAAAAAAAAAAD7/wgAAAAAAAAAAAD6/wkAAAAAAAAAAAD7/woAAAAAAAAAAAD6/wsAAAAAAAAAAAD8/w4AAAAAAAAAAAD8/w0AAAAAAAAAAAD8/wwAAAAAAAAAAAD8/wsAAAAAAAAAAAD9/woAAAAAAAAAAAD8/wkAAAAAAAAAAAD9/wsAAAAAAAAAAAD+/woAAAAAAAAAAAD+/wwAAAAAAAAAAAD9/w0AAAAAAAAAAAD+/w4AAAAAAAAAAAD//w4AAAAAAAAAAAD//w0AAAAAAAAAAAAAAA0AAAAAAAAAAAABAAwAAAAAAAAAAAACAAoAAAAAAAAAAAACAAkAAAAAAAAAAAADAAYAAAAAAAAAAAADAAQAAwAAAAAAAAADAAMAAwAAAAAAAAAEAAAAAwAAAAAAAAAEAAIAAwAAAAAAAAAEAAEAAwAAAAAAAAAEAP//AwAAAAAAAAAEAP7/AAAAAAAAAAAEAP3/AgAAAAAAAAAEAPz/AgAAAAAAAAAEAPv/AAAAAAAAAAAEAPr/AAAAAAAAAAD9/wwAAAAAAAAAAAD+/w0AAAAAAAAAAAD7/wsAAAAAAAAAAAD7/wwAAAAAAAAAAAD7/wkAAAAAAAAAAAD8/wgAAAAAAAAAAAD8/woAAAAAAAAAAAD7/w0AAAAAAAAAAAADAAgAAAAAAAAAAAADAAcAAAAAAAAAAAADAAUAAAAAAAAAAAAEAAMAAAAAAAAAAAAEAAQAAAAAAAAAAAAEAAUAAAAAAAAAAAAEAAYAAAAAAAAAAAADAAkAAAAAAAAAAAAEAAgAAAAAAAAAAAAEAAcAAAAAAAAAAAAFAAQAAAAAAAAAAAAFAAMAAAAAAAAAAAAGAAIAAAAAAAAAAAAFAAEAAAAAAAAAAAAGAAAAAAAAAAAAAAAFAP//BQAAAAAAAAAGAP7/AAAAAAAAAAAFAP3/AAAAAAAAAAAFAPz/AAAAAAAAAAAFAAAAAwAAAAAAAAAFAP7/AgAAAAAAAAAFAAIAAAAAAAAAAAADAAoAAAAAAAAAAAACAAsAAAAAAAAAAAACAAwAAAAAAAAAAAABAA0AAAAAAAAAAAABAA4AAAAAAAAAAAAAAA4AAAAAAAAAAAD///X/AAAAAAAAAAAAAPT/AAAAAAAAAAAAAPP/AAAAAAAAAAABAPL/AAAAAAAAAAAAAPX/AwAAAAAAAAAAAPb/BgAAAAAAAAABAPT/BwAAAAAAAAABAPP/AAAAAAAAAAACAPT/AAAAAAAAAAAEAPn/AAAAAAAAAAAFAPr/AAAAAAAAAAAFAPv/AAAAAAAAAAAGAPz/AAAAAAAAAAAGAP3/AAAAAAAAAAAGAP//AAAAAAAAAAAGAAEAAAAAAAAAAAAHAAAAAAAAAAAAAAAHAP//AAAAAAAAAAAHAP7/AAAAAAAAAAAEAPj/AAAAAAAAAAD8//r/AAAAAAAAAAD8//z/AAAAAAAAAAD7//3/AAAAAAAAAAD7//7/AgAAAAAAAAD7////AgAAAAAAAAD7/wAAAgAAAAAAAAD6/wEAAAAAAAAAAAD6/wIAAAAAAAAAAAD5/wMAAAAAAAAAAAD6/wMAAAAAAAAAAAD6/wQAAAAAAAAAAAD6/wUAAAAAAAAAAAD6/wYAAAAAAAAAAAD5/wcAAAAAAAAAAAD5/wgAAAAAAAAAAAD7/wQAAAAAAAAAAAD6/wcAAAAAAAAAAAD6/wgAAAAAAAAAAAD6/woAAAAAAAAAAAD5/wkAAAAAAAAAAAD5/wUAAAAAAAAAAAD5/wYAAAAAAAAAAAD4/wcAAAAAAAAAAAD4/wYAAAAAAAAAAAD4/wUAAAAAAAAAAAD5/wQAAAAAAAAAAAD5/wIAAAAAAAAAAAD5/wEAAAAAAAAAAAD6/wAAAAAAAAAAAAD4/wMAAAAAAAAAAAD4/wQAAAAAAAAAAAD5/wAAAAAAAAAAAAD5////AAAAAAAAAAD6//7/AgAAAAAAAAD5//3/BgAAAAAAAAD6//z/BwAAAAAAAAD6//v/AAAAAAAAAAD7//r/AAAAAAAAAAD7//n/AAAAAAAAAAD7//j/AAAAAAAAAAD6//n/AAAAAAAAAAD6//3/AgAAAAAAAAD6////AgAAAAAAAAD7//z/AAAAAAAAAAD7//v/AAAAAAAAAAD8//n/AAAAAAAAAAD8//j/AAAAAAAAAAD9//j/AAAAAAAAAAD8//f/AAAAAAAAAAD9//b/AAAAAAAAAAD9//X/AAAAAAAAAAD+//T/AAAAAAAAAAD9//P/AAAAAAAAAAD9//f/AAAAAAAAAAD+//b/AAAAAAAAAAD+//X/AAAAAAAAAAD///T/AAAAAAAAAAD///P/AAAAAAAAAAAAAPL/AAAAAAAAAAAAAPH/AAAAAAAAAAACAPL/AAAAAAAAAAACAPP/AAAAAAAAAAD//w8AAAAAAAAAAAD//xAAAAAAAAAAAAACAA0AAAAAAAAAAAADAAwAAAAAAAAAAAADAAsAAAAAAAAAAAAFAAYAAAAAAAAAAAAFAAUAAAAAAAAAAAAGAAQAAAAAAAAAAAAGAAYAAAAAAAAAAAAFAAcAAAAAAAAAAAAFAAgAAAAAAAAAAAAEAAkAAAAAAAAAAAAFAAoAAAAAAAAAAAAEAAsAAAAAAAAAAAAEAAwAAAAAAAAAAAADAA0AAAAAAAAAAAADAA4AAAAAAAAAAAACAA8AAAAAAAAAAAACABAAAAAAAAAAAAAEAAoAAAAAAAAAAAAGAAUAAAAAAAAAAAAHAAQAAAAAAAAAAAAHAAMAAAAAAAAAAAAIAAIAAAAAAAAAAAAGAAMAAAAAAAAAAAAFAAkAAAAAAAAAAAAHAAEAAAAAAAAAAAAHAAIAAAAAAAAAAAACAA4AAAAAAAAAAAABAA8AAAAAAAAAAAABABAAAAAAAAAAAAAAABEAAAAAAAAAAAAAABIAAAAAAAAAAAD//xMAAAAAAAAAAAD//xIAAAAAAAAAAAD//xEAAAAAAAAAAAAAABAAAAAAAAAAAAD+/xEAAAAAAAAAAAD+/xIAAAAAAAAAAAD+/xAAAAAAAAAAAAD9/xEAAAAAAAAAAAD9/xAAAAAAAAAAAAD9/w8AAAAAAAAAAAD9/w4AAAAAAAAAAAD8/w8AAAAAAAAAAAD+/w8AAAAAAAAAAAAAAA8AAAAAAAAAAAADAPT/AAAAAAAAAAADAPX/AAAAAAAAAAAEAPb/AwAAAAAAAAAEAPf/AAAAAAAAAAAFAPb/AAAAAAAAAAAFAPj/AAAAAAAAAAAEAPX/AwAAAAAAAAAFAPT/AwAAAAAAAAAEAPP/AAAAAAAAAAAFAPL/AAAAAAAAAAAFAPH/AAAAAAAAAAAGAPL/AwAAAAAAAAAGAPH/AwAAAAAAAAAFAPP/AwAAAAAAAAAFAPX/AAAAAAAAAAAEAPT/AAAAAAAAAAAGAPT/AAAAAAAAAAAGAPP/AAAAAAAAAAAHAPL/AAAAAAAAAAAGAPD/AAAAAAAAAAAFAPn/AAAAAAAAAAAGAPr/AAAAAAAAAAAGAPv/AAAAAAAAAAAHAPz/AAAAAAAAAAAHAP3/AAAAAAAAAAAIAAAAAAAAAAAAAAAIAAEAAAAAAAAAAAAIAAMAAAAAAAAAAAAIAAQAAAAAAAAAAAAHAAUAAAAAAAAAAAAHAAYAAAAAAAAAAAAGAAcAAAAAAAAAAAAGAAgAAAAAAAAAAAABABEAAAAAAAAAAAABABIAAAAAAAAAAAD+/xMAAAAAAAAAAAAAABMAAAAAAAAAAAAIAP7/AAAAAAAAAAAIAP//AAAAAAAAAAABAPD/AAAAAAAAAAABAPH/AAAAAAAAAAAAAO//AAAAAAAAAAAAAPD/AAAAAAAAAAD///H/AAAAAAAAAAD+//P/AAAAAAAAAAD///L/AAAAAAAAAAD+//H/AAAAAAAAAAD+//L/AAAAAAAAAAD9//T/AAAAAAAAAAD5//v/AAAAAAAAAAD5//z/AAAAAAAAAAD4//3/AAAAAAAAAAD5//7/AAAAAAAAAAD4////AAAAAAAAAAD4/wAAAAAAAAAAAAD4/wEAAAAAAAAAAAD4/wIAAAAAAAAAAAD3/wMAAAAAAAAAAAD3/wQAAAAAAAAAAAD3/wIAAAAAAAAAAAD2/wEAAAAAAAAAAAD2/wAAAAAAAAAAAAD2////AAAAAAAAAAD3//7/AAAAAAAAAAD3//3/AAAAAAAAAAD3////AAAAAAAAAAD4//7/AAAAAAAAAAD4//z/AAAAAAAAAAD4//v/AAAAAAAAAAD6//j/AAAAAAAAAAD6//f/AAAAAAAAAAD7//f/AAAAAAAAAAD8//b/AAAAAAAAAAD8//X/AAAAAAAAAAD///D/AAAAAAAAAAD//+//AAAAAAAAAAD//+7/AAAAAAAAAAD+/+//AAAAAAAAAAD+//D/AAAAAAAAAAD9//H/AAAAAAAAAAD9//L/AAAAAAAAAAD8//P/AAAAAAAAAAD8//T/AAAAAAAAAAD6//r/AAAAAAAAAAD5//n/AAAAAAAAAAD//+3/AAAAAAAAAAAAAO7/AAAAAAAAAAD7//X/AAAAAAAAAAD7//b/AAAAAAAAAAD5//r/AAAAAAAAAAD3/wAAAAAAAAAAAAD3/wEAAAAAAAAAAAAJAAAAAAAAAAAAAAAJAAEAAAAAAAAAAAAJAAIAAAAAAAAAAAD1/wEAAAAAAAAAAAD2/wIAAAAAAAAAAAD3/wUAAAAAAAAAAAD//xQAAAAAAAAAAAD//xUAAAAAAAAAAAAAABQAAAAAAAAAAAD2/wMAAAAAAAAAAAA=")
 tile_set = ExtResource("1_jiqeh")
 
 [node name="Tree14" parent="." unique_id=1611933109 instance=ExtResource("2_v4pgp")]
@@ -124,7 +117,7 @@ variant = 1
 [node name="Tree64" parent="." unique_id=2088376309 instance=ExtResource("2_v4pgp")]
 position = Vector2(-417.99997, -78)
 scale = Vector2(0.64000005, 0.64000005)
-variant = 1
+variant = 3
 
 [node name="Tree65" parent="." unique_id=658210946 instance=ExtResource("2_v4pgp")]
 position = Vector2(-448.99997, -61)
@@ -200,10 +193,9 @@ variant = 2
 position = Vector2(-383.99997, 162)
 scale = Vector2(0.64000005, 0.64000005)
 
-[node name="Sprite2D31" type="Sprite2D" parent="." unique_id=251488625]
-position = Vector2(-350, 81)
-scale = Vector2(0.8533335, 0.8740003)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D31" parent="." unique_id=251488625 instance=ExtResource("90_dry_tree")]
+position = Vector2(-350, 190.25003)
+scale = Vector2(0.853333, 0.874)
 
 [node name="Tree81" parent="." unique_id=351397054 instance=ExtResource("2_v4pgp")]
 position = Vector2(-324, 196)
@@ -223,12 +215,11 @@ variant = 1
 [node name="Tree85" parent="." unique_id=477909297 instance=ExtResource("2_v4pgp")]
 position = Vector2(-220, 248.99998)
 scale = Vector2(0.64000005, 0.64000005)
-variant = 1
+variant = 2
 
-[node name="Sprite2D30" type="Sprite2D" parent="Tree85" unique_id=392677951]
-position = Vector2(54.68741, -128.12503)
-scale = Vector2(1.3333335, 1.3656254)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D30" parent="Tree85" unique_id=392677951 instance=ExtResource("90_dry_tree")]
+position = Vector2(54.68741, 42.578144)
+scale = Vector2(1.333333, 1.365625)
 
 [node name="Tree86" parent="." unique_id=1949234151 instance=ExtResource("2_v4pgp")]
 position = Vector2(-161, 277)
@@ -267,20 +258,17 @@ texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
 variant = 1
 
-[node name="Sprite2D2" type="Sprite2D" parent="." unique_id=1939884149]
-position = Vector2(473.99997, -300)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D2" parent="." unique_id=1939884149 instance=ExtResource("90_dry_tree")]
+position = Vector2(473.99997, -190.74998)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=902810300]
-position = Vector2(447, -282.75)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D" parent="." unique_id=902810300 instance=ExtResource("90_dry_tree")]
+position = Vector2(447, -173.49998)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D3" type="Sprite2D" parent="." unique_id=1313762332]
-position = Vector2(380.99997, -312)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D3" parent="." unique_id=1313762332 instance=ExtResource("90_dry_tree")]
+position = Vector2(380.99997, -202.74998)
+scale = Vector2(0.853333, 0.874)
 
 [node name="Tree18" parent="." unique_id=356719832 instance=ExtResource("2_v4pgp")]
 position = Vector2(97, -236.99998)
@@ -305,7 +293,7 @@ variant = 1
 [node name="Tree22" parent="." unique_id=1374668594 instance=ExtResource("2_v4pgp")]
 position = Vector2(228, -176.99998)
 scale = Vector2(0.64000005, 0.64000005)
-variant = 1
+variant = 4
 
 [node name="Tree23" parent="." unique_id=2097001258 instance=ExtResource("2_v4pgp")]
 position = Vector2(350, -202)
@@ -327,7 +315,7 @@ position = Vector2(320, -187)
 scale = Vector2(0.64000005, 0.64000005)
 texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
-variant = 1
+variant = 2
 
 [node name="Tree27" parent="." unique_id=690847526 instance=ExtResource("2_v4pgp")]
 position = Vector2(382, -157.00002)
@@ -357,25 +345,21 @@ texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
 variant = 1
 
-[node name="Sprite2D4" type="Sprite2D" parent="." unique_id=1347052019]
-position = Vector2(384, -187)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D4" parent="." unique_id=1347052019 instance=ExtResource("90_dry_tree")]
+position = Vector2(384, -77.749985)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D7" type="Sprite2D" parent="." unique_id=874391750]
-position = Vector2(485.99994, -139.00002)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D7" parent="." unique_id=874391750 instance=ExtResource("90_dry_tree")]
+position = Vector2(485.99994, -29.750008)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D8" type="Sprite2D" parent="." unique_id=1255551721]
-position = Vector2(455.99994, -152.00002)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D8" parent="." unique_id=1255551721 instance=ExtResource("90_dry_tree")]
+position = Vector2(455.99994, -42.750008)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D9" type="Sprite2D" parent="." unique_id=1522440347]
-position = Vector2(580, -93.000015)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D9" parent="." unique_id=1522440347 instance=ExtResource("90_dry_tree")]
+position = Vector2(580, 16.249996)
+scale = Vector2(0.853333, 0.874)
 
 [node name="Tree31" parent="." unique_id=1339112607 instance=ExtResource("2_v4pgp")]
 position = Vector2(412.99997, -76.99999)
@@ -391,10 +375,9 @@ texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
 variant = 1
 
-[node name="Sprite2D17" type="Sprite2D" parent="." unique_id=580064488]
-position = Vector2(546.99994, -102.00003)
-scale = Vector2(0.8533335, 0.87400025)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D17" parent="." unique_id=580064488 instance=ExtResource("90_dry_tree")]
+position = Vector2(546.99994, 7.250001)
+scale = Vector2(0.853333, 0.874)
 
 [node name="Tree35" parent="." unique_id=1324322908 instance=ExtResource("2_v4pgp")]
 position = Vector2(601, 18.000006)
@@ -410,65 +393,53 @@ texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
 variant = 1
 
-[node name="Sprite2D5" type="Sprite2D" parent="." unique_id=975915206]
-position = Vector2(645, -61.000004)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D5" parent="." unique_id=975915206 instance=ExtResource("90_dry_tree")]
+position = Vector2(645, 48.250008)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D6" type="Sprite2D" parent="." unique_id=698033655]
-position = Vector2(598, -45.000004)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D6" parent="." unique_id=698033655 instance=ExtResource("90_dry_tree")]
+position = Vector2(598, 64.25001)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D10" type="Sprite2D" parent="." unique_id=317306818]
-position = Vector2(574, -63.000004)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D10" parent="." unique_id=317306818 instance=ExtResource("90_dry_tree")]
+position = Vector2(574, 46.250008)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D11" type="Sprite2D" parent="." unique_id=1569179965]
-position = Vector2(283.99997, -104.00001)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D11" parent="." unique_id=1569179965 instance=ExtResource("90_dry_tree")]
+position = Vector2(283.99997, 5.250002)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D33" type="Sprite2D" parent="." unique_id=1162361459]
-position = Vector2(224, -130)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D33" parent="." unique_id=1162361459 instance=ExtResource("90_dry_tree")]
+position = Vector2(224, -20.749989)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D34" type="Sprite2D" parent="." unique_id=482695698]
-position = Vector2(224, -130)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D34" parent="." unique_id=482695698 instance=ExtResource("90_dry_tree")]
+position = Vector2(224, -20.749989)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D32" type="Sprite2D" parent="." unique_id=608196616]
-position = Vector2(222.99998, -71)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D32" parent="." unique_id=608196616 instance=ExtResource("90_dry_tree")]
+position = Vector2(222.99998, 38.25001)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D35" type="Sprite2D" parent="." unique_id=301368154]
-position = Vector2(158, -80)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D35" parent="." unique_id=301368154 instance=ExtResource("90_dry_tree")]
+position = Vector2(158, 29.250011)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D12" type="Sprite2D" parent="." unique_id=1890341347]
-position = Vector2(526, -85)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D12" parent="." unique_id=1890341347 instance=ExtResource("90_dry_tree")]
+position = Vector2(526, 24.250011)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D30" type="Sprite2D" parent="." unique_id=1620557328]
-position = Vector2(526, -85)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D30" parent="." unique_id=1620557328 instance=ExtResource("90_dry_tree")]
+position = Vector2(526, 24.250011)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D13" type="Sprite2D" parent="." unique_id=1790193908]
-position = Vector2(391.99997, -158)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D13" parent="." unique_id=1790193908 instance=ExtResource("90_dry_tree")]
+position = Vector2(391.99997, -48.74999)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D14" type="Sprite2D" parent="." unique_id=265243778]
-position = Vector2(415.99997, -138)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D14" parent="." unique_id=265243778 instance=ExtResource("90_dry_tree")]
+position = Vector2(415.99997, -28.749989)
+scale = Vector2(0.853333, 0.874)
 
 [node name="Tree37" parent="." unique_id=1574264186 instance=ExtResource("2_v4pgp")]
 position = Vector2(579, 77)
@@ -477,15 +448,13 @@ texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
 variant = 1
 
-[node name="Sprite2D15" type="Sprite2D" parent="." unique_id=945317713]
-position = Vector2(549, -10.000004)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D15" parent="." unique_id=945317713 instance=ExtResource("90_dry_tree")]
+position = Vector2(549, 99.25001)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D16" type="Sprite2D" parent="." unique_id=1037490268]
-position = Vector2(511, 7)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D16" parent="." unique_id=1037490268 instance=ExtResource("90_dry_tree")]
+position = Vector2(511, 116.250015)
+scale = Vector2(0.853333, 0.874)
 
 [node name="Tree38" parent="." unique_id=241710133 instance=ExtResource("2_v4pgp")]
 position = Vector2(479.99997, 116)
@@ -494,35 +463,29 @@ texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
 variant = 1
 
-[node name="Sprite2D18" type="Sprite2D" parent="." unique_id=50715690]
-position = Vector2(446.99997, 34)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D18" parent="." unique_id=50715690 instance=ExtResource("90_dry_tree")]
+position = Vector2(446.99997, 143.25002)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D22" type="Sprite2D" parent="." unique_id=548529525]
-position = Vector2(358, 51)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D22" parent="." unique_id=548529525 instance=ExtResource("90_dry_tree")]
+position = Vector2(358, 160.25002)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D23" type="Sprite2D" parent="." unique_id=266548414]
-position = Vector2(395, 24)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D23" parent="." unique_id=266548414 instance=ExtResource("90_dry_tree")]
+position = Vector2(395, 133.25002)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D19" type="Sprite2D" parent="." unique_id=2081441587]
-position = Vector2(384, 71)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D19" parent="." unique_id=2081441587 instance=ExtResource("90_dry_tree")]
+position = Vector2(384, 180.25002)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D20" type="Sprite2D" parent="." unique_id=214614332]
-position = Vector2(416, 54)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D20" parent="." unique_id=214614332 instance=ExtResource("90_dry_tree")]
+position = Vector2(416, 163.25002)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D21" type="Sprite2D" parent="." unique_id=473795623]
-position = Vector2(416, 54)
-scale = Vector2(0.8533335, 0.8740001)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D21" parent="." unique_id=473795623 instance=ExtResource("90_dry_tree")]
+position = Vector2(416, 163.25002)
+scale = Vector2(0.853333, 0.874)
 
 [node name="Tree42" parent="." unique_id=581078691 instance=ExtResource("2_v4pgp")]
 position = Vector2(324, 160.99997)
@@ -552,17 +515,16 @@ texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
 variant = 1
 
-[node name="Sprite2D24" type="Sprite2D" parent="." unique_id=2031558167]
-position = Vector2(288, 117)
-scale = Vector2(0.8533335, 0.87400013)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D24" parent="." unique_id=2031558167 instance=ExtResource("90_dry_tree")]
+position = Vector2(288, 226.25002)
+scale = Vector2(0.853333, 0.874)
 
 [node name="Tree44" parent="." unique_id=906793284 instance=ExtResource("2_v4pgp")]
 position = Vector2(253, 228.99998)
 scale = Vector2(0.64000005, 0.64000005)
 texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
-variant = 1
+variant = 4
 
 [node name="Tree41" parent="." unique_id=937719850 instance=ExtResource("2_v4pgp")]
 position = Vector2(216.99998, 242)
@@ -592,15 +554,13 @@ texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
 variant = 1
 
-[node name="Sprite2D25" type="Sprite2D" parent="." unique_id=2087888627]
-position = Vector2(97.999985, 211)
-scale = Vector2(0.8533335, 0.87400013)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D25" parent="." unique_id=2087888627 instance=ExtResource("90_dry_tree")]
+position = Vector2(97.999985, 320.25003)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D36" type="Sprite2D" parent="." unique_id=1047954783]
-position = Vector2(129, -30.000015)
-scale = Vector2(0.8533335, 0.87400013)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D36" parent="." unique_id=1047954783 instance=ExtResource("90_dry_tree")]
+position = Vector2(129, 79.25)
+scale = Vector2(0.853333, 0.874)
 
 [node name="Tree49" parent="." unique_id=2030486259 instance=ExtResource("2_v4pgp")]
 position = Vector2(62.99999, 319)
@@ -621,14 +581,14 @@ position = Vector2(-1.0000076, 355)
 scale = Vector2(0.64000005, 0.64000005)
 texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
-variant = 1
+variant = 2
 
 [node name="Tree84" parent="." unique_id=387682123 instance=ExtResource("2_v4pgp")]
 position = Vector2(166, 49.99997)
 scale = Vector2(0.64000005, 0.64000005)
 texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
-variant = 1
+variant = 3
 
 [node name="Tree91" parent="." unique_id=490429562 instance=ExtResource("2_v4pgp")]
 z_index = -1
@@ -674,11 +634,10 @@ texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
 variant = 1
 
-[node name="Sprite2D37" type="Sprite2D" parent="." unique_id=1646343853]
+[node name="Sprite2D37" parent="." unique_id=1646343853 instance=ExtResource("90_dry_tree")]
 z_index = -1
-position = Vector2(47, 7)
-scale = Vector2(0.8533335, 0.87400013)
-texture = ExtResource("3_7i2el")
+position = Vector2(47, 116.250015)
+scale = Vector2(0.853333, 0.874)
 
 [node name="Tree53" parent="." unique_id=545960175 instance=ExtResource("2_v4pgp")]
 position = Vector2(-151.00003, -147.75)
@@ -687,15 +646,13 @@ texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
 variant = 1
 
-[node name="Sprite2D26" type="Sprite2D" parent="." unique_id=1189724043]
-position = Vector2(-50.00003, -300.75)
-scale = Vector2(0.8533335, 0.87400013)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D26" parent="." unique_id=1189724043 instance=ExtResource("90_dry_tree")]
+position = Vector2(-50.00003, -191.49998)
+scale = Vector2(0.853333, 0.874)
 
-[node name="Sprite2D28" type="Sprite2D" parent="." unique_id=1015632806]
-position = Vector2(-114.000046, -263.74997)
-scale = Vector2(0.8533335, 0.87400013)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D28" parent="." unique_id=1015632806 instance=ExtResource("90_dry_tree")]
+position = Vector2(-114.000046, -154.49995)
+scale = Vector2(0.853333, 0.874)
 
 [node name="Tree55" parent="." unique_id=1467527820 instance=ExtResource("2_v4pgp")]
 position = Vector2(-221.00003, -147.75002)
@@ -704,56 +661,52 @@ texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
 variant = 1
 
-[node name="Sprite2D27" type="Sprite2D" parent="." unique_id=303038117]
-position = Vector2(-34.999985, -267.75)
-scale = Vector2(0.8533335, 0.87400013)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D27" parent="." unique_id=303038117 instance=ExtResource("90_dry_tree")]
+position = Vector2(-34.999985, -158.49998)
+scale = Vector2(0.853333, 0.874)
 
-[node name="bangku" type="Sprite2D" parent="." unique_id=2105268037]
-position = Vector2(8.999998, -178)
-scale = Vector2(0.26266676, 0.27599993)
-texture = ExtResource("4_p4fut")
+[node name="Sprite2D40" parent="." unique_id=329619900 instance=ExtResource("90_dry_tree")]
+z_index = 1
+position = Vector2(-128, -61.749985)
+scale = Vector2(0.853333, 0.874)
 
-[node name="bangku2" type="Sprite2D" parent="." unique_id=634693366]
-position = Vector2(67, -208)
-scale = Vector2(0.26266676, 0.27599993)
-texture = ExtResource("4_p4fut")
+[node name="bangku" parent="." unique_id=2105268037 instance=ExtResource("96_bench_2")]
+position = Vector2(17, -137)
+scale = Vector2(0.262667, 0.276)
 
-[node name="bangku3" type="Sprite2D" parent="." unique_id=882340503]
-position = Vector2(62.000004, -115.99999)
-scale = Vector2(0.26266676, 0.27599993)
-texture = ExtResource("5_ityce")
+[node name="bangku2" parent="." unique_id=932896390 instance=ExtResource("96_bench_2")]
+position = Vector2(70.645, -174.35)
+scale = Vector2(0.262667, 0.276)
 
-[node name="bangku4" type="Sprite2D" parent="." unique_id=1005812385]
-z_index = -1
-position = Vector2(166, -194)
-scale = Vector2(0.26266676, 0.27599993)
-texture = ExtResource("4_p4fut")
+[node name="bangku3" parent="." unique_id=882340503 instance=ExtResource("95_bench_1")]
+position = Vector2(62.000004, -81.5)
+scale = Vector2(0.262667, 0.276)
 
-[node name="campfire2" type="AnimatedSprite2D" parent="." unique_id=1080533882]
-position = Vector2(92.99999, -161)
-scale = Vector2(0.25133336, 0.254)
-sprite_frames = SubResource("SpriteFrames_q28cj")
-autoplay = "default"
-frame = 1
-frame_progress = 0.22769865
+[node name="bangku4" parent="." unique_id=244055938 instance=ExtResource("95_bench_1")]
+position = Vector2(176, -148)
+scale = Vector2(0.262667, 0.276)
 
-[node name="campfire3" type="AnimatedSprite2D" parent="." unique_id=942742556]
-position = Vector2(-176.00002, 87)
-scale = Vector2(0.25133336, 0.254)
-sprite_frames = SubResource("SpriteFrames_q28cj")
-autoplay = "default"
-frame = 1
-frame_progress = 0.29827467
+[node name="bangku5" parent="." unique_id=1933792756 instance=ExtResource("95_bench_1")]
+position = Vector2(-106, 100)
+scale = Vector2(0.262667, 0.276)
+
+[node name="campfire2" parent="." unique_id=1080533882 instance=ExtResource("97_campfire_anim")]
+position = Vector2(92.99999, -129.25)
+scale = Vector2(0.251333, 0.254)
+base_energy = 0.0
+
+[node name="campfire3" parent="." unique_id=942742556 instance=ExtResource("97_campfire_anim")]
+position = Vector2(-176.00002, 118.75)
+scale = Vector2(0.251333, 0.254)
+base_energy = 0.0
 
 [node name="Sprite2D42" type="Sprite2D" parent="." unique_id=454435424]
 position = Vector2(63.000008, -116)
 scale = Vector2(0.26266676, 0.27599993)
 
-[node name="Sprite2D29" type="Sprite2D" parent="." unique_id=1959548478]
-position = Vector2(-102.00002, -201.74998)
-scale = Vector2(0.8533335, 0.87400013)
-texture = ExtResource("3_7i2el")
+[node name="Sprite2D29" parent="." unique_id=1959548478 instance=ExtResource("90_dry_tree")]
+position = Vector2(-102.00002, -92.49996)
+scale = Vector2(0.853333, 0.874)
 
 [node name="Sprite2D38" type="Sprite2D" parent="." unique_id=607686316]
 position = Vector2(-102.00002, -201.74998)
@@ -763,138 +716,105 @@ scale = Vector2(0.8533335, 0.87400013)
 position = Vector2(-102.00002, -201.74998)
 scale = Vector2(0.8533335, 0.87400013)
 
-[node name="sawit" type="Sprite2D" parent="." unique_id=1199908632]
+[node name="sawit" parent="." unique_id=1199908632 groups=["l1_palm"] instance=ExtResource("92_palm_oil")]
 z_index = -1
-position = Vector2(-33.000008, -161)
-scale = Vector2(0.463, 0.481)
-texture = ExtResource("9_5vv8b")
+position = Vector2(-33.000008, -100.875)
 
-[node name="sawit2" type="Sprite2D" parent="." unique_id=2008054024]
+[node name="sawit2" parent="." unique_id=2008054024 groups=["l1_palm"] instance=ExtResource("92_palm_oil")]
 z_index = -1
-position = Vector2(-3.0000038, -111)
-scale = Vector2(0.463, 0.481)
-texture = ExtResource("9_5vv8b")
+position = Vector2(-3.000004, -50.875)
 
-[node name="sawit3" type="Sprite2D" parent="." unique_id=1754030807]
-position = Vector2(-224.99997, -70)
-scale = Vector2(0.463, 0.481)
-texture = ExtResource("9_5vv8b")
+[node name="sawit3" parent="." unique_id=1754030807 groups=["l1_palm"] instance=ExtResource("92_palm_oil")]
+position = Vector2(-224.99997, -9.875)
 
-[node name="sawit4" type="Sprite2D" parent="." unique_id=2100702100]
+[node name="sawit4" parent="." unique_id=2100702100 groups=["l1_palm"] instance=ExtResource("92_palm_oil")]
 z_index = 1
-position = Vector2(-291, -98.00001)
-scale = Vector2(0.463, 0.481)
-texture = ExtResource("9_5vv8b")
+position = Vector2(-291, -37.87501)
 
-[node name="sawit5" type="Sprite2D" parent="." unique_id=15934698]
-position = Vector2(217.99994, -195)
-scale = Vector2(0.463, 0.481)
-texture = ExtResource("9_5vv8b")
+[node name="sawit5" parent="." unique_id=15934698 groups=["l1_palm"] instance=ExtResource("92_palm_oil")]
+position = Vector2(217.99994, -134.875)
 
-[node name="sawit6" type="Sprite2D" parent="." unique_id=1167363225]
-position = Vector2(-384.00003, -47.000004)
-scale = Vector2(0.463, 0.481)
-texture = ExtResource("9_5vv8b")
+[node name="sawit6" parent="." unique_id=1167363225 groups=["l1_palm"] instance=ExtResource("92_palm_oil")]
+position = Vector2(-384.00003, 13.124996)
 
-[node name="sawit7" type="Sprite2D" parent="." unique_id=1748026077]
-position = Vector2(-129.00002, -11.999999)
-scale = Vector2(0.463, 0.481)
-texture = ExtResource("9_5vv8b")
+[node name="sawit7" parent="." unique_id=1748026077 groups=["l1_palm"] instance=ExtResource("92_palm_oil")]
+position = Vector2(-129.00002, 48.125)
 
-[node name="sawit8" type="Sprite2D" parent="." unique_id=1226206921]
+[node name="sawit8" parent="." unique_id=1226206921 groups=["l1_palm"] instance=ExtResource("92_palm_oil")]
 z_index = -1
-position = Vector2(-2.0000305, 84)
-scale = Vector2(0.463, 0.481)
-texture = ExtResource("9_5vv8b")
+position = Vector2(-2.00003, 144.125)
 
-[node name="sawit9" type="Sprite2D" parent="." unique_id=2093621328]
+[node name="sawit9" parent="." unique_id=2093621328 groups=["l1_palm"] instance=ExtResource("92_palm_oil")]
 z_index = -1
-position = Vector2(248, 44)
-scale = Vector2(0.463, 0.481)
-texture = ExtResource("9_5vv8b")
+position = Vector2(248, 104.125)
 
-[node name="sawit10" type="Sprite2D" parent="." unique_id=1015218899]
-position = Vector2(411.99994, -61.999985)
-scale = Vector2(0.463, 0.481)
-texture = ExtResource("9_5vv8b")
+[node name="sawit10" parent="." unique_id=1015218899 groups=["l1_palm"] instance=ExtResource("92_palm_oil")]
+position = Vector2(411.99994, -1.874985)
 
-[node name="Bush" type="Sprite2D" parent="." unique_id=1889518114]
+[node name="Bush" parent="." unique_id=1889518114 instance=ExtResource("91_bush_forest")]
 z_index = -1
-position = Vector2(299, -131.00002)
-scale = Vector2(0.33149984, 0.34275183)
-texture = ExtResource("10_b04av")
+position = Vector2(299, -88.156044)
+scale = Vector2(0.3315, 0.342752)
 
-[node name="Bush2" type="Sprite2D" parent="." unique_id=1041924862]
+[node name="Bush2" parent="." unique_id=1041924862 instance=ExtResource("91_bush_forest")]
 z_index = -1
-position = Vector2(27, -236)
-scale = Vector2(0.2937499, 0.30372053)
-texture = ExtResource("10_b04av")
+position = Vector2(27, -198.03493)
+scale = Vector2(0.29375, 0.303721)
 
-[node name="Bush3" type="Sprite2D" parent="." unique_id=278554188]
+[node name="Bush3" parent="." unique_id=278554188 instance=ExtResource("91_bush_forest")]
 z_index = -1
-position = Vector2(90, -76)
-scale = Vector2(0.2937499, 0.30372053)
-texture = ExtResource("10_b04av")
+position = Vector2(90, -38.034935)
+scale = Vector2(0.29375, 0.303721)
 
-[node name="Bush4" type="Sprite2D" parent="." unique_id=1010632140]
+[node name="Bush4" parent="." unique_id=1010632140 instance=ExtResource("91_bush_forest")]
 z_index = 1
-position = Vector2(-158, -68)
-scale = Vector2(0.2937499, 0.30372053)
-texture = ExtResource("10_b04av")
+position = Vector2(-158, -30.034933)
+scale = Vector2(0.29375, 0.303721)
 
-[node name="Bush5" type="Sprite2D" parent="." unique_id=897275828]
+[node name="Bush5" parent="." unique_id=897275828 instance=ExtResource("91_bush_forest")]
 z_index = 1
-position = Vector2(-63.000015, 80)
-scale = Vector2(0.2937499, 0.30372053)
-texture = ExtResource("10_b04av")
+position = Vector2(-63.000015, 117.965065)
+scale = Vector2(0.29375, 0.303721)
 
-[node name="Bush6" type="Sprite2D" parent="." unique_id=1275423089]
+[node name="Bush6" parent="." unique_id=1275423089 instance=ExtResource("91_bush_forest")]
 z_index = 1
-position = Vector2(-380, -78)
-scale = Vector2(0.2937499, 0.30372053)
-texture = ExtResource("10_b04av")
+position = Vector2(-380, -40.034935)
+scale = Vector2(0.29375, 0.303721)
 
-[node name="TiangListrik" type="Sprite2D" parent="." unique_id=975243668]
+[node name="TiangListrik" parent="." unique_id=975243668 instance=ExtResource("93_power_pole")]
 z_index = -1
-position = Vector2(91.00003, 87.999985)
+position = Vector2(91.00003, 183.99998)
 scale = Vector2(0.749, 0.768)
-texture = ExtResource("11_peiy5")
 
-[node name="TiangListrik2" type="Sprite2D" parent="." unique_id=847767678]
+[node name="TiangListrik2" parent="." unique_id=847767678 instance=ExtResource("93_power_pole")]
 z_index = 1
-position = Vector2(121.999985, -273.99994)
+position = Vector2(121.999985, -177.99994)
 scale = Vector2(0.749, 0.768)
-texture = ExtResource("11_peiy5")
 
-[node name="TiangListrik3" type="Sprite2D" parent="." unique_id=1008709196]
+[node name="TiangListrik3" parent="." unique_id=1008709196 instance=ExtResource("93_power_pole")]
 z_index = 1
-position = Vector2(-343.99994, -165)
+position = Vector2(-343.99994, -69)
 scale = Vector2(0.749, 0.768)
-texture = ExtResource("11_peiy5")
 
-[node name="Lampu" type="Sprite2D" parent="." unique_id=1868291441]
+[node name="Lampu" parent="." unique_id=1868291441 instance=ExtResource("94_park_lamp")]
 z_index = 1
-position = Vector2(-63.000004, -144)
+position = Vector2(-54.000004, -96.00001)
 scale = Vector2(0.469, 0.482)
-texture = ExtResource("12_yw6xk")
 
-[node name="Lampu3" type="Sprite2D" parent="." unique_id=1232389036]
+[node name="Lampu3" parent="." unique_id=1232389036 instance=ExtResource("94_park_lamp")]
 z_index = 1
-position = Vector2(-256, 12.000001)
+position = Vector2(-256, 72.25)
 scale = Vector2(0.469, 0.482)
-texture = ExtResource("12_yw6xk")
 
-[node name="Lampu4" type="Sprite2D" parent="." unique_id=193189879]
+[node name="Lampu4" parent="." unique_id=193189879 instance=ExtResource("94_park_lamp")]
 z_index = -1
-position = Vector2(-24, 165)
+position = Vector2(-24, 225.25)
 scale = Vector2(0.469, 0.482)
-texture = ExtResource("12_yw6xk")
 
-[node name="Lampu2" type="Sprite2D" parent="." unique_id=1071645882]
+[node name="Lampu2" parent="." unique_id=1071645882 instance=ExtResource("94_park_lamp")]
 z_index = -1
-position = Vector2(160.00002, -161.00002)
+position = Vector2(160.00002, -100.75002)
 scale = Vector2(0.469, 0.482)
-texture = ExtResource("12_yw6xk")
 
 [node name="Tree54" parent="." unique_id=613606162 instance=ExtResource("2_v4pgp")]
 position = Vector2(-226, -106)
@@ -915,7 +835,6 @@ position = Vector2(-231, -77)
 scale = Vector2(0.64000005, 0.64000005)
 texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
-variant = 1
 
 [node name="Tree96" parent="." unique_id=1819586782 instance=ExtResource("2_v4pgp")]
 position = Vector2(-194, -89)
@@ -938,11 +857,78 @@ texture = ExtResource("3_7i2el")
 variant_sheet = SubResource("CompressedTexture2D_b04av")
 variant = 2
 
-[node name="Tree98" parent="." unique_id=1243573115 instance=ExtResource("2_v4pgp")]
-position = Vector2(-127, -56)
-scale = Vector2(0.64000005, 0.64000005)
-texture = ExtResource("3_7i2el")
-variant_sheet = SubResource("CompressedTexture2D_b04av")
-variant = 4
-
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=728564219]
+
+[node name="Player" parent="." unique_id=816418994 instance=ExtResource("80_player")]
+z_index = -2
+position = Vector2(285, -141)
+
+[node name="default" type="Marker2D" parent="." unique_id=753107812 groups=["spawn_points"]]
+position = Vector2(-160, 190)
+
+[node name="NavRegion" type="NavigationRegion2D" parent="." unique_id=723578102]
+script = ExtResource("102_nav")
+bounds_node_path = NodePath("../TileMapLayer")
+
+[node name="Camera1" parent="." unique_id=263259937 groups=["l1_camera"] instance=ExtResource("81_camera")]
+position = Vector2(100, -20)
+
+[node name="Camera2" parent="." unique_id=1537094826 groups=["l1_camera"] instance=ExtResource("81_camera")]
+position = Vector2(340, 60)
+
+[node name="Evidence1" parent="." unique_id=1804411836 groups=["l1_evidence"] instance=ExtResource("82_evidence")]
+position = Vector2(260, -100)
+
+[node name="Evidence2" parent="." unique_id=645749672 groups=["l1_evidence"] instance=ExtResource("82_evidence")]
+position = Vector2(-340, 60)
+
+[node name="EnemyPatrol1" parent="." unique_id=545274206 instance=ExtResource("83_enemy")]
+z_index = 1
+position = Vector2(20, -20)
+waypoints = Array[Vector2]([Vector2(-160, 0), Vector2(80, 0)])
+
+[node name="ExitDoor" type="Area2D" parent="." unique_id=1345946990]
+position = Vector2(-100, 240)
+script = ExtResource("98_interactable")
+prompt_text = "[PLACEHOLDER — Game Research] Pulang ke desa (pagi)"
+enabled = false
+
+[node name="Body" type="ColorRect" parent="ExitDoor" unique_id=233296177]
+offset_left = -22.0
+offset_top = -48.0
+offset_right = 22.0
+color = Color(0.239216, 0.352941, 0.54902, 1)
+
+[node name="Label" type="Label" parent="ExitDoor" unique_id=1646262057]
+offset_left = -70.0
+offset_top = -68.0
+offset_right = 70.0
+offset_bottom = -48.0
+text = "PINTU PULANG"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitDoor" unique_id=71120768]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_exit")
+
+[node name="LevelObjectives" type="Node2D" parent="." unique_id=581645153]
+script = ExtResource("89_level_objectives")
+
+[node name="UIObjectives" parent="LevelObjectives" unique_id=1115574901 instance=ExtResource("87_objectives")]
+
+[node name="ObjectiveHint" type="Node2D" parent="LevelObjectives" unique_id=1922211897]
+script = ExtResource("103_objective_hint")
+
+[node name="HUD" parent="." unique_id=1133981078 instance=ExtResource("84_hud")]
+
+[node name="ForestHealthBar" parent="." unique_id=88763045 instance=ExtResource("85_forest")]
+
+[node name="InventoryUI" parent="." unique_id=11345255 instance=ExtResource("86_inventory")]
+
+[node name="EnvDarkness" parent="." unique_id=182448367 instance=ExtResource("101_darkness")]
+
+[node name="PhaseOverlay" parent="." unique_id=2122481414 instance=ExtResource("88_phase")]
+
+[node name="TutorialHint" parent="." unique_id=239788961 instance=ExtResource("99_tutorial")]
+
+[node name="AudioCues" parent="." unique_id=946664058 instance=ExtResource("100_audio")]

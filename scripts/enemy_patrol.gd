@@ -66,6 +66,9 @@ const WAYPOINT_REACH_DISTANCE: float = 6.0
 ## Warna visual kerucut: diam (kuning transparan) -> waspada (merah transparan).
 const CONE_COLOR_IDLE: Color = Color(1.0, 0.85, 0.25, 0.18)
 const CONE_COLOR_ALERT: Color = Color(1.0, 0.2, 0.15, 0.35)
+## Energi senter musuh saat MALAM (0 saat siang/pagi) — memakai tekstur gradien
+## yang sama dengan senter pemain (D-023).
+const FLASHLIGHT_NIGHT_ENERGY: float = 0.85
 
 ## Tekstur final musuh (opsional). Bila diisi, Sprite2D tampil dan placeholder
 ## disembunyikan.
@@ -159,6 +162,7 @@ var _last_known_position: Vector2 = Vector2.ZERO
 @onready var warn_icon: Label = $DetectionIndicator/WarnIcon
 @onready var detection_meter: ProgressBar = $DetectionIndicator/Meter
 @onready var nav_agent: NavigationAgent2D = $NavAgent
+@onready var flashlight: PointLight2D = get_node_or_null("VisionArea/Flashlight") as PointLight2D
 
 
 func _ready() -> void:
@@ -175,9 +179,11 @@ func _ready() -> void:
 	_init_detection_indicator()
 	_face_first_waypoint()
 	_choose_patrol_target()
+	_apply_flashlight_phase(GameState.phase)
 	SignalBus.noise_emitted.connect(_on_noise_emitted)
 	SignalBus.dialog_started.connect(_on_dialog_started)
 	SignalBus.dialog_ended.connect(_on_dialog_ended)
+	SignalBus.phase_changed.connect(_on_phase_changed)
 
 
 ## Menyiapkan `NavigationAgent2D` (pathfinding + steering saat patroli/kejar).
@@ -617,6 +623,18 @@ func _update_visual() -> void:
 	sprite.texture = texture
 	sprite.visible = texture != null
 	placeholder.visible = texture == null
+
+
+## Senter musuh hanya menyala saat MALAM (mengikuti `SignalBus.phase_changed`),
+## sama seperti lampu jalan & senter pemain.
+func _on_phase_changed(phase: int) -> void:
+	_apply_flashlight_phase(phase)
+
+
+func _apply_flashlight_phase(phase: int) -> void:
+	if flashlight == null:
+		return
+	flashlight.energy = FLASHLIGHT_NIGHT_ENERGY if phase == GameState.Phase.MALAM else 0.0
 
 
 func _load_balance() -> void:

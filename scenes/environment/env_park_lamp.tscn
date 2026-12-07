@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://4xxrhhr3ix8k"]
+
+[ext_resource type="Script" uid="uid://cd67w34el1l1g" path="res://scripts/env_lamp.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cq81aqiwhvsoe" path="res://assets/buildings/ParkLamp.png" id="2_tex"]
+
+[sub_resource type="Gradient" id="Gradient_lamp"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_lamp"]
+gradient = SubResource("Gradient_lamp")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lamp"]
+size = Vector2(44, 34)
+
+[node name="ParkLamp" type="StaticBody2D" unique_id=1987487773]
+script = ExtResource("1_script")
+light_offset = Vector2(0, -210)
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=2027311577]
+position = Vector2(1, 13)
+texture = ExtResource("2_tex")
+offset = Vector2(0, -125)
+
+[node name="Light" type="PointLight2D" parent="." unique_id=118945842]
+position = Vector2(2, -183)
+color = Color(1, 0.86, 0.55, 1)
+energy = 0.0
+texture = SubResource("GradientTexture2D_lamp")
+texture_scale = 1.4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=243406982]
+position = Vector2(1, -19)
+shape = SubResource("RectangleShape2D_lamp")

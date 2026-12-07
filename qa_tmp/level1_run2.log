@@ -1,0 +1,87 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot_v4.7.2-stable_win64_console.exe : WARNING: Concave polygon is assigned to ConvexPolygonShape2D.
+At line:1 char:120
++ ... nsole.exe'; & $godot --headless --path . --quit-after 300 res://scene ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Concav...PolygonShape2D.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: _update_shape (scene/resources/2d/convex_polygon_shape_2d.cpp:74)
+WARNING: Concave polygon is assigned to ConvexPolygonShape2D.
+   at: _update_shape (scene/resources/2d/convex_polygon_shape_2d.cpp:74)
+[GameState] inventory siap (kapasitas 8)
+[GameState] add_item senter x1 -> total 1
+[LEVEL_1] senter awal diberikan (mode uji langsung)
+WARNING: [NavRegionBuilder] NavRegion: bentuk ConvexPolygonShape2D belum didukung; dilewati
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _shape_outline (res://scripts/nav_region_builder.gd:147)
+       [1] _collect_collider (res://scripts/nav_region_builder.gd:107)
+       [2] _collect_body (res://scripts/nav_region_builder.gd:98)
+       [3] _walk (res://scripts/nav_region_builder.gd:90)
+       [4] _walk (res://scripts/nav_region_builder.gd:93)
+       [5] _collect_obstructions (res://scripts/nav_region_builder.gd:84)
+       [6] _rebuild (res://scripts/nav_region_builder.gd:43)
+       [7] _ready (res://scripts/nav_region_builder.gd:29)
+WARNING: [NavRegionBuilder] NavRegion: bentuk ConvexPolygonShape2D belum didukung; dilewati
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _shape_outline (res://scripts/nav_region_builder.gd:147)
+       [1] _collect_collider (res://scripts/nav_region_builder.gd:107)
+       [2] _collect_body (res://scripts/nav_region_builder.gd:98)
+       [3] _walk (res://scripts/nav_region_builder.gd:90)
+       [4] _walk (res://scripts/nav_region_builder.gd:93)
+       [5] _collect_obstructions (res://scripts/nav_region_builder.gd:84)
+       [6] _rebuild (res://scripts/nav_region_builder.gd:43)
+       [7] _ready (res://scripts/nav_region_builder.gd:29)
+WARNING: [NavRegionBuilder] NavRegion: bentuk ConvexPolygonShape2D belum didukung; dilewati
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _shape_outline (res://scripts/nav_region_builder.gd:147)
+       [1] _collect_collider (res://scripts/nav_region_builder.gd:107)
+       [2] _collect_body (res://scripts/nav_region_builder.gd:98)
+       [3] _walk (res://scripts/nav_region_builder.gd:90)
+       [4] _walk (res://scripts/nav_region_builder.gd:93)
+       [5] _collect_obstructions (res://scripts/nav_region_builder.gd:84)
+       [6] _rebuild (res://scripts/nav_region_builder.gd:43)
+       [7] _ready (res://scripts/nav_region_builder.gd:29)
+WARNING: [NavRegionBuilder] NavRegion: bentuk ConvexPolygonShape2D belum didukung; dilewati
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _shape_outline (res://scripts/nav_region_builder.gd:147)
+       [1] _collect_collider (res://scripts/nav_region_builder.gd:107)
+       [2] _collect_body (res://scripts/nav_region_builder.gd:98)
+       [3] _walk (res://scripts/nav_region_builder.gd:90)
+       [4] _walk (res://scripts/nav_region_builder.gd:93)
+       [5] _collect_obstructions (res://scripts/nav_region_builder.gd:84)
+       [6] _rebuild (res://scripts/nav_region_builder.gd:43)
+       [7] _ready (res://scripts/nav_region_builder.gd:29)
+WARNING: [NavRegionBuilder] NavRegion: bentuk ConvexPolygonShape2D belum didukung; dilewati
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _shape_outline (res://scripts/nav_region_builder.gd:147)
+       [1] _collect_collider (res://scripts/nav_region_builder.gd:107)
+       [2] _collect_body (res://scripts/nav_region_builder.gd:98)
+       [3] _walk (res://scripts/nav_region_builder.gd:90)
+       [4] _walk (res://scripts/nav_region_builder.gd:93)
+       [5] _collect_obstructions (res://scripts/nav_region_builder.gd:84)
+       [6] _rebuild (res://scripts/nav_region_builder.gd:43)
+       [7] _ready (res://scripts/nav_region_builder.gd:29)
+[NavRegionBuilder] NavRegion: area=((-624.0, -272.0), (1280.0, 624.0)) rintangan=134 poligon=458
+[GameState] add_item bibit x1 -> total 1
+[GameState] add_item bibit x1 -> total 2
+[GameState] add_item bibit x1 -> total 3
+[GameState] add_item bibit x1 -> total 4
+[GameState] add_item bibit x1 -> total 5
+[GameState] add_currency(20) -> 20
+[CURRENCY] +20 → 20 | source=add_currency
+[GameState] set_phase -> MALAM
+[GameState] safe_snapshot -> currency=20, items=[[PLACEHOLDER — Game Research] Senter x1 [PLACEHOLDER — Game Research] Bibit x5]
+[GameState] safe_snapshot -> currency=20, items=[[PLACEHOLDER — Game Research] Senter x1 [PLACEHOLDER — Game Research] Bibit x5]
+[AudioCue] musik scene kosong (placeholder) -> dilewati
+[AudioCue] ambient scene kosong (placeholder) -> dilewati
+WARNING: 9 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

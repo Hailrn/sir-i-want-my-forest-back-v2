@@ -1,0 +1,69 @@
+LEVEL_1 — playable night level (2026-12-07)
+==========================================
+
+Scope
+-----
+- scenes/maps/LEVEL_1.tscn dijadikan level malam yang bisa dimainkan:
+  Player/Disa, spawn, kamera, 2 kamera bukti, 2 bukti, 1 patroli musuh,
+  ExitDoor, LevelObjectives + UI objektif, HUD, Forest Health, inventory,
+  EnvDarkness, PhaseOverlay, TutorialHint, AudioCues, NavRegion.
+- 10 sawit diberi grup `l1_palm` (target objektif) tanpa mengubah visual.
+- enemy_patrol.tscn: node `VisionArea/Flashlight` (PointLight2D) menyala
+  hanya saat MALAM; rotasi mengikuti `VisionArea` (= arah hadap musuh).
+- scripts/level_1_setup.gd (node `LevelStartSetup`): saat scene dijalankan
+  langsung (F6) dan pemain belum punya senter, beri `senter` + daya penuh dan
+  tampilkan petunjuk "flashlight". Di alur normal (Rasman sudah memberi
+  senter) tidak ada yang diubah.
+
+Verifikasi
+----------
+1) Run langsung scene (bukan probe), 360 frame, headless:
+   `godot --headless --path . --quit-after 360 res://scenes/maps/LEVEL_1.tscn`
+   - `[GameState] set_phase -> MALAM`
+   - Tidak ada SCRIPT ERROR / Parse Error.
+   - Warning: "Concave polygon is assigned to ConvexPolygonShape2D" dan
+     `[NavRegionBuilder] ... ConvexPolygonShape2D belum didukung; dilewati`
+     untuk collider bangku/pagar/rumah. Nav tetap terbentuk; musuh memakai
+     jalur yang ada dan fallback garis lurus bila perlu.
+   - "9 ObjectDB instances leaked / 1 resource still in use at exit" juga
+     muncul saat `scenes/levels/lvl_1.tscn` dijalankan dengan cara sama
+     (pre-existing, bukan dari LEVEL_1).
+
+2) Clearance titik gameplay (radius 16 px, tile + StaticBody2D):
+   player (-160,190), exit (-100,240), enemy (20,-20),
+   waypoint (-160,0) & (80,0), camera1 (100,-20), camera2 (340,60),
+   evidence1 (260,-100), evidence2 (-340,60) -> semua ground=true, blocked=none.
+
+3) Probe integrasi (headless):
+   - phase awal = 1 (MALAM).
+   - musuh patroli bergerak (maks 104.9 px dalam 6 dtk, state patroli).
+   - semak: `is_hidden=true` saat masuk, `false` saat keluar; musuh tidak
+     menaikkan detection saat pemain bersembunyi.
+   - kamera -> 1/2, bukti -> 1/2, cabut sawit -> palm 1/5,
+     tanam bibit -> sapling 1/5 dan forest_health 0 -> 10.
+   - pemain terlihat: detection naik ke 0.98, musuh mengejar, menangkap,
+     sanity -15.
+
+4) Render (windowed 1280x720):
+   - CanvasModulate MALAM = (0.29, 0.33, 0.47) (biru gelap).
+   - 4 ParkLamp menyala, energi 1.0.
+   - Senter musuh energi 0.85 saat MALAM.
+   - Uji on/off senter musuh di area pandang: rata-rata luminansi
+     0.351 -> 0.432; pixel hangat 16.958 -> 27.798 (senter terlihat).
+   - Screenshot:
+       docs/logs/53_level1_night_spawn.png
+       docs/logs/54_level1_night_enemy.png
+       docs/logs/55_level1_night_bush.png
+       docs/logs/58_level1_enemy_flashlight_on.png
+       docs/logs/59_level1_enemy_flashlight_off.png
+       docs/logs/60_level1_night_flashlight_on.png (senter pemain menyala;
+         pusat layar 28.7 -> 120.0 rerata RGB, petunjuk "Senter: tekan F" tampil)
+
+Catatan
+-------
+- LEVEL_1 adalah scene map (bukan level terdaftar di data/levels.json);
+  jalankan langsung dari editor (F6) atau CLI dengan path scene.
+- Root LEVEL_1 sengaja tidak di-Y-sort agar komposisi seni lama tidak berubah;
+  Player/musuh memakai z_index = 1.
+- Objektif memakai data/levels/lvl_1_objectives.json + balance `level_1`
+  (2 kamera, 2 bukti, 5 sawit, 5 bibit).

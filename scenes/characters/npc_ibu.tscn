@@ -2,8 +2,9 @@
 
 [ext_resource type="Script" uid="uid://ckqf2tkb1wag5" path="res://scripts/npc_dialog.gd" id="1_npc"]
 [ext_resource type="Resource" uid="uid://bf44lbup50jd" path="res://data/dialog/prolog.dialogue" id="2_prolog"]
-[ext_resource type="PackedScene" path="res://scenes/ui/ui_dialogue_balloon.tscn" id="3_balloon"]
+[ext_resource type="PackedScene" uid="uid://c1kuvmyn5kumq" path="res://scenes/ui/ui_dialogue_balloon.tscn" id="3_balloon"]
 [ext_resource type="Texture2D" uid="uid://dpfj0qhl2ap8q" path="res://assets/Ibu/StepMom.png" id="4_dfa7c"]
+[ext_resource type="Texture2D" uid="uid://dujpkl10cafc5" path="res://assets/Ibu/Idle-front-animated.png" id="4_exp8y"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_48jqd"]
 size = Vector2(12, 9)
@@ -11,12 +12,13 @@ size = Vector2(12, 9)
 [sub_resource type="CircleShape2D" id="CircleShape2D_ibu"]
 radius = 40.0
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_npc_solid"]
-size = Vector2(26, 18)
+[sub_resource type="AtlasTexture" id="AtlasTexture_ythpn"]
+atlas = ExtResource("4_exp8y")
+region = Rect2(0, 0, 330, 447)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_exp8y"]
-atlas = ExtResource("4_dfa7c")
-region = Rect2(22, 0, 377, 464)
+[sub_resource type="AtlasTexture" id="AtlasTexture_b2va8"]
+atlas = ExtResource("4_exp8y")
+region = Rect2(332, 0, 329, 447)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_m15f3"]
 atlas = ExtResource("4_dfa7c")
@@ -49,8 +51,11 @@ region = Rect2(1153, 0, 377, 464)
 [sub_resource type="SpriteFrames" id="SpriteFrames_48jqd"]
 animations = [{
 "frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_exp8y")
+"duration": 5.0,
+"texture": SubResource("AtlasTexture_ythpn")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_b2va8")
 }],
 "loop": 1,
 "name": &"idle_down",
@@ -113,6 +118,9 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_npc_solid"]
+size = Vector2(26, 18)
+
 [node name="Ibu" type="Area2D" unique_id=2127633792 groups=["npc_ibu"]]
 script = ExtResource("1_npc")
 dialogue_resource = ExtResource("2_prolog")
@@ -148,9 +156,11 @@ position = Vector2(0, -19.3)
 scale = Vector2(0.085, 0.085)
 sprite_frames = SubResource("SpriteFrames_48jqd")
 animation = &"idle_down"
+autoplay = "idle_down"
+frame_progress = 0.9379885
 
-[node name="SolidBody" type="StaticBody2D" parent="."]
+[node name="SolidBody" type="StaticBody2D" parent="." unique_id=13685787]
 position = Vector2(0, -9)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="SolidBody"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SolidBody" unique_id=225123186]
 shape = SubResource("RectangleShape2D_npc_solid")

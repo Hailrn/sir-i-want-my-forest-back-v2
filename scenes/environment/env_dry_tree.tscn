@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" uid="uid://bd1h8dr2tt5fs" path="res://assets/Plants/Pohon kering.png" id="1_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_dry_tree"]
+radius = 14.0
+
+[node name="DryTree" type="StaticBody2D"]
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+offset = Vector2(0, -125)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -10)
+shape = SubResource("CircleShape2D_dry_tree")

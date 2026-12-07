@@ -187,12 +187,14 @@ func _update_portrait() -> void:
 	_fit_portrait_to_bottom()
 
 
-## Ratakan **dasar** potret ke garis bawah bingkai potret.
+## Muat potret **utuh** di dalam bingkai potret, rata bawah & tengah.
 ##
-## Potret diperbesar memenuhi lebar bingkai (tinggi mengikuti rasio asli), lalu
-## digeser ke bawah sehingga dasarnya menempel garis bawah bingkai. Karena itu
-## kelebihan tinggi potret muncul di **atas** (dapat ditoleransi), bukan di
-## bawah (dipatok rapi). Semua ekspresi memakai garis bawah yang sama.
+## Potret diskalakan dengan satu faktor yang sama (rasio asli terjaga) agar
+## muat pada lebar **dan** tinggi `PortraitFrame`, lalu diletakkan di tengah
+## horizontal dan menempel garis bawah bingkai. Dengan begini semua ekspresi
+## (yang tingginya berbeda) tetap rapi di dalam bingkai, tidak menembus garis
+## kayu atas maupun bawah balon. `scale` sisa dari scene/override selalu
+## direset ke 1 karena ukuran kini diatur lewat offset.
 func _fit_portrait_to_bottom() -> void:
 	if _resolved_portrait == null or portrait_rect == null:
 		return
@@ -202,20 +204,24 @@ func _fit_portrait_to_bottom() -> void:
 	var tex_size: Vector2 = _resolved_portrait.get_size()
 	if tex_size.x <= 0.0 or tex_size.y <= 0.0:
 		return
-	var frame_width: float = frame.size.x
-	if frame_width <= 0.0:
+	var frame_size: Vector2 = frame.size
+	if frame_size.x <= 0.0 or frame_size.y <= 0.0:
 		# Tata letak belum siap: coba lagi setelah satu frame.
 		_fit_portrait_to_bottom.call_deferred()
 		return
-	var drawn_height: float = tex_size.y * (frame_width / tex_size.x)
+	var fit_scale: float = minf(frame_size.x / tex_size.x, frame_size.y / tex_size.y)
+	var drawn_size: Vector2 = tex_size * fit_scale
+	var left: float = (frame_size.x - drawn_size.x) * 0.5
+	portrait_rect.scale = Vector2.ONE
+	portrait_rect.pivot_offset = Vector2.ZERO
 	portrait_rect.anchor_left = 0.0
-	portrait_rect.anchor_right = 1.0
+	portrait_rect.anchor_right = 0.0
 	portrait_rect.anchor_top = 1.0
 	portrait_rect.anchor_bottom = 1.0
-	portrait_rect.offset_left = 0.0
-	portrait_rect.offset_right = 0.0
+	portrait_rect.offset_left = left
+	portrait_rect.offset_right = left + drawn_size.x
 	portrait_rect.offset_bottom = 0.0
-	portrait_rect.offset_top = -drawn_height
+	portrait_rect.offset_top = -drawn_size.y
 
 
 ## Pilih potret untuk baris aktif dari library (karakter + tag ekspresi).

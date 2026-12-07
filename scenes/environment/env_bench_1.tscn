@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://dlyy0y3xa676c"]
+
+[ext_resource type="Texture2D" uid="uid://cybfac1ekyc77" path="res://assets/buildings/Bangku1.png" id="1_tex"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_s6v7o"]
+points = PackedVector2Array(-73, -31, -75, -75, -30, -94, -29, -142, 75, -84, 75, -5, 23, 16)
+
+[node name="Bench1" type="StaticBody2D" unique_id=244055938]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1348892877]
+texture = ExtResource("1_tex")
+offset = Vector2(0, -125)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1552406751]
+position = Vector2(1, -40)
+shape = SubResource("ConvexPolygonShape2D_s6v7o")

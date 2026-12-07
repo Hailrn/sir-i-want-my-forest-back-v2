@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://c685ir1q6d220"]
+
+[ext_resource type="Script" uid="uid://k7t2ck7yecph" path="res://scripts/env_campfire.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cprbl7208nepu" path="res://assets/buildings/Campfire2.png" id="2_f2"]
+[ext_resource type="Texture2D" uid="uid://c3f4u78jvhe02" path="res://assets/buildings/Campfire1.png" id="3_f1"]
+[ext_resource type="Texture2D" uid="uid://le2nr34oov6b" path="res://assets/buildings/Campfire3.png" id="4_f3"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_campfire"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_f2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_f1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_f3")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="Gradient" id="Gradient_fire"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_fire"]
+gradient = SubResource("Gradient_fire")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_fire"]
+radius = 42.047592
+
+[node name="Campfire" type="StaticBody2D" unique_id=1258852406]
+script = ExtResource("1_script")
+light_offset = Vector2(0, -150)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=490993210]
+sprite_frames = SubResource("SpriteFrames_campfire")
+autoplay = "default"
+offset = Vector2(1.76, -89.225)
+
+[node name="Light" type="PointLight2D" parent="." unique_id=566900313]
+position = Vector2(0, -150)
+color = Color(1, 0.72, 0.36, 1)
+energy = 1.1
+texture = SubResource("GradientTexture2D_fire")
+texture_scale = 2.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=860186061]
+position = Vector2(-1, -31)
+shape = SubResource("CircleShape2D_fire")

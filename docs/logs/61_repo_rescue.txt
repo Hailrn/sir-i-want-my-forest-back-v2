@@ -1,0 +1,61 @@
+Log penyelamatan repo — 2026-12-07
+===================================
+
+Tujuan (permintaan user)
+- Pulihkan kerjaan Prolog yang hilang di `main` tanpa kehilangan kerjaan teman
+  (map LEVEL 1 + aset karakter).
+- Jangan unggah `qa_tmp/` ke GitHub.
+- Usahakan GABUNG; pakai versi teman hanya bila mustahil digabung.
+
+Latar masalah
+- `origin/main` = `76fb822` ("Initiate LEVEL 1, Adding Char Assets").
+  Riwayat: `70ff468` ("Level1 & Merge Conflicts", parents `ff83a75` + `88e115e`)
+  -> `b42b813` "Revert ..." -> `76fb822`. Jadi kerjaan Prolog (116 berkas) terhapus.
+- `88e115e` (sisi Prolog) sudah jadi ancestor `76fb822`, sehingga merge biasa no-op.
+  Solusi: un-revert `b42b813` dari `76fb822`.
+
+Langkah & hasil
+1) Backup branch: `backup/with-prolog-88e115e`, `backup/main-friend-latest-76fb822`.
+2) `git checkout -b improve/main-prolog 76fb822` lalu `git revert --no-commit b42b813`
+   -> hanya 3 konflik (semua berkas yang dipakai bersama Prolog x teman):
+   - data/portraits.tres
+   - scenes/characters/npc_warga_cewe.tscn
+   - scenes/levels/lvl_village.tscn
+   Resolusi (gabung, fallback teman):
+   - portraits.tres = SUPERSET (4 Disa teman tetap + 7 Ibu/Rasman/Warga dari Prolog). OK.
+   - npc_warga_cewe.tscn = versi TEMAN (idle 2-frame, antarmuka node identik).
+   - lvl_village.tscn = layout/posisi TEMAN + `sign_text`/label gerbang dihapus (Prompt 43).
+   Commit pemulihan: 5599256
+3) Commit `61a7950`: untrack `qa_tmp/` (`git rm -r --cached`, 73 berkas, 24 MB) +
+   tambah `qa_tmp/` ke `.gitignore`. Berkas tetap ada di disk, tidak ke GitHub.
+4) Import headless menemukan 2 korupsi merge (header ext_resource satu sisi + body sisi
+   lain dengan id berbeda):
+   - scenes/characters/npc_ibu.tscn: `ExtResource("4_exp8y")` tak terdefinisi
+     -> menyeret lvl_village/lvl_prolog/ui_main_menu. Dipulihkan utuh dari 88e115e.
+     Commit bb4c7f5.
+   - scenes/environment/env_palm_oil.tscn: `ExtResource("3_sawit")` tak terdefinisi
+     (slot `3_*` beda arti di dua sisi). Ditulis ulang GABUNGAN: sigit `3_sawit` =
+     Tunas Sawit.png (teman) + `4_pull` = Chopping Tree SFX (Prolog). Commit dae80c2.
+5) Pencegah: skrip scan semua `.tscn` -> semua referensi Ext/SubResource valid.
+
+Verifikasi
+- `git diff 76fb822 HEAD -- scenes/maps/LEVEL_1.tscn` = KOSONG (map teman utuh).
+- scripts/level_1_setup.gd, npc_musuh.tscn, npc_warga_laki/cewe: teman TIDAK tertimpa
+  (npc_warga_laki.tscn memang berkas baru dari sisi Prolog, bukan kehilangan).
+- portraits.tres: tak ada key teman yang hilang; hanya bertambah.
+- Import `exit 0` tanpa error parse.
+- Smoke test headless 10 scene -> tanpa SCRIPT/Parse Error:
+  ui_main_menu, lvl_prolog, lvl_prolog2, lvl_pre_l1, lvl_village, lvl_1, lvl_2, lvl_3,
+  maps/LEVEL_1, maps/village_map.
+- `qa_tmp` ter-track: 0 (lokal & di origin/main).
+- main = adjustment = origin/main = origin/adjustment = dae80c2.
+
+Commit
+- 5599256 revert: pulihkan kerjaan Prolog yang hilang akibat 'Revert Level1 & Merge Conflicts'
+- 61a7950 chore(git): untrack qa_tmp/ + gitignore (scratch QA, bukan bagian game)
+- bb4c7f5 fix(scene): pulihkan npc_ibu.tscn yang korup akibat un-revert
+- dae80c2 fix(scene): gabungkan env_palm_oil - sprite Tunas Sawit (teman) + SFX cabut (prolog)
+
+Catatan
+- Referensi `AS-135` di PROGRESS.md (baris Prompt 41) belum ada entri DECISIONS.md
+  (dangling, pra-ada). Tidak disentuh; dilaporkan ke user.

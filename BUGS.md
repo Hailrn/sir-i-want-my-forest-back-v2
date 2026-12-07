@@ -460,3 +460,17 @@ _(bug lama: tidak ada)_
 - Perbaikan: collider kaki 26×18 di `(0,-9)`; `NavAgent.radius` 24 / `path_desired_distance` 10 / `target_desired_distance` 16 / `path_max_distance` 40; `lvl_3.obstacle_margin` 34; deteksi tertahan 0.35 dtk → dorongan tegak lurus 0.4 dtk + repath; fallback arah langsung bila jalur nav habis (AS-112).
 - Verifikasi: probe 10 posisi sembunyi (PillarA/B/C, sudut, altar, pojok arena) — **semua reached** (jarak minimum 11–18 px), `max_stuck` 9 frame hanya jeda repath; log `docs/logs/35_boss_stuck_iso_prolog.txt`.
 - Perlu keputusan user? tidak (atas permintaan user "iya perbaiki")
+
+### BUG-020 — Korupsi scene akibat merge: `ExtResource`/`SubResource` tak terdefinisi
+- Status: ✅ Fixed (penyelamatan repo 2026-12-07)
+- Severity: Critical (scene gagal dimuat, error berantai)
+- Ditemukan di prompt: rescue (un-revert Prolog↔main)   Branch/commit: `main` `5599256` (diperbaiki `bb4c7f5`, `dae80c2`)
+- Langkah reproduksi:
+  1. Import project: `flatpak run org.godotengine.Godot --headless --path "$PWD" --import`.
+- Hasil aktual: `scenes/characters/npc_ibu.tscn:16 - Parse Error: Can't load cached ext-resource id: 4_exp8y` → menyeret `lvl_village.tscn`, `lvl_prolog.tscn`, `ui_main_menu.tscn` (Failed loading resource). Selain itu `scenes/environment/env_palm_oil.tscn:18` (`ExtResource("3_sawit")` tak terdefinisi) memblok `lvl_pre_l1`, `lvl_1`, `lvl_2`, `LEVEL_1`.
+- Hasil diharapkan: seluruh scene ter-parse tanpa error.
+- Log/screenshot: sesi rescue 2026-12-07; log `docs/logs/61_repo_rescue.txt`.
+- Dugaan penyebab: un-revert menyatukan **header `ext_resource` dari satu sisi** dengan **body dari sisi lain** yang memakai **id slot berbeda** (`4_*`, `3_*`) untuk berkas yang berbeda (`StepMom.png` vs `Idle-front-animated.png`; `Tunas Sawit.png` vs SFX cabut).
+- Perbaikan: `npc_ibu.tscn` dipulihkan utuh dari commit `88e115e`; `env_palm_oil.tscn` ditulis ulang sebagai **gabungan** (`3_sawit` = Tunas Sawit.png milik teman, `4_pull` = SFX cabut milik Prolog). Ditambah skrip pencegah: memindai semua `.tscn` untuk referensi `Ext/SubResource` yang tidak terdefinisi → nol temuan.
+- Verifikasi: import `exit 0`; 10 scene headless (menu, prolog, prolog2, pre_l1, village, lvl_1/2/3, LEVEL_1, village_map) tanpa SCRIPT/Parse Error.
+- Perlu keputusan user? tidak (bagian dari penyelamatan yang diminta user)

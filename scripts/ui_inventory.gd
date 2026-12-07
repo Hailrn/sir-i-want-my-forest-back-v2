@@ -176,6 +176,7 @@ func _build_icon(item: InventoryItem) -> Control:
 	if texture != null:
 		var icon: TextureRect = TextureRect.new()
 		icon.texture = texture
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.custom_minimum_size = Vector2(28, 28)
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		return icon

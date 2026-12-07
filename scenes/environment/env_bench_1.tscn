@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://cybfac1ekyc77" path="res://assets/buildings/Bangku1.png" id="1_tex"]
 
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_s6v7o"]
-points = PackedVector2Array(-73, -31, -75, -75, -30, -94, -29, -142, 75, -84, 75, -5, 23, 16)
+points = PackedVector2Array(-73, -31, -27, -52, 77, -4, 23, 19)
 
 [node name="Bench1" type="StaticBody2D" unique_id=244055938]
 

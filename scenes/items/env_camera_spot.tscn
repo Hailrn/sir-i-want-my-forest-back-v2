@@ -1,6 +1,11 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/env_camera_spot.gd" id="1_spot"]
+[ext_resource type="Texture2D" uid="uid://bxy55lvhgtstr" path="res://assets/items/Kamera.png" id="2_camera"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_camera"]
+atlas = ExtResource("2_camera")
+region = Rect2(224, 176, 832, 827)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_camera"]
 size = Vector2(34, 30)
@@ -9,7 +14,13 @@ size = Vector2(34, 30)
 script = ExtResource("1_spot")
 prompt_text = "[PLACEHOLDER — Game Research] Pasang kamera"
 
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = SubResource("AtlasTexture_camera")
+scale = Vector2(0.048, 0.048)
+offset = Vector2(0, -19.85)
+
 [node name="Body" type="ColorRect" parent="."]
+visible = false
 offset_left = -14.0
 offset_top = -34.0
 offset_right = 14.0
@@ -17,6 +28,7 @@ offset_bottom = 0.0
 color = Color(0.290196, 0.290196, 0.329412, 1)
 
 [node name="Label" type="Label" parent="."]
+visible = false
 offset_left = -56.0
 offset_top = -54.0
 offset_right = 56.0

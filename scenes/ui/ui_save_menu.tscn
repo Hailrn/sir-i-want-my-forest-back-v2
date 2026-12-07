@@ -1,6 +1,23 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui_save_menu.gd" id="1_save"]
+[ext_resource type="Texture2D" uid="uid://dct5cydagq4s8" path="res://assets/HUD/load-save-board.png" id="2_board"]
+[ext_resource type="Texture2D" uid="uid://bma68moegq2cv" path="res://assets/HUD/lanjutkan-popup/lanjutkan-popup-outter-box.png" id="3_pop_out"]
+[ext_resource type="Texture2D" uid="uid://dqu4utp4h6vll" path="res://assets/HUD/lanjutkan-popup/lanjutkan-popup-inner-box.png" id="4_pop_in"]
+[ext_resource type="Texture2D" uid="uid://cmjdl3sjnlnlv" path="res://assets/HUD/lanjutkan-popup/lanjutkan-popup-btn.png" id="5_pop_btn"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_panel"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lanjut"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("5_pop_btn")
+texture_margin_left = 70.0
+texture_margin_top = 26.0
+texture_margin_right = 70.0
+texture_margin_bottom = 26.0
 
 [node name="UISaveMenu" type="CanvasLayer"]
 process_mode = 3
@@ -24,17 +41,30 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="Panel" parent="Center"]
-custom_minimum_size = Vector2(620, 400)
+custom_minimum_size = Vector2(717, 520)
+theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
+
+[node name="Board" type="TextureRect" parent="Center/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_board")
+expand_mode = 1
+stretch_mode = 0
 
 [node name="VBox" type="VBoxContainer" parent="Center/Panel"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = 24.0
-offset_right = -24.0
-offset_bottom = -24.0
+offset_left = 92.0
+offset_top = 100.0
+offset_right = -92.0
+offset_bottom = -96.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 14
@@ -71,9 +101,113 @@ dialog_text = "[PLACEHOLDER — Game Research] Slot ini sudah berisi simpanan. T
 ok_button_text = "Ya, timpa"
 cancel_button_text = "Batal"
 
-[node name="LoadConfirm" type="ConfirmationDialog" parent="."]
+[node name="LoadConfirm" type="Control" parent="."]
 process_mode = 3
-title = "Muat Simpanan?"
-dialog_text = "[PLACEHOLDER — Game Research] Muat simpanan ini? Progres yang belum disimpan akan hilang."
-ok_button_text = "Ya, muat"
-cancel_button_text = "Batal"
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PopupDim" type="ColorRect" parent="LoadConfirm"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Center" type="CenterContainer" parent="LoadConfirm"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Frame" type="Panel" parent="LoadConfirm/Center"]
+custom_minimum_size = Vector2(880, 212)
+theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
+
+[node name="Outer" type="TextureRect" parent="LoadConfirm/Center/Frame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_pop_out")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Inner" type="TextureRect" parent="LoadConfirm/Center/Frame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 110.0
+offset_top = 31.0
+offset_right = -110.0
+offset_bottom = -31.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_pop_in")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="LoadConfirm/Center/Frame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 190.0
+offset_top = 50.0
+offset_right = -190.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="LoadConfirm/Center/Frame/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16, 0.08, 0.03, 1)
+theme_override_font_sizes/font_size = 20
+text = "Muat Simpanan?"
+horizontal_alignment = 1
+
+[node name="Question" type="Label" parent="LoadConfirm/Center/Frame/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.14, 0.07, 0.02, 1)
+theme_override_font_sizes/font_size = 14
+text = "[PLACEHOLDER — Game Research] Muat simpanan ini? Progres yang belum disimpan akan hilang."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="LoadConfirm/Center/Frame/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="ConfirmButton" type="Button" parent="LoadConfirm/Center/Frame/Content/Buttons"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.24, 0.13, 0.05, 1)
+theme_override_colors/font_hover_color = Color(0.15, 0.08, 0.02, 1)
+theme_override_colors/font_pressed_color = Color(0.3, 0.17, 0.07, 1)
+theme_override_styles/normal = SubResource("StyleBoxTexture_lanjut")
+theme_override_styles/hover = SubResource("StyleBoxTexture_lanjut")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_lanjut")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_panel")
+text = "Lanjut"
+
+[node name="CancelButton" type="Button" parent="LoadConfirm/Center/Frame/Content/Buttons"]
+custom_minimum_size = Vector2(140, 44)
+layout_mode = 2
+text = "Batal"

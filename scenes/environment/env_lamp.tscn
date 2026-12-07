@@ -1,7 +1,7 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://u7m1myr51ykj"]
 
-[ext_resource type="Script" path="res://scripts/env_lamp.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/buildings/lamp.png" id="2_tex"]
+[ext_resource type="Script" uid="uid://cd67w34el1l1g" path="res://scripts/env_lamp.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cajj7x1l1vc7k" path="res://assets/buildings/lamp.png" id="2_tex"]
 
 [sub_resource type="Gradient" id="Gradient_lamp"]
 offsets = PackedFloat32Array(0, 0.55, 1)
@@ -15,23 +15,23 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(0.5, 0)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_lamp"]
-size = Vector2(18, 14)
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_1sr1a"]
+points = PackedVector2Array(20, -4, -1, -15, -21, -5, 0, 6)
 
-[node name="Lamp" type="StaticBody2D"]
+[node name="Lamp" type="StaticBody2D" unique_id=835762078]
 script = ExtResource("1_script")
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=2023897168]
 texture = ExtResource("2_tex")
 offset = Vector2(0, -132.5)
 
-[node name="Light" type="PointLight2D" parent="."]
+[node name="Light" type="PointLight2D" parent="." unique_id=839951869]
 position = Vector2(0, -236)
 color = Color(1, 0.86, 0.55, 1)
 energy = 0.0
 texture = SubResource("GradientTexture2D_lamp")
 texture_scale = 2.6
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=516646352]
 position = Vector2(0, -7)
-shape = SubResource("RectangleShape2D_lamp")
+shape = SubResource("ConvexPolygonShape2D_1sr1a")

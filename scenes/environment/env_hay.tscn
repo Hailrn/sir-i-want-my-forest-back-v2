@@ -1,16 +1,18 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://ttxho1rrdsl4"]
 
-[ext_resource type="Texture2D" path="res://assets/buildings/hay.png" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://bg3sxj13tu3ir" path="res://assets/buildings/hay.png" id="1_tex"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_hay"]
-size = Vector2(66, 26)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_bx06e"]
+radius = 26.012503
+height = 106.01834
 
-[node name="Hay" type="StaticBody2D"]
+[node name="Hay" type="StaticBody2D" unique_id=349532091]
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1266847006]
 texture = ExtResource("1_tex")
 offset = Vector2(0, -70)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -13)
-shape = SubResource("RectangleShape2D_hay")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1510324262]
+position = Vector2(0.9999981, -32)
+rotation = 1.5550884
+shape = SubResource("CapsuleShape2D_bx06e")

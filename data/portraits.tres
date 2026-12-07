@@ -6,9 +6,12 @@
 [ext_resource type="Texture2D" uid="uid://ca6qovip6evo" path="res://assets/Disa/portrait_angy.png" id="4_angry"]
 [ext_resource type="Texture2D" uid="uid://bq3asa4o4hw21" path="res://assets/Disa/portrait_confuse.png" id="5_confused"]
 [ext_resource type="Texture2D" uid="uid://c7cm0aaixiv1x" path="res://assets/Ibu/Portrait.png" id="6_ibu"]
-[ext_resource type="Texture2D" path="res://assets/NPC/NPCLaki-Portrait.png" id="7_warga_laki"]
-[ext_resource type="Texture2D" path="res://assets/NPC/NPCCewe-Portrait.png" id="8_warga_cewe"]
-[ext_resource type="Texture2D" path="res://assets/Rasman/Portrait_.png" id="9_rasman"]
+[ext_resource type="Texture2D" uid="uid://bsjeupf1v0uhx" path="res://assets/NPC/NPCLaki-Portrait.png" id="7_warga_laki"]
+[ext_resource type="Texture2D" uid="uid://duh616dmq3yhk" path="res://assets/NPC/NPCCewe-Portrait.png" id="8_warga_cewe"]
+[ext_resource type="Texture2D" uid="uid://ruwbe6rnd1gk" path="res://assets/Rasman/Rasman-flat.png" id="9_rasman_flat"]
+[ext_resource type="Texture2D" uid="uid://0dt1ycywrpat" path="res://assets/Rasman/Rasman-happy.png" id="10_rasman_happy"]
+[ext_resource type="Texture2D" uid="uid://lvs0wg78s4qy" path="res://assets/Rasman/Rasman-angry.png" id="11_rasman_angry"]
+[ext_resource type="Texture2D" uid="uid://ba1oq8o0c4gr6" path="res://assets/Rasman/Rasman-confuse.png" id="12_rasman_confused"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ibu_angry"]
 atlas = ExtResource("6_ibu")
@@ -26,17 +29,13 @@ region = Rect2(0, 0, 611, 611)
 atlas = ExtResource("6_ibu")
 region = Rect2(611, 0, 611, 611)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_rasman_flat"]
-atlas = ExtResource("9_rasman")
-region = Rect2(255, 15, 424, 493)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_warga_cewe_flat"]
 atlas = ExtResource("8_warga_cewe")
-region = Rect2(216, 15, 460, 481)
+region = Rect2(785, 525, 589, 499)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_warga_laki_flat"]
 atlas = ExtResource("7_warga_laki")
-region = Rect2(0, 0, 766, 512)
+region = Rect2(290, 26, 419, 472)
 
 [resource]
 script = ExtResource("1_script")
@@ -49,7 +48,10 @@ portraits = {
 "Ibu/confused": SubResource("AtlasTexture_ibu_confused"),
 "Ibu/flat": SubResource("AtlasTexture_ibu_flat"),
 "Ibu/happy": SubResource("AtlasTexture_ibu_happy"),
-"Rasman/flat": SubResource("AtlasTexture_rasman_flat"),
+"Rasman/angry": ExtResource("11_rasman_angry"),
+"Rasman/confused": ExtResource("12_rasman_confused"),
+"Rasman/flat": ExtResource("9_rasman_flat"),
+"Rasman/happy": ExtResource("10_rasman_happy"),
 "Warga Cewe/flat": SubResource("AtlasTexture_warga_cewe_flat"),
 "Warga Laki/flat": SubResource("AtlasTexture_warga_laki_flat")
 }

@@ -23,6 +23,7 @@ var _installed: bool = false
 var _toast_timer: float = 0.0
 
 @onready var body: ColorRect = get_node_or_null("Body") as ColorRect
+@onready var sprite: Sprite2D = get_node_or_null("Sprite") as Sprite2D
 @onready var name_label: Label = get_node_or_null("Label") as Label
 @onready var toast_label: Label = get_node_or_null("Toast") as Label
 
@@ -69,8 +70,11 @@ func _set_installed_visual() -> void:
 	prompt_text = "[PLACEHOLDER — Game Research] Kamera sudah terpasang"
 	if body != null:
 		body.color = installed_color
+	if sprite != null:
+		sprite.modulate = installed_color
 	if name_label != null:
 		name_label.text = "[PLACEHOLDER — Game Research] Terpasang"
+		name_label.visible = true
 
 
 ## Menerapkan state tersimpan (save/load): kamera yang sudah terpasang tetap

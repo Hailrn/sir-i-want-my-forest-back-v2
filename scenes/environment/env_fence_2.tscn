@@ -1,6 +1,10 @@
-[gd_scene format=3 uid="uid://cva7q18cmjbg5"]
+[gd_scene load_steps=4 format=3 uid="uid://cva7q18cmjbg5"]
 
-[ext_resource type="Texture2D" uid="uid://6uww7h2h7hsh" path="res://assets/buildings/fence2.png" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://cifv1lppr4p25" path="res://assets/buildings/Fence2(manual).png" id="1_tex"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fence2"]
+atlas = ExtResource("1_tex")
+region = Rect2(412, 270, 466, 731)
 
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_48jqd"]
 points = PackedVector2Array(13, 5, 18, 3, -13, -12, -17, -10)
@@ -8,9 +12,9 @@ points = PackedVector2Array(13, 5, 18, 3, -13, -12, -17, -10)
 [node name="Fence2" type="StaticBody2D" unique_id=1144536035]
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=2023111509]
-scale = Vector2(0.4, 0.4)
-texture = ExtResource("1_tex")
-offset = Vector2(0, -56.5)
+scale = Vector2(0.063, 0.063)
+texture = SubResource("AtlasTexture_fence2")
+offset = Vector2(0, -56)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2052300375]
 position = Vector2(0, -6)

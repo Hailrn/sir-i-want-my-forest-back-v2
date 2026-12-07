@@ -474,3 +474,41 @@ _(bug lama: tidak ada)_
 - Perbaikan: `npc_ibu.tscn` dipulihkan utuh dari commit `88e115e`; `env_palm_oil.tscn` ditulis ulang sebagai **gabungan** (`3_sawit` = Tunas Sawit.png milik teman, `4_pull` = SFX cabut milik Prolog). Ditambah skrip pencegah: memindai semua `.tscn` untuk referensi `Ext/SubResource` yang tidak terdefinisi → nol temuan.
 - Verifikasi: import `exit 0`; 10 scene headless (menu, prolog, prolog2, pre_l1, village, lvl_1/2/3, LEVEL_1, village_map) tanpa SCRIPT/Parse Error.
 - Perlu keputusan user? tidak (bagian dari penyelamatan yang diminta user)
+
+### BUG-021 — NavRegionBuilder mengabaikan `ConvexPolygonShape2D` (musuh bisa menembus rintangan)
+- Status: ✅ Fixed (Prompt 44b, 2026-12-07)
+- Severity: Tinggi (nav mesh tidak sesuai collision; AI bisa jalan menembus rintangan)
+- Ditemukan di prompt: 44b   Branch/commit: `feat/lvl1-uses-level1-map`
+- Langkah reproduksi:
+  1. Jalankan `lvl_1` (headless), amati output `[NavRegionBuilder]`.
+- Hasil aktual (sebelum): 46 rintangan ber-`ConvexPolygonShape2D` dilewati ("rintangan dilewati"), nav mesh hanya memuat Rectangle/Circle.
+- Hasil diharapkan: semua `CollisionShape2D` yang memblokir pemain ikut jadi rintangan nav.
+- Perbaikan: `scripts/nav_region_builder.gd` menangani `ConvexPolygonShape2D` (`_inflate_polygon`, `_largest_polygon`, `_polygon_area`).
+- Verifikasi: `rintangan=139 poligon=222`, tanpa warning "dilewati"; audit collision `blocked=140 failed=0`.
+- Perlu keputusan user? tidak.
+
+### BUG-022 — Ekspresi potret salah/kurang (Rasman, Warga Cewe) + latar hitam Warga Laki
+- Status: ✅ Fixed (Prompt 44b, 2026-12-07)
+- Severity: Sedang (visual dialog; ekspresi tidak sesuai teks)
+- Ditemukan di prompt: 44b   Branch/commit: `feat/lvl1-uses-level1-map`
+- Langkah reproduksi:
+  1. Buka dialog `rasman_first.dialogue` (`[#portrait=happy]`, `[#portrait=confused]`) dan `warga_cewe_*` / `warga_laki_*`.
+- Hasil aktual:
+  * `data/portraits.tres` hanya punya `Rasman/flat` → `Rasman/happy` & `Rasman/confused` jatuh balik ke flat.
+  * `Warga Cewe/flat` memakai kuadran **happy** (`Rect2(216,15,460,481)`), bukan wajah netral.
+  * `assets/NPC/NPCLaki-Portrait.png` RGB tanpa alpha (latar hitam opak) → potret tampil sebagai kotak hitam di balon.
+- Hasil diharapkan: tiap ekspresi menampilkan wajah yang benar, latar transparan.
+- Perbaikan: `Rasman/*` memakai `Rasman-flat/happy/angry/confuse.png`; `Warga Cewe/flat` → kuadran netral `Rect2(785,525,589,499)`; `Warga Laki/flat` → `Rect2(290,26,419,472)`; `NPCLaki-Portrait.png` dijadikan RGBA (floodfill hitam dari 4 sudut, fuzz 4%).
+- Verifikasi: probe potret windowed 15 kasus PASS (semua ekspresi tampil benar, tanpa kotak hitam); log `docs/logs/63_lvl1_ysort_collision_portraits.txt`.
+- Perlu keputusan user? tidak (sesuai permintaan "cek dan benerin ekspresi potret").
+
+### BUG-023 — Warning "Concave polygon is assigned to ConvexPolygonShape2D" di scene environment
+- Status: ⬜ Open (warning, tidak memblokir)
+- Severity: Rendah (Godot memakai convex hull; collision tetap menghalangi)
+- Ditemukan di prompt: 44b   Branch/commit: `feat/lvl1-uses-level1-map`
+- Langkah reproduksi:
+  1. Import/edit project → warning muncul saat scene environment dimuat.
+- Hasil aktual: `scenes/environment/env_house/fence_1/fence_2/bench_1/bench_2/chair/crate/dry_tree/lamp/mailbox/power_pole` memakai `ConvexPolygonShape2D` dengan titik yang tidak sepenuhnya konveks.
+- Hasil diharapkan: titik dibetulkan di editor (atau ganti ke `CollisionPolygon2D` mode `Segments`/`Convex`).
+- Catatan: sudah ada sebelum perubahan ini; butuh keputusan/editan user karena menyentuh bentuk collision yang disusun user.
+- Perlu keputusan user? ya (bentuk collision milik user; agent tidak mengubahnya).

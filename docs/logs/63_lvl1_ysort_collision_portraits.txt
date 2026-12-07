@@ -1,0 +1,109 @@
+== Prompt 44b (tindak lanjut) — Collision environment, Y-sort lvl_1, ekspresi potret ==
+Tanggal : 2026-12-07
+Branch  : feat/lvl1-uses-level1-map
+Basis   : 27f90d5 (feat(lvl1): pakai map LEVEL_1 via scene turunan)
+
+Permintaan user
+---------------
+1. "environment scenes nya udah ku perbaiki mayoritas bentuk collision-nya,
+   tinggal mastiin collision benar-benar menghalangi" -> audit collision.
+2. "benerin ordering di lvl_1.tscn biar y-sorting" -> override Y-sort + rapikan z_index.
+3. "ekspresi gambar potret tolong dicek lagi dan dibenerin" -> audit pemetaan potret.
+
+A. COLLISION ENVIRONMENT
+-----------------------
+Audit headless (probe_collide_all.gd) — tiap shape StaticBody2D diuji terhadap
+pemain (layer/mask default 1); hasil: SEMUA memblokir, tidak ada yang gagal.
+  lvl_1          140/140
+  LEVEL_1        140/140
+  lvl_village     83/83   (village_map 79/79)
+  lvl_prolog2     84/84
+  lvl_pre_l1      16/16
+  lvl_prolog       1/1
+  lvl_2            1/1
+  lvl_3            3/3
+Kesimpulan: bentuk collision sudah benar secara fisik; yang kurang adalah
+NAV MESH mengabaikannya.
+
+Celah nyata: scripts/nav_region_builder.gd hanya menangani RectangleShape2D &
+CircleShape2D, sehingga 46 rintangan ConvexPolygonShape2D DILEWATI.
+Perbaikan: tambah dukungan ConvexPolygonShape2D (_inflate_polygon,
+_largest_polygon, _polygon_area).
+  Sebelum : 46 convex dilewati + warning
+  Sesudah : [NavRegionBuilder] area=((-624,-272),(1280,624)) rintangan=139 poligon=222
+            (0 peringatan "rintangan dilewati")
+
+Probe lvl_1 (probe_collide_lvl1.gd):
+  [K] static_bodies=140 shapes=140 blocked=140 failed=0
+
+B. Y-SORT lvl_1.tscn
+--------------------
+- Root turunan `Lvl1` di-override `y_sort_enabled = true` (hanya di lvl_1;
+  LEVEL_1.tscn sengaja TIDAK diubah).
+- z_index ±1 manual pada dekor dinormalkan ke 0 (Tree91-93, Sprite2D37/40,
+  sawit/sawit2/4/8/9, Bush/Bush2..6, TiangListrik/2/3, Lampu/2/3/4, EnemyPatrol1),
+  Player z_index=0. TileMapLayer tanah tetap z_index=-5 agar di belakang.
+
+Probe (probe_ysort_lvl1.gd):
+  [Y] root=Lvl1 y_sort=true z=0
+  [Y] z_histogram={ -5: 1, 0: 171 }
+  [Y] nonuniform=[]
+  [Y] player_z=0 enemy_z=0 tilemap_z=-5
+
+C. EKSPRESI POTRET (data/portraits.tres + aset)
+-----------------------------------------------
+Sumber kebenaran: data/portraits.tres (DialogPortraitLibrary, default=flat),
+dipilih oleh ui_dialogue_balloon.gd._update_portrait_for_line via tag
+[#portrait=<ekspresi>] (tag dibuang dari teks). Dialog memakai:
+  Disa   : flat/happy/angry/confused
+  Ibu    : flat/happy/angry/confused
+  Rasman : confused, happy
+  Warga Laki / Warga Cewe : (tanpa tag -> flat)
+
+Audit & perbaikan:
+1. Disa  -> 4 berkas ekspresi khusus (portrait_flat/happy/angy/confuse.png). BENAR, tidak diubah.
+2. Ibu   -> AtlasTexture kuadran assets/Ibu/Portrait.png (1222x1222 -> 4x611x611).
+            Dipetakan ulang secara visual: TL=flat, TR=happy, BL=angry, BR=confused
+            (cocok dengan Ibu-flat/happy/angry/confused.png). BENAR, tidak diubah.
+3. Rasman -> SEBELUM hanya "Rasman/flat" (potongan AtlasTexture dari Portrait_.png),
+            sehingga "Rasman/happy" & "Rasman/confused" (dipakai dialog) JATUH BALIK
+            ke flat. DIPERBAIKI: semua ekspresi memakai berkas khusus
+            Rasman-flat/happy/angry/confuse.png (framing konsisten).
+4. Warga Cewe/flat -> SEBELUM Rect2(216,15,460,481) = kuadran HAPPY (mata tertutup,
+            mulut terbuka) padahal kuncinya "flat". DIPERBAIKI ke kuadran NETRAL
+            Rect2(785,525,589,499) (BR = wajah datar).
+5. Warga Laki/flat -> ekspresi (TL=flat) sudah benar, TETAPI
+            assets/NPC/NPCLaki-Portrait.png RGB tanpa alpha (latar hitam opak) ->
+            tampil KOTAK HITAM di balon. DIPERBAIKI: PNG dijadikan RGBA, latar
+            hitam di-floodfill transparan dari 4 sudut (fuzz 4%); rambut/outline
+            tetap utuh (diuji visual semua 4 ekspresi). Region atlas dirapatkan ke
+            Rect2(290,26,419,472).
+
+Verifikasi potret (probe_portraits.gd, windowed) — 15 kasus, semua resolve:
+  Disa/flat 778x717, happy 765x726, angry 761x721, confused 742x730
+  Ibu/flat happy angry confused = AtlasTexture 611x611 (4)
+  Rasman/flat 519x599, happy 531x599, angry 519x587, confused 531x587
+  Warga Laki/flat 419x472, Warga Cewe/flat 589x499
+  Disa/tidak_ada -> fallback ke portrait_flat.png (ok)
+Screenshot per kasus: qa_tmp/portrait_<karakter>_<ekspresi>.png (semua tampil
+benar di atas kertas dialog; Warga Laki tidak lagi kotak hitam).
+
+D. VERIFIKASI UMUM
+------------------
+- Import headless (`--editor --quit`): exit 0.
+- `lvl_1` headless (--quit-after 300): tanpa SCRIPT/Parse Error.
+  [NavRegionBuilder] rintangan=139 poligon=222; set_phase -> MALAM.
+- Main scene headless: exit 0.
+- WARNING yang tersisa (bukan error):
+  * "Navigation region synchronization had 1 edge error(s)" — edge terlalu rapat
+    pada nav mesh (bisa diturunkan lewat merge_rasterizer_cell_scale). Tidak
+    menghalangi gameplay; dicatat.
+  * "Concave polygon is assigned to ConvexPolygonShape2D" — berasal dari beberapa
+    scene environment (env_house/fence/bench/chair/crate/dry_tree/lamp/mailbox/
+    power_pole); Godot memakai convex hull. Sudah ada sebelumnya, bukan dari
+    perubahan ini; dicatat di BUGS.
+- Screenshot tak tersedia untuk level penuh (headless); potret diverifikasi
+  windowed lewat probe.
+
+Catatan: Godot MCP (Coding-Solo/godot-mcp) TIDAK terhubung di sesi ini, jadi
+verifikasi memakai CLI `flatpak run org.godotengine.Godot` (headless).

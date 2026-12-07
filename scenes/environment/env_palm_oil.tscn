@@ -1,25 +1,25 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://ba6wm41xyael6"]
 
-[ext_resource type="Script" path="res://scripts/env_palm_oil.gd" id="1_palm"]
+[ext_resource type="Script" uid="uid://b1rvatgnf5qmg" path="res://scripts/env_palm_oil.gd" id="1_palm"]
 [ext_resource type="PackedScene" path="res://scenes/environment/env_soil_patch.tscn" id="2_soil"]
 [ext_resource type="Texture2D" uid="uid://fccq2scok7p5" path="res://assets/Plants/Tunas Sawit.png" id="3_sawit"]
 [ext_resource type="AudioStream" uid="uid://drldb1r2ubeqm" path="res://assets/sfx/Chopping Tree - Sound Effect.mp3" id="4_pull"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_palm"]
-size = Vector2(36, 40)
+size = Vector2(23, 12)
 
-[node name="PalmOil" type="Area2D"]
+[node name="PalmOil" type="Area2D" unique_id=79261857]
 script = ExtResource("1_palm")
-prompt_text = "[PLACEHOLDER — Game Research] Cabut sawit"
 soil_patch_scene = ExtResource("2_soil")
 pull_sfx = ExtResource("4_pull")
+prompt_text = "[PLACEHOLDER — Game Research] Cabut sawit"
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=84339701]
 scale = Vector2(0.463, 0.481)
 texture = ExtResource("3_sawit")
 offset = Vector2(0, -125)
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=390746059]
 offset_left = -60.0
 offset_top = -90.0
 offset_right = 60.0
@@ -27,11 +27,11 @@ offset_bottom = -70.0
 text = "SAWIT"
 horizontal_alignment = 1
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -22)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=742244776]
+position = Vector2(0.5, -12)
 shape = SubResource("RectangleShape2D_palm")
 
-[node name="ProgressBar" type="ProgressBar" parent="."]
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=2138684673]
 offset_left = -24.0
 offset_top = -104.0
 offset_right = 24.0

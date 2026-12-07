@@ -1,0 +1,79 @@
+lvl_1 memakai map LEVEL_1 (pemetaan scene turunan)
+==================================================
+Tanggal: 2026-12-07 · Branch: feat/lvl1-uses-level1-map
+
+Permintaan user
+---------------
+"HUBUNGKAN `scenes/levels/lvl_1.tscn` dengan map `scenes/maps/LEVEL_1.tscn`;
+pastikan logika game tetap sama."
+
+Kondisi awal
+------------
+- `scenes/maps/LEVEL_1.tscn` = map asli (teman, commit `76fb822`): rumput
+  `TileMapLayer` nyata + ~90 hiasan (pohon, sawit `l1_palm`, semak sembunyi
+  `env_bush_forest`, tiang, lampu, bangku, api unggun) dan sebagian besar node
+  gameplay (Player, spawn `default`, `NavRegion`, 2 kamera, 2 bukti, 1 patroli,
+  `ExitDoor`, `LevelObjectives`, HUD, `EnvDarkness`, `PhaseOverlay`, dll).
+- `scenes/levels/lvl_1.tscn` = stage yang dipakai game (lewat `data/levels.json`
+  dan `lvl_pre_l1` -> `lvl_1`), tetapi masih memakai **layout placeholder**
+  (TileMapLayer 64×32 abu-abu + zona Label jalan/hutan/sawit/semak + pohon
+  `ColorRect`). File ini yang perlu memakai map asli.
+
+Pendekatan
+----------
+`scenes/levels/lvl_1.tscn` dijadikan **scene turunan** (derived scene) dari
+`LEVEL_1.tscn` (`[node name="Lvl1" instance=ExtResource("1_map")]`), mengikuti
+preseden yang sudah ada: `lvl_village.tscn` -> `village_map.tscn` (Prompt 35).
+`LEVEL_1.tscn` **tidak diubah sama sekali** (kerjaan teman tetap utuh).
+
+Node yang ditambahkan kembali di `lvl_1.tscn` (ada di lvl_1 lama, tidak ada di
+map) agar logika game sama:
+- `GuardianSpawner` (kuntilanak, `guardian_attack_enabled=false`).
+- `SurvivalNeeds` (kelaparan & stamina).
+- `HallucinationDirector` (musuh ekstra saat sanity rendah).
+- `OccluderFade` pada 10 node sawit `l1_palm` (pemudaran objek tinggi).
+
+Keputusan posisi spawn (Asumsi AS-137)
+--------------------------------------
+Di map, node `Player` ada di `(285,-141)` sedangkan marker spawn `default`
+(bergrup `spawn_points`, dipakai `SceneManager`) ada di `(-160,190)`.
+`SceneManager` memindahkan pemain ke marker, jadi spawn in-game = `(-160,190)`
+(tepat di sebelah `ExitDoor` `(-100,240)`, sama seperti desain lvl_1 lama yang
+menaruh pemain di jalan dekat pintu pulang; titik ini juga yang diverifikasi
+teman di `docs/logs/53_level1_playable.txt`). Agar **direct-run (F6) dan alur
+in-game sama**, node `Player` di `lvl_1.tscn` di-override ke `(-160,190)`.
+
+Tidak disertakan (sengaja)
+--------------------------
+- `Background`/zona Label/pohon `ColorRect` placeholder lvl_1 lama: digantikan
+  layout asli map.
+- `OccluderFade` pada pohon: pohon map adalah sprite asli teman (bukan
+  placeholder `ColorRect`), jadi tidak ditambah agar tidak mengubah disain map.
+
+Verifikasi (semua headless, Godot 4.7.2)
+----------------------------------------
+1) Import proyek: `godot --headless --editor --quit` → `exit 0`, tanpa
+   SCRIPT/Parse/Compile Error.
+2) Run langsung `scenes/levels/lvl_1.tscn` (`--quit-after 180`) →
+   `[GameState] set_phase -> MALAM`, `[SurvivalNeeds] aktif`,
+   `[Hallucination] director aktif`, `[Guardian] kuntilanak siap
+   (attack_enabled=false)`; tanpa SCRIPT/Parse Error. Warning yang muncul sama
+   dengan level lain (ConvexPolygonShape2D bangku/pagar + "resource still in
+   use at exit", pra-eksisting).
+3) Probe struktur + integrasi `qa_tmp/probe_lvl1_map.gd`:
+   - root = `Lvl1`, path = `res://scenes/levels/lvl_1.tscn`.
+   - phase = MALAM(1); survival/hallucination/guardian_spawner/default = ada.
+   - palms=10 (grup `l1_palm`), cameras=2, evidence=2.
+   - objektif awal 0/0/0/0 → kamera+1, bukti+1 → cabut sawit 1/5, tanam bibit
+     1/5, `forest_health 0 -> 10`.
+   - musuh patroli bergerak (maks 100.8 px).
+4) Probe penyelesaian `qa_tmp/probe_lvl1_complete.gd`:
+   - pintu awal `enabled=false` → setelah 2 kamera/2 bukti/5 sawit/5 bibit,
+     `objectives = 2/2, 2/2, 5/5, 5/5` → `ExitDoor.enabled=true`.
+5) Probe alur SceneManager `qa_tmp/probe_lvl1_flow.gd`:
+   - `get_level_path("lvl_1")` = `res://scenes/levels/lvl_1.tscn`;
+     `change_scene(..., "default")` memuat `lvl_1`, pemain di `(-160,190)` =
+     marker, sistem (survival/hallucination/guardian/objectives) ada.
+6) Probe spawn `qa_tmp/probe_lvl1_spawn.gd`: `player == marker` = `(-160,190)`.
+
+Tidak ada BUG baru.

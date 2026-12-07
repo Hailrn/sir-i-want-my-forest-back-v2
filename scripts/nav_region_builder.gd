@@ -144,8 +144,58 @@ func _shape_outline(shape_node: CollisionShape2D) -> PackedVector2Array:
 			var a: float = PI + PI * float(i) / float(circle_segments)
 			points.append(xf * (Vector2(cos(a), sin(a)) * radius + Vector2(0.0, half_len)))
 		return points
+	if shape is ConvexPolygonShape2D:
+		var convex: ConvexPolygonShape2D = shape as ConvexPolygonShape2D
+		var pts: PackedVector2Array = convex.points
+		if pts.size() < 3:
+			return PackedVector2Array()
+		var world: PackedVector2Array = PackedVector2Array()
+		for p: Vector2 in pts:
+			world.append(xf * p)
+		return _inflate_polygon(world, obstacle_margin)
 	push_warning("[NavRegionBuilder] %s: bentuk %s belum didukung; dilewati" % [name, shape.get_class()])
 	return PackedVector2Array()
+
+
+## Memperbesar poligon cembung sebesar `margin` (menjaga windung agar
+## `Geometry2D.offset_polygon` benar-benar memperbesar, bukan mengecil).
+func _inflate_polygon(world: PackedVector2Array, margin: float) -> PackedVector2Array:
+	if margin <= 0.0:
+		return world
+	var inflated: Array[PackedVector2Array] = Geometry2D.offset_polygon(world, margin)
+	var best: PackedVector2Array = _largest_polygon(inflated)
+	if not best.is_empty() and _polygon_area(best) >= _polygon_area(world):
+		return best
+	var reversed_poly: PackedVector2Array = world.duplicate()
+	reversed_poly.reverse()
+	var inflated_rev: Array[PackedVector2Array] = Geometry2D.offset_polygon(reversed_poly, margin)
+	var best_rev: PackedVector2Array = _largest_polygon(inflated_rev)
+	if not best_rev.is_empty():
+		return best_rev
+	return best if not best.is_empty() else world
+
+
+func _largest_polygon(polys: Array[PackedVector2Array]) -> PackedVector2Array:
+	var best: PackedVector2Array = PackedVector2Array()
+	var best_area: float = -1.0
+	for poly: PackedVector2Array in polys:
+		var area: float = _polygon_area(poly)
+		if area > best_area:
+			best_area = area
+			best = poly
+	return best
+
+
+func _polygon_area(poly: PackedVector2Array) -> float:
+	var n: int = poly.size()
+	if n < 3:
+		return 0.0
+	var acc: float = 0.0
+	for i: int in n:
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % n]
+		acc += a.x * b.y - b.x * a.y
+	return absf(acc) * 0.5
 
 
 func _circle_outline(xf: Transform2D, radius: float) -> PackedVector2Array:

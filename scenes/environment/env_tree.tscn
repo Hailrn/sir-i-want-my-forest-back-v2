@@ -1,24 +1,24 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://0sx2wmytxke8"]
 
-[ext_resource type="Script" path="res://scripts/env_tree.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bhwjhhhc7hpfw" path="res://scripts/env_tree.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://cypa875drt2nj" path="res://assets/Plants/Pohon.png" id="2_sheet"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_tree0"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_bsls4"]
 atlas = ExtResource("2_sheet")
 region = Rect2(3, 24, 138, 213)
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_tree"]
-radius = 20.0
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bwdj5"]
+size = Vector2(67, 25)
 
-[node name="Tree" type="StaticBody2D"]
+[node name="Tree" type="StaticBody2D" unique_id=261272082]
 script = ExtResource("1_script")
 variant_sheet = ExtResource("2_sheet")
 variant_regions = Array[Rect2]([Rect2(3, 24, 138, 213), Rect2(153, 24, 138, 213), Rect2(303, 24, 138, 213), Rect2(3, 274, 138, 213), Rect2(153, 274, 138, 213)])
 
-[node name="Sprite" type="Sprite2D" parent="."]
-texture = SubResource("AtlasTexture_tree0")
+[node name="Sprite" type="Sprite2D" parent="." unique_id=781949658]
+texture = SubResource("AtlasTexture_bsls4")
 offset = Vector2(0, -106.5)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -12)
-shape = SubResource("CircleShape2D_tree")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=145401263]
+position = Vector2(3.5, -14.5)
+shape = SubResource("RectangleShape2D_bwdj5")

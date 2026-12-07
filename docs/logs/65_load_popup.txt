@@ -1,0 +1,58 @@
+SIR I WANT MY FOREST BACK — Log Prompt 44d (popup konfirmasi Muat memakai aset lanjutkan-popup)
+================================================================================================
+Tanggal : 2026-12-08
+Branch  : feat/lvl1-uses-level1-map
+Konteks : Klarifikasi user — "lanjutkan popup itu pop up konfirmasi yang muncul
+          ketika kita ingin load game." Sebelumnya kedua box belum dipakai (AS-139
+          poin 4); kini disambungkan ke alur konfirmasi muat.
+
+ASET → TARGET
+-------------
+- lanjutkan-popup-outter-box.png (papan kayu gelap, 1453x350)  -> bingkai popup (node "Outer")
+- lanjutkan-popup-inner-box.png  (panel cokelat + baut, 1253x279) -> panel isi (node "Inner")
+- lanjutkan-popup-btn.png        (banner tombol, 220x63)          -> tombol "Lanjut"
+
+PERUBAHAN
+---------
+A. scenes/ui/ui_save_menu.tscn
+   - Node "LoadConfirm" diubah dari `ConfirmationDialog` -> `Control` modal
+     (visible=false default), berisi:
+       PopupDim (ColorRect 0.55)  -> memblokir klik & meredupkan latar
+       Center/Frame (Panel StyleBoxEmpty, 880x212, aspect ~ outter 4.15)
+         Outer (TextureRect, full, expand=1, stretch=SCALE)
+         Inner (TextureRect, inset L/R 110 / T/B 31 -> 660x150)
+         Content (VBox, inset 190/50 -> 500x112):
+           Title  "Muat Simpanan?"
+           Question "[PLACEHOLDER — Game Research] Muat simpanan ini? ... akan hilang."
+           Buttons/ConfirmButton (StyleBoxTexture banner, teks "Lanjut", expand)
+           Buttons/CancelButton  ("Batal", 140x44)
+   - ext_resource baru: outter uid://bma68moegq2cv, inner uid://dqu4utp4h6vll,
+     btn uid://cmjdl3sjnlnlv.
+   - OverwriteConfirm (Timpa Simpanan) TETAP `ConfirmationDialog` bawaan.
+
+B. scripts/ui_save_menu.gd
+   - `@onready var load_confirm: Control = $LoadConfirm` (+ load_confirm_button,
+     load_confirm_cancel).
+   - Sinyal `load_confirm.confirmed` dihapus; disambungkan ke
+     ConfirmButton.pressed -> _on_load_confirmed
+     CancelButton.pressed  -> _on_load_cancelled
+   - _on_load_slot_pressed: `popup_centered()` -> `load_confirm.visible = true`
+     + `load_confirm_button.grab_focus()`.
+   - close_menu()/_open()/popup: `hide()` -> `visible = false`.
+   - _unhandled_input(): saat popup terbuka, ESC/pause = BATAL popup (bukan
+     menutup panel); fungsi batal baru `_on_load_cancelled()`.
+   - Alur `load_requested`/`closed` TIDAK berubah.
+
+VERIFIKASI
+----------
+- Import: godot --headless --path . --import -> exit 0.
+- Probe flow headless (qa_tmp/probe_load_flow.tscn):
+    popup visible after open = true
+    after cancel : popup=false menu_visible=true slot=''      (tidak ada load)
+    after confirm: popup=false menu_visible=false slot='slot2' closed=1
+    => OK
+- Smoke test headless (--quit-after 120): ui_main_menu, ui_pause, lvl_1, LEVEL_1,
+  lvl_2, lvl_village -> TIDAK ADA SCRIPT/Parse Error.
+- Render: docs/logs/65_load_popup.png (popup di atas board load-save).
+- Popup berlaku untuk alur Muat dari menu utama & menu pause (ui_save_menu
+  di-instance di keduanya) tanpa perubahan per-pemanggil.

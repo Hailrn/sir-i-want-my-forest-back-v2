@@ -7,9 +7,11 @@
 [ext_resource type="PackedScene" path="res://scenes/system/occluder_fade.tscn" id="5_occluder"]
 
 [node name="Lvl1" instance=ExtResource("1_map")]
+y_sort_enabled = true
 
 [node name="Player" parent="." index="161"]
 position = Vector2(-160, 190)
+z_index = 0
 
 [node name="GuardianSpawner" type="Node2D" parent="."]
 position = Vector2(-60, 60)
@@ -40,3 +42,75 @@ guardian_attack_enabled = false
 [node name="OccluderFade" parent="sawit9" instance=ExtResource("5_occluder")]
 
 [node name="OccluderFade" parent="sawit10" instance=ExtResource("5_occluder")]
+
+[node name="Tree91" parent="." index="107"]
+z_index = 0
+
+[node name="Tree92" parent="." index="110"]
+z_index = 0
+
+[node name="Tree93" parent="." index="111"]
+z_index = 0
+
+[node name="Sprite2D37" parent="." index="113"]
+z_index = 0
+
+[node name="Sprite2D40" parent="." index="119"]
+z_index = 0
+
+[node name="sawit" parent="." index="131"]
+z_index = 0
+
+[node name="sawit2" parent="." index="132"]
+z_index = 0
+
+[node name="sawit4" parent="." index="134"]
+z_index = 0
+
+[node name="sawit8" parent="." index="138"]
+z_index = 0
+
+[node name="sawit9" parent="." index="139"]
+z_index = 0
+
+[node name="Bush" parent="." index="141"]
+z_index = 0
+
+[node name="Bush2" parent="." index="142"]
+z_index = 0
+
+[node name="Bush3" parent="." index="143"]
+z_index = 0
+
+[node name="Bush4" parent="." index="144"]
+z_index = 0
+
+[node name="Bush5" parent="." index="145"]
+z_index = 0
+
+[node name="Bush6" parent="." index="146"]
+z_index = 0
+
+[node name="TiangListrik" parent="." index="147"]
+z_index = 0
+
+[node name="TiangListrik2" parent="." index="148"]
+z_index = 0
+
+[node name="TiangListrik3" parent="." index="149"]
+z_index = 0
+
+[node name="Lampu" parent="." index="150"]
+z_index = 0
+
+[node name="Lampu3" parent="." index="151"]
+z_index = 0
+
+[node name="Lampu4" parent="." index="152"]
+z_index = 0
+
+[node name="Lampu2" parent="." index="153"]
+z_index = 0
+
+[node name="EnemyPatrol1" parent="." index="168"]
+z_index = 0

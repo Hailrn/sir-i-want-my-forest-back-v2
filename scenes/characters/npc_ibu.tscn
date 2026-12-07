@@ -129,7 +129,7 @@ animations = [{
 script = ExtResource("1_npc")
 dialogue_resource = ExtResource("2_prolog")
 balloon_scene = ExtResource("3_balloon")
-prompt_text = "[PLACEHOLDER — Game Research] Bicara dengan Ibu"
+prompt_text = "Bicara dengan Ibu"
 
 [node name="Body" type="ColorRect" parent="." unique_id=639384486]
 visible = false

@@ -1,10 +1,10 @@
 ~ start
 
-[PLACEHOLDER — Game Research] Pindah ke fase berikutnya?
+Pindah ke fase berikutnya?
 
-- [PLACEHOLDER — Game Research] Ya, lanjut.
+- Ya, lanjut.
 	set confirmed = true
 	=> END
 
-- [PLACEHOLDER — Game Research] Tidak, tunggu dulu.
+- Tidak, tunggu dulu.
 	=> END

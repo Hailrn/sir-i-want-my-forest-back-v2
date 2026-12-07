@@ -175,7 +175,7 @@ position = Vector2(0, 280)
 [node name="NpcBriefing" type="Area2D" parent="."]
 position = Vector2(-90, 250)
 script = ExtResource("13_npc")
-prompt_text = "[PLACEHOLDER — Game Research] Dengar rencana malam ini"
+prompt_text = "Dengar rencana malam ini"
 dialogue_resource = ExtResource("17_intro")
 dialogue_cue = "start"
 balloon_scene = ExtResource("16_balloon")
@@ -208,27 +208,27 @@ shape = SubResource("RectangleShape2D_npc_solid")
 [node name="PhaseTriggerMalam" parent="." instance=ExtResource("12_phase_trigger")]
 position = Vector2(90, 250)
 target_phase = 1
-prompt_text = "[PLACEHOLDER — Game Research] Mulai penyelidikan malam"
+prompt_text = "Mulai penyelidikan malam"
 
 [node name="EvidenceGudang1" parent="." instance=ExtResource("2_evidence") groups=["l2_evidence_gudang"]]
 position = Vector2(-430, -250)
-prompt_text = "[PLACEHOLDER — Game Research] Periksa gudang bibit"
+prompt_text = "Periksa gudang bibit"
 
 [node name="EvidenceGudang2" parent="." instance=ExtResource("2_evidence") groups=["l2_evidence_gudang"]]
 position = Vector2(-330, -300)
-prompt_text = "[PLACEHOLDER — Game Research] Periksa gudang bibit"
+prompt_text = "Periksa gudang bibit"
 
 [node name="EvidenceTruk1" parent="." instance=ExtResource("2_evidence") groups=["l2_evidence_truck"]]
 position = Vector2(430, -20)
-prompt_text = "[PLACEHOLDER — Game Research] Periksa jalur truk"
+prompt_text = "Periksa jalur truk"
 
 [node name="EvidenceAparat1" parent="." instance=ExtResource("2_evidence") groups=["l2_evidence_aparat"]]
 position = Vector2(-220, -280)
-prompt_text = "[PLACEHOLDER — Game Research] Bukti aparat: [isi menyusul]"
+prompt_text = "Bukti aparat: [isi menyusul]"
 
 [node name="EvidenceAparat2" parent="." instance=ExtResource("2_evidence") groups=["l2_evidence_aparat"]]
 position = Vector2(150, -250)
-prompt_text = "[PLACEHOLDER — Game Research] Bukti aparat: [isi menyusul]"
+prompt_text = "Bukti aparat: [isi menyusul]"
 
 [node name="PalmOil1" parent="." instance=ExtResource("3_palm") groups=["l2_palm"]]
 position = Vector2(300, 200)
@@ -291,7 +291,7 @@ guardian_attack_enabled = true
 
 [node name="Level3Door" parent="." instance=ExtResource("19_exit")]
 position = Vector2(0, -330)
-prompt_text = "[PLACEHOLDER — Game Research] Menuju Level 3"
+prompt_text = "Menuju Level 3"
 target_level_id = &"lvl_3"
 spawn_id = &"default"
 enabled = false

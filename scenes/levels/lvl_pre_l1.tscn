@@ -124,7 +124,7 @@ open_shop_after_first_meet = false
 position = Vector2(980, 70)
 target_level_id = &"lvl_1"
 gate_meta = &"pre_l1_ready"
-gate_message = "[PLACEHOLDER — Game Research] Selesaikan dulu urusanmu dengan Rasman sebelum masuk hutan."
+gate_message = "Selesaikan dulu urusanmu dengan Rasman sebelum masuk hutan."
 gate_requires_meta = true
 
 [node name="PreLevel1Forest" type="Node2D" parent="."]

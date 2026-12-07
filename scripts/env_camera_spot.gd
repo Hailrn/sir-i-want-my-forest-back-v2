@@ -49,7 +49,7 @@ func interact(player: Node) -> void:
 		return
 	_set_installed_visual()
 	if toast_label != null:
-		toast_label.text = "[PLACEHOLDER — Game Research] Kamera terpasang"
+		toast_label.text = "Kamera terpasang"
 		toast_label.visible = true
 		_toast_timer = toast_duration
 	var stats: Dictionary = GameState.run_stats
@@ -67,13 +67,13 @@ func interact(player: Node) -> void:
 func _set_installed_visual() -> void:
 	_installed = true
 	enabled = false
-	prompt_text = "[PLACEHOLDER — Game Research] Kamera sudah terpasang"
+	prompt_text = "Kamera sudah terpasang"
 	if body != null:
 		body.color = installed_color
 	if sprite != null:
 		sprite.modulate = installed_color
 	if name_label != null:
-		name_label.text = "[PLACEHOLDER — Game Research] Terpasang"
+		name_label.text = "Terpasang"
 		name_label.visible = true
 
 

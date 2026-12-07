@@ -74,7 +74,7 @@ func _show_gate_message() -> void:
 	panel.custom_minimum_size = Vector2(560, 90)
 	center.add_child(panel)
 	var label: Label = Label.new()
-	label.text = gate_message if not gate_message.is_empty() else "[PLACEHOLDER — Game Research] Pintu ini belum bisa dibuka."
+	label.text = gate_message if not gate_message.is_empty() else "Pintu ini belum bisa dibuka."
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

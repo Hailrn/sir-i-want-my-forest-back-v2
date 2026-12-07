@@ -18,14 +18,14 @@ offset_top = 12.0
 offset_right = 584.0
 offset_bottom = 40.0
 theme_override_font_sizes/font_size = 22
-text = "[PLACEHOLDER — Game Research] Toko"
+text = "Toko"
 
 [node name="Currency" type="Label" parent="Panel"]
 offset_left = 16.0
 offset_top = 44.0
 offset_right = 584.0
 offset_bottom = 68.0
-text = "[PLACEHOLDER — Game Research] Uang: 0"
+text = "Uang: 0"
 
 [node name="Items" type="VBoxContainer" parent="Panel"]
 offset_left = 16.0
@@ -40,7 +40,7 @@ offset_top = 480.0
 offset_right = 784.0
 offset_bottom = 504.0
 theme_override_font_sizes/font_size = 14
-text = "[PLACEHOLDER — Game Research] Pilih barang untuk dibeli"
+text = "Pilih barang untuk dibeli"
 
 [node name="WageButton" type="Button" parent="Panel"]
 offset_left = 16.0
@@ -54,4 +54,4 @@ offset_left = 640.0
 offset_top = 514.0
 offset_right = 784.0
 offset_bottom = 548.0
-text = "[PLACEHOLDER — Game Research] Tutup"
+text = "Tutup"

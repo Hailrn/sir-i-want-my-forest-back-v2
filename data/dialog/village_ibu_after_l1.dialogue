@@ -1,7 +1,7 @@
 ~ start
 
-Ibu: [PLACEHOLDER — Game Research] Kau berhasil malam itu. Hutan kecil kita mulai bernapas lagi.
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Ini belum selesai. Masih ada tempat lain yang dibakar. [#portrait=flat]
-Ibu: [PLACEHOLDER — Game Research] Jalan ke sana belum terbuka. Tunggu kabar dari warga.
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Baik, Bu. Aku akan bersiap untuk tempat berikutnya. [#portrait=happy]
+Ibu: Kau berhasil malam itu. Hutan kecil kita mulai bernapas lagi.
+{{GameState.player_name}}: Ini belum selesai. Masih ada tempat lain yang dibakar. [#portrait=flat]
+Ibu: Jalan ke sana belum terbuka. Tunggu kabar dari warga.
+{{GameState.player_name}}: Baik, Bu. Aku akan bersiap untuk tempat berikutnya. [#portrait=happy]
 => END

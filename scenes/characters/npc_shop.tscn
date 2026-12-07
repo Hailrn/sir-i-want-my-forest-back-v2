@@ -116,7 +116,7 @@ script = ExtResource("1_shop")
 shop_ui_scene = ExtResource("2_ui")
 balloon_scene = ExtResource("4_balloon")
 first_meet_dialogue = ExtResource("3_first")
-prompt_text = "[PLACEHOLDER — Game Research] Belanja"
+prompt_text = "Belanja"
 
 [node name="Body" type="ColorRect" parent="."]
 visible = false

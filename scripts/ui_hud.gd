@@ -103,7 +103,7 @@ func _ready() -> void:
 	_load_item_names()
 	sanity_bar.max_value = GameState.sanity_max
 	hp_bar.max_value = GameState.hp_max
-	hint.text = "[PLACEHOLDER — Game Research] 1-6: pilih slot · R: pakai · F: senter · Q: obat cepat"
+	hint.text = "1-6 slot · R pakai · F senter · Q obat"
 	damage_flash.color.a = 0.0
 	vignette.modulate.a = 0.0
 	whisper.visible = false
@@ -270,22 +270,22 @@ func _build_hotbar() -> void:
 		return
 	_hotbar = HBoxContainer.new()
 	_hotbar.name = "Hotbar"
-	_hotbar.add_theme_constant_override("separation", 6)
+	_hotbar.add_theme_constant_override("separation", 8)
 	_hotbar.anchor_left = 0.5
 	_hotbar.anchor_right = 0.5
 	_hotbar.anchor_top = 1.0
 	_hotbar.anchor_bottom = 1.0
-	_hotbar.offset_left = -171.0
-	_hotbar.offset_right = 171.0
-	_hotbar.offset_top = -94.0
-	_hotbar.offset_bottom = -14.0
+	_hotbar.offset_left = -332.0
+	_hotbar.offset_right = 332.0
+	_hotbar.offset_top = -120.0
+	_hotbar.offset_bottom = -16.0
 	_hotbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_hotbar)
 	_hotbar_box_style = _make_box_style(hotbar_box_texture)
 	_hotbar_box_selected_style = _make_box_style(hotbar_box_selected_texture)
 	for i: int in HOTBAR_SIZE:
 		var slot: Panel = Panel.new()
-		slot.custom_minimum_size = Vector2(52, 68)
+		slot.custom_minimum_size = Vector2(104, 104)
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if _hotbar_box_style != null:
 			slot.add_theme_stylebox_override("panel", _hotbar_box_style)
@@ -404,16 +404,17 @@ func _get_player() -> Node2D:
 func _build_flashlight_indicator() -> void:
 	if _flashlight_bar != null:
 		return
-	panel.offset_bottom = 356.0
+	panel.offset_bottom = 268.0
 	_flashlight_title = Label.new()
 	_flashlight_title.text = "Senter"
-	_flashlight_title.position = Vector2(8, 182)
-	_flashlight_title.size = Vector2(232, 20)
-	_flashlight_title.add_theme_font_size_override("font_size", 14)
+	_flashlight_title.position = Vector2(8, 128)
+	_flashlight_title.size = Vector2(232, 18)
+	_flashlight_title.add_theme_font_size_override("font_size", 12)
 	panel.add_child(_flashlight_title)
 	_flashlight_bar = ProgressBar.new()
-	_flashlight_bar.position = Vector2(8, 204)
-	_flashlight_bar.size = Vector2(232, 14)
+	_flashlight_bar.position = Vector2(8, 146)
+	_flashlight_bar.size = Vector2(232, 10)
+	_flashlight_bar.show_percentage = false
 	_flashlight_bar.min_value = 0.0
 	_flashlight_bar.max_value = GameState.flashlight_charge_max
 	_flashlight_bar.value = GameState.flashlight_charge
@@ -437,17 +438,17 @@ func _refresh_flashlight(on: bool, charge: float, charge_max: float) -> void:
 func _build_survival_indicator() -> void:
 	if _hunger_bar != null:
 		return
-	panel.offset_bottom = 356.0
+	panel.offset_bottom = 268.0
 	_hunger_title = Label.new()
 	_hunger_title.name = "HungerTitle"
-	_hunger_title.position = Vector2(8, 220)
-	_hunger_title.size = Vector2(232, 20)
-	_hunger_title.add_theme_font_size_override("font_size", 14)
+	_hunger_title.position = Vector2(8, 156)
+	_hunger_title.size = Vector2(232, 18)
+	_hunger_title.add_theme_font_size_override("font_size", 12)
 	panel.add_child(_hunger_title)
 	_hunger_bar = TextureProgressBar.new()
 	_hunger_bar.name = "HungerBar"
-	_hunger_bar.position = Vector2(8, 242)
-	_hunger_bar.size = Vector2(232, 30)
+	_hunger_bar.position = Vector2(8, 174)
+	_hunger_bar.size = Vector2(232, 26)
 	_hunger_bar.min_value = 0.0
 	_hunger_bar.texture_under = hunger_bar_empty
 	_hunger_bar.texture_progress = hunger_bar_progress
@@ -455,14 +456,14 @@ func _build_survival_indicator() -> void:
 	panel.add_child(_hunger_bar)
 	_stamina_title = Label.new()
 	_stamina_title.name = "StaminaTitle"
-	_stamina_title.position = Vector2(8, 276)
-	_stamina_title.size = Vector2(232, 20)
-	_stamina_title.add_theme_font_size_override("font_size", 14)
+	_stamina_title.position = Vector2(8, 200)
+	_stamina_title.size = Vector2(232, 18)
+	_stamina_title.add_theme_font_size_override("font_size", 12)
 	panel.add_child(_stamina_title)
 	_stamina_bar = TextureProgressBar.new()
 	_stamina_bar.name = "StaminaBar"
-	_stamina_bar.position = Vector2(8, 298)
-	_stamina_bar.size = Vector2(232, 30)
+	_stamina_bar.position = Vector2(8, 218)
+	_stamina_bar.size = Vector2(232, 26)
 	_stamina_bar.min_value = 0.0
 	_stamina_bar.texture_under = stamina_bar_empty
 	_stamina_bar.texture_progress = stamina_bar_progress
@@ -503,9 +504,9 @@ func _build_hallucination_indicator() -> void:
 		return
 	_hallucination_title = Label.new()
 	_hallucination_title.name = "HallucinationTitle"
-	_hallucination_title.position = Vector2(8, 330)
-	_hallucination_title.size = Vector2(232, 20)
-	_hallucination_title.add_theme_font_size_override("font_size", 14)
+	_hallucination_title.position = Vector2(8, 246)
+	_hallucination_title.size = Vector2(232, 18)
+	_hallucination_title.add_theme_font_size_override("font_size", 12)
 	_hallucination_title.modulate = Color(0.85, 0.55, 0.95)
 	_hallucination_title.visible = false
 	panel.add_child(_hallucination_title)
@@ -519,7 +520,7 @@ func _update_hallucination() -> void:
 	_hallucination_title.visible = visible_now
 	if not visible_now:
 		return
-	_hallucination_title.text = "[PLACEHOLDER — Game Research] Halusinasi %d%%" % int(round(intensity * 100.0))
+	_hallucination_title.text = "Halusinasi %d%%" % int(round(intensity * 100.0))
 
 
 ## Nama item untuk label hotbar (placeholder prefix dibuang agar ringkas).
@@ -529,8 +530,7 @@ func _load_item_names() -> void:
 		for id: String in (data as Dictionary).keys():
 			var prototype: Variant = (data as Dictionary)[id]
 			if prototype is Dictionary and prototype.has("name"):
-				_item_names[id] = String(prototype["name"]).replace(
-					"[PLACEHOLDER — Game Research] ", "")
+				_item_names[id] = String(prototype["name"])
 
 
 func _load_feedback() -> void:

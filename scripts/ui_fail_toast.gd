@@ -10,7 +10,7 @@ extends CanvasLayer
 signal finished
 
 ## Teks bawaan bila `play()` dipanggil tanpa pesan.
-@export var default_message: String = "[PLACEHOLDER — Game Research] Kamu pingsan di hutan... Ibu menemukanmu."
+@export var default_message: String = "Kamu pingsan di hutan... Ibu menemukanmu."
 
 @onready var panel: Panel = $Panel
 @onready var label: Label = $Panel/Label

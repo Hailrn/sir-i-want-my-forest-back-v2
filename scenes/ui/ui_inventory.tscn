@@ -1,22 +1,38 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui_inventory.gd" id="1_inv"]
 [ext_resource type="Texture2D" uid="uid://cj7jtnf4kmyu5" path="res://assets/HUD/inventory/Inventory-Board.png" id="2_board"]
+[ext_resource type="Texture2D" uid="uid://c5tqpiyxriksh" path="res://assets/HUD/inventory/Item-Box-Inventory.png" id="3_box"]
+[ext_resource type="Texture2D" uid="uid://cwxi272n167y3" path="res://assets/HUD/inventory/Selected-Item-Box-Inventory.png" id="4_box_sel"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_panel"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tip"]
+bg_color = Color(0.145098, 0.0980392, 0.0627451, 0.960784)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65098, 0.454902, 0.243137, 1)
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
 
 [node name="InventoryUI" type="CanvasLayer"]
 layer = 6
 script = ExtResource("1_inv")
+box_texture = ExtResource("3_box")
+box_selected_texture = ExtResource("4_box_sel")
 
 [node name="Panel" type="Panel" parent="."]
-offset_left = 340.0
-offset_top = 90.0
-offset_right = 940.0
-offset_bottom = 560.0
+offset_left = 330.0
+offset_top = 125.0
+offset_right = 950.0
+offset_bottom = 595.0
 theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
 
 [node name="Board" type="TextureRect" parent="Panel"]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -34,30 +50,75 @@ offset_top = 20.0
 offset_right = 576.0
 offset_bottom = 48.0
 theme_override_font_sizes/font_size = 22
-text = "[PLACEHOLDER — Game Research] Inventory"
+text = "Inventory"
 
 [node name="Summary" type="Label" parent="Panel"]
 offset_left = 40.0
-offset_top = 78.0
-offset_right = 560.0
-offset_bottom = 102.0
-text = "[PLACEHOLDER — Game Research] Slot: 0 / 8 · Uang: 0"
+offset_top = 62.0
+offset_right = 580.0
+offset_bottom = 86.0
+horizontal_alignment = 1
+text = "Slot: 0 / 8 · Uang: 0"
 
-[node name="Items" type="VBoxContainer" parent="Panel"]
+[node name="Grid" type="GridContainer" parent="Panel"]
+offset_left = 84.0
+offset_top = 100.0
+offset_right = 536.0
+offset_bottom = 356.0
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 4
+
+[node name="EmptyLabel" type="Label" parent="Panel"]
+visible = false
 offset_left = 40.0
-offset_top = 108.0
-offset_right = 560.0
-offset_bottom = 412.0
-theme_override_constants/separation = 6
+offset_top = 200.0
+offset_right = 580.0
+offset_bottom = 224.0
+horizontal_alignment = 1
+text = "(kosong)"
 
-[node name="EmptyLabel" type="Label" parent="Panel/Items"]
+[node name="Actions" type="HBoxContainer" parent="Panel"]
+offset_left = 84.0
+offset_top = 372.0
+offset_right = 536.0
+offset_bottom = 406.0
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="UseButton" type="Button" parent="Panel/Actions"]
 layout_mode = 2
-text = "[PLACEHOLDER — Game Research] (kosong)"
+text = "Pakai"
+
+[node name="UpButton" type="Button" parent="Panel/Actions"]
+layout_mode = 2
+tooltip_text = "Naikkan slot hotbar"
+text = "▲"
+
+[node name="DownButton" type="Button" parent="Panel/Actions"]
+layout_mode = 2
+tooltip_text = "Turunkan slot hotbar"
+text = "▼"
 
 [node name="Hint" type="Label" parent="Panel"]
 offset_left = 40.0
-offset_top = 418.0
-offset_right = 560.0
-offset_bottom = 442.0
-theme_override_font_sizes/font_size = 14
-text = "[PLACEHOLDER — Game Research] Tekan Tab untuk menutup"
+offset_top = 420.0
+offset_right = 580.0
+offset_bottom = 446.0
+theme_override_font_sizes/font_size = 13
+text = "Klik kotak untuk memilih item · Tab: tutup"
+horizontal_alignment = 1
+
+[node name="ItemName" type="PanelContainer" parent="."]
+visible = false
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 160.0
+offset_bottom = 36.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tip")
+
+[node name="Label" type="Label" parent="ItemName"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94902, 0.870588, 0.717647, 1)
+theme_override_font_sizes/font_size = 15

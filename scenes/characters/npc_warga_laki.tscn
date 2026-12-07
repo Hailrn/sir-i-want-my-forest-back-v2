@@ -115,7 +115,7 @@ animations = [{
 [node name="Warga" type="Area2D"]
 script = ExtResource("1_npc")
 balloon_scene = ExtResource("2_balloon")
-prompt_text = "[PLACEHOLDER — Game Research] Bicara dengan warga"
+prompt_text = "Bicara dengan warga"
 
 [node name="Body" type="ColorRect" parent="."]
 visible = false

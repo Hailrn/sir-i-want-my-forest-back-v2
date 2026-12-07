@@ -1,11 +1,11 @@
 ~ start
 
-Ibu: [PLACEHOLDER — Game Research] ...
+Ibu: ...
 do GameState.ask_player_name()
-Ibu: [PLACEHOLDER — Game Research] {{GameState.player_name}}, kamu akhirnya pulang. [#portrait=happy]
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Ibu, kenapa desa kita berkabut? Asapnya tebal sekali. [#portrait=confused]
-Ibu: [PLACEHOLDER — Game Research] Orang-orang serakah membakar hutan kita untuk kebun mereka. Sebagian besar hutan di sekitar kampung sudah habis. [#portrait=angry]
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Siapa yang tega membakar hutan kita, Bu? [#portrait=angry]
-Ibu: [PLACEHOLDER — Game Research] Sudah, jangan dibahas di sini. Nanti ada yang mendengar. [#portrait=confused]
-Ibu: [PLACEHOLDER — Game Research] Sekarang jalan-jalan dulu keliling kampung. Segarkan ingatanmu, lalu kita bicara lagi. [#portrait=flat]
+Ibu: {{GameState.player_name}}, kamu akhirnya pulang. [#portrait=happy]
+{{GameState.player_name}}: Ibu, kenapa desa kita berkabut? Asapnya tebal sekali. [#portrait=confused]
+Ibu: Orang-orang serakah membakar hutan kita untuk kebun mereka. Sebagian besar hutan di sekitar kampung sudah habis. [#portrait=angry]
+{{GameState.player_name}}: Siapa yang tega membakar hutan kita, Bu? [#portrait=angry]
+Ibu: Sudah, jangan dibahas di sini. Nanti ada yang mendengar. [#portrait=confused]
+Ibu: Sekarang jalan-jalan dulu keliling kampung. Segarkan ingatanmu, lalu kita bicara lagi. [#portrait=flat]
 => END

@@ -890,7 +890,7 @@ waypoints = Array[Vector2]([Vector2(-160, 0), Vector2(80, 0)])
 [node name="ExitDoor" type="Area2D" parent="." unique_id=1345946990]
 position = Vector2(-100, 240)
 script = ExtResource("98_interactable")
-prompt_text = "[PLACEHOLDER — Game Research] Pulang ke desa (pagi)"
+prompt_text = "Pulang ke desa (pagi)"
 enabled = false
 
 [node name="Body" type="ColorRect" parent="ExitDoor" unique_id=233296177]

@@ -44,7 +44,7 @@ func interact(player: Node) -> void:
 	if not enabled:
 		return
 	if not GameState.consume_seed():
-		_show_message("[PLACEHOLDER — Game Research] Tidak ada bibit")
+		_show_message("Tidak ada bibit")
 		return
 	enabled = false
 	interacted.emit(player)

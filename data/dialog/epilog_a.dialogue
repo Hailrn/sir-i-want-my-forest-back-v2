@@ -1,6 +1,6 @@
 ~ start
 
-Narasi: [PLACEHOLDER — Game Research] Bukti-bukti yang dikumpulkan {{GameState.player_name}} akhirnya sampai ke pihak berwenang, meski tidak semua pelaku tertangkap.
-Narasi: [PLACEHOLDER — Game Research] Hanya sebagian kecil tanah yang sempat ditanami kembali; hutan pulih dengan lambat.
-Narasi: [PLACEHOLDER — Game Research] {{GameState.player_name}} berjanji akan kembali dan menanam lebih banyak pohon.
+Narasi: Bukti-bukti yang dikumpulkan {{GameState.player_name}} akhirnya sampai ke pihak berwenang, meski tidak semua pelaku tertangkap.
+Narasi: Hanya sebagian kecil tanah yang sempat ditanami kembali; hutan pulih dengan lambat.
+Narasi: {{GameState.player_name}} berjanji akan kembali dan menanam lebih banyak pohon.
 => END

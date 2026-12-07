@@ -1,7 +1,7 @@
 ~ start
 
-Narasi: [PLACEHOLDER — Game Research] Bukti-bukti yang dikumpulkan {{GameState.player_name}} akhirnya sampai ke pihak yang berwenang.
-Narasi: [PLACEHOLDER — Game Research] Kebun sawit ilegal ditutup dan para pelakunya diproses.
-Narasi: [PLACEHOLDER — Game Research] Penduduk kampung kembali menanam pohon asli di tanah bekas kebakaran.
-Narasi: [PLACEHOLDER — Game Research] Perlahan hutan mulai pulih, dan suara penjaga hutan kembali tenang.
+Narasi: Bukti-bukti yang dikumpulkan {{GameState.player_name}} akhirnya sampai ke pihak yang berwenang.
+Narasi: Kebun sawit ilegal ditutup dan para pelakunya diproses.
+Narasi: Penduduk kampung kembali menanam pohon asli di tanah bekas kebakaran.
+Narasi: Perlahan hutan mulai pulih, dan suara penjaga hutan kembali tenang.
 => END

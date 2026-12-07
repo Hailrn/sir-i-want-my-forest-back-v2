@@ -1,26 +1,36 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui_pause.gd" id="1_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ui_options.tscn" id="2_options"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ui_save_menu.tscn" id="3_save"]
 [ext_resource type="Texture2D" uid="uid://2ubwst88qmw8" path="res://assets/HUD/Pause-Menu-Board.png" id="4_board"]
-[ext_resource type="Texture2D" uid="uid://c0vgil001037" path="res://assets/HUD/kembali-ke-menu-btn.png" id="5_back"]
-[ext_resource type="Texture2D" uid="uid://donjx53gm8bf2" path="res://assets/HUD/kembali-ke-menu-btn-hover.png" id="6_back_hover"]
-[ext_resource type="Texture2D" uid="uid://dk0qxi3rs7ap5" path="res://assets/HUD/kembali-ke-menu-btn-clicked.png" id="7_back_clicked"]
-[ext_resource type="Texture2D" uid="uid://cmjdl3sjnlnlv" path="res://assets/HUD/lanjutkan-popup/lanjutkan-popup-btn.png" id="8_popup_btn"]
+[ext_resource type="Texture2D" uid="uid://ct0ht0bt631tn" path="res://assets/HUD/Button-Lanjutkan.png" id="5_lanjut"]
+[ext_resource type="Texture2D" uid="uid://dtklvmsvmmrq6" path="res://assets/HUD/Button-Lanjutkan-clicked.png" id="6_lanjut_c"]
+[ext_resource type="Texture2D" uid="uid://dwqab6j8kytk3" path="res://assets/HUD/Button-Lanjutkan-hover.png" id="7_lanjut_h"]
+[ext_resource type="Texture2D" uid="uid://bjemcx8yfx3f3" path="res://assets/HUD/Button-opsi.png" id="8_opsi"]
+[ext_resource type="Texture2D" uid="uid://dr4i4sp57ra65" path="res://assets/HUD/Button-opsi-clicked.png" id="9_opsi_c"]
+[ext_resource type="Texture2D" uid="uid://xhoq6qqsied2" path="res://assets/HUD/Button-opsi-hover.png" id="10_opsi_h"]
+[ext_resource type="Texture2D" uid="uid://par8q0vbd2il" path="res://assets/HUD/Button-Load.png" id="11_load"]
+[ext_resource type="Texture2D" uid="uid://dcem10yfthao8" path="res://assets/HUD/Button-Load-clicked.png" id="12_load_c"]
+[ext_resource type="Texture2D" uid="uid://begupc7vrt565" path="res://assets/HUD/Button-Load-hover.png" id="13_load_h"]
+[ext_resource type="Texture2D" uid="uid://5q16s4tntqfi" path="res://assets/HUD/Button-Keluar.png" id="14_keluar"]
+[ext_resource type="Texture2D" uid="uid://baxy6uhfdkfwm" path="res://assets/HUD/Button-Keluar-clicked.png" id="15_keluar_c"]
+[ext_resource type="Texture2D" uid="uid://cuyx13tf54js6" path="res://assets/HUD/Button-Keluar-hover.png" id="16_keluar_h"]
+[ext_resource type="Texture2D" uid="uid://cmjdl3sjnlnlv" path="res://assets/HUD/lanjutkan-popup/lanjutkan-popup-btn.png" id="17_simpan"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_panel"]
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lanjut"]
-content_margin_left = 20.0
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_simpan"]
+content_margin_left = 24.0
 content_margin_top = 8.0
-content_margin_right = 20.0
+content_margin_right = 24.0
 content_margin_bottom = 8.0
-texture = ExtResource("8_popup_btn")
-texture_margin_left = 70.0
-texture_margin_top = 26.0
-texture_margin_right = 70.0
-texture_margin_bottom = 26.0
+texture = ExtResource("17_simpan")
+texture_margin_left = 34.0
+texture_margin_top = 16.0
+texture_margin_right = 34.0
+texture_margin_bottom = 16.0
 
 [node name="UIPause" type="CanvasLayer" groups=["pause_menu"]]
 process_mode = 3
@@ -64,12 +74,12 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 90.0
-offset_top = 130.0
+offset_top = 120.0
 offset_right = -90.0
-offset_bottom = -80.0
+offset_bottom = -67.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="Title" type="Label" parent="Center/Panel/VBox"]
@@ -79,39 +89,57 @@ theme_override_font_sizes/font_size = 32
 text = "PAUSE"
 horizontal_alignment = 1
 
-[node name="ResumeButton" type="Button" parent="Center/Panel/VBox"]
-custom_minimum_size = Vector2(0, 44)
+[node name="ResumeButton" type="TextureButton" parent="Center/Panel/VBox"]
+custom_minimum_size = Vector2(283, 64)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.24, 0.13, 0.05, 1)
-theme_override_colors/font_hover_color = Color(0.15, 0.08, 0.02, 1)
-theme_override_colors/font_pressed_color = Color(0.3, 0.17, 0.07, 1)
-theme_override_styles/normal = SubResource("StyleBoxTexture_lanjut")
-theme_override_styles/hover = SubResource("StyleBoxTexture_lanjut")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_lanjut")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_panel")
-text = "Lanjut"
+size_flags_horizontal = 4
+texture_normal = ExtResource("5_lanjut")
+texture_pressed = ExtResource("6_lanjut_c")
+texture_hover = ExtResource("7_lanjut_h")
+ignore_texture_size = true
+stretch_mode = 5
 
-[node name="OptionsButton" type="Button" parent="Center/Panel/VBox"]
-custom_minimum_size = Vector2(0, 44)
+[node name="OptionsButton" type="TextureButton" parent="Center/Panel/VBox"]
+custom_minimum_size = Vector2(283, 64)
 layout_mode = 2
-text = "Opsi"
+size_flags_horizontal = 4
+texture_normal = ExtResource("8_opsi")
+texture_pressed = ExtResource("9_opsi_c")
+texture_hover = ExtResource("10_opsi_h")
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="SaveButton" type="Button" parent="Center/Panel/VBox"]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(283, 64)
 layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.24, 0.13, 0.05, 1)
+theme_override_colors/font_hover_color = Color(0.15, 0.08, 0.02, 1)
+theme_override_colors/font_pressed_color = Color(0.35, 0.2, 0.09, 1)
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxTexture_simpan")
+theme_override_styles/hover = SubResource("StyleBoxTexture_simpan")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_simpan")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
 text = "Simpan"
 
-[node name="LoadButton" type="Button" parent="Center/Panel/VBox"]
-custom_minimum_size = Vector2(0, 44)
+[node name="LoadButton" type="TextureButton" parent="Center/Panel/VBox"]
+custom_minimum_size = Vector2(283, 64)
 layout_mode = 2
-text = "Muat"
+size_flags_horizontal = 4
+texture_normal = ExtResource("11_load")
+texture_pressed = ExtResource("12_load_c")
+texture_hover = ExtResource("13_load_h")
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="MenuButton" type="TextureButton" parent="Center/Panel/VBox"]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(283, 64)
 layout_mode = 2
-texture_normal = ExtResource("5_back")
-texture_hover = ExtResource("6_back_hover")
-texture_pressed = ExtResource("7_back_clicked")
+size_flags_horizontal = 4
+texture_normal = ExtResource("14_keluar")
+texture_pressed = ExtResource("15_keluar_c")
+texture_hover = ExtResource("16_keluar_h")
 ignore_texture_size = true
 stretch_mode = 5
 
@@ -122,6 +150,6 @@ stretch_mode = 5
 [node name="MainMenuConfirm" type="ConfirmationDialog" parent="."]
 process_mode = 3
 title = "Kembali ke Menu Utama?"
-dialog_text = "[PLACEHOLDER — Game Research] Progres run ini akan hilang dan tidak bisa dilanjutkan. Tetap kembali ke menu utama?"
+dialog_text = "Progres run ini akan hilang dan tidak bisa dilanjutkan. Tetap kembali ke menu utama?"
 ok_button_text = "Ya, ke menu"
 cancel_button_text = "Batal"

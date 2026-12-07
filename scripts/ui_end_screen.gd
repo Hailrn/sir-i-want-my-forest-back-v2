@@ -13,7 +13,7 @@ const MAIN_MENU_PATH: String = "res://scenes/ui/ui_main_menu.tscn"
 
 func _ready() -> void:
 	title_label.text = "TAMAT"
-	subtitle_label.text = "[PLACEHOLDER — Game Research] Hutan mulai pulih."
+	subtitle_label.text = "Hutan mulai pulih."
 	menu_button.pressed.connect(_on_menu_pressed)
 	menu_button.grab_focus()
 	# Layar akhir tidak pernah dalam keadaan pause.

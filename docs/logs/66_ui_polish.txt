@@ -1,0 +1,44 @@
+Prompt 44e — Poles UI (pause, bar status, inventory grid, hotbar, hapus teks penanda)
+Branch: feat/lvl1-uses-level1-map
+Tanggal: 2026-12-08
+
+PERMINTAAN USER
+1. Tombol menu pause jangan melar; pakai aset tombol menu utama; perbesar agar pas papan; bila overflow, kecilkan papan.
+2. Bar status dirapatkan + latar dihapus (aset sudah memuat latar/ikon).
+3. Backpack (inventory): papan dengan item sebagai grid kotak memakai aset kotak yang ada; jumlah di bawah kotak; nama item hanya muncul di atas kursor saat hover.
+4. Skala hotbar disamakan/disesuaikan dengan ukuran kotak inventory.
+5. Hapus semua tulisan "[PLACEHOLDER — Game Research]".
+
+PERUBAHAN
+- scenes/ui/ui_pause.tscn: tombol Resume/Options/Save/Load/Menu memakai aset menu utama
+  (Button-Lanjutkan, Button-opsi, Button-Load, Button-Keluar + varian hover/clicked) sebagai
+  TextureButton 283x64, ignore_texture_size=true, stretch_mode=5 (aspek tetap, tidak melar).
+  Tombol "Simpan" (belum ada aset khusus) memakai StyleBoxTexture lanjutkan-popup-btn.png + teks.
+  5 tombol muat di papan 782x560 (tidak perlu mengecilkan papan).
+- scripts/ui_pause.gd: tipe @onready tombol jadi BaseButton (Resume/Opsi/Save/Load) + TextureButton (Menu).
+- scenes/hud/ui_hud.tscn + scenes/hud/ui_forest_health_bar.tscn: Panel -> StyleBoxEmpty (latar dihapus);
+  judul teks Mental/HP/Forest Health disembunyikan (ikon sudah ada di aset); posisi bar/nilai dirapatkan;
+  indikator kelaparan/stamina/halusinasi/senter mengikuti di bawahnya.
+- scripts/ui_hud.gd: posisi indikator runtime disesuaikan (kompak); indikator daya senter
+  show_percentage=false; hotbar slot 52x68 -> 104x104, separation 8, offset baru.
+- scenes/ui/ui_inventory.tscn + scripts/ui_inventory.gd: redesign baris -> grid 4 kolom kotak
+  Item-Box-Inventory/Selected-Item-Box-Inventory (104x104), ikon di tengah, jumlah xN di bawah kotak,
+  kotak kosong diisi sampai inventory_capacity; label nama item mengambang di atas kursor saat hover;
+  klik kotak memilih item lalu bar aksi Pakai/▲/▼ (fungsi lama dipertahankan).
+- 90 berkas .gd/.tscn/.json/.dialogue: penanda "[PLACEHOLDER — Game Research]" dihapus dari teks
+  yang tampil/data. Dokumentasi & komentar konvensi placeholder dibiarkan.
+
+VERIFIKASI
+- Import: flatpak run org.godotengine.Godot --headless --path . --import  => DONE, tanpa parse error.
+- Smoke headless lvl_1 (--quit-after 300): tanpa SCRIPT ERROR / Parse Error.
+  (warning pra-ada: Concave polygon ConvexPolygonShape2D, navmesh edge merge, resources at exit)
+- Probe windowed qa_tmp/probe_inv_grid.tscn: inventory hover, inventory select, pause, HUD, forest bar
+  tersimpan tanpa error.
+- Screenshot: docs/logs/66_inventory_grid.png, 66_pause_menu.png, 66_hud_status_hotbar.png
+
+CATATAN / ASUMSI
+- "Hapus placeholder everywhere" ditafsirkan sebagai teks yang tampil di game/data; AGENTS.md §4.7 tetap
+  mewajibkan isi final dari tim Game Research (teks naratif belum final).
+- Tombol "Simpan" belum punya aset khusus -> memakai banner lanjutkan-popup-btn (target final assets/final/ui/).
+- Ikon status bar (jantung/otak) di aset hanya terlihat saat progress 0 karena progress menutupinya;
+  memperbaikinya butuh node ikon terpisah (di luar permintaan).

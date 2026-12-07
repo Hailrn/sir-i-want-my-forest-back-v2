@@ -27,8 +27,8 @@ var _protoset: JSON = null
 
 
 func _ready() -> void:
-	title_label.text = "[PLACEHOLDER — Game Research] Toko"
-	close_button.text = "[PLACEHOLDER — Game Research] Tutup"
+	title_label.text = "Toko"
+	close_button.text = "Tutup"
 	wage_button.text = "[DEBUG] Terima upah"
 	# Tombol uji hanya untuk build debug; di build rilis disembunyikan agar
 	# tidak bisa dipakai farming upah (BUG-001, Prompt 16b).
@@ -43,7 +43,7 @@ func _ready() -> void:
 	_load_protoset()
 	_build_rows()
 	_refresh_currency()
-	_status("[PLACEHOLDER — Game Research] Pilih barang untuk dibeli")
+	_status("Pilih barang untuk dibeli")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -83,7 +83,7 @@ func _build_row(prototype_id: String, price: int) -> HBoxContainer:
 	row.add_child(name_label)
 
 	var price_label: Label = Label.new()
-	price_label.text = "[PLACEHOLDER — Game Research] Harga: %d" % price
+	price_label.text = "Harga: %d" % price
 	row.add_child(price_label)
 
 	var buy_button: Button = Button.new()
@@ -127,25 +127,25 @@ func _prototype_texture(prototype_id: String) -> Texture2D:
 
 func _on_buy_pressed(prototype_id: String, price: int) -> void:
 	if not GameState.can_add_item(prototype_id):
-		_status("[PLACEHOLDER — Game Research] Tas penuh")
+		_status("Tas penuh")
 		return
 	if GameState.currency < price:
-		_status("[PLACEHOLDER — Game Research] Uang tidak cukup")
+		_status("Uang tidak cukup")
 		return
 	if not GameState.spend_currency(price):
-		_status("[PLACEHOLDER — Game Research] Uang tidak cukup")
+		_status("Uang tidak cukup")
 		return
 	if not GameState.add_item(prototype_id):
 		# Kembalikan uang bila item ternyata tidak bisa ditambahkan.
 		GameState.add_currency(price)
-		_status("[PLACEHOLDER — Game Research] Tas penuh")
+		_status("Tas penuh")
 		return
-	_status("[PLACEHOLDER — Game Research] Membeli %s" % _display_name(prototype_id))
+	_status("Membeli %s" % _display_name(prototype_id))
 
 
 func _on_wage_pressed() -> void:
 	GameState.grant_wage(GameState.wage_amount)
-	_status("[PLACEHOLDER — Game Research] Upah diterima: %d" % GameState.wage_amount)
+	_status("Upah diterima: %d" % GameState.wage_amount)
 
 
 func _on_currency_changed(_value: int) -> void:
@@ -158,7 +158,7 @@ func _on_inventory_changed() -> void:
 
 func _refresh_currency() -> void:
 	if currency_label != null:
-		currency_label.text = "[PLACEHOLDER — Game Research] Uang: %d" % GameState.currency
+		currency_label.text = "Uang: %d" % GameState.currency
 
 
 func _status(text: String) -> void:

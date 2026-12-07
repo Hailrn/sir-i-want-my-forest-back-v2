@@ -1,13 +1,13 @@
 ~ start
 
-Ibu: [PLACEHOLDER — Game Research] Syukurlah kau siuman. Ibu menemukanmu tergeletak di tepi hutan.
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Aku terlalu jauh masuk, Bu. Aku akan lebih hati-hati. [#portrait=confused]
-Ibu: [PLACEHOLDER — Game Research] Kau mau langsung lanjut lagi sekarang, atau istirahat dulu di desa?
+Ibu: Syukurlah kau siuman. Ibu menemukanmu tergeletak di tepi hutan.
+{{GameState.player_name}}: Aku terlalu jauh masuk, Bu. Aku akan lebih hati-hati. [#portrait=confused]
+Ibu: Kau mau langsung lanjut lagi sekarang, atau istirahat dulu di desa?
 
-- [PLACEHOLDER — Game Research] Lanjut sekarang.
+- Lanjut sekarang.
 	do GameState.set_meta("ibu_after_fail_continue", true)
 	=> END
 
-- [PLACEHOLDER — Game Research] Istirahat dulu.
+- Istirahat dulu.
 	do GameState.set_meta("ibu_after_fail_continue", false)
 	=> END

@@ -12,7 +12,7 @@ size = Vector2(28, 24)
 
 [node name="Evidence" type="Area2D"]
 script = ExtResource("1_evidence")
-prompt_text = "[PLACEHOLDER — Game Research] Periksa bukti"
+prompt_text = "Periksa bukti"
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = SubResource("AtlasTexture_evidence")

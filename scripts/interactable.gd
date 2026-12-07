@@ -13,7 +13,7 @@ signal interacted(player: Node)
 
 ## Teks yang ditampilkan prompt UI dengan format "[E] <prompt_text>".
 ## Isi final ditulis tim Game Research; gunakan tanda placeholder.
-@export var prompt_text: String = "[PLACEHOLDER — Game Research]"
+@export var prompt_text: String = ""
 ## 0 = tekan sekali; > 0 = harus ditahan selama sekian detik.
 @export_range(0.0, 10.0, 0.1) var hold_duration: float = 0.0
 ## Bila false, objek diabaikan sistem interaksi (mis. setelah dipakai habis).

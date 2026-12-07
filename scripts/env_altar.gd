@@ -51,7 +51,7 @@ func _ready() -> void:
 	var persisted_completed: bool = _is_persisted_completed()
 	if not persisted_completed:
 		if GameState.ensure_ritual_supply():
-			_show_message("[PLACEHOLDER — Game Research] Sesajen cadangan diberikan agar ritual bisa dilakukan")
+			_show_message("Sesajen cadangan diberikan agar ritual bisa dilakukan")
 	hold_duration = ritual_duration
 	progress_bar.max_value = ritual_duration
 	progress_bar.value = 0.0
@@ -93,11 +93,11 @@ func _try_start_ritual() -> bool:
 	if _completed or _ritual_active:
 		return false
 	if GameState.get_item_count(ITEM_SESAJEN) <= 0:
-		_show_message("[PLACEHOLDER — Game Research] Butuh sesajen untuk ritual")
+		_show_message("Butuh sesajen untuk ritual")
 		print("[Altar] ritual ditolak: tidak ada sesajen")
 		return false
 	if not GameState.remove_item(ITEM_SESAJEN, 1):
-		_show_message("[PLACEHOLDER — Game Research] Butuh sesajen untuk ritual")
+		_show_message("Butuh sesajen untuk ritual")
 		print("[Altar] ritual ditolak: sesajen gagal dikonsumsi")
 		return false
 	_ritual_active = true
@@ -130,7 +130,7 @@ func _interrupt_ritual(reason: String) -> void:
 	progress_bar.value = 0.0
 	progress_bar.visible = false
 	print("[Altar] ritual terputus (%s); progres reset" % reason)
-	_show_message("[PLACEHOLDER — Game Research] Ritual terputus")
+	_show_message("Ritual terputus")
 
 
 func _complete_ritual() -> void:
@@ -147,7 +147,7 @@ func _complete_ritual() -> void:
 		"completed": true,
 	})
 	print("[Altar] ritual selesai -> ritual_completed")
-	_show_message("[PLACEHOLDER — Game Research] Penjaga hutan dipanggil")
+	_show_message("Penjaga hutan dipanggil")
 	SignalBus.ritual_completed.emit()
 
 

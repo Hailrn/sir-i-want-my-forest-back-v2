@@ -12,7 +12,7 @@ size = Vector2(34, 30)
 
 [node name="CameraSpot" type="Area2D"]
 script = ExtResource("1_spot")
-prompt_text = "[PLACEHOLDER — Game Research] Pasang kamera"
+prompt_text = "Pasang kamera"
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = SubResource("AtlasTexture_camera")
@@ -42,7 +42,7 @@ offset_left = -90.0
 offset_top = -80.0
 offset_right = 90.0
 offset_bottom = -56.0
-text = "[PLACEHOLDER — Game Research] Kamera terpasang"
+text = "Kamera terpasang"
 horizontal_alignment = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]

@@ -31,6 +31,6 @@ position = Vector2(0, 240)
 
 [node name="Door" parent="." instance=ExtResource("2_exit")]
 position = Vector2(0, 140)
-prompt_text = "[PLACEHOLDER — Game Research] Kembali ke Level A"
+prompt_text = "Kembali ke Level A"
 target_level_id = &"lvl_test_a"
 spawn_id = &"from_b"

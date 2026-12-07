@@ -40,20 +40,20 @@ theme_override_constants/separation = 12
 [node name="Title" type="Label" parent="Center/Panel/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
-text = "[PLACEHOLDER — Game Research] Kartu fakta karhutla"
+text = "Kartu fakta karhutla"
 autowrap_mode = 3
 
 [node name="Body" type="Label" parent="Center/Panel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-text = "[PLACEHOLDER — Game Research, wajib verifikasi sumber KLHK/BNPB]"
+text = ""
 autowrap_mode = 3
 
 [node name="Source" type="Label" parent="Center/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
 theme_override_font_sizes/font_size = 14
-text = "[PLACEHOLDER — Game Research, wajib verifikasi sumber KLHK/BNPB]"
+text = ""
 autowrap_mode = 3
 
 [node name="NextButton" type="Button" parent="Center/Panel/VBox"]

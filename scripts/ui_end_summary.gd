@@ -36,7 +36,7 @@ func _populate() -> void:
 	_add_row("Terlihat patroli: %d kali" % int(stats.get("times_spotted", 0)))
 	_add_row("Gagal: %d kali" % int(stats.get("fails", 0)))
 	_add_row("Waktu bermain: %s" % _format_time(float(stats.get("play_seconds", 0.0))))
-	rank_label.text = "[PLACEHOLDER — Game Research] Peringkat: %s" % _rank_letter(int(stats.get("saplings_planted", 0)))
+	rank_label.text = "Peringkat: %s" % _rank_letter(int(stats.get("saplings_planted", 0)))
 
 
 func _add_row(text: String) -> void:

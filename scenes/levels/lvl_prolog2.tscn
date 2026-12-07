@@ -77,14 +77,14 @@ target_level_id = &"pre_l1"
 position = Vector2(343, 235)
 target_level_id = &"lvl_2"
 gate_meta = &"l1_completed"
-gate_message = "[PLACEHOLDER — Game Research] Aku masih belum mau ke sini."
+gate_message = "Aku masih belum mau ke sini."
 gate_requires_meta = true
 
 [node name="GateL3" parent="." index="106" instance=ExtResource("7_gate")]
 position = Vector2(-439, 185)
 target_level_id = &"lvl_3"
 gate_meta = &"l2_completed"
-gate_message = "[PLACEHOLDER — Game Research] Aku masih belum mau ke sini."
+gate_message = "Aku masih belum mau ke sini."
 gate_requires_meta = true
 
 [node name="AudioCues" parent="." instance=ExtResource("12_audio")]

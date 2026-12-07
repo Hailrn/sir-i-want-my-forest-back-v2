@@ -32,7 +32,7 @@ offset_left = -90.0
 offset_top = -80.0
 offset_right = 90.0
 offset_bottom = -58.0
-text = "[PLACEHOLDER — Game Research] PENJAGA HUTAN"
+text = "PENJAGA HUTAN"
 horizontal_alignment = 1
 
 [node name="SignSfx" type="AudioStreamPlayer" parent="."]

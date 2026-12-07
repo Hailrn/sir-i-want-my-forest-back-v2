@@ -48,7 +48,7 @@ offset_right = 340.0
 offset_bottom = -30.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "[PLACEHOLDER — Game Research] Ilustrasi kalah: makelar lolos"
+text = "Ilustrasi kalah: makelar lolos"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -69,13 +69,13 @@ theme_override_constants/separation = 20
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.55, 0.4, 1)
 theme_override_font_sizes/font_size = 44
-text = "[PLACEHOLDER — Game Research] Oknum menang"
+text = "Oknum menang"
 horizontal_alignment = 1
 
 [node name="Body" type="Label" parent="Center/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "[PLACEHOLDER — Game Research] Makelar lolos. Bukti hilang. Disa harus mencoba lagi."
+text = "Makelar lolos. Bukti hilang. Disa harus mencoba lagi."
 horizontal_alignment = 1
 autowrap_mode = 3
 

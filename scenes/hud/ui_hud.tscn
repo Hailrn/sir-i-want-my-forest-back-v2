@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui_hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/fail_handler.gd" id="2_fail"]
@@ -25,6 +25,8 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hud"]
+
 [node name="UIHud" type="CanvasLayer"]
 layer = 4
 script = ExtResource("1_hud")
@@ -40,6 +42,7 @@ offset_left = 12.0
 offset_top = 108.0
 offset_right = 260.0
 offset_bottom = 300.0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_hud")
 
 [node name="SanityIcon" type="ColorRect" parent="Panel"]
 visible = false
@@ -60,6 +63,7 @@ text = "M"
 horizontal_alignment = 1
 
 [node name="SanityTitle" type="Label" parent="Panel"]
+visible = false
 offset_left = 8.0
 offset_top = 4.0
 offset_right = 240.0
@@ -68,18 +72,19 @@ text = "Mental"
 
 [node name="SanityBar" type="TextureProgressBar" parent="Panel"]
 offset_left = 8.0
-offset_top = 28.0
+offset_top = 0.0
 offset_right = 240.0
-offset_bottom = 58.0
+offset_bottom = 32.0
 texture_under = ExtResource("3_mental_empty")
 texture_progress = ExtResource("4_mental_prog")
 nine_patch_stretch = true
 
 [node name="SanityValue" type="Label" parent="Panel"]
 offset_left = 8.0
-offset_top = 58.0
+offset_top = 32.0
 offset_right = 240.0
-offset_bottom = 80.0
+offset_bottom = 48.0
+theme_override_font_sizes/font_size = 12
 text = "100 / 100"
 
 [node name="HpIcon" type="ColorRect" parent="Panel"]
@@ -101,6 +106,7 @@ text = "+"
 horizontal_alignment = 1
 
 [node name="HpTitle" type="Label" parent="Panel"]
+visible = false
 offset_left = 8.0
 offset_top = 84.0
 offset_right = 240.0
@@ -109,27 +115,28 @@ text = "HP"
 
 [node name="HpBar" type="TextureProgressBar" parent="Panel"]
 offset_left = 8.0
-offset_top = 106.0
+offset_top = 54.0
 offset_right = 240.0
-offset_bottom = 136.0
+offset_bottom = 86.0
 texture_under = ExtResource("5_hp_empty")
 texture_progress = ExtResource("6_hp_prog")
 nine_patch_stretch = true
 
 [node name="HpValue" type="Label" parent="Panel"]
 offset_left = 8.0
-offset_top = 136.0
+offset_top = 86.0
 offset_right = 240.0
-offset_bottom = 158.0
+offset_bottom = 102.0
+theme_override_font_sizes/font_size = 12
 text = "100 / 100"
 
 [node name="Hint" type="Label" parent="Panel"]
 offset_left = 8.0
-offset_top = 160.0
+offset_top = 104.0
 offset_right = 240.0
-offset_bottom = 180.0
-theme_override_font_sizes/font_size = 12
-text = "[PLACEHOLDER — Game Research] Q: pakai obat"
+offset_bottom = 128.0
+theme_override_font_sizes/font_size = 11
+text = "Q: pakai obat"
 
 [node name="FailHandler" type="Node" parent="."]
 script = ExtResource("2_fail")
@@ -164,7 +171,7 @@ offset_bottom = 190.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.6, 0.6, 0.9)
 theme_override_font_sizes/font_size = 20
-text = "[PLACEHOLDER — Game Research] ...jangan tinggalkan kami..."
+text = "...jangan tinggalkan kami..."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
@@ -190,6 +197,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 18
-text = "[PLACEHOLDER — Game Research] Objektif selesai"
+text = "Objektif selesai"
 horizontal_alignment = 1
 vertical_alignment = 1

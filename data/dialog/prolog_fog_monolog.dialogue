@@ -1,7 +1,7 @@
 ~ start
 
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Kenapa tempat ini berkabut? Aku tidak ingat desa ini pernah seperti ini. [#portrait=confused]
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Apakah dulu juga begini? [#portrait=confused]
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Terlalu lama kuliah di kota membuatku lupa dengan daerah ini. [#portrait=flat]
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Sepertinya ada yang tidak beres. Aku harus cepat mencari Ibu! [#portrait=confused]
+{{GameState.player_name}}: Kenapa tempat ini berkabut? Aku tidak ingat desa ini pernah seperti ini. [#portrait=confused]
+{{GameState.player_name}}: Apakah dulu juga begini? [#portrait=confused]
+{{GameState.player_name}}: Terlalu lama kuliah di kota membuatku lupa dengan daerah ini. [#portrait=flat]
+{{GameState.player_name}}: Sepertinya ada yang tidak beres. Aku harus cepat mencari Ibu! [#portrait=confused]
 => END

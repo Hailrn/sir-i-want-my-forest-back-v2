@@ -3,31 +3,31 @@
 	"objectives": [
 		{
 			"id": "gudang",
-			"label": "[PLACEHOLDER — Game Research] Cari gudang bibit",
+			"label": "Cari gudang bibit",
 			"group": "l2_evidence_gudang",
 			"balance_key": "gudang_evidence_required"
 		},
 		{
 			"id": "truck",
-			"label": "[PLACEHOLDER — Game Research] Temukan jalur truk",
+			"label": "Temukan jalur truk",
 			"group": "l2_evidence_truck",
 			"balance_key": "truck_evidence_required"
 		},
 		{
 			"id": "aparat",
-			"label": "[PLACEHOLDER — Game Research] Kumpulkan bukti aparat",
+			"label": "Kumpulkan bukti aparat",
 			"group": "l2_evidence_aparat",
 			"balance_key": "aparat_evidence_required"
 		},
 		{
 			"id": "palm",
-			"label": "[PLACEHOLDER — Game Research] Cabut sawit",
+			"label": "Cabut sawit",
 			"group": "l2_palm",
 			"balance_key": "palm_required"
 		},
 		{
 			"id": "sapling",
-			"label": "[PLACEHOLDER — Game Research] Tanam bibit",
+			"label": "Tanam bibit",
 			"source": "sapling_node",
 			"balance_key": "saplings_required"
 		}

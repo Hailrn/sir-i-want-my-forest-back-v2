@@ -1,5 +1,5 @@
 ~ start
 
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Jadi begini rupanya... kebun sawit mereka, sampai masuk ke dalam hutan kami. [#portrait=angry]
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Satu pohon asli pun tidak mereka sisakan. Sawit ini... harus segera kucabut. [#portrait=angry]
+{{GameState.player_name}}: Jadi begini rupanya... kebun sawit mereka, sampai masuk ke dalam hutan kami. [#portrait=angry]
+{{GameState.player_name}}: Satu pohon asli pun tidak mereka sisakan. Sawit ini... harus segera kucabut. [#portrait=angry]
 => END

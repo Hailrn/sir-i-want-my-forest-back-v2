@@ -3,9 +3,8 @@ extends CanvasLayer
 ##
 ## Menampilkan judul, isi, dan sumber satu kartu fakta. Tombol "Lanjut"
 ## memancarkan sinyal `advanced`, yang dipakai `ui_epilog` untuk berpindah ke
-## kartu berikutnya. Isi kartu dibaca dari `data/facts/karhutla.json` — masih
-## placeholder `[PLACEHOLDER — Game Research, wajib verifikasi sumber KLHK/BNPB]`;
-## agent tidak menulis data karhutla (AGENTS.md §4.7).
+## kartu berikutnya. Isi kartu dibaca dari `data/facts/karhutla.json` (masih
+## teks sementara; agent tidak menulis data karhutla, AGENTS.md §4.7).
 ##
 ## Placeholder tampilan (AGENTS.md §2, D-008): Panel/Label/Button bawaan.
 
@@ -25,9 +24,9 @@ func _ready() -> void:
 
 ## Mengisi kartu dengan satu entri dari `data/facts/karhutla.json`.
 func show_fact(fact: Dictionary) -> void:
-	title_label.text = String(fact.get("title", "[PLACEHOLDER — Game Research] Kartu fakta karhutla"))
-	body_label.text = String(fact.get("body", "[PLACEHOLDER — Game Research, wajib verifikasi sumber KLHK/BNPB]"))
-	source_label.text = String(fact.get("source", "[PLACEHOLDER — Game Research, wajib verifikasi sumber KLHK/BNPB]"))
+	title_label.text = String(fact.get("title", "Kartu fakta karhutla"))
+	body_label.text = String(fact.get("body", ""))
+	source_label.text = String(fact.get("source", ""))
 
 
 func _on_next_pressed() -> void:

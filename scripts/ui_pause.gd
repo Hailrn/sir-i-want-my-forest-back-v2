@@ -13,16 +13,16 @@ extends CanvasLayer
 ##   - menu opsi/konfirmasi terbuka -> ESC ditangani menu itu, bukan pause.
 ##
 ## Placeholder (AGENTS.md §2, D-008): Panel/Label/Button bawaan + ColorRect redup;
-## teks konfirmasi bertanda `[PLACEHOLDER — Game Research]`.
+## teks konfirmasi masih teks sementara.
 
 const MAIN_MENU_PATH: String = "res://scenes/ui/ui_main_menu.tscn"
 const SHOP_NODE_NAME: String = "ShopUI"
 const FADE_RECT_PATH: String = "SceneManagerFade/FadeRect"
 
-@onready var resume_button: Button = $Center/Panel/VBox/ResumeButton
-@onready var options_button: Button = $Center/Panel/VBox/OptionsButton
-@onready var save_button: Button = $Center/Panel/VBox/SaveButton
-@onready var load_button: Button = $Center/Panel/VBox/LoadButton
+@onready var resume_button: BaseButton = $Center/Panel/VBox/ResumeButton
+@onready var options_button: BaseButton = $Center/Panel/VBox/OptionsButton
+@onready var save_button: BaseButton = $Center/Panel/VBox/SaveButton
+@onready var load_button: BaseButton = $Center/Panel/VBox/LoadButton
 @onready var menu_button: TextureButton = $Center/Panel/VBox/MenuButton
 @onready var options_menu: CanvasLayer = $UIOptions
 @onready var save_menu: CanvasLayer = $SaveMenu

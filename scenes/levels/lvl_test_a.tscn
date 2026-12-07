@@ -38,23 +38,23 @@ position = Vector2(240, 0)
 
 [node name="Door" parent="." instance=ExtResource("2_exit")]
 position = Vector2(140, 0)
-prompt_text = "[PLACEHOLDER — Game Research] Pergi ke Level B"
+prompt_text = "Pergi ke Level B"
 target_level_id = &"lvl_test_b"
 spawn_id = &"from_a"
 
 [node name="TriggerToNight" parent="." instance=ExtResource("4_phase")]
 position = Vector2(-260, -60)
-prompt_text = "[PLACEHOLDER — Game Research] Berangkat ke hutan (mulai malam)"
+prompt_text = "Berangkat ke hutan (mulai malam)"
 target_phase = 1
 
 [node name="TriggerToMorning" parent="." instance=ExtResource("4_phase")]
 position = Vector2(0, -120)
-prompt_text = "[PLACEHOLDER — Game Research] Selesaikan malam (menuju pagi)"
+prompt_text = "Selesaikan malam (menuju pagi)"
 target_phase = 2
 
 [node name="TriggerToDay" parent="." instance=ExtResource("4_phase")]
 position = Vector2(260, -60)
-prompt_text = "[PLACEHOLDER — Game Research] Istirahat sebentar (kembali siang)"
+prompt_text = "Istirahat sebentar (kembali siang)"
 target_phase = 0
 
 [node name="PhaseOverlay" parent="." instance=ExtResource("3_overlay")]

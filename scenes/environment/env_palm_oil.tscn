@@ -12,7 +12,7 @@ size = Vector2(23, 12)
 script = ExtResource("1_palm")
 soil_patch_scene = ExtResource("2_soil")
 pull_sfx = ExtResource("4_pull")
-prompt_text = "[PLACEHOLDER — Game Research] Cabut sawit"
+prompt_text = "Cabut sawit"
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=84339701]
 scale = Vector2(0.463, 0.481)

@@ -160,5 +160,5 @@ music_stream = ExtResource("20_bgm")
 [node name="ContinueConfirm" type="ConfirmationDialog" parent="." unique_id=1951866323]
 title = "Lanjutkan Permainan?"
 ok_button_text = "Ya, lanjutkan"
-dialog_text = "[PLACEHOLDER — Game Research] Muat simpanan terakhir? Progres yang belum disimpan akan hilang."
+dialog_text = "Muat simpanan terakhir? Progres yang belum disimpan akan hilang."
 cancel_button_text = "Batal"

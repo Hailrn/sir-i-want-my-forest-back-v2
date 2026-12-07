@@ -77,15 +77,15 @@ position = Vector2(-90, -10)
 [node name="Door" parent="." unique_id=1459922428 instance=ExtResource("4_exit")]
 position = Vector2(160, -20)
 target_level_id = &"lvl_test_a"
-prompt_text = "[PLACEHOLDER — Game Research] Menuju area uji"
+prompt_text = "Menuju area uji"
 
 [node name="TriggerToNight" parent="." unique_id=1636937056 instance=ExtResource("5_phase")]
 position = Vector2(-200, -60)
-prompt_text = "[PLACEHOLDER — Game Research] Berangkat ke hutan (mulai malam)"
+prompt_text = "Berangkat ke hutan (mulai malam)"
 
 [node name="TriggerToMorning" parent="." unique_id=1480031311 instance=ExtResource("5_phase")]
 position = Vector2(0, -140)
 target_phase = 2
-prompt_text = "[PLACEHOLDER — Game Research] Selesaikan malam (menuju pagi)"
+prompt_text = "Selesaikan malam (menuju pagi)"
 
 [node name="PhaseOverlay" parent="." unique_id=161366155 instance=ExtResource("6_overlay")]

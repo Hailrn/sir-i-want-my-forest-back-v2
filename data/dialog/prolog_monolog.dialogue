@@ -1,6 +1,6 @@
 ~ start
 
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Sudah berapa lama aku tidak pulang ke sini? [#portrait=flat]
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Kampung ini masih sama, tapi entah kenapa terasa asing. [#portrait=confused]
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Aku harus segera menemui Ibu. [#portrait=flat]
+{{GameState.player_name}}: Sudah berapa lama aku tidak pulang ke sini? [#portrait=flat]
+{{GameState.player_name}}: Kampung ini masih sama, tapi entah kenapa terasa asing. [#portrait=confused]
+{{GameState.player_name}}: Aku harus segera menemui Ibu. [#portrait=flat]
 => END

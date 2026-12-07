@@ -1,11 +1,18 @@
 extends CanvasLayer
-## ui_inventory — UI inventory sederhana (Sprint 2, Prompt 07; GDD §4.2).
+## ui_inventory — UI inventory berbentuk grid kotak (Sprint 2, Prompt 07; GDD §4.2).
 ##
-## Menampilkan isi `GameState.inventory` (GLoot): satu baris per item stack
-## (ikon + nama + jumlah). Di-toggle dengan aksi input `inventory` (Tab).
+## Menampilkan isi `GameState.inventory` (GLoot) sebagai grid kotak: kotak
+## bingkai (`box_texture`), ikon di dalamnya, dan jumlah di bawah kotak. Nama
+## item hanya muncul sebagai label mengambang di atas kursor saat kotak di-hover.
+## Kotak kosong ditampilkan sampai `GameState.inventory_capacity` agar grid tetap
+## stabil. Di-toggle dengan aksi input `inventory` (Tab).
+##
 ## Menyegarkan tampilan saat `GameState.inventory_changed`/`currency_changed`
 ## **dan** saat properti item berubah (`Inventory.item_property_changed`, mis.
 ## `stack_size` berkurang ketika bibit dipakai) — lihat BUG-006.
+##
+## Aksi (dipertahankan dari layout lama): klik kotak untuk memilih item, lalu
+## tombol "Pakai" (bila usable) / "▲" / "▼" (atur urutan hotbar).
 ##
 ## Placeholder (AGENTS.md §2, D-008): ikon memakai `item_icon_placeholder`
 ## (@export Texture2D) atau ColorRect kecil bila kosong. Item final diisi tim
@@ -13,6 +20,14 @@ extends CanvasLayer
 
 ## Ikon placeholder untuk semua item (di-swap ilustrator, ASSETS.md).
 @export var item_icon_placeholder: Texture2D
+
+## Bingkai kotak slot (normal & terpilih), di-swap ilustrator (ASSETS.md).
+@export var box_texture: Texture2D
+@export var box_selected_texture: Texture2D
+
+## Ukuran tampil satu kotak item (px) & tinggi label jumlah di bawahnya.
+const BOX_SIZE: float = 104.0
+const QTY_HEIGHT: float = 18.0
 
 ## Item yang bisa dipakai langsung dari layar inventory (R/hotbar juga bisa).
 const USABLE_ITEMS: Array[String] = ["obat", "perbekalan", "baterai"]
@@ -27,22 +42,34 @@ const PAUSE_GROUP: StringName = &"pause_menu"
 ## True saat dialog aktif; Tab tidak boleh membuka inventory (Prompt 16c, D).
 var _dialog_active: bool = false
 
+## Id prototipe item yang sedang dipilih (aksi Pakai/▲/▼ berlaku untuknya).
+var _selected_proto: String = ""
+
 @onready var title_label: Label = $Panel/Title
 @onready var summary_label: Label = $Panel/Summary
-@onready var items_list: VBoxContainer = $Panel/Items
-@onready var empty_label: Label = $Panel/Items/EmptyLabel
+@onready var grid: GridContainer = $Panel/Grid
+@onready var empty_label: Label = $Panel/EmptyLabel
+@onready var actions: HBoxContainer = $Panel/Actions
+@onready var use_button: Button = $Panel/Actions/UseButton
+@onready var up_button: Button = $Panel/Actions/UpButton
+@onready var down_button: Button = $Panel/Actions/DownButton
 @onready var hint_label: Label = $Panel/Hint
+@onready var item_name: PanelContainer = $ItemName
+@onready var item_name_label: Label = $ItemName/Label
 
 
 func _ready() -> void:
 	visible = false
-	title_label.text = "[PLACEHOLDER — Game Research] Inventory"
-	hint_label.text = "[PLACEHOLDER — Game Research] Tab: tutup · ▲/▼: atur urutan hotbar · Pakai: langsung pakai item"
+	title_label.text = "Inventory"
+	hint_label.text = "Klik kotak untuk memilih item · Tab: tutup"
+	use_button.pressed.connect(_on_use_pressed)
+	up_button.pressed.connect(_on_move_pressed.bind(-1))
+	down_button.pressed.connect(_on_move_pressed.bind(1))
 	GameState.inventory_changed.connect(refresh)
 	GameState.currency_changed.connect(_on_currency_changed)
 	GameState.hotbar_changed.connect(refresh)
 	# Perubahan stack (mis. bibit 5 -> 4) tidak memancarkan item_added/removed,
-	# hanya `item_property_changed`. Dengarkan sinyal GLoot itu agar label ikut
+	# hanya `item_property_changed`. Dengarkan sinyal GLoot itu agar jumlah ikut
 	# berubah setiap pemakaian (BUG-006, Prompt 16b).
 	if GameState.inventory != null:
 		GameState.inventory.item_property_changed.connect(_on_item_property_changed)
@@ -50,7 +77,14 @@ func _ready() -> void:
 	SignalBus.dialog_started.connect(_on_dialog_started)
 	SignalBus.dialog_ended.connect(_on_dialog_ended)
 	_setup_pause_menu()
+	item_name.visible = false
+	set_process(false)
 	refresh()
+
+
+func _process(_delta: float) -> void:
+	if item_name.visible:
+		item_name.position = _tooltip_position()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -58,6 +92,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("inventory"):
 		visible = not visible
+		if not visible:
+			item_name.visible = false
 		get_viewport().set_input_as_handled()
 
 
@@ -84,6 +120,7 @@ func _setup_pause_menu() -> void:
 func _on_dialog_started() -> void:
 	_dialog_active = true
 	visible = false
+	item_name.visible = false
 
 
 func _on_dialog_ended() -> void:
@@ -91,99 +128,187 @@ func _on_dialog_ended() -> void:
 
 
 func refresh() -> void:
-	if items_list == null:
+	if grid == null:
 		return
-	# Bersihkan baris lama (sisakan label "kosong").
-	for child: Node in items_list.get_children():
-		if child != empty_label:
-			child.queue_free()
+	# Bersihkan kotak lama.
+	for child: Node in grid.get_children():
+		child.queue_free()
 
 	var items: Array[InventoryItem] = []
 	if GameState.inventory != null:
 		items = GameState.inventory.get_items()
 
+	# Buang stack kosong (BUG-007) sebelum menghitung slot terisi.
+	var visible_items: Array[InventoryItem] = []
+	for item: InventoryItem in items:
+		if item.get_stack_size() > 0:
+			visible_items.append(item)
+
+	# Seleksi tidak valid lagi -> reset.
+	if not _has_item(visible_items, _selected_proto):
+		_selected_proto = ""
+
 	if summary_label != null:
-		summary_label.text = "[PLACEHOLDER — Game Research] Slot: %d / %d · Uang: %d" % [
-			items.size(), GameState.inventory_capacity, GameState.currency
+		summary_label.text = "Slot: %d / %d · Uang: %d" % [
+			visible_items.size(), GameState.inventory_capacity, GameState.currency
 		]
 	if empty_label != null:
-		empty_label.visible = items.is_empty()
+		empty_label.visible = visible_items.is_empty()
 
+	for item: InventoryItem in visible_items:
+		grid.add_child(_build_tile(item))
+	# Isi sisa kapasitas dengan kotak kosong agar grid tetap stabil.
+	var empty_slots: int = maxi(0, GameState.inventory_capacity - visible_items.size())
+	for _i: int in empty_slots:
+		grid.add_child(_build_tile(null))
+
+	_update_actions()
+
+
+func _has_item(items: Array[InventoryItem], proto_id: String) -> bool:
+	if proto_id == "":
+		return false
 	for item: InventoryItem in items:
-		items_list.add_child(_build_row(item))
+		var prototype: Prototype = item.get_prototype()
+		if prototype != null and prototype.get_prototype_id() == proto_id:
+			return true
+	return false
 
 
-func _build_row(item: InventoryItem) -> HBoxContainer:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	# Sembunyikan slot bila jumlah item 0 (BUG-007, Prompt 16b).
-	row.visible = item.get_stack_size() > 0
+## Satu kotak grid: bingkai + ikon + jumlah di bawah. `item` null = slot kosong.
+func _build_tile(item: InventoryItem) -> Control:
+	var tile: Control = Control.new()
+	tile.custom_minimum_size = Vector2(BOX_SIZE, BOX_SIZE + QTY_HEIGHT)
+	tile.mouse_filter = Control.MOUSE_FILTER_STOP
 
-	row.add_child(_build_icon(item))
+	var box: TextureRect = TextureRect.new()
+	box.name = "Box"
+	box.texture = _box_texture_for(item)
+	box.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	box.stretch_mode = TextureRect.STRETCH_SCALE
+	box.position = Vector2.ZERO
+	box.size = Vector2(BOX_SIZE, BOX_SIZE)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.add_child(box)
 
-	var label: Label = Label.new()
-	label.text = "%s x%d" % [item.get_title(), item.get_stack_size()]
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(label)
+	if item == null:
+		return tile
 
+	var proto_id: String = _prototype_id(item)
+	var title: String = item.get_title()
+
+	var icon: Texture2D = item.get_texture()
+	if icon == null:
+		icon = item_icon_placeholder
+	if icon != null:
+		var icon_rect: TextureRect = TextureRect.new()
+		icon_rect.name = "Icon"
+		icon_rect.texture = icon
+		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon_rect.position = Vector2(BOX_SIZE * 0.16, BOX_SIZE * 0.16)
+		icon_rect.size = Vector2(BOX_SIZE * 0.68, BOX_SIZE * 0.68)
+		icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile.add_child(icon_rect)
+	else:
+		var placeholder: ColorRect = ColorRect.new()
+		placeholder.name = "Icon"
+		placeholder.color = Color(0.29, 0.36, 0.3, 1.0)
+		placeholder.position = Vector2(BOX_SIZE * 0.3, BOX_SIZE * 0.3)
+		placeholder.size = Vector2(BOX_SIZE * 0.4, BOX_SIZE * 0.4)
+		placeholder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile.add_child(placeholder)
+
+	var qty: Label = Label.new()
+	qty.name = "Qty"
+	qty.text = "x%d" % item.get_stack_size()
+	qty.position = Vector2(0.0, BOX_SIZE)
+	qty.size = Vector2(BOX_SIZE, QTY_HEIGHT)
+	qty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	qty.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	qty.add_theme_font_size_override("font_size", 14)
+	qty.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.add_child(qty)
+
+	tile.mouse_entered.connect(_on_tile_hover.bind(title))
+	tile.mouse_exited.connect(_on_tile_unhover)
+	tile.gui_input.connect(_on_tile_gui_input.bind(proto_id))
+	return tile
+
+
+func _box_texture_for(item: InventoryItem) -> Texture2D:
+	var selected: bool = item != null and _prototype_id(item) == _selected_proto
+	if selected and box_selected_texture != null:
+		return box_selected_texture
+	return box_texture
+
+
+func _prototype_id(item: InventoryItem) -> String:
 	var prototype: Prototype = item.get_prototype()
-	var proto_id: String = prototype.get_prototype_id() if prototype != null else ""
-	if USABLE_ITEMS.has(proto_id):
-		var use_button: Button = Button.new()
-		use_button.text = "Pakai"
-		use_button.pressed.connect(_on_use_pressed.bind(proto_id))
-		row.add_child(use_button)
+	return prototype.get_prototype_id() if prototype != null else ""
 
-	# Atur urutan slot hotbar (tidak mengubah isi inventory).
-	var up_button: Button = Button.new()
-	up_button.text = "▲"
-	up_button.tooltip_text = "Naikkan slot hotbar"
-	up_button.pressed.connect(_on_move_pressed.bind(proto_id, -1))
-	row.add_child(up_button)
-	var down_button: Button = Button.new()
-	down_button.text = "▼"
-	down_button.tooltip_text = "Turunkan slot hotbar"
-	down_button.pressed.connect(_on_move_pressed.bind(proto_id, 1))
-	row.add_child(down_button)
 
-	return row
+## Label nama item mengikuti kursor, muncul di atasnya.
+func _on_tile_hover(title: String) -> void:
+	if title.is_empty():
+		return
+	item_name_label.text = title
+	item_name.visible = true
+	item_name.reset_size()
+	item_name.position = _tooltip_position()
+	set_process(true)
+
+
+func _on_tile_unhover() -> void:
+	item_name.visible = false
+	set_process(false)
+
+
+## Posisi label nama: sedikit di atas-kanan kursor, dijepit ke dalam viewport.
+func _tooltip_position() -> Vector2:
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+	var mouse: Vector2 = get_viewport().get_mouse_position()
+	var size: Vector2 = item_name.size
+	var pos: Vector2 = mouse + Vector2(14.0, -size.y - 10.0)
+	pos.x = clampf(pos.x, 4.0, maxf(4.0, viewport_size.x - size.x - 4.0))
+	pos.y = clampf(pos.y, 4.0, maxf(4.0, viewport_size.y - size.y - 4.0))
+	return pos
+
+
+## Klik kiri pada kotak memilih item tsb sebagai sasaran aksi.
+func _on_tile_gui_input(event: InputEvent, proto_id: String) -> void:
+	if event is InputEventMouseButton:
+		var mouse_event: InputEventMouseButton = event
+		if mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_LEFT:
+			_selected_proto = proto_id
+			refresh()
+
+
+## Tampilkan / sembunyikan tombol aksi sesuai item terpilih.
+func _update_actions() -> void:
+	var has_selection: bool = _selected_proto != ""
+	actions.visible = has_selection
+	if not has_selection:
+		return
+	use_button.visible = USABLE_ITEMS.has(_selected_proto)
 
 
 ## "Pakai" langsung dari inventory (obat/perbekalan/baterai).
-func _on_use_pressed(proto_id: String) -> void:
-	if proto_id == "obat":
+func _on_use_pressed() -> void:
+	if _selected_proto == "obat":
 		GameState.use_medicine()
-	elif proto_id == "perbekalan":
+	elif _selected_proto == "perbekalan":
 		GameState.use_supplies()
-	elif proto_id == "baterai":
+	elif _selected_proto == "baterai":
 		GameState.use_battery()
 	refresh()
 
 
-## Menggeser slot hotbar prototipe ini searah `direction` (-1 naik / +1 turun).
-func _on_move_pressed(proto_id: String, direction: int) -> void:
-	var index: int = GameState.hotbar_order.find(proto_id)
+## Menggeser slot hotbar item terpilih searah `direction` (-1 naik / +1 turun).
+func _on_move_pressed(direction: int) -> void:
+	var index: int = GameState.hotbar_order.find(_selected_proto)
 	if index >= 0:
 		GameState.move_hotbar_slot(index, direction)
-
-
-## Ikon item: tekstur dari `image` prototipe, lalu `item_icon_placeholder`,
-## akhirnya ColorRect kecil sebagai placeholder terakhir.
-func _build_icon(item: InventoryItem) -> Control:
-	var texture: Texture2D = item.get_texture()
-	if texture == null:
-		texture = item_icon_placeholder
-	if texture != null:
-		var icon: TextureRect = TextureRect.new()
-		icon.texture = texture
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.custom_minimum_size = Vector2(28, 28)
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		return icon
-	var placeholder: ColorRect = ColorRect.new()
-	placeholder.color = Color(0.29, 0.36, 0.3, 1.0)
-	placeholder.custom_minimum_size = Vector2(28, 28)
-	return placeholder
 
 
 func _on_currency_changed(_value: int) -> void:

@@ -115,7 +115,7 @@ size = Vector2(26, 18)
 [node name="Warga" type="Area2D" unique_id=366732786]
 script = ExtResource("1_cpb1v")
 balloon_scene = ExtResource("2_gk4pe")
-prompt_text = "[PLACEHOLDER — Game Research] Bicara dengan warga"
+prompt_text = "Bicara dengan warga"
 
 [node name="Body" type="ColorRect" parent="." unique_id=1154011329]
 visible = false

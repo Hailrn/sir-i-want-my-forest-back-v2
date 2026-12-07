@@ -1,7 +1,7 @@
 ~ start
 
-Ibu: [PLACEHOLDER — Game Research] {{GameState.player_name}}, kau masih di sekitar sini? Ada lagi yang ingin kau tanyakan? [#portrait=confused]
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Aku belum tahu harus mulai dari mana, Bu. [#portrait=flat]
-Ibu: [PLACEHOLDER — Game Research] Mulailah dari arah utara. Di sanalah hutan kita paling parah terbakar. [#portrait=angry]
-Ibu: [PLACEHOLDER — Game Research] Periksa dulu ke utara, lalu kembali ke sini kalau kau sudah tahu sesuatu. [#portrait=flat]
+Ibu: {{GameState.player_name}}, kau masih di sekitar sini? Ada lagi yang ingin kau tanyakan? [#portrait=confused]
+{{GameState.player_name}}: Aku belum tahu harus mulai dari mana, Bu. [#portrait=flat]
+Ibu: Mulailah dari arah utara. Di sanalah hutan kita paling parah terbakar. [#portrait=angry]
+Ibu: Periksa dulu ke utara, lalu kembali ke sini kalau kau sudah tahu sesuatu. [#portrait=flat]
 => END

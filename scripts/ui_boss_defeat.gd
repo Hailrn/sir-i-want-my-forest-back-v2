@@ -21,8 +21,8 @@ const LAST_FAIL_META: StringName = &"last_fail_pending"
 
 
 func _ready() -> void:
-	title_label.text = "[PLACEHOLDER — Game Research] Oknum menang"
-	body_label.text = "[PLACEHOLDER — Game Research] Makelar lolos. Bukti hilang. Disa harus mencoba lagi."
+	title_label.text = "Oknum menang"
+	body_label.text = "Makelar lolos. Bukti hilang. Disa harus mencoba lagi."
 	retry_button.pressed.connect(_on_retry_pressed)
 	retry_button.grab_focus()
 	# Scene kalah tidak pernah dalam keadaan pause.

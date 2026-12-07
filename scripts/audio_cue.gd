@@ -210,7 +210,7 @@ func _show_caption(source_position: Vector2, variant_id: String) -> void:
 	if _caption_label == null:
 		return
 	var direction: String = _direction_text(source_position)
-	_caption_label.text = "[PLACEHOLDER — Game Research] Suara hantu (%s) dari arah %s" % [
+	_caption_label.text = "Suara hantu (%s) dari arah %s" % [
 		variant_id, direction
 	]
 	_caption_layer.visible = true

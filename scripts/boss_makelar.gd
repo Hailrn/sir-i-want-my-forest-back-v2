@@ -308,7 +308,7 @@ func _emit_player_defeated() -> void:
 	if _telegraph != null:
 		_telegraph.visible = false
 	if status_label != null:
-		status_label.text = "[PLACEHOLDER — Game Research] Disa tumbang"
+		status_label.text = "Disa tumbang"
 	print("[Boss] Disa tumbang -> boss_player_defeated (fail biasa menyusul)")
 	SignalBus.boss_player_defeated.emit()
 
@@ -365,7 +365,7 @@ func defeat() -> void:
 	if _telegraph != null:
 		_telegraph.visible = false
 	if status_label != null:
-		status_label.text = "[PLACEHOLDER — Game Research] Makelar tumbang"
+		status_label.text = "Makelar tumbang"
 	print("[Boss] keberanian habis -> boss_defeated")
 	SignalBus.boss_defeated.emit()
 

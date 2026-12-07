@@ -2,19 +2,19 @@
 	"_note": "Semua teks di berkas ini WAJIB placeholder. Tim Game Research harus menulis dan memverifikasi data karhutla (mis. KLHK/BNPB) sebelum rilis. Agent tidak mengarang angka/fakta (AGENTS.md §4.7).",
 	"cards": [
 		{
-			"title": "[PLACEHOLDER — Game Research] Kartu fakta karhutla 1",
-			"body": "[PLACEHOLDER — Game Research, wajib verifikasi sumber KLHK/BNPB] Isi kartu fakta 1 (mis. luas karhutla) belum ditulis.",
-			"source": "[PLACEHOLDER — Game Research, wajib verifikasi sumber KLHK/BNPB] Sumber kartu 1"
+			"title": "Kartu fakta karhutla 1",
+			"body": "Isi kartu fakta 1 (mis. luas karhutla) belum ditulis.",
+			"source": "Sumber kartu 1"
 		},
 		{
-			"title": "[PLACEHOLDER — Game Research] Kartu fakta karhutla 2",
-			"body": "[PLACEHOLDER — Game Research, wajib verifikasi sumber KLHK/BNPB] Isi kartu fakta 2 (mis. dampak asap/kesehatan) belum ditulis.",
-			"source": "[PLACEHOLDER — Game Research, wajib verifikasi sumber KLHK/BNPB] Sumber kartu 2"
+			"title": "Kartu fakta karhutla 2",
+			"body": "Isi kartu fakta 2 (mis. dampak asap/kesehatan) belum ditulis.",
+			"source": "Sumber kartu 2"
 		},
 		{
-			"title": "[PLACEHOLDER — Game Research] Kartu fakta karhutla 3",
-			"body": "[PLACEHOLDER — Game Research, wajib verifikasi sumber KLHK/BNPB] Isi kartu fakta 3 (mis. pemulihan hutan) belum ditulis.",
-			"source": "[PLACEHOLDER — Game Research, wajib verifikasi sumber KLHK/BNPB] Sumber kartu 3"
+			"title": "Kartu fakta karhutla 3",
+			"body": "Isi kartu fakta 3 (mis. pemulihan hutan) belum ditulis.",
+			"source": "Sumber kartu 3"
 		}
 	]
 }

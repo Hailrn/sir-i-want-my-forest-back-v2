@@ -10,8 +10,8 @@ extends CanvasLayer
 ## `load_requested` agar menu pause/menu utama yang menutup dirinya dulu (melepas
 ## jeda) lalu memuat. Menyimpan dilakukan langsung di sini.
 ##
-## Placeholder (AGENTS.md §2, D-008): Panel/Label/Button bawaan; teks bertanda
-## `[PLACEHOLDER — Game Research]` bila berisi narasi. Teks UI fungsional
+## Placeholder (AGENTS.md §2, D-008): Panel/Label/Button bawaan; teks narasi
+## masih teks sementara. Teks UI fungsional
 ## (judul/status) berbahasa Indonesia.
 
 ## Mode panel.
@@ -61,13 +61,13 @@ func is_open() -> bool:
 ## Membuka panel dalam mode simpan (hanya slot manual).
 func open_save() -> void:
 	_mode = Mode.SAVE
-	_open("Simpan Permainan", "[PLACEHOLDER — Game Research] Pilih slot untuk menyimpan kondisi sekarang.")
+	_open("Simpan Permainan", "Pilih slot untuk menyimpan kondisi sekarang.")
 
 
 ## Membuka panel dalam mode muat (otomatis + manual).
 func open_load() -> void:
 	_mode = Mode.LOAD
-	_open("Muat Permainan", "[PLACEHOLDER — Game Research] Pilih simpanan yang ingin dimuat.")
+	_open("Muat Permainan", "Pilih simpanan yang ingin dimuat.")
 
 
 ## Menyembunyikan panel.

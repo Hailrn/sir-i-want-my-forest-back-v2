@@ -1,6 +1,6 @@
 ~ start
 
-Ibu: [PLACEHOLDER — Game Research] {{GameState.player_name}}, kau belum berangkat ke hutan. Ada apa?
-{{GameState.player_name}}: [PLACEHOLDER — Game Research] Aku ingin memastikan semuanya dulu, Bu. [#portrait=flat]
-Ibu: [PLACEHOLDER — Game Research] Hati-hati. Kabarnya hutan makin tidak aman sejak kebakaran.
+Ibu: {{GameState.player_name}}, kau belum berangkat ke hutan. Ada apa?
+{{GameState.player_name}}: Aku ingin memastikan semuanya dulu, Bu. [#portrait=flat]
+Ibu: Hati-hati. Kabarnya hutan makin tidak aman sejak kebakaran.
 => END

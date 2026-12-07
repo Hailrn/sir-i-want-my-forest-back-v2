@@ -3,3 +3,5 @@ builds/
 *.tmp
 export_credentials.cfg
 .mcp/
+# Scratch QA (probe/screenshot/backup sementara) — jangan di-commit
+qa_tmp/

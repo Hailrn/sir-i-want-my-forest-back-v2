@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://b8r7c4w74vfia" path="res://assets/Disa/Movements-flashlight.png" id="4_fjrip"]
 [ext_resource type="Texture2D" uid="uid://dud3n22bwuctr" path="res://assets/Disa/Movements-fixed.png" id="4_qgnko"]
 [ext_resource type="Texture2D" uid="uid://c1nwhlsat2ajn" path="res://assets/Disa/Working.png" id="5_6eyoc"]
+[ext_resource type="AudioStream" uid="uid://dlnnaj32vbhp1" path="res://assets/sfx/Footsteps Sand Sound Effect.mp3" id="6_footstep"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_7vyk4"]
 atlas = ExtResource("2_eojnx")
@@ -778,6 +779,7 @@ fill_to = Vector2(0.5, 0)
 [node name="Player" type="CharacterBody2D" unique_id=1936354568]
 motion_mode = 1
 script = ExtResource("1_player")
+footstep_sfx = ExtResource("6_footstep")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1327715458]
 position = Vector2(0, -17.115)

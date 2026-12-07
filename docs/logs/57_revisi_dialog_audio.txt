@@ -1,0 +1,60 @@
+LOG Prompt 41 — Revisi koridor pra-Level-1 & desa (alur dialog, nama Viona, sprite NPC, SFX/BGM)
+Tanggal: 2026-12-07 · Branch: adjustment
+
+== Ringkasan ==
+A. lvl_pre_l1: monolog pembuka dipicu jarak (sawit terlihat) -> cabut -> dialog terkejut -> Rasman datang -> percakapan -> senter -> pre_l1_ready.
+B. Nama ibu MC = 'Viona' (warga/Rasman). Label pembicara Ibu tetap 'Ibu'.
+C. lvl_village: NpcMission/NpcWage pakai sprite (npc_warga_laki/cewe).
+D. Audio: audio_cues.tscn diisi SFX; pull sawit lokal di env_palm_oil; footstep di player; BGM menu utama saja.
+
+== Import headless ==
+exit 0 (tanpa error).
+
+== Probe headless: qa_tmp/probe_pre_l1.tscn ==
+[P] inst=true player=true palm=true rasman=true gate=true ctrl=true
+[P] palm tekstur child=true
+[P] palm pull_sfx=true
+[P] rasman awal vis=false enabled=false
+[P] gate target=lvl_1 requires_meta=true meta=pre_l1_ready
+[P] pre_l1_ready awal=false
+[P] gate terkunci -> masih di scene=true overlay=true
+[P] monolog saat pemain jauh=false
+[P] monolog pembuka muncul (dekat sawit)=true
+[DBG] line next_id='ci4k1ntkxi6ul@3' text='[PLACEHOLDER — Game Research] Jadi begini rupany'
+[DBG] line next_id='ci4k1ntkxi6ul@4' text='[PLACEHOLDER — Game Research] Satu pohon asli pu'
+[P] monolog selesai, balloon=false
+[DBG] line next_id='dxx65d208a7cu@3' text='[PLACEHOLDER — Game Research] Disa?! Kau mengage'
+[DBG] line next_id='dxx65d208a7cu@4' text='[PLACEHOLDER — Game Research] Aku... sedang memb'
+[DBG] line next_id='wt2uuqwr8x8g@3' text='[PLACEHOLDER — Game Research] Disa? Kau anak Vio'
+[DBG] line next_id='wt2uuqwr8x8g@4' text='[PLACEHOLDER — Game Research] Kenapa kau meneban'
+[DBG] line next_id='wt2uuqwr8x8g@5' text='[PLACEHOLDER — Game Research] Hutan ini milik ka'
+[DBG] line next_id='wt2uuqwr8x8g@6' text='[PLACEHOLDER — Game Research] Aku juga tidak suk'
+[DBG] line next_id='wt2uuqwr8x8g@7' text='[PLACEHOLDER — Game Research] Aku punya barang-b'
+[DBG] line next_id='wt2uuqwr8x8g@8' text='[PLACEHOLDER — Game Research] Bawa senter ini du'
+[DBG] line next_id='wt2uuqwr8x8g@9' text='[PLACEHOLDER — Game Research] Terima kasih. Kala'
+[DBG] line next_id='wt2uuqwr8x8g@10' text='[PLACEHOLDER — Game Research] Beli saja di kedai'
+[P] rasman vis=true pos=(150.0, 40.0) enabled=false
+[P] flashlight_given=true
+[P] pre_l1_ready=true (meta=true)
+[P] gate terbuka -> tetap di scene? (scene pindah ditangani SceneManager)
+[P] prolog2 advance_to_village=false
+[P] prolog2 node Warga1=true
+[P] prolog2 node Warga2=true
+[P] prolog2 node Warga3=true
+[P] prolog2 node Warga4=true
+[P] prolog2 node GateL1=true
+[P] prolog2 node GateL2=true
+[P] prolog2 node GateL3=true
+[P] prolog2 node AudioCues=true
+[P] GateL1 target=pre_l1 gate_meta=''
+[P] GateL2 requires=true meta=l1_completed msg='[PLACEHOLDER — Game Research] Aku masih belum mau ke sini.'
+[P] GateL3 requires=true meta=l2_completed
+[P] GateL2 terkunci -> masih di scene=true
+[P] Warga1 dialogue=true sprite=true frames=true
+[P] SELESAI
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+
+== Catatan ==
+- Screenshot tidak tersedia (dijalankan headless; RenderingServer.frame_post_draw tidak tersedia).
+- '1 resources still in use at exit' = baseline proyek (bukan regresi).
+- SFX belum dipakai: ganti baterai.mp3, Pixel game text.mp3, night-atmosphere-with-crickets.mp3.

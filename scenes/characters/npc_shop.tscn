@@ -1,33 +1,10 @@
-[gd_scene format=3 uid="uid://drvn2suvfxo1g"]
+[gd_scene format=3]
 
 [ext_resource type="Script" uid="uid://g6y86t3s5a8g" path="res://scripts/npc_shop.gd" id="1_shop"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ui_shop.tscn" id="2_ui"]
-[ext_resource type="Resource" uid="uid://wt2uuqwr8x8g" path="res://data/dialog/rasman_first.dialogue" id="3_first"]
-[ext_resource type="PackedScene" uid="uid://c1kuvmyn5kumq" path="res://scenes/ui/ui_dialogue_balloon.tscn" id="4_balloon"]
-[ext_resource type="Texture2D" uid="uid://xb2c1wihv8av" path="res://assets/Rasman/Idle-front-animated.png" id="5_o5f54"]
-[ext_resource type="FontFile" uid="uid://bacfpqoupqtwi" path="res://assets/Fonts/Architects_Daughter/ArchitectsDaughter-Regular.ttf" id="6_h7k1n"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_rmudc"]
-atlas = ExtResource("5_o5f54")
-region = Rect2(0, 0, 284, 477)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_3cynv"]
-atlas = ExtResource("5_o5f54")
-region = Rect2(284, 0, 284, 477)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_q28cj"]
-animations = [{
-"frames": [{
-"duration": 5.0,
-"texture": SubResource("AtlasTexture_rmudc")
-}, {
-"duration": 2.0,
-"texture": SubResource("AtlasTexture_3cynv")
-}],
-"loop": 1,
-"name": &"default",
-"speed": 5.0
-}]
+[ext_resource type="Resource" path="res://data/dialog/rasman_first.dialogue" id="3_first"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ui_dialogue_balloon.tscn" id="4_balloon"]
+[ext_resource type="Texture2D" path="res://assets/Rasman/Rasman-Idle.png" id="5_sheet"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_shop"]
 radius = 40.0
@@ -35,27 +12,125 @@ radius = 40.0
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_npc_solid"]
 size = Vector2(26, 18)
 
-[node name="Shop" type="Area2D" unique_id=1270448495]
+[sub_resource type="AtlasTexture" id="AtlasTexture_rasman_down"]
+atlas = ExtResource("5_sheet")
+region = Rect2(22, 0, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rasman_down_right"]
+atlas = ExtResource("5_sheet")
+region = Rect2(399, 0, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rasman_right"]
+atlas = ExtResource("5_sheet")
+region = Rect2(776, 0, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rasman_up_right"]
+atlas = ExtResource("5_sheet")
+region = Rect2(1153, 0, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rasman_up"]
+atlas = ExtResource("5_sheet")
+region = Rect2(22, 503, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rasman_up_left"]
+atlas = ExtResource("5_sheet")
+region = Rect2(399, 503, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rasman_left"]
+atlas = ExtResource("5_sheet")
+region = Rect2(776, 503, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rasman_down_left"]
+atlas = ExtResource("5_sheet")
+region = Rect2(1153, 503, 377, 464)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_rasman"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rasman_down")
+}],
+"loop": 1,
+"name": &"idle_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rasman_down_left")
+}],
+"loop": 1,
+"name": &"idle_down_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rasman_down_right")
+}],
+"loop": 1,
+"name": &"idle_down_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rasman_left")
+}],
+"loop": 1,
+"name": &"idle_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rasman_right")
+}],
+"loop": 1,
+"name": &"idle_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rasman_up")
+}],
+"loop": 1,
+"name": &"idle_up",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rasman_up_left")
+}],
+"loop": 1,
+"name": &"idle_up_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rasman_up_right")
+}],
+"loop": 1,
+"name": &"idle_up_right",
+"speed": 5.0
+}]
+
+[node name="Shop" type="Area2D"]
 script = ExtResource("1_shop")
 shop_ui_scene = ExtResource("2_ui")
 balloon_scene = ExtResource("4_balloon")
 first_meet_dialogue = ExtResource("3_first")
 prompt_text = "[PLACEHOLDER — Game Research] Belanja"
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1646187]
-position = Vector2(0, -17.765)
-scale = Vector2(0.08, 0.08)
-sprite_frames = SubResource("SpriteFrames_q28cj")
-autoplay = "default"
-frame_progress = 0.035288006
+[node name="Body" type="ColorRect" parent="."]
+visible = false
+offset_left = -16.0
+offset_top = -36.0
+offset_right = 16.0
+color = Color(0.32549, 0.396078, 0.498039, 1)
 
-[node name="NameLabel" type="Label" parent="." unique_id=1694012168]
-offset_left = -22.0
-offset_top = -62.0
-offset_right = 58.0
-offset_bottom = -39.0
-scale = Vector2(0.57, 0.57)
-theme_override_fonts/font = ExtResource("6_h7k1n")
+[node name="NameLabel" type="Label" parent="."]
+visible = false
+offset_left = -40.0
+offset_top = -58.0
+offset_right = 40.0
+offset_bottom = -36.0
 text = "RASMAN"
 horizontal_alignment = 1
 
@@ -63,7 +138,14 @@ horizontal_alignment = 1
 position = Vector2(0, -16)
 shape = SubResource("CircleShape2D_shop")
 
-[node name="SolidBody" type="StaticBody2D" parent="." unique_id=415909746]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -19.3)
+scale = Vector2(0.085, 0.085)
+sprite_frames = SubResource("SpriteFrames_rasman")
+animation = &"idle_down"
+autoplay = "idle_down"
+
+[node name="SolidBody" type="StaticBody2D" parent="."]
 position = Vector2(0, -9)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SolidBody" unique_id=1563027753]

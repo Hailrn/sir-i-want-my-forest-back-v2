@@ -24,6 +24,24 @@ const DEFAULT_CAPTION_DURATION: float = 2.5
 const DEFAULT_PULSE_ALPHA: float = 0.55
 const DEFAULT_PULSE_DURATION: float = 0.5
 const EDGE_THICKNESS: float = 8.0
+## Potongan cue SFX: `cue_id` -> `[mulai, selesai]` (detik). Berkas SFX user
+## berupa **paket** berisi deretan variasi (mis. `digging-dirt` 132 dtk,
+## `Item Pickup ... 10 Variations` 40 dtk), jadi tiap cue dipotong ke satu
+## variasi pertama agar tidak "kebablasan". `mulai` melewati keheningan awal.
+## Cue yang tidak ada di sini diputar utuh.
+const DEFAULT_SFX_BOUNDS: Dictionary = {
+	"plant": [0.0, 1.2],
+	"sapling_trampled": [0.15, 0.5],
+	"damage": [1.0, 2.8],
+	"forest_health": [2.45, 3.0],
+	"phase_change": [1.0, 5.4],
+	"objectives_complete": [0.15, 1.8],
+	"ritual_completed": [0.15, 3.75],
+	"boss_defeated": [0.1, 6.25],
+	"guardian_sign": [0.0, 3.4],
+	"guardian_attack": [0.6, 2.6],
+	"flashlight": [0.1, 0.5],
+}
 ## Nama arah 8 penjuru (indeks hasil pembulatan sudut, layar Y ke bawah).
 const DIRECTION_NAMES: Array[String] = [
 	"kanan", "kanan bawah", "bawah", "kiri bawah",
@@ -37,7 +55,6 @@ const DIRECTION_NAMES: Array[String] = [
 @export var ambient_stream: AudioStream
 
 @export_group("SFX")
-@export var palm_pull_stream: AudioStream
 @export var plant_stream: AudioStream
 @export var sapling_trampled_stream: AudioStream
 @export var damage_stream: AudioStream
@@ -47,15 +64,23 @@ const DIRECTION_NAMES: Array[String] = [
 @export var ritual_completed_stream: AudioStream
 @export var boss_defeated_stream: AudioStream
 @export var guardian_sign_stream: AudioStream
+## SFX saat hantu masuk fase serang.
+@export var guardian_attack_stream: AudioStream
+## SFX saat senter dinyalakan/dimatikan.
+@export var flashlight_stream: AudioStream
 
 var _caption_duration: float = DEFAULT_CAPTION_DURATION
 var _pulse_alpha: float = DEFAULT_PULSE_ALPHA
 var _pulse_duration: float = DEFAULT_PULSE_DURATION
 var _logged: Dictionary = {}
+## Token per pemutar (`AudioStreamPlayer`) untuk membatalkan penjadwalan stop
+## cue lama bila pemutar yang sama dipakai cue baru (mis. `plant` lalu `damage`).
+var _play_id: Dictionary = {}
 
 var _last_sanity: int = 0
 var _last_hp: int = 0
 var _last_forest_health: int = 0
+var _last_flashlight_on: bool = false
 var _caption_layer: CanvasLayer = null
 var _caption_label: Label = null
 var _edge_top: ColorRect = null
@@ -75,7 +100,6 @@ func _ready() -> void:
 	_last_sanity = GameState.sanity
 	_last_hp = GameState.hp
 	_last_forest_health = GameState.forest_health
-	SignalBus.noise_emitted.connect(_on_noise_emitted)
 	SignalBus.sapling_trampled.connect(_on_sapling_trampled)
 	SignalBus.forest_health_changed.connect(_on_forest_health_changed)
 	SignalBus.stats_changed.connect(_on_stats_changed)
@@ -84,6 +108,9 @@ func _ready() -> void:
 	SignalBus.ritual_completed.connect(_on_ritual_completed)
 	SignalBus.boss_defeated.connect(_on_boss_defeated)
 	SignalBus.guardian_sign.connect(_on_guardian_sign)
+	SignalBus.guardian_attack_phase.connect(_on_guardian_attack_phase)
+	GameState.flashlight_changed.connect(_on_flashlight_changed)
+	_last_flashlight_on = GameState.flashlight_on
 	_start_music()
 	_start_ambient()
 
@@ -91,10 +118,6 @@ func _ready() -> void:
 # ---------------------------------------------------------------------------
 # Cue sinyal
 # ---------------------------------------------------------------------------
-
-func _on_noise_emitted(_position: Vector2, _radius: float) -> void:
-	_play(sfx_player, palm_pull_stream, "palm_pull")
-
 
 func _on_sapling_trampled(_position: Vector2) -> void:
 	_play(sfx_player_2, sapling_trampled_stream, "sapling_trampled")
@@ -142,6 +165,20 @@ func _on_guardian_sign(position: Vector2, variant_id: String) -> void:
 	if not bool(Settings.get_value("show_sound_captions")):
 		return
 	_show_caption(position, variant_id)
+
+
+## Fase serang hantu: SFX menjerit.
+func _on_guardian_attack_phase() -> void:
+	_play(sfx_player_2, guardian_attack_stream, "guardian_attack")
+
+
+## Senter hidup/mati: mainkan SFX saat status berubah (bukan tiap tick
+## pengurasan daya, karena `flashlight_changed` juga dipancarkan terus).
+func _on_flashlight_changed(on: bool, _charge: float, _max: float) -> void:
+	if on == _last_flashlight_on:
+		return
+	_last_flashlight_on = on
+	_play(sfx_player, flashlight_stream, "flashlight")
 
 
 # ---------------------------------------------------------------------------
@@ -274,7 +311,30 @@ func _play(player: AudioStreamPlayer, stream: AudioStream, cue_id: String) -> vo
 	if player == null:
 		return
 	player.stream = stream
-	player.play()
+	var bounds: Array = DEFAULT_SFX_BOUNDS.get(cue_id, [])
+	# Token baru: penjadwalan stop cue sebelumnya pada pemutar ini dibatalkan.
+	var play_id: int = int(_play_id.get(player, 0)) + 1
+	_play_id[player] = play_id
+	if bounds.size() == 2:
+		var from: float = maxf(0.0, float(bounds[0]))
+		var to: float = maxf(from + 0.02, float(bounds[1]))
+		player.play(from)
+		_schedule_stop(player, play_id, to - from)
+	else:
+		player.play()
+
+
+## Hentikan pemutar setelah `seconds` detik, hanya bila belum dipakai cue lain
+## (token `play_id`) — supaya cue berikutnya pada pemutar yang sama tidak ikut
+## terpotong. Berkas SFX berupa paket variasi, jadi ini memotong ke satu variasi.
+func _schedule_stop(player: AudioStreamPlayer, play_id: int, seconds: float) -> void:
+	var timer: SceneTreeTimer = get_tree().create_timer(maxf(seconds, 0.05))
+	timer.timeout.connect(func() -> void:
+		if not is_instance_valid(player):
+			return
+		if int(_play_id.get(player, 0)) != play_id:
+			return
+		player.stop())
 
 
 func _log_once(cue_id: String, message: String) -> void:

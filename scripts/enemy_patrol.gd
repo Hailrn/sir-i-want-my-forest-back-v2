@@ -183,7 +183,7 @@ func _ready() -> void:
 	SignalBus.noise_emitted.connect(_on_noise_emitted)
 	SignalBus.dialog_started.connect(_on_dialog_started)
 	SignalBus.dialog_ended.connect(_on_dialog_ended)
-	SignalBus.phase_changed.connect(_on_phase_changed)
+	add_to_group(&"enemy_patrol")
 
 
 ## Menyiapkan `NavigationAgent2D` (pathfinding + steering saat patroli/kejar).
@@ -249,7 +249,7 @@ func _process_patrol() -> void:
 		_stand_still()
 		return
 
-	_move_along_path(_patrol_target, patrol_speed)
+	_move_along_path(_patrol_target, patrol_speed * _speed_mult())
 
 
 ## Memilih titik patroli acak di dalam area `waypoints` (bounding box + spread)
@@ -329,7 +329,7 @@ func _process_investigate(delta: float) -> void:
 			_investigate_look_base = facing
 			_stand_still()
 			return
-		_move_along_path(_investigate_target, investigate_speed)
+		_move_along_path(_investigate_target, investigate_speed * _speed_mult())
 		return
 	_stand_still()
 	_look_sweep_timer += delta
@@ -348,7 +348,18 @@ func _process_investigate(delta: float) -> void:
 ## selalu terdengar. Langkah **berlari** memancarkan radius lebih besar
 ## (lihat `player.gd`), jadi berlari terdengar dari lebih jauh daripada berjalan.
 func _effective_hear_radius(sound_radius: float) -> float:
-	return maxf(hear_radius, sound_radius)
+	return maxf(hear_radius, sound_radius) * _hear_mult()
+
+
+## Pengali halusinasi (naik seiring sanity turun): kecepatan & jangkauan dengar.
+## 1.0 saat sanity normal; naik sampai batas di `data/balance.json`
+## §`hallucination` saat sanity 0.
+func _speed_mult() -> float:
+	return GameState.hallucination_enemy_speed_multiplier()
+
+
+func _hear_mult() -> float:
+	return GameState.hallucination_enemy_hear_multiplier()
 
 
 # ---------------------------------------------------------------------------
@@ -485,12 +496,13 @@ func _process_chase(delta: float) -> void:
 	if to_next.length_squared() < 0.0001:
 		to_next = _last_known_position - global_position
 	var desired_velocity: Vector2 = Vector2.ZERO
+	var speed: float = chase_speed * _speed_mult()
 	if to_next.length_squared() > 0.0001:
-		desired_velocity = to_next.normalized() * chase_speed
+		desired_velocity = to_next.normalized() * speed
 	# Steering: percepatan terbatas -> belokan halus, tidak patah-patah.
 	velocity = velocity.move_toward(desired_velocity, chase_acceleration * delta)
-	if velocity.length() > chase_speed:
-		velocity = velocity.normalized() * chase_speed
+	if velocity.length() > speed:
+		velocity = velocity.normalized() * speed
 	move_and_slide()
 	if velocity.length_squared() > 4.0:
 		facing = velocity.normalized()

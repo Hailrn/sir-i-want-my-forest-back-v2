@@ -21,13 +21,14 @@ extends Node2D
 ##      tentang kabut/asap yang menyelimuti kampung
 ##      (`data/dialog/prolog_fog_monolog.dialogue`).
 ##   6. Setelah dialog kedua, Disa berjalan menyusuri sisa jalur, lalu layar
-##      memudar dan pindah ke desa.
+##      memudar dan pindah ke Prolog 2 (`lvl_prolog2.tscn`).
 ##
 ## Scene ini memakai overlay asap/kabut (`scenes/environment/env_fog_overlay.tscn`)
 ## sebagai placeholder atmosfer (AGENTS.md §2, D-008).
 ##
-## Pertemuan pertama dengan Ibu TIDAK terjadi di scene ini; scene pertemuan itu
-## dibuat terpisah nanti.
+## Pertemuan pertama dengan Ibu TIDAK terjadi di scene ini; itu Prolog 2 yang
+## berjalan di scene mandiri `scenes/levels/lvl_prolog2.tscn` (dikendalikan
+## `scripts/prolog_village.gd`), lalu baru masuk desa `lvl_village.tscn`.
 ##
 ## Selama cutscene input pemain dibekukan (fisika & area interaksi mati) dan
 ## kamera memakai `CutsceneCamera` agar seluruh stasiun–desa terlihat. Visual
@@ -93,7 +94,7 @@ const FACING_OCTANTS: Array[StringName] = [
 ## Arah hadap Ibu selama cutscene (nama sufiks animasi `idle_*`).
 @export_enum("right", "down_right", "down", "down_left", "left", "up_left", "up", "up_right") var ibu_facing: String = "left"
 ## Scene tujuan setelah cutscene prolog selesai.
-@export_file("*.tscn") var village_scene_path: String = "res://scenes/levels/lvl_village.tscn"
+@export_file("*.tscn") var village_scene_path: String = "res://scenes/levels/lvl_prolog2.tscn"
 @export var player_path: NodePath = ^"Player"
 @export var ibu_path: NodePath = ^"Ibu"
 @export var bus_path: NodePath = ^"Bus"

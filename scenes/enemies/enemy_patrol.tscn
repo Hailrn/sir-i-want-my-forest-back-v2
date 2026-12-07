@@ -1,6 +1,106 @@
 [gd_scene format=3 uid="uid://4yj2k1oi3q8e"]
 
 [ext_resource type="Script" uid="uid://0jr38nie2rpc" path="res://scripts/enemy_patrol.gd" id="1_enemy"]
+[ext_resource type="Texture2D" uid="uid://dp3e2rh44hjql" path="res://assets/Penjaga/Move-idle.png" id="2_0gclo"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jjdfb"]
+atlas = ExtResource("2_0gclo")
+region = Rect2(30, 0, 371, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fvpob"]
+atlas = ExtResource("2_0gclo")
+region = Rect2(1161, 512, 371, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8lsby"]
+atlas = ExtResource("2_0gclo")
+region = Rect2(419, 0, 371, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5ooqx"]
+atlas = ExtResource("2_0gclo")
+region = Rect2(790, 512, 371, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8j5vw"]
+atlas = ExtResource("2_0gclo")
+region = Rect2(793, 0, 371, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o3al2"]
+atlas = ExtResource("2_0gclo")
+region = Rect2(26, 512, 371, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bi4rp"]
+atlas = ExtResource("2_0gclo")
+region = Rect2(409, 512, 371, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0qnay"]
+atlas = ExtResource("2_0gclo")
+region = Rect2(1165, 0, 371, 512)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_0gclo"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jjdfb")
+}],
+"loop": 1,
+"name": &"idle_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fvpob")
+}],
+"loop": 1,
+"name": &"idle_down_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8lsby")
+}],
+"loop": 1,
+"name": &"idle_down_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5ooqx")
+}],
+"loop": 1,
+"name": &"idle_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8j5vw")
+}],
+"loop": 1,
+"name": &"idle_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o3al2")
+}],
+"loop": 1,
+"name": &"idle_up",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bi4rp")
+}],
+"loop": 1,
+"name": &"idle_up_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0qnay")
+}],
+"loop": 1,
+"name": &"idle_up_right",
+"speed": 5.0
+}]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_enemy"]
 size = Vector2(26, 18)
@@ -22,13 +122,23 @@ motion_mode = 1
 script = ExtResource("1_enemy")
 waypoints = Array[Vector2]([Vector2(120, 0), Vector2(120, 90), Vector2(0, 90), Vector2(0, 0)])
 
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1775976667]
+position = Vector2(0, -20.88)
+scale = Vector2(0.108, 0.108)
+sprite_frames = SubResource("SpriteFrames_0gclo")
+animation = &"idle_down_right"
+autoplay = "idle_down"
+
 [node name="Sprite" type="Sprite2D" parent="." unique_id=457693897]
+visible = false
 position = Vector2(0, -12.075)
 scale = Vector2(0.035, 0.035)
+texture = ExtResource("2_0gclo")
 
 [node name="Placeholder" type="Node2D" parent="." unique_id=237230234]
 
 [node name="Body" type="ColorRect" parent="Placeholder" unique_id=195117792]
+visible = false
 offset_left = -13.0
 offset_top = -36.0
 offset_right = 13.0

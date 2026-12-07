@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DialogPortraitLibrary" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="DialogPortraitLibrary" format=3 uid="uid://byapkgpnbotx8"]
 
 [ext_resource type="Script" uid="uid://4kkdvaj65mkn" path="res://scripts/dialog_portrait_library.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://bx5tsmuc5na28" path="res://assets/Disa/portrait_flat.png" id="2_flat"]
@@ -8,7 +8,6 @@
 
 [resource]
 script = ExtResource("1_script")
-default_expression = "flat"
 portraits = {
 "Disa/angry": ExtResource("4_angry"),
 "Disa/confused": ExtResource("5_confused"),

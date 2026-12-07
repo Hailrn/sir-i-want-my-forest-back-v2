@@ -1,0 +1,156 @@
+[gd_scene format=3 uid="uid://c8xdc2x3b25v0"]
+
+[ext_resource type="Script" uid="uid://ckqf2tkb1wag5" path="res://scripts/npc_dialog.gd" id="1_cpb1v"]
+[ext_resource type="PackedScene" uid="uid://c1kuvmyn5kumq" path="res://scenes/ui/ui_dialogue_balloon.tscn" id="2_gk4pe"]
+[ext_resource type="Texture2D" uid="uid://k7g1ocwygewp" path="res://assets/Warga-laki/NPCLaki-Idle.png" id="3_eucvk"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(12, 9)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interact"]
+radius = 40.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mj8uh"]
+atlas = ExtResource("3_eucvk")
+region = Rect2(0, 0, 298, 470)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xjk1q"]
+atlas = ExtResource("3_eucvk")
+region = Rect2(298, 0, 298, 470)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_down_left"]
+region = Rect2(1153, 503, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_down_right"]
+region = Rect2(399, 0, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_left"]
+region = Rect2(776, 503, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_right"]
+region = Rect2(776, 0, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_up"]
+region = Rect2(22, 503, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_up_left"]
+region = Rect2(399, 503, 377, 464)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_up_right"]
+region = Rect2(1153, 0, 377, 464)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_warga"]
+animations = [{
+"frames": [{
+"duration": 5.0,
+"texture": SubResource("AtlasTexture_mj8uh")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_xjk1q")
+}],
+"loop": 1,
+"name": &"idle_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_down_left")
+}],
+"loop": 1,
+"name": &"idle_down_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_down_right")
+}],
+"loop": 1,
+"name": &"idle_down_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_left")
+}],
+"loop": 1,
+"name": &"idle_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_right")
+}],
+"loop": 1,
+"name": &"idle_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_up")
+}],
+"loop": 1,
+"name": &"idle_up",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_up_left")
+}],
+"loop": 1,
+"name": &"idle_up_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_up_right")
+}],
+"loop": 1,
+"name": &"idle_up_right",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_solid"]
+size = Vector2(26, 18)
+
+[node name="Warga" type="Area2D" unique_id=366732786]
+script = ExtResource("1_cpb1v")
+balloon_scene = ExtResource("2_gk4pe")
+prompt_text = "[PLACEHOLDER — Game Research] Bicara dengan warga"
+
+[node name="Body" type="ColorRect" parent="." unique_id=1154011329]
+visible = false
+offset_left = -16.0
+offset_top = -36.0
+offset_right = 16.0
+color = Color(0.501961, 0.454902, 0.32549, 1)
+
+[node name="NameLabel" type="Label" parent="." unique_id=284897145]
+visible = false
+offset_left = -32.0
+offset_top = -58.0
+offset_right = 32.0
+offset_bottom = -36.0
+text = "WARGA"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="." unique_id=245337015]
+position = Vector2(0, -5.5)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1808826456]
+position = Vector2(0, -16)
+shape = SubResource("CircleShape2D_interact")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=612239974]
+position = Vector2(0, -19.3)
+scale = Vector2(0.085, 0.085)
+sprite_frames = SubResource("SpriteFrames_warga")
+animation = &"idle_down"
+autoplay = "idle_down"
+frame_progress = 0.7069885
+
+[node name="SolidBody" type="StaticBody2D" parent="." unique_id=1309776103]
+position = Vector2(0, -9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SolidBody" unique_id=1408381016]
+shape = SubResource("RectangleShape2D_solid")

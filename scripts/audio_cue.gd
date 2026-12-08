@@ -8,8 +8,12 @@ extends Node
 ## hanya dicatat **sekali** per cue di console (tidak error).
 ##
 ## Slot per scene:
-##   - `music_stream`   : musik menu (menu utama) / musik boss (lvl_3),
-##   - `ambient_stream` : ambient per level (hutan malam, desa, dll.).
+##   - `music_stream`      : musik latar scene (menu utama, stage lvl_1–lvl_3,
+##     koridor hutan pra-Level-1),
+##   - `boss_music_stream` : musik boss (lvl_3). Dibiarkan kosong di scene lain;
+##     bila diisi, `music_stream` diganti track ini saat seluruh objektif level
+##     selesai (di Level 3 itu momen makelar muncul),
+##   - `ambient_stream`    : ambient per level (hutan malam, desa, dll.).
 ##
 ## `SignalBus.guardian_sign(position, variant_id)` memicu SFX tanda **dan**
 ## isyarat visual: denyut tepi layar + teks keterangan arah relatif terhadap
@@ -49,8 +53,11 @@ const DIRECTION_NAMES: Array[String] = [
 ]
 
 @export_group("Music & Ambient")
-## Musik latar scene ini (menu utama / boss). Kosong = no-op.
+## Musik latar scene ini (menu utama / stage level / koridor). Kosong = no-op.
 @export var music_stream: AudioStream
+## Musik boss scene ini (Level 3). Kosong = no-op; bila diisi, `music_stream`
+## diganti track ini saat seluruh objektif level selesai (makelar muncul).
+@export var boss_music_stream: AudioStream
 ## Ambient loop scene ini (per level). Kosong = no-op.
 @export var ambient_stream: AudioStream
 
@@ -149,6 +156,8 @@ func _on_phase_changed(_phase: int) -> void:
 
 func _on_objectives_complete() -> void:
 	_play(sfx_player_2, objectives_complete_stream, "objectives_complete")
+	# Level 3: objektif selesai = makelar muncul -> ganti ke musik boss.
+	_switch_music(boss_music_stream)
 
 
 func _on_ritual_completed() -> void:
@@ -190,6 +199,18 @@ func _start_music() -> void:
 		_log_once("music", "[AudioCue] musik scene kosong (placeholder) -> dilewati")
 		return
 	music_player.stream = music_stream
+	music_player.play()
+
+
+## Ganti musik yang sedang diputar (mis. `music_stream` -> `boss_music_stream`
+## saat boss muncul). Kosong = no-op; pemutar dihentikan sebelum track baru.
+func _switch_music(stream: AudioStream) -> void:
+	if stream == null or music_player == null:
+		return
+	if music_player.stream == stream and music_player.playing:
+		return
+	music_player.stop()
+	music_player.stream = stream
 	music_player.play()
 
 

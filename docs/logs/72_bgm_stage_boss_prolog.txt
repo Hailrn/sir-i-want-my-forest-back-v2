@@ -1,0 +1,53 @@
+=== 72 — BGM stage, boss, koridor pra-L1 & loop (2026-12-08) ===
+Branch: feat/lvl1-uses-level1-map
+Permintaan user: "masukin bgm stage sama boss buat level 1-3, assetsnya udah ada."
+                  "pastikan musiknya udah looping juga (termasuk yang bgm di prolog)."
+Jawaban user: boss = BGM_BOSS (user menambahkan aset),
+              prolog = BGM_JAZZ_HORROR, koridor pra-L1 = BGM_STAGE.
+
+1) LOOP BGM (temuan utama)
+   Importer WAV Godot: edit/loop_mode 0=Detect From WAV, 1=Disabled, 2=Forward.
+   Ketiga .import bernilai 1 (=Disabled) -> tidak loop. Diubah ke 2.
+   - assets/bgm/BGM_STAGE.wav.import       edit/loop_mode=1 -> 2
+   - assets/bgm/BGM_BOSS.wav.import        edit/loop_mode=1 -> 2
+   - assets/bgm/BGM_JAZZ_HORROR.wav.import edit/loop_mode=1 -> 2
+   Verifikasi probe: semua track loop_mode=1 (FORWARD), loop_begin=0, loop_end=len.
+
+2) PEMASANGAN BGM (slot @export, tanpa hardcode path)
+   - scenes/maps/LEVEL_1.tscn   AudioCues.music_stream = BGM_STAGE
+   - scenes/maps/LEVEL_2.tscn   AudioCues.music_stream = BGM_STAGE
+   - scenes/maps/LEVEL_3.tscn   AudioCues.music_stream = BGM_STAGE
+                                AudioCues.boss_music_stream = BGM_BOSS
+   - scenes/levels/lvl_pre_l1.tscn AudioCues.music_stream = BGM_STAGE
+
+3) KODE
+   scripts/audio_cue.gd:
+   - @export var boss_music_stream: AudioStream
+   - func _switch_music(stream)  (stop -> ganti stream -> play)
+   - _on_objectives_complete() memanggil _switch_music(boss_music_stream)
+     (Level 3: objektif selesai = makelar muncul; scene lain = no-op)
+
+4) PROLOG
+   lvl_prolog.tscn tidak punya AudioCues; selalu di-embed di ui_main_menu
+   (SubViewport, auto_start=false). BGM prolog = BGM_JAZZ_HORROR dari AudioCues
+   menu utama. Tidak ditambah node AudioCues baru (hindari dua track bersamaan).
+
+VEIFIKASI
+   - Import/parse: `godot --headless --import` exit 0, tanpa error/warning skrip.
+   - Probe loop: loop_mode=1 begin=0 end=len untuk ketiga track.
+   - Probe runtime (qa_tmp/probe_bgm_runtime.tscn, headless, autoload aktif):
+       LEVEL_1  music=BGM_STAGE playing=true
+       LEVEL_2  music=BGM_STAGE playing=true
+       lvl_pre_l1 music=BGM_STAGE playing=true
+       LEVEL_3  music=BGM_STAGE boss=BGM_BOSS playing=true
+       LEVEL_3  setelah emit(level_objectives_complete) -> music=BGM_BOSS playing=true
+   - Smoke headless ui_main_menu (--quit-after 240): tanpa SCRIPT/Parse Error.
+
+FILE DISENTUH
+   assets/bgm/BGM_STAGE.wav(+.import), assets/bgm/BGM_BOSS.wav(+.import),
+   assets/bgm/BGM_JAZZ_HORROR.wav.import,
+   scripts/audio_cue.gd,
+   scenes/maps/LEVEL_1.tscn, LEVEL_2.tscn, LEVEL_3.tscn,
+   scenes/levels/lvl_pre_l1.tscn
+Tidak disentuh: scenes/levels/lvl_prolog.tscn (ada perubahan user lain), prolog2,
+   village, epilog.

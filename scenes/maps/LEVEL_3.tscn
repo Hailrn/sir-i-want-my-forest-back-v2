@@ -22,6 +22,8 @@
 [ext_resource type="PackedScene" path="res://scenes/hud/ui_phase_overlay.tscn" id="22_jtv3y"]
 [ext_resource type="PackedScene" path="res://scenes/hud/ui_tutorial_hint.tscn" id="23_nln4y"]
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="24_i4xsl"]
+[ext_resource type="AudioStream" uid="uid://b5qivobgi80k1" path="res://assets/bgm/BGM_STAGE.wav" id="200_bgm"]
+[ext_resource type="AudioStream" uid="uid://bmoc2y7fes3gf" path="res://assets/bgm/BGM_BOSS.wav" id="201_boss"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
 size = Vector2(44, 40)
@@ -1064,3 +1066,5 @@ visible = false
 visible = false
 
 [node name="AudioCues" parent="." unique_id=946664058 instance=ExtResource("24_i4xsl")]
+music_stream = ExtResource("200_bgm")
+boss_music_stream = ExtResource("201_boss")

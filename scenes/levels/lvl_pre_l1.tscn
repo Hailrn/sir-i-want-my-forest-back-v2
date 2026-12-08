@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/dialog/pre_l1_monolog.dialogue" id="10_intro"]
 [ext_resource type="Resource" path="res://data/dialog/pre_l1_surprise.dialogue" id="11_surprise"]
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="12_audio"]
+[ext_resource type="AudioStream" uid="uid://b5qivobgi80k1" path="res://assets/bgm/BGM_STAGE.wav" id="200_bgm"]
 
 [node name="LvlPreL1" type="Node2D"]
 y_sort_enabled = true
@@ -136,3 +137,4 @@ balloon_scene = ExtResource("9_balloon")
 [node name="InventoryUI" parent="." instance=ExtResource("8_inventory")]
 
 [node name="AudioCues" parent="." instance=ExtResource("12_audio")]
+music_stream = ExtResource("200_bgm")

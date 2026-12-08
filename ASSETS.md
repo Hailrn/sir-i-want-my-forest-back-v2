@@ -29,7 +29,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Ilustrasi cerita (2–3) & scene kalah boss | Ilustrasi | `assets/placeholders/story_*.svg` → `assets/final/ui/story_*.png` | ⬜ |
 | SFX langkah, cabut/tanam, UI, hantu, jumpscare | SFX final | `assets/placeholders/audio/` → `assets/final/audio/sfx/` | ⬜ |
 | Ambient hutan malam | Audio loop | `assets/placeholders/audio/` → `assets/final/audio/ambient/` | ⬜ |
-| Musik (menu, eksplorasi malam, boss) | 3 trek | `assets/placeholders/audio/` → `assets/final/audio/music/` | ⬜ |
+| Musik: menu/prolog, stage level, boss makelar | 3 trek (aset user) | `assets/bgm/BGM_JAZZ_HORROR.wav` (menu utama + cutscene prolog), `BGM_STAGE.wav` (L1–L3 + koridor `lvl_pre_l1`), `BGM_BOSS.wav` (boss L3) — semua loop | ✅ |
 
 | Titik pasang kamera (Sprite2D `assets/items/Kamera.png`, modulasi hijau + "Terpasang" + toast setelah dipakai) | Sprite kamera pengintai (+ sprite kamera terpasang) | `assets/items/Kamera.png` | ✅ |
 | Titik bukti (Sprite2D `assets/items/Bukti Berita.png`) | Sprite barang bukti | `assets/items/Bukti Berita.png` | ✅ |
@@ -305,3 +305,8 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 - **Titik kamera in-game**: sprite kamera `scenes/items/env_camera_spot.tscn` diberi `z_index=2` + `offset (0,-150)` agar tampak terpasang di atas tiang listrik (`TiangListrik`/`TiangListrik2`); tekstur tetap `assets/items/Kamera.png` (via kolom/`@export`, bukan hardcode).
 - **Hantu berkeliaran**: masih memakai `Body` (`ColorRect` placeholder) + `NameLabel` dari `scenes/enemies/enemy_guardian.tscn`; belum ada sprite final. Swap lewat `@export texture` (target `assets/final/enemies/guardian_*.png`) — tidak ada perubahan aset baru di ronde ini.
 - **Tidak ada aset baru** pada prompt 44i selain mendaftarkan `assets/items/TABLET.png` sebagai ikon item `tablet`.
+
+## Catatan 2026-12-08 (BGM stage, boss, koridor & loop)
+- **3 trek BGM** (aset user, disimpan apa adanya di `assets/bgm/`): `BGM_JAZZ_HORROR.wav` (menu utama + cutscene prolog), `BGM_STAGE.wav` (Level 1–3 + koridor hutan pra-Level-1 `lvl_pre_l1`), `BGM_BOSS.wav` (pertarungan makelar di Level 3). Semua di-set **loop** lewat importer WAV (`edit/loop_mode=2` = Forward).
+- **Pemasangan data-driven** (tanpa hardcode path di logika): slot `@export` `music_stream`/`boss_music_stream` pada `AudioCues` (`scenes/system/audio_cues.tscn`) diisi `ExtResource` di `scenes/maps/LEVEL_1/2/3.tscn` dan `scenes/levels/lvl_pre_l1.tscn`. `scripts/audio_cue.gd` mengganti ke `boss_music_stream` saat objektif Level 3 selesai (makelar muncul). Slot `ambient_stream` tetap kosong (placeholder).
+- **Prolog**: BGM berasal dari `AudioCues` menu utama (`BGM_JAZZ_HORROR`) karena `lvl_prolog.tscn` berjalan di dalam `SubViewport` `ui_main_menu` — bukan node `AudioCues` tersendiri.

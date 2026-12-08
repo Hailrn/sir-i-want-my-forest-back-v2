@@ -24,6 +24,7 @@
 [ext_resource type="Script" uid="uid://b63py5uhcwjeg" path="res://scripts/interactable.gd" id="98_interactable"]
 [ext_resource type="PackedScene" path="res://scenes/hud/ui_tutorial_hint.tscn" id="99_tutorial"]
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="100_audio"]
+[ext_resource type="AudioStream" uid="uid://b5qivobgi80k1" path="res://assets/bgm/BGM_STAGE.wav" id="200_bgm"]
 [ext_resource type="PackedScene" path="res://scenes/system/env_darkness.tscn" id="101_darkness"]
 [ext_resource type="Script" uid="uid://di0fvwge6obq0" path="res://scripts/nav_region_builder.gd" id="102_nav"]
 [ext_resource type="Script" uid="uid://badou331hpynk" path="res://scripts/objective_hint.gd" id="103_objective_hint"]
@@ -932,3 +933,4 @@ script = ExtResource("103_objective_hint")
 [node name="TutorialHint" parent="." unique_id=239788961 instance=ExtResource("99_tutorial")]
 
 [node name="AudioCues" parent="." unique_id=946664058 instance=ExtResource("100_audio")]
+music_stream = ExtResource("200_bgm")

@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" path="res://scenes/hud/ui_phase_overlay.tscn" id="22_jtv3y"]
 [ext_resource type="PackedScene" path="res://scenes/hud/ui_tutorial_hint.tscn" id="23_nln4y"]
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="24_i4xsl"]
+[ext_resource type="AudioStream" uid="uid://b5qivobgi80k1" path="res://assets/bgm/BGM_STAGE.wav" id="200_bgm"]
 [ext_resource type="PackedScene" uid="uid://4xxrhhr3ix8k" path="res://scenes/environment/env_park_lamp.tscn" id="25_qcaqn"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
@@ -1111,6 +1112,7 @@ visible = false
 visible = false
 
 [node name="AudioCues" parent="." unique_id=946664058 instance=ExtResource("24_i4xsl")]
+music_stream = ExtResource("200_bgm")
 
 [node name="Lampu" parent="." unique_id=1987487773 instance=ExtResource("25_qcaqn")]
 z_index = 1

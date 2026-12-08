@@ -60,6 +60,12 @@ signal guardian_sign(position: Vector2, variant_id: String)
 ## Dipancarkan `enemy_guardian` saat masuk fase serang (Prompt 11, ambang tinggi).
 @warning_ignore("unused_signal")
 signal guardian_attack_phase
+## Dipancarkan `enemy_guardian` secara berkala (interval dari `data/balance.json`
+## §`guardian.jumpscare_interval`) untuk efek kaget layar penuh. `ui_hud`
+## menampilkan foto jumpscare (placeholder) sesaat. Hanya level yang memiliki
+## penjaga hutan (lvl_1/2) yang memicunya.
+@warning_ignore("unused_signal")
+signal guardian_jumpscare
 ## Dipancarkan `env_altar` saat ritual sesajen selesai (Prompt 13).
 ## `boss_ghost_effects` memakainya untuk memunculkan hantu pengganggu boss.
 @warning_ignore("unused_signal")

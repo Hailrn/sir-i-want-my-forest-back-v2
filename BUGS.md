@@ -512,3 +512,51 @@ _(bug lama: tidak ada)_
 - Hasil diharapkan: titik dibetulkan di editor (atau ganti ke `CollisionPolygon2D` mode `Segments`/`Convex`).
 - Catatan: sudah ada sebelum perubahan ini; butuh keputusan/editan user karena menyentuh bentuk collision yang disusun user.
 - Perlu keputusan user? ya (bentuk collision milik user; agent tidak mengubahnya).
+
+### BUG-024 — Hantu fase TANDA tidak terlihat di `lvl_1` (hanya bayangan)
+- Status: ✅ Fixed (Prompt 44h, 2026-12-08)
+- Severity: Sedang (isi horor level tidak tersampaikan; pemain tak melihat hantu)
+- Ditemukan di prompt: 44h   Branch/commit: `feat/lvl1-uses-level1-map`
+- Langkah reproduksi:
+  1. Jalankan `lvl_1`, naikkan `recklessness` sampai fase TANDA (≥30) atau diamati saat hantu muncul.
+- Hasil aktual: `scripts/enemy_guardian.gd` `_apply_state_visual()` hanya menampilkan `Sprite`/`Body`/`NameLabel` saat `State.ATTACK`; fase `State.SIGN` hanya menampilkan `Shadow` → hantu praktis tak terlihat.
+- Hasil diharapkan: saat TANDA, wujud hantu (body + nama) terlihat, tanpa mengejar/menyerang (`guardian_attack_enabled=false`).
+- Perbaikan: `showing = ATTACK or SIGN` pada `_apply_state_visual()`.
+- Verifikasi: probe windowed `probe_vis69` → `state=1`, `body_vis=true`, `label_vis=true`, `shadow_vis=true`.
+- Perlu keputusan user? tidak (diminta langsung; "opsi 1" = TANDA terlihat + jumpscare).
+
+### BUG-025 — Prompt interaksi tertutup hotbar
+- Status: ✅ Fixed (Prompt 44h, 2026-12-08)
+- Severity: Sedang (petunjuk tombol interaksi tak terbaca)
+- Ditemukan di prompt: 44h   Branch/commit: `feat/lvl1-uses-level1-map`
+- Langkah reproduksi:
+  1. Berdiri di dekat Evidence1/Camera1 di `lvl_1`.
+- Hasil aktual: `ui_interact_prompt.tscn` di CanvasLayer layer 0, label y 620..660 → tertutup hotbar (layer 4, y ~590..704).
+- Hasil diharapkan: prompt terlihat di atas hotbar, di bawah menu modal.
+- Perbaikan: `layer` 0→5, `offset_top/bottom` 620/660→546/586.
+- Verifikasi: probe `probe_vis69` (`rect_top=546`, `layer=5`) + `probe_inv70` (prompt tak menumpuk panel inventory).
+- Perlu keputusan user? tidak (diminta langsung).
+
+### BUG-026 — Spawn `lvl_1` tidak sesuai titik sprite Player di map
+- Status: ✅ Fixed (Prompt 44h, 2026-12-08)
+- Severity: Sedang (pemain muncul di tempat berbeda dari yang ditempatkan desainer)
+- Ditemukan di prompt: 44h   Branch/commit: `feat/lvl1-uses-level1-map`
+- Langkah reproduksi:
+  1. Jalankan `lvl_1` (langsung maupun via gerbang dari `lvl_pre_l1`).
+- Hasil aktual: node `Player` di `scenes/maps/LEVEL_1.tscn` = `(285,-141)`, tetapi marker `default` (dipakai `SceneManager`) = `(-160,190)` → spawn di `(-160,190)`.
+- Hasil diharapkan: spawn = titik sprite Player di map `(285,-141)` (pilihan user).
+- Perbaikan: marker `default` `LEVEL_1.tscn` → `(285,-141)`; override `Player` di `lvl_1.tscn` juga `(285,-141)` agar F6 = in-game. (Menggantikan pilihan AS-137.)
+- Verifikasi: probe `probe_spawn70` → `player=(285,-141) marker=(285,-141) MATCH=true`, `max_move_from_spawn≈54` (tidak terjebak).
+- Perlu keputusan user? tidak (user memilih "Ikuti sprite di map: (285,-141)").
+
+### BUG-027 — Tombol ▲/▼ hotbar tidak terlihat hingga item dipilih
+- Status: ✅ Fixed (Prompt 44h, 2026-12-08)
+- Severity: Rendah (fitur urut hotbar tidak ditemukan)
+- Ditemukan di prompt: 44h   Branch/commit: `feat/lvl1-uses-level1-map`
+- Langkah reproduksi:
+  1. Buka inventory (Tab) tanpa memilih kotak item.
+- Hasil aktual: `scripts/ui_inventory.gd` `_update_actions()` menyembunyikan baris aksi (`actions.visible = has_selection`) → ▲/▼ tak terlihat.
+- Hasil diharapkan: ▲/▼ dan petunjuknya mudah ditemukan.
+- Perbaikan: baris aksi **selalu** tampil; ▲/▼ tampil tapi `disabled` saat belum memilih; hint "▲/▼ atur urutan hotbar".
+- Verifikasi: probe `probe_inv70` → `actions_vis=true`, `up_vis=true`, `up_down disabled=true` (belum memilih).
+- Perlu keputusan user? tidak (diminta langsung).

@@ -152,7 +152,8 @@
 		"attack_hit_radius": 70.0,
 		"attack_interval": 1.5,
 		"near_radius": 180.0,
-		"near_sanity_dps": 1.5
+		"near_sanity_dps": 1.5,
+		"jumpscare_interval": 300.0
 	},
 	"boss": {
 		"free_sesajen_if_missing": true,

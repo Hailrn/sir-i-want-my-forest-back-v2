@@ -50,6 +50,7 @@ const DEFAULT_TOAST_DURATION: float = 2.5
 @onready var whisper: Label = $Whisper
 @onready var toast: Panel = $Toast
 @onready var toast_label: Label = $Toast/Label
+@onready var jumpscare: TextureRect = $JumpscareLayer/Jumpscare
 
 ## Tekstur bar kelaparan & stamina (di-swap ilustrator lewat Inspector, ASSETS.md).
 @export var hunger_bar_empty: Texture2D
@@ -59,6 +60,9 @@ const DEFAULT_TOAST_DURATION: float = 2.5
 ## Bingkai kotak slot hotbar (normal & terpilih), di-swap ilustrator (ASSETS.md).
 @export var hotbar_box_texture: Texture2D
 @export var hotbar_box_selected_texture: Texture2D
+## Foto efek kaget (jumpscare) layar penuh; placeholder di
+## `assets/placeholders/jumpscare_ghost.png`, di-swap ilustrator (ASSETS.md).
+@export var jumpscare_texture: Texture2D
 
 var _sanity_warn: int = DEFAULT_SANITY_WARN
 var _sanity_critical: int = DEFAULT_SANITY_CRITICAL
@@ -73,6 +77,8 @@ var _last_hp: int = 0
 var _dialog_active: bool = false
 var _flash_tween: Tween = null
 var _toast_tween: Tween = null
+## Tween foto kaget (jumpscare) layar penuh.
+var _jumpscare_tween: Tween = null
 ## Hotbar 6 slot (dibangun runtime) & slot terpilih (0..5).
 var _hotbar: HBoxContainer = null
 var _hotbar_slots: Array[Panel] = []
@@ -108,10 +114,15 @@ func _ready() -> void:
 	vignette.modulate.a = 0.0
 	whisper.visible = false
 	toast.visible = false
+	if jumpscare != null:
+		jumpscare.texture = jumpscare_texture
+		jumpscare.modulate.a = 0.0
+		jumpscare.visible = false
 	_last_sanity = GameState.sanity
 	_last_hp = GameState.hp
 	SignalBus.stats_changed.connect(_refresh)
 	SignalBus.objective_completed.connect(_on_objective_completed)
+	SignalBus.guardian_jumpscare.connect(_on_jumpscare)
 	SignalBus.dialog_started.connect(_on_dialog_changed.bind(true))
 	SignalBus.dialog_ended.connect(_on_dialog_changed.bind(false))
 	GameState.inventory_changed.connect(_refresh_hotbar)
@@ -242,14 +253,37 @@ func _on_dialog_changed(active: bool) -> void:
 			_flash_tween.kill()
 		if _toast_tween != null and _toast_tween.is_valid():
 			_toast_tween.kill()
+		if _jumpscare_tween != null and _jumpscare_tween.is_valid():
+			_jumpscare_tween.kill()
 		damage_flash.color.a = 0.0
 		toast.visible = false
 		whisper.visible = false
+		if jumpscare != null:
+			jumpscare.visible = false
+			jumpscare.modulate.a = 0.0
 		_recharge_active = false
 		_recharge_progress = 0.0
 		_update_recharge_bar()
 	else:
 		_update_vignette(GameState.sanity)
+
+
+## Efek kaget layar penuh saat `SignalBus.guardian_jumpscare` terpancar:
+## foto singkat (~0.1 dtk masuk, ~0.5 dtk tahan, ~0.35 dtk keluar).
+func _on_jumpscare() -> void:
+	if jumpscare == null or _dialog_active or get_tree().paused:
+		return
+	if jumpscare_texture != null:
+		jumpscare.texture = jumpscare_texture
+	if _jumpscare_tween != null and _jumpscare_tween.is_valid():
+		_jumpscare_tween.kill()
+	jumpscare.modulate.a = 0.0
+	jumpscare.visible = true
+	_jumpscare_tween = create_tween()
+	_jumpscare_tween.tween_property(jumpscare, "modulate:a", 1.0, 0.1)
+	_jumpscare_tween.tween_interval(0.5)
+	_jumpscare_tween.tween_property(jumpscare, "modulate:a", 0.0, 0.35)
+	_jumpscare_tween.tween_callback(func() -> void: jumpscare.visible = false)
 
 
 # ---------------------------------------------------------------------------

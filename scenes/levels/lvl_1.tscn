@@ -10,7 +10,7 @@
 y_sort_enabled = true
 
 [node name="Player" parent="." index="161"]
-position = Vector2(-160, 190)
+position = Vector2(285, -141)
 z_index = 0
 
 [node name="GuardianSpawner" type="Node2D" parent="."]

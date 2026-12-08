@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui_hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/fail_handler.gd" id="2_fail"]
@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://bybv0lyq2eqvg" path="res://assets/HUD/status-bar/stamina-progress.png" id="10_stamina_prog"]
 [ext_resource type="Texture2D" uid="uid://c5tqpiyxriksh" path="res://assets/HUD/inventory/Item-Box-Inventory.png" id="11_box"]
 [ext_resource type="Texture2D" uid="uid://cwxi272n167y3" path="res://assets/HUD/inventory/Selected-Item-Box-Inventory.png" id="12_box_sel"]
+[ext_resource type="Texture2D" uid="uid://p3xdxyxqb8c7" path="res://assets/placeholders/jumpscare_ghost.png" id="13_jump"]
 
 [sub_resource type="Gradient" id="Gradient_vignette"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -36,6 +37,7 @@ stamina_bar_empty = ExtResource("9_stamina_empty")
 stamina_bar_progress = ExtResource("10_stamina_prog")
 hotbar_box_texture = ExtResource("11_box")
 hotbar_box_selected_texture = ExtResource("12_box_sel")
+jumpscare_texture = ExtResource("13_jump")
 
 [node name="Panel" type="Panel" parent="."]
 offset_left = 12.0
@@ -202,3 +204,18 @@ theme_override_font_sizes/font_size = 18
 text = "Objektif selesai"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="JumpscareLayer" type="CanvasLayer" parent="."]
+layer = 30
+
+[node name="Jumpscare" type="TextureRect" parent="JumpscareLayer"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0)
+expand_mode = 1
+stretch_mode = 6

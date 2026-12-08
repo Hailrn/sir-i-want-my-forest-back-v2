@@ -61,7 +61,7 @@ var _selected_proto: String = ""
 func _ready() -> void:
 	visible = false
 	title_label.text = "Inventory"
-	hint_label.text = "Klik kotak untuk memilih item · Tab: tutup"
+	hint_label.text = "Klik kotak untuk memilih item · ▲/▼ atur urutan hotbar · Tab: tutup"
 	use_button.pressed.connect(_on_use_pressed)
 	up_button.pressed.connect(_on_move_pressed.bind(-1))
 	down_button.pressed.connect(_on_move_pressed.bind(1))
@@ -287,10 +287,12 @@ func _on_tile_gui_input(event: InputEvent, proto_id: String) -> void:
 ## Tampilkan / sembunyikan tombol aksi sesuai item terpilih.
 func _update_actions() -> void:
 	var has_selection: bool = _selected_proto != ""
-	actions.visible = has_selection
-	if not has_selection:
-		return
-	use_button.visible = USABLE_ITEMS.has(_selected_proto)
+	# Baris aksi selalu tampil supaya pemain tahu slot hotbar bisa diatur; tombol
+	# urut dimatikan (bukan disembunyikan) saat belum ada item terpilih.
+	actions.visible = true
+	use_button.visible = has_selection and USABLE_ITEMS.has(_selected_proto)
+	up_button.disabled = not has_selection
+	down_button.disabled = not has_selection
 
 
 ## "Pakai" langsung dari inventory (obat/perbekalan/baterai).

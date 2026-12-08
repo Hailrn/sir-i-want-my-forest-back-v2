@@ -864,7 +864,7 @@ z_index = -2
 position = Vector2(285, -141)
 
 [node name="default" type="Marker2D" parent="." unique_id=753107812 groups=["spawn_points"]]
-position = Vector2(-160, 190)
+position = Vector2(285, -141)
 
 [node name="NavRegion" type="NavigationRegion2D" parent="." unique_id=723578102]
 script = ExtResource("102_nav")

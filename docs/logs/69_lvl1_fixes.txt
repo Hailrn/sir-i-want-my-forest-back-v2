@@ -1,0 +1,100 @@
+Prompt 44h — Perbaikan lvl_1: hantu fase TANDA + jumpscare, prompt interaksi, hotbar, spawn
+Branch: feat/lvl1-uses-level1-map
+Tanggal: 2026-12-08
+
+PERMINTAAN USER
+1. Hantu di lvl_1: fase TANDA harus TERLIHAT (bukan hanya bayangan), dan
+   ditambah efek kaget (jumpscare) layar penuh tiap ~5 menit. Placeholder foto
+   dibuat agent, nanti diganti user. (User memilih "opsi 1".)
+2. Prompt interaksi ("[E] ...") jangan tertutup hotbar.
+3. Hotbar: cukup urutkan (tanpa drag-and-drop), tetapi tombol ▲/▼ harus
+   mudah ditemukan.
+4. "Spawn karakter tidak sesuai dengan titik sprite dia ditempatkan di scene
+   lvl 1" — pemain harus muncul di titik sprite Player diletakkan di map.
+
+TEMUAN
+- `scripts/enemy_guardian.gd` `_apply_state_visual()` hanya menampilkan
+  `Sprite`/`Body`/`NameLabel` saat `State.ATTACK`; fase TANDA (`State.SIGN`)
+  hanya menampilkan `Shadow` → hantu "tak terlihat".
+- `scenes/hud/ui_interact_prompt.tscn`: CanvasLayer layer 0 (di bawah HUD
+  layer 4) dan label di y 620..660 → tertutup hotbar (y ~590..704).
+- `scenes/ui/ui_inventory.tscn`/`ui_inventory.gd`: baris aksi (Pakai/▲/▼)
+  hanya muncul setelah memilih kotak; ▲/▼ tidak terlihat di awal.
+- Spawn: map `scenes/maps/LEVEL_1.tscn` menaruh node `Player` di (285,-141)
+  tetapi marker `default` (dipakai `SceneManager`) di (-160,190). `lvl_1.tscn`
+  meng-override Player ke (-160,190) sehingga tak ada mismatch di lvl_1, tetapi
+  titik sprite map ≠ titik spawn. User memilih: **spawn = titik sprite map
+  (285,-141)**.
+
+PERUBAHAN
+A. Hantu fase TANDA terlihat (scripts/enemy_guardian.gd)
+   - `_apply_state_visual()`: `showing = State.ATTACK or State.SIGN`; `Sprite`,
+     `Body` (ColorRect placeholder), dan `NameLabel` tampil saat TANDA maupun
+     serang. `Shadow` tetap khusus TANDA. Tidak ada damage/kejar saat TANDA
+     (Level 1 `guardian_attack_enabled=false`).
+   - Teks nama hantu sudah diisi runtime dari `data/guardians.json`
+     (`variant_name`), bukan di-hardcode.
+
+B. Jumpscare layar penuh tiap 5 menit
+   - `data/balance.json` §`guardian.jumpscare_interval` = 300.0 (data-driven).
+   - `scripts/enemy_guardian.gd`: `DEFAULT_JUMPSCARE_INTERVAL`, var
+     `jumpscare_interval`, `_jumpscare_timer`, `_update_jumpscare()` dipanggil
+     di `_process`; memancarkan `SignalBus.guardian_jumpscare`.
+   - `autoload/signal_bus.gd`: sinyal baru `guardian_jumpscare`.
+   - `scenes/hud/ui_hud.tscn`: `JumpscareLayer` (CanvasLayer 30) + `Jumpscare`
+     (`TextureRect`, `KEEP_ASPECT_COVERED`, `EXPAND_IGNORE_SIZE`,
+     `mouse_filter=IGNORE`), `jumpscare_texture` diekspor lewat `ExtResource`
+     (bukan hardcode path di logika). `layer 30` = di atas HUD/inventory,
+     di bawah pause/dialog.
+   - `scripts/ui_hud.gd`: `_on_jumpscare()` — fade in 0.1s, tahan 0.5s, fade out
+     0.35s; diabaikan saat dialog/`paused`; tween dibatalkan saat dialog mulai.
+   - Placeholder foto: `assets/placeholders/jumpscare_ghost.png` (1280×720,
+     dibuat dari potret kuntilanak yang sudah ada + teks "PLACEHOLDER — ganti
+     foto jumpscare"; 8-bit, ~330 KB). Di-swap lewat Inspector `jumpscare_texture`.
+
+C. Prompt interaksi di atas hotbar
+   - `scenes/hud/ui_interact_prompt.tscn`: `layer` 0→5 (di atas HUD/hotbar
+     layer 4 & overlay fase 5; di bawah inventory/shop 6+), label `offset_top`
+     620→546 / `offset_bottom` 660→586. Prompt tetap terbaca saat malam
+     (tint fase alpha ~15%).
+
+D. Hotbar ▲/▼ mudah ditemukan
+   - `scripts/ui_inventory.gd` `_update_actions()`: baris aksi **selalu**
+     tampil; `▲`/`▼` tampil tapi `disabled` bila belum ada item terpilih.
+     Hint panel: "Klik kotak untuk memilih item · ▲/▼ atur urutan hotbar ·
+     Tab: tutup".
+
+E. Spawn sesuai titik sprite map (pilihan user)
+   - `scenes/maps/LEVEL_1.tscn` marker `default` (-160,190) → (285,-141)
+     (= posisi node `Player` yang ditempatkan di map).
+   - `scenes/levels/lvl_1.tscn` override `Player` (-160,190) → (285,-141)
+     agar direct-run (F6) = alur in-game.
+   - `ExitDoor` tetap di (-100,240); tidak diubah.
+
+VERIFIKASI
+- Import headless `--headless --import` → exit 0.
+- `--smoke` → `[SMOKE] OK` (json=8, dialogue=25, levels=8).
+- Headless `lvl_1` → tanpa SCRIPT/Parse Error; guardian spawn OK.
+- Probe windowed `qa_tmp/probe_vis69.tscn` (lvl_1, MALAM):
+    prompt vis=true "[E] Periksa bukti" rect_top=546 layer=5 (di atas hotbar)
+    guardian state=1 (TANDA) body_vis=true label_vis=true shadow_vis=true
+    jumpscare vis=true alpha=1.0 tex=jumpscare_ghost.png; setelah fade vis=false
+  screenshot: docs/logs/69_prompt.png, 69_ghost_sign.png, 69_jumpscare.png
+- Probe windowed `qa_tmp/probe_inv70.tscn`:
+    hint="... ▲/▼ atur urutan hotbar ..."; actions_vis=true up_vis=true
+    (▲/▼ tampil walau belum memilih; disabled). Prompt TIDAK lagi menumpuk di
+    atas panel inventory (karena inventory layer 6 > prompt 5).
+  screenshot: docs/logs/69_inventory.png
+- Probe spawn `qa_tmp/probe_spawn70.tscn`: player=(285,-141) marker=(285,-141)
+  MATCH=true; max_move_from_spawn ~54 px (spawn tidak terjebak collision).
+- Screenshot spawn `qa_tmp/probe_shot70.tscn` → docs/logs/69_spawn.png
+  (Disa di tanah lapang, terlihat jelas).
+
+CATATAN
+- Ini MENGGANTIKAN pilihan spawn AS-137 (yang menaruh spawn di -160,190 dekat
+  ExitDoor). Lihat AS-144.
+- Foto jumpscare & wujud hantu masih placeholder (ASSETS.md ⬜) — target final
+  dari ilustrator. Jangan hardcode path; ganti lewat `jumpscare_texture` /
+  `enemy_guardian.texture`.
+- Interval jumpscare data-driven (`balance.json`); ubah angka di sana tanpa
+  menyentuh kode.

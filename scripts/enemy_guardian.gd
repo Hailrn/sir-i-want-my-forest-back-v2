@@ -36,6 +36,9 @@ const DEFAULT_NEAR_RADIUS: float = 180.0
 const DEFAULT_NEAR_SANITY_DPS: float = 1.5
 const DEFAULT_MOVE_SPEED: float = 70.0
 const DEFAULT_ATTACK_DAMAGE: int = 8
+## Interval efek kaget (jumpscare) layar penuh, dipakai bila `balance.json`
+## tidak menyediakan `guardian.jumpscare_interval` (permintaan user 2026-12-08).
+const DEFAULT_JUMPSCARE_INTERVAL: float = 300.0
 
 ## Tekstur final hantu (opsional). Bila diisi, `Sprite2D` dipakai saat serang.
 @export var texture: Texture2D:
@@ -70,10 +73,13 @@ var attack_hit_radius: float = DEFAULT_ATTACK_HIT_RADIUS
 var attack_interval: float = DEFAULT_ATTACK_INTERVAL
 var near_radius: float = DEFAULT_NEAR_RADIUS
 var near_sanity_dps: float = DEFAULT_NEAR_SANITY_DPS
+## Interval efek kaget layar penuh (detik); lihat `guardian.jumpscare_interval`.
+var jumpscare_interval: float = DEFAULT_JUMPSCARE_INTERVAL
 
 var _state: State = State.HIDDEN
 var _timer: float = 0.0
 var _cooldown: float = 0.0
+var _jumpscare_timer: float = 0.0
 var _hit_timer: float = 0.0
 var _near_accum: float = 0.0
 var _dialog_active: bool = false
@@ -89,6 +95,7 @@ var _player: Node2D = null
 
 func _ready() -> void:
 	_load_balance()
+	_jumpscare_timer = jumpscare_interval
 	SignalBus.dialog_started.connect(_on_dialog_started)
 	SignalBus.dialog_ended.connect(_on_dialog_ended)
 	add_to_group(&"enemy_guardian")
@@ -119,6 +126,7 @@ func _process(delta: float) -> void:
 		return
 	if _cooldown > 0.0:
 		_cooldown = maxf(_cooldown - delta, 0.0)
+	_update_jumpscare(delta)
 
 	match _state:
 		State.HIDDEN:
@@ -236,6 +244,19 @@ func _play_sign_sfx() -> void:
 		print("[Guardian] SFX tanda placeholder (audio final menyusul)")
 
 
+## Efek kaget berkala: memancarkan `guardian_jumpscare` setiap `jumpscare_interval`
+## detik selama penjaga hutan ada di level; `ui_hud` menampilkan foto layar penuh.
+func _update_jumpscare(delta: float) -> void:
+	if jumpscare_interval <= 0.0:
+		return
+	_jumpscare_timer -= delta
+	if _jumpscare_timer > 0.0:
+		return
+	_jumpscare_timer = jumpscare_interval
+	SignalBus.guardian_jumpscare.emit()
+	print("[Guardian] jumpscare (interval %.0f dtk)" % jumpscare_interval)
+
+
 # ---------------------------------------------------------------------------
 # Dialog freeze (D-017)
 # ---------------------------------------------------------------------------
@@ -272,11 +293,13 @@ func _update_variant_visual() -> void:
 func _apply_state_visual() -> void:
 	if not is_node_ready():
 		return
-	var attacking: bool = _state == State.ATTACK
+	# Fase TANDA kini menampilkan wujud hantu (bukan hanya bayangan) agar pesan
+	# "hantu muncul" terbaca; serang tetap menyembunyikan/ menampilkan sama.
+	var showing: bool = _state == State.ATTACK or _state == State.SIGN
 	sprite.texture = texture
-	sprite.visible = attacking and texture != null
-	body_rect.visible = attacking and texture == null
-	name_label.visible = attacking
+	sprite.visible = showing and texture != null
+	body_rect.visible = showing and texture == null
+	name_label.visible = showing
 	shadow.visible = _state == State.SIGN
 
 
@@ -292,6 +315,7 @@ func _load_balance() -> void:
 	attack_interval = DEFAULT_ATTACK_INTERVAL
 	near_radius = DEFAULT_NEAR_RADIUS
 	near_sanity_dps = DEFAULT_NEAR_SANITY_DPS
+	jumpscare_interval = DEFAULT_JUMPSCARE_INTERVAL
 	if not FileAccess.file_exists(BALANCE_PATH):
 		push_warning("[Guardian] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
 		return
@@ -322,3 +346,5 @@ func _load_balance() -> void:
 		near_radius = maxf(0.0, float(data["near_radius"]))
 	if data.has("near_sanity_dps"):
 		near_sanity_dps = maxf(0.0, float(data["near_sanity_dps"]))
+	if data.has("jumpscare_interval"):
+		jumpscare_interval = maxf(10.0, float(data["jumpscare_interval"]))

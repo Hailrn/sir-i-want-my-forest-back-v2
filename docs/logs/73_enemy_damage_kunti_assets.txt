@@ -1,0 +1,31 @@
+Prompt 47 — Penjaga (musuh manusia) mengurangi HP; pasang aset Kuntilanak (sprite 8 arah + portrait)
+Branch: feat/lvl1-uses-level1-map
+Tanggal: 2026-12-08
+
+Permintaan user:
+- "musuh yang 'penjaga' harusnya kalau nyerang ngurangin hp, bukan sanity. Sanity cuma dikurangi kalau yang nyerang itu hantu."
+- "yang di level 1 itu yang ada assetnya itu penjaga, kuntilanaknya juga belum dikasih asset tuh, udah ku upload kok."
+- Konfirmasi: pakai AnimatedSprite2D untuk kuntilanak; portrait dipakai juga.
+
+Perubahan:
+- data/balance.json: stealth.spot_sanity_damage -> stealth.catch_hp_damage = 15.
+- scripts/enemy_patrol.gd: catch_hp_damage; _on_caught() -> GameState.apply_hp_damage(...) (penjaga = HP).
+  (enemy_guardian / hantu tetap apply_sanity_damage).
+- Aset: assets/NPC/kunti/Move-idle._ -> Move-idle.png (ekstensi rusak, Godot tak mengimpor).
+- Aset baru: assets/NPC/kunti/kuntilanak_frames.tres (SpriteFrames 8 arah, grid 384x512).
+- data/guardians.json: varian kuntilanak + "frames" -> kuntilanak_frames.tres (data-driven; varian lain tetap placeholder).
+- scripts/enemy_guardian.gd + scenes/enemies/enemy_guardian.tscn: node AnimatedSprite2D "Anim";
+  _load_anim_frames() memuat SpriteFrames dari data; _apply_state_visual() pakai anim bila ada,
+  jika tidak fallback Sprite2D/@export texture / ColorRect placeholder.
+- data/portraits.tres: tambah Kuntilanak/{flat,happy,angry,confused} (AtlasTexture dari Portrait.png).
+- scenes/hud/ui_hud.tscn: jumpscare_texture -> AtlasTexture wajah Kuntilanak (ekspresi marah) dari Portrait.png.
+
+Verifikasi (headless, in-project probe qa_tmp/probe_enemy_assets.tscn):
+- stealth.catch_hp_damage=15, key lama hilang.
+- kunti frames: 8 animasi (idle_down/down_left/down_right/left/right/up/up_left/up_right), tiap frame 384x512, loop=true.
+- portrait keys: Kuntilanak/angry|confused|flat|happy ada.
+- guardian kuntilanak: has_anim=true, anim visible+playing; genderuwo: has_anim=false (placeholder tetap).
+- apply_hp_damage(15) -> hp 85/sanity 100; apply_sanity_damage(8) -> sanity 92.
+- enemy_patrol catch_hp_damage=15.
+- HUD jumpscare_texture = AtlasTexture 768x512 (wajah Kuntilanak).
+- import exit 0; startup headless ui_main_menu tanpa SCRIPT/Parse Error.

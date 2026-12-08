@@ -62,8 +62,9 @@ const DEFAULT_TOAST_DURATION: float = 2.5
 ## Bingkai kotak slot hotbar (normal & terpilih), di-swap ilustrator (ASSETS.md).
 @export var hotbar_box_texture: Texture2D
 @export var hotbar_box_selected_texture: Texture2D
-## Foto efek kaget (jumpscare) layar penuh; placeholder di
-## `assets/placeholders/jumpscare_ghost.png`, di-swap ilustrator (ASSETS.md).
+## Foto efek kaget (jumpscare) layar penuh. Placeholder awal
+## `assets/placeholders/jumpscare_ghost.png`; kini memakai wajah Kuntilanak
+## (`assets/NPC/kunti/Portrait.png`, ekspresi marah). Bisa di-swap ilustrator.
 @export var jumpscare_texture: Texture2D
 
 var _sanity_warn: int = DEFAULT_SANITY_WARN

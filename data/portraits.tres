@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://0dt1ycywrpat" path="res://assets/Rasman/Rasman-happy.png" id="10_rasman_happy"]
 [ext_resource type="Texture2D" uid="uid://lvs0wg78s4qy" path="res://assets/Rasman/Rasman-angry.png" id="11_rasman_angry"]
 [ext_resource type="Texture2D" uid="uid://ba1oq8o0c4gr6" path="res://assets/Rasman/Rasman-confuse.png" id="12_rasman_confused"]
+[ext_resource type="Texture2D" uid="uid://4y4mbnpgy3pk" path="res://assets/NPC/kunti/Portrait.png" id="13_kunti"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ibu_angry"]
 atlas = ExtResource("6_ibu")
@@ -37,6 +38,22 @@ region = Rect2(785, 525, 589, 499)
 atlas = ExtResource("7_warga_laki")
 region = Rect2(290, 26, 419, 472)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_kunti_flat"]
+atlas = ExtResource("13_kunti")
+region = Rect2(0, 0, 768, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kunti_happy"]
+atlas = ExtResource("13_kunti")
+region = Rect2(768, 0, 768, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kunti_angry"]
+atlas = ExtResource("13_kunti")
+region = Rect2(0, 512, 768, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kunti_confused"]
+atlas = ExtResource("13_kunti")
+region = Rect2(768, 512, 768, 512)
+
 [resource]
 script = ExtResource("1_script")
 portraits = {
@@ -48,6 +65,10 @@ portraits = {
 "Ibu/confused": SubResource("AtlasTexture_ibu_confused"),
 "Ibu/flat": SubResource("AtlasTexture_ibu_flat"),
 "Ibu/happy": SubResource("AtlasTexture_ibu_happy"),
+"Kuntilanak/angry": SubResource("AtlasTexture_kunti_angry"),
+"Kuntilanak/confused": SubResource("AtlasTexture_kunti_confused"),
+"Kuntilanak/flat": SubResource("AtlasTexture_kunti_flat"),
+"Kuntilanak/happy": SubResource("AtlasTexture_kunti_happy"),
 "Rasman/angry": ExtResource("11_rasman_angry"),
 "Rasman/confused": ExtResource("12_rasman_confused"),
 "Rasman/flat": ExtResource("9_rasman_flat"),

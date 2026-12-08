@@ -66,7 +66,7 @@
 		"detection_rate": 1.0,
 		"detection_sprint_multiplier": 1.5,
 		"detection_decay": 0.5,
-		"spot_sanity_damage": 15,
+		"catch_hp_damage": 15,
 		"spot_cooldown": 4.0,
 		"noise_look_duration": 1.5,
 		"detection_warn_threshold": 0.35,

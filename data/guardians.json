@@ -3,7 +3,8 @@
 		"name": "Kuntilanak",
 		"color": "#b9d4e6",
 		"speed": 70.0,
-		"damage": 8
+		"damage": 8,
+		"frames": "res://assets/NPC/kunti/kuntilanak_frames.tres"
 	},
 	"genderuwo": {
 		"name": "Genderuwo",

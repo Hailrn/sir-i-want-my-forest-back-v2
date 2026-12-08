@@ -17,8 +17,11 @@ extends Node2D
 ## D-017: selama dialog aktif (`SignalBus.dialog_started/ended`) pergerakan,
 ## timer, dan damage dibekukan — pola sama dengan inventory lock Prompt 16c.
 ##
-## Visual placeholder (AGENTS.md §2, D-008): `@export var texture` -> `Sprite2D`;
-## bila kosong dipakai `ColorRect` + `Label`. SFX tanda opsional (`sign_sfx`).
+## Visual (AGENTS.md §2, D-008): varian boleh menyediakan `SpriteFrames` animasi
+## 8 arah lewat `data/guardians.json` (`frames`, mis. kuntilanak) -> `$Anim`
+## (`AnimatedSprite2D`). Bila tidak ada, dipakai `@export var texture` -> `Sprite2D`,
+## atau `ColorRect` + `Label` placeholder bila texture juga kosong. SFX tanda
+## opsional (`sign_sfx`).
 
 const BALANCE_PATH: String = "res://data/balance.json"
 
@@ -102,7 +105,13 @@ var _player: Node2D = null
 ## Mode berkeliaran: target & jeda.
 var _roam_target: Vector2 = Vector2.ZERO
 var _roam_wait: float = 0.0
+## Path `SpriteFrames` animasi 8 arah varian (mis. kuntilanak) dari
+## `data/guardians.json`. Kosong = varian memakai placeholder `ColorRect`.
+var _frames_path: String = ""
+## True bila `$Anim` sudah terisi `SpriteFrames` (varian punya animasi sendiri).
+var _has_anim: bool = false
 
+@onready var anim: AnimatedSprite2D = $Anim
 @onready var sprite: Sprite2D = $Sprite
 @onready var placeholder: Node2D = $Placeholder
 @onready var shadow: ColorRect = $Placeholder/Shadow
@@ -118,6 +127,7 @@ func _ready() -> void:
 	SignalBus.dialog_ended.connect(_on_dialog_ended)
 	add_to_group(&"enemy_guardian")
 	_update_variant_visual()
+	_load_anim_frames()
 	_apply_state_visual()
 	# `_ready` berjalan saat spawner masih memosisikan node; masuk mode
 	# berkeliaran ditunda satu idle agar posisi awal sudah benar.
@@ -138,8 +148,10 @@ func configure(id: String, data: Dictionary, can_attack: bool, roam: bool = fals
 	variant_color = Color.from_string(String(data.get("color", "")), variant_color)
 	move_speed = maxf(1.0, float(data.get("speed", DEFAULT_MOVE_SPEED)))
 	attack_damage = maxi(1, int(data.get("damage", DEFAULT_ATTACK_DAMAGE)))
+	_frames_path = String(data.get("frames", ""))
 	if is_node_ready():
 		_update_variant_visual()
+		_load_anim_frames()
 		_apply_state_visual()
 
 
@@ -370,11 +382,42 @@ func _apply_state_visual() -> void:
 	# Fase TANDA & mode berkeliaran menampilkan wujud hantu (bukan hanya
 	# bayangan) agar pesan "hantu muncul" terbaca.
 	var showing: bool = _state == State.ATTACK or _state == State.SIGN or _state == State.ROAM
+	# Varian dengan animasi 8 arah (mis. kuntilanak) memakai `AnimatedSprite2D`;
+	# varian lain memakai `Sprite2D` (texture manual) atau `ColorRect` placeholder.
+	if _has_anim:
+		anim.visible = showing
+		if showing and not anim.is_playing():
+			anim.play()
+		sprite.visible = false
+		body_rect.visible = false
+		name_label.visible = showing
+		shadow.visible = _state == State.SIGN
+		return
 	sprite.texture = texture
 	sprite.visible = showing and texture != null
 	body_rect.visible = showing and texture == null
 	name_label.visible = showing
 	shadow.visible = _state == State.SIGN
+
+
+## Memuat `SpriteFrames` animasi varian (bila `data/guardians.json` menyediakan
+## `frames`). Bila kosong/gagal, varian tetap memakai placeholder.
+func _load_anim_frames() -> void:
+	_has_anim = false
+	if _frames_path == "":
+		return
+	if not ResourceLoader.exists(_frames_path):
+		push_warning("[Guardian] frames '%s' tidak ditemukan" % _frames_path)
+		return
+	var frames: SpriteFrames = load(_frames_path) as SpriteFrames
+	if frames == null:
+		push_warning("[Guardian] gagal memuat frames '%s'" % _frames_path)
+		return
+	anim.sprite_frames = frames
+	_has_anim = true
+	if frames.has_animation(&"idle_down"):
+		anim.animation = &"idle_down"
+	anim.play()
 
 
 func _load_balance() -> void:

@@ -12,7 +12,9 @@ extends CharacterBody2D
 ##   - Meter penuh (deteksi cepat, ±1 dtk) -> `SignalBus.player_spotted`, lalu
 ##     **mengejar** pemain (steering + pathfinding) hingga kehilangan jejak,
 ##     keluar area patroli (`chase_leash_distance`), atau menangkap pemain.
-##     **Tidak ada damage saat terdeteksi**; damage sanity hanya saat tertangkap.
+##     **Tidak ada damage saat terdeteksi**; damage HP hanya saat tertangkap
+##     (penjaga = musuh manusia -> mengurangi HP, bukan sanity; hanya hantu yang
+##     mengurangi sanity — permintaan user 2026-12-08).
 ##   - Mendengar `SignalBus.noise_emitted` bila sumber suara berada dalam
 ##     jangkauan suaranya (`radius` yang dipancarkan; langkah berlari lebih
 ##     besar daripada berjalan) -> berjalan ke arah suara (pathfinding).
@@ -29,7 +31,7 @@ const DEFAULT_VISION_DISTANCE: float = 220.0
 const DEFAULT_DETECTION_RATE: float = 0.6
 const DEFAULT_DETECTION_SPRINT_MULTIPLIER: float = 1.5
 const DEFAULT_DETECTION_DECAY: float = 0.5
-const DEFAULT_SPOT_SANITY_DAMAGE: int = 15
+const DEFAULT_CATCH_HP_DAMAGE: int = 15
 const DEFAULT_SPOT_COOLDOWN: float = 4.0
 const DEFAULT_NOISE_LOOK_DURATION: float = 1.5
 ## Ambang meter deteksi untuk ikon "?" (Prompt 19).
@@ -100,7 +102,8 @@ var vision_distance: float = DEFAULT_VISION_DISTANCE
 var detection_rate: float = DEFAULT_DETECTION_RATE
 var detection_sprint_multiplier: float = DEFAULT_DETECTION_SPRINT_MULTIPLIER
 var detection_decay: float = DEFAULT_DETECTION_DECAY
-var spot_sanity_damage: int = DEFAULT_SPOT_SANITY_DAMAGE
+## Damage **HP** saat pemain tertangkap (penjaga manusia; bukan sanity).
+var catch_hp_damage: int = DEFAULT_CATCH_HP_DAMAGE
 var spot_cooldown: float = DEFAULT_SPOT_COOLDOWN
 var noise_look_duration: float = DEFAULT_NOISE_LOOK_DURATION
 var detection_warn_threshold: float = DEFAULT_DETECTION_WARN_THRESHOLD
@@ -423,10 +426,11 @@ func _has_line_of_sight(player: Node2D) -> bool:
 
 ## Meter penuh: umumkan `player_spotted` (untuk statistik), lalu mulai mengejar
 ## pemain (steering + pathfinding). Tidak ada damage saat terdeteksi; damage
-## sanity hanya saat tertangkap (`_on_caught`).
+## **HP** hanya saat tertangkap (`_on_caught`). Penjaga (musuh manusia) mengurangi
+## HP; hanya hantu/penjaga hutan yang mengurangi sanity.
 func _on_player_spotted() -> void:
-	# Terdeteksi TIDAK mengurangi sanity (permintaan user 2026-12-03); damage
-	# sanity hanya diberikan saat pemain tertangkap (`_on_caught`). Sinyal tetap
+	# Terdeteksi TIDAK mengurangi HP/sanity (permintaan user 2026-12-03); damage
+	# HP hanya diberikan saat pemain tertangkap (`_on_caught`). Sinyal tetap
 	# dipancarkan untuk statistik (`GameState.times_spotted`).
 	print("[EnemyPatrol] %s TERDETEKSI: mulai mengejar (tanpa damage)" % name)
 	SignalBus.player_spotted.emit()
@@ -509,9 +513,9 @@ func _process_chase(delta: float) -> void:
 
 
 func _on_caught() -> void:
-	print("[EnemyPatrol] %s menangkap pemain; sanity -%d" % [name, spot_sanity_damage])
+	print("[EnemyPatrol] %s menangkap pemain; HP -%d" % [name, catch_hp_damage])
 	SignalBus.player_spotted.emit()
-	GameState.apply_sanity_damage(spot_sanity_damage, "enemy_patrol_chase")
+	GameState.apply_hp_damage(catch_hp_damage, "enemy_patrol_chase")
 	_alert_timer = detection_alert_display
 	_end_chase()
 
@@ -655,7 +659,7 @@ func _load_balance() -> void:
 	detection_rate = DEFAULT_DETECTION_RATE
 	detection_sprint_multiplier = DEFAULT_DETECTION_SPRINT_MULTIPLIER
 	detection_decay = DEFAULT_DETECTION_DECAY
-	spot_sanity_damage = DEFAULT_SPOT_SANITY_DAMAGE
+	catch_hp_damage = DEFAULT_CATCH_HP_DAMAGE
 	spot_cooldown = DEFAULT_SPOT_COOLDOWN
 	noise_look_duration = DEFAULT_NOISE_LOOK_DURATION
 	detection_warn_threshold = DEFAULT_DETECTION_WARN_THRESHOLD
@@ -689,8 +693,8 @@ func _load_balance() -> void:
 		detection_sprint_multiplier = float(stealth["detection_sprint_multiplier"])
 	if stealth.has("detection_decay"):
 		detection_decay = float(stealth["detection_decay"])
-	if stealth.has("spot_sanity_damage"):
-		spot_sanity_damage = int(stealth["spot_sanity_damage"])
+	if stealth.has("catch_hp_damage"):
+		catch_hp_damage = int(stealth["catch_hp_damage"])
 	if stealth.has("spot_cooldown"):
 		spot_cooldown = float(stealth["spot_cooldown"])
 	if stealth.has("noise_look_duration"):

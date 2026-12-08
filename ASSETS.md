@@ -9,9 +9,9 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Potret dialog Disa (ekspresi per baris) | Potret ekspresi: flat/happy/angry/confused | `assets/Disa/portrait_flat.png`, `portrait_happy.png`, `portrait_angy.png`, `portrait_confuse.png` → peta `data/portraits.tres` | ✅ |
 | NPC Ibu | Sprite + potret dialog Ibu | `assets/Ibu/StepMom.png` (idle 8 arah) + `assets/Ibu/Idle-front-animated.png` (idle depan 2 frame) + `assets/Ibu/Portrait.png` (potret dialog 4 ekspresi) → final `assets/final/npc/ibu.png` | ⬜ |
 | NPC Penyedia/Shop (Pak/Bu Rasman) | Sprite + potret | `assets/placeholders/npc_shop.svg` → `assets/final/npc/rasman.png` | ⬜ |
-| Musuh patroli | Sprite anak buah | `assets/placeholders/enemy_patrol.svg` → `assets/final/enemies/patrol.png` | ⬜ |
-| Penjaga hutan (varian hantu) | Sprite hantu terpilih | `assets/placeholders/enemy_guardian.svg` → `assets/final/enemies/guardian_*.png` | ⬜ |
-| Foto jumpscare hantu layar penuh (`JumpscareLayer/Jumpscare` di `scenes/hud/ui_hud.tscn`, `@export jumpscare_texture`) | Foto jumpscare final (wajah hantu, layar penuh) | `assets/placeholders/jumpscare_ghost.png` → `assets/final/enemies/jumpscare.png` | ⬜ |
+| Musuh patroli (penjaga) | Sprite 8 arah | `assets/Penjaga/Move-idle.png` (8 arah, via `AnimatedSprite2D` di `enemy_patrol.tscn`) | ✅ |
+| Penjaga hutan (varian hantu) | Sprite 8 arah + portrait | Kuntilanak: `assets/NPC/kunti/Move-idle.png` (8 arah, `kuntilanak_frames.tres`) + `assets/NPC/kunti/Portrait.png` (4 ekspresi); varian lain (genderuwo/pocong) masih `ColorRect` placeholder → `assets/final/enemies/guardian_*.png` | ✅ |
+| Foto jumpscare hantu layar penuh (`JumpscareLayer/Jumpscare` di `scenes/hud/ui_hud.tscn`, `@export jumpscare_texture`) | Foto jumpscare final (wajah hantu, layar penuh) | `assets/NPC/kunti/Portrait.png` (ekspresi marah, `AtlasTexture` 768×512) → `assets/final/enemies/jumpscare.png` | ✅ |
 | Boss makelar | Sprite boss | `assets/placeholders/boss_makelar.svg` → `assets/final/enemies/boss_makelar.png` | ⬜ |
 | Tileset hutan/tanah | Tileset isometrik | `assets/placeholders/tile_iso_64x32.png` → `assets/final/tiles/forest_tileset.png` | ⬜ |
 | Tileset sawit | Tileset/objek sawit | `assets/placeholders/env_palm_oil.svg` → `assets/final/env/palm_oil.png` | ⬜ |
@@ -310,3 +310,10 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 - **3 trek BGM** (aset user, disimpan apa adanya di `assets/bgm/`): `BGM_JAZZ_HORROR.wav` (menu utama + cutscene prolog), `BGM_STAGE.wav` (Level 1–3 + koridor hutan pra-Level-1 `lvl_pre_l1`), `BGM_BOSS.wav` (pertarungan makelar di Level 3). Semua di-set **loop** lewat importer WAV (`edit/loop_mode=2` = Forward).
 - **Pemasangan data-driven** (tanpa hardcode path di logika): slot `@export` `music_stream`/`boss_music_stream` pada `AudioCues` (`scenes/system/audio_cues.tscn`) diisi `ExtResource` di `scenes/maps/LEVEL_1/2/3.tscn` dan `scenes/levels/lvl_pre_l1.tscn`. `scripts/audio_cue.gd` mengganti ke `boss_music_stream` saat objektif Level 3 selesai (makelar muncul). Slot `ambient_stream` tetap kosong (placeholder).
 - **Prolog**: BGM berasal dari `AudioCues` menu utama (`BGM_JAZZ_HORROR`) karena `lvl_prolog.tscn` berjalan di dalam `SubViewport` `ui_main_menu` — bukan node `AudioCues` tersendiri.
+
+## Catatan 2026-12-08 (penjaga -> HP, aset Kuntilanak 8 arah + portrait)
+- **Penjaga (musuh manusia, `enemy_patrol.tscn`) mengurangi HP**, bukan sanity (`GameState.apply_hp_damage`, nilai `data/balance.json` §`stealth.catch_hp_damage`=15). Hanya **hantu/penjaga hutan** (`enemy_guardian.tscn`) yang mengurangi sanity.
+- **Kuntilanak**: `assets/NPC/kunti/Move-idle.png` (8 arah, 1536×1024, grid 384×512) dirakit jadi `assets/NPC/kunti/kuntilanak_frames.tres` (`SpriteFrames`, 8 animasi `idle_*`). Dipasang lewat `data/guardians.json` → `kuntilanak.frames` → `scripts/enemy_guardian.gd` `_load_anim_frames()` → `AnimatedSprite2D` `Anim` di `scenes/enemies/enemy_guardian.tscn`. Varian lain (genderuwo/pocong) tetap `ColorRect` placeholder; swap dengan mengisi `frames` di `guardians.json`.
+- **Portrait Kuntilanak**: `assets/NPC/kunti/Portrait.png` (4 ekspresi, grid 2×2, sel 768×512) didaftarkan di `data/portraits.tres` sebagai `Kuntilanak/{flat,happy,angry,confused}` (untuk balloon dialog); ekspresi **marah** (kuadran kiri-bawah) dipakai sebagai foto **jumpscare** di `scenes/hud/ui_hud.tscn`.
+- **Catatan nama berkas**: `assets/NPC/kunti/Move-idle._` (unduhan Google Drive, ekstensi rusak) di-rename ke `Move-idle.png` agar Godot mengimpornya. `assets/musuh/` berisi duplikat (zip + `Idle-down.png` = bos) — tidak dipakai ulang.
+- **Tidak ada aset final baru**: semua masih memakai aset yang di-upload user; target final tetap `assets/final/enemies/guardian_*.png`.

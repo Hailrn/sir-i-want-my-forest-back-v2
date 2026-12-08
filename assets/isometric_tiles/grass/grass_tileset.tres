@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://cx18onxhq6x8y" path="res://assets/isometric_tiles/grass/path_corner_downright_to_downleft.png" id="6_corner_left"]
 [ext_resource type="Texture2D" uid="uid://dd3i8ykire78b" path="res://assets/isometric_tiles/grass/path_corner_leftup_to_rightup.png" id="7_corner_right"]
 [ext_resource type="Texture2D" uid="uid://bfkr4esphagq7" path="res://assets/isometric_tiles/grass/path_corner_rightup_to_downright.png" id="8_corner_bottom"]
+[ext_resource type="Texture2D" uid="uid://pia1tytto7lc" path="res://assets/isometric_tiles/grass/Untitled78_20261205212354.png" id="9_qvvtp"]
 
 [sub_resource type="TileSetAtlasSource" id="src_plain"]
 texture = ExtResource("1_plain")
@@ -49,6 +50,13 @@ texture = ExtResource("8_corner_bottom")
 texture_region_size = Vector2i(64, 32)
 0:0/0 = 0
 
+[sub_resource type="TileSetScenesCollectionSource" id="TileSetScenesCollectionSource_mi5mo"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_eb0b3"]
+texture = ExtResource("9_qvvtp")
+texture_region_size = Vector2i(64, 32)
+0:0/0 = 0
+
 [resource]
 tile_shape = 1
 tile_size = Vector2i(64, 32)
@@ -60,3 +68,5 @@ sources/4 = SubResource("src_corner_top")
 sources/5 = SubResource("src_corner_left")
 sources/6 = SubResource("src_corner_right")
 sources/7 = SubResource("src_corner_bottom")
+sources/8 = SubResource("TileSetScenesCollectionSource_mi5mo")
+sources/9 = SubResource("TileSetAtlasSource_eb0b3")

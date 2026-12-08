@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui_pause.gd" id="1_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ui_options.tscn" id="2_options"]
@@ -17,6 +17,8 @@
 [ext_resource type="Texture2D" uid="uid://baxy6uhfdkfwm" path="res://assets/HUD/Button-Keluar-clicked.png" id="15_keluar_c"]
 [ext_resource type="Texture2D" uid="uid://cuyx13tf54js6" path="res://assets/HUD/Button-Keluar-hover.png" id="16_keluar_h"]
 [ext_resource type="Texture2D" uid="uid://cmjdl3sjnlnlv" path="res://assets/HUD/lanjutkan-popup/lanjutkan-popup-btn.png" id="17_simpan"]
+[ext_resource type="FontFile" uid="uid://bacfpqoupqtwi" path="res://assets/Fonts/Architects_Daughter/ArchitectsDaughter-Regular.ttf" id="18_font"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ui_confirm_popup.tscn" id="19_confirm"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_panel"]
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
@@ -116,6 +118,7 @@ size_flags_horizontal = 4
 theme_override_colors/font_color = Color(0.24, 0.13, 0.05, 1)
 theme_override_colors/font_hover_color = Color(0.15, 0.08, 0.02, 1)
 theme_override_colors/font_pressed_color = Color(0.35, 0.2, 0.09, 1)
+theme_override_fonts/font = ExtResource("18_font")
 theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("StyleBoxTexture_simpan")
 theme_override_styles/hover = SubResource("StyleBoxTexture_simpan")
@@ -147,9 +150,4 @@ stretch_mode = 5
 
 [node name="SaveMenu" parent="." instance=ExtResource("3_save")]
 
-[node name="MainMenuConfirm" type="ConfirmationDialog" parent="."]
-process_mode = 3
-title = "Kembali ke Menu Utama?"
-dialog_text = "Progres run ini akan hilang dan tidak bisa dilanjutkan. Tetap kembali ke menu utama?"
-ok_button_text = "Ya, ke menu"
-cancel_button_text = "Batal"
+[node name="MainMenuConfirm" parent="." instance=ExtResource("19_confirm")]

@@ -26,7 +26,7 @@ const FADE_RECT_PATH: String = "SceneManagerFade/FadeRect"
 @onready var menu_button: TextureButton = $Center/Panel/VBox/MenuButton
 @onready var options_menu: CanvasLayer = $UIOptions
 @onready var save_menu: CanvasLayer = $SaveMenu
-@onready var confirm_dialog: ConfirmationDialog = $MainMenuConfirm
+@onready var confirm_dialog: UIConfirmPopup = $MainMenuConfirm
 
 ## True selama dialog aktif; aksi `pause` diabaikan (D-017).
 var _dialog_active: bool = false
@@ -42,6 +42,7 @@ func _ready() -> void:
 	load_button.pressed.connect(_on_load_pressed)
 	menu_button.pressed.connect(_on_menu_pressed)
 	confirm_dialog.confirmed.connect(_on_menu_confirmed)
+	confirm_dialog.cancelled.connect(_on_menu_cancelled)
 	save_menu.closed.connect(_on_save_menu_closed)
 	save_menu.load_requested.connect(_on_load_requested)
 	SignalBus.dialog_started.connect(_on_dialog_started)
@@ -51,8 +52,14 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _dialog_active:
 		return
-	# Menu opsi / simpan-muat / konfirmasi menangani ESC sendiri saat terbuka.
-	if is_options_open() or is_save_menu_open() or confirm_dialog.visible:
+	# Popup konfirmasi "Kembali ke Menu Utama" terbuka: ESC membatalkannya.
+	if confirm_dialog.is_open():
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+			get_viewport().set_input_as_handled()
+			confirm_dialog.cancel()
+		return
+	# Menu opsi / simpan-muat menangani ESC sendiri saat terbuka.
+	if is_options_open() or is_save_menu_open():
 		return
 	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
@@ -164,7 +171,14 @@ func _on_load_requested(slot_id: String) -> void:
 
 func _on_menu_pressed() -> void:
 	# Progres run hilang -> minta konfirmasi dulu.
-	confirm_dialog.popup_centered()
+	confirm_dialog.open("Kembali ke Menu Utama?",
+		"Progres run ini akan hilang dan tidak bisa dilanjutkan. Tetap kembali ke menu utama?",
+		"Ya, ke menu", "Batal")
+
+
+func _on_menu_cancelled() -> void:
+	# Popup dibatalkan: kembalikan fokus ke tombol "Keluar".
+	menu_button.grab_focus()
 
 
 func _on_menu_confirmed() -> void:

@@ -30,6 +30,8 @@ const AUTOSAVE_INTERVAL: float = 300.0
 const SAVE_DIR: String = "user://saves"
 ## Scene yang boleh disimpan (level gameplay; bukan menu/prolog/epilog).
 const SAVABLE_SCENES: Array[String] = [
+	"res://scenes/levels/lvl_prolog2.tscn",
+	"res://scenes/levels/lvl_pre_l1.tscn",
 	"res://scenes/levels/lvl_village.tscn",
 	"res://scenes/levels/lvl_1.tscn",
 	"res://scenes/levels/lvl_2.tscn",
@@ -39,6 +41,7 @@ const SAVABLE_SCENES: Array[String] = [
 const SCENE_LABELS: Dictionary = {
 	"res://scenes/levels/lvl_prolog.tscn": "Prolog",
 	"res://scenes/levels/lvl_prolog2.tscn": "Prolog 2",
+	"res://scenes/levels/lvl_pre_l1.tscn": "Koridor Hutan",
 	"res://scenes/levels/lvl_village.tscn": "Desa",
 	"res://scenes/levels/lvl_1.tscn": "Level 1",
 	"res://scenes/levels/lvl_2.tscn": "Level 2",

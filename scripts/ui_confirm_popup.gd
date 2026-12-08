@@ -11,9 +11,9 @@ class_name UIConfirmPopup
 ## `ui_save_menu.gd`) lalu memanggil `cancel()`, sehingga urutan penutupan popup
 ## vs panel induk tetap terkendali.
 ##
-## Tombol konfirmasi memakai `TextureButton` dengan aspek asli aset
-## (`stretch_mode = KEEP_ASPECT_CENTERED`); bila ruang kurang, aset diskalakan
-## utuh, bukan ditarik melebar.
+## Kedua tombol memakai banner `lanjutkan-popup-btn.png` sebagai `StyleBoxTexture`
+## (normal/hover/pressed) sehingga tidak ada lagi tombol polos tanpa desain;
+## lebar tombol dikunci 220x63 (ukuran asli banner) agar tidak melar.
 
 ## Dipancarkan saat tombol konfirmasi ditekan (popup sudah tertutup).
 signal confirmed
@@ -22,8 +22,7 @@ signal cancelled
 
 @onready var title_label: Label = $Center/Frame/Content/Title
 @onready var question_label: Label = $Center/Frame/Content/Question
-@onready var confirm_button: TextureButton = $Center/Frame/Content/Buttons/ConfirmButton
-@onready var confirm_label: Label = $Center/Frame/Content/Buttons/ConfirmButton/Label
+@onready var confirm_button: Button = $Center/Frame/Content/Buttons/ConfirmButton
 @onready var cancel_button: Button = $Center/Frame/Content/Buttons/CancelButton
 
 
@@ -38,7 +37,7 @@ func open(title_text: String, question_text: String,
 		confirm_text: String = "Lanjut", cancel_text: String = "Batal") -> void:
 	title_label.text = title_text
 	question_label.text = question_text
-	confirm_label.text = confirm_text
+	confirm_button.text = confirm_text
 	cancel_button.text = cancel_text
 	visible = true
 	confirm_button.grab_focus()

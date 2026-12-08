@@ -1,0 +1,72 @@
+Prompt 44g — Tombol Simpan (fungsi + font), popup konfirmasi lengkap
+Branch: feat/lvl1-uses-level1-map
+Tanggal: 2026-12-08
+
+PERMINTAAN USER
+1. "Button simpan belum berfungsi dan teksnya beda dari yang lain."
+2. "Di box konfirmasi, desainnya belum terimplementasi semua dan button kurang
+   lengkap."
+
+TEMUAN
+- Tombol "Simpan" di menu pause sebenarnya bekerja di scene savable, tetapi
+  `lvl_prolog2`/`lvl_pre_l1` TIDAK ada di `SaveManager.SAVABLE_SCENES`, sehingga
+  di prolog tombol diam tanpa umpan balik → terasa "tidak berfungsi".
+- Fond tombol "Simpan" memakai font default Godot (bukan Architects Daughter
+  seperti tombol lain) → "teksnya beda dari yang lain".
+- Popup konfirmasi lama hanya menata tombol konfirmasi dengan aset banner;
+  tombol "Batal" masih kotak gelap polos, tanpa state hover/pressed
+  → "desain belum terimplementasi semua & button kurang lengkap".
+- `OverwriteConfirm` (ui_save_menu) dan `MainMenuConfirm` (ui_pause) masih
+  `ConfirmationDialog` bawaan Godot (desain default, tidak memakai aset game).
+
+PERUBAHAN
+A. Tombol Simpan
+   - `autoload/save_manager.gd`: `SAVABLE_SCENES` + `lvl_prolog2.tscn` dan
+     `lvl_pre_l1.tscn`; `SCENE_LABELS` + "Koridor Hutan". (Sesuai pilihan user:
+     "Izinkan simpan di Prolog 2".)
+   - `scenes/ui/ui_pause.tscn`: tombol `SaveButton` diberi
+     `theme_override_fonts/font` = Architects Daughter (sama seperti tombol lain).
+
+B. Popup konfirmasi lengkap (scene mandiri `ui_confirm_popup`)
+   - `scenes/ui/ui_confirm_popup.tscn`: kedua tombol (`ConfirmButton`,
+     `CancelButton`) kini `Button` 220x63 dengan `StyleBoxTexture` banner
+     `lanjutkan-popup-btn.png` untuk state normal/hover/pressed (modulate terang
+     saat hover, gelap saat ditekan). Judul + pertanyaan pakai font
+     Architects Daughter. Tidak ada lagi tombol polos.
+   - `scripts/ui_confirm_popup.gd`: `confirm_button`/`cancel_button` bertipe
+     `Button`; `open()` menulis teks ke `text` (bukan Label overlay).
+
+C. Migrasi popup bawaan → `ui_confirm_popup`
+   - `scenes/ui/ui_save_menu.tscn`: `OverwriteConfirm` (Timpa Simpanan) diganti
+     instance `ui_confirm_popup`; `scripts/ui_save_menu.gd` menyambung
+     `confirmed`/`cancelled`, membuka lewat `open(...)`, ESC = batal popup,
+     `_open()`/`close_menu()` menutup kedua popup.
+   - `scenes/ui/ui_pause.tscn`: `MainMenuConfirm` (Kembali ke Menu Utama) diganti
+     instance `ui_confirm_popup`; `scripts/ui_pause.gd` buka lewat `open(...)`,
+     ESC = batal popup (fokus kembali ke tombol "Keluar"), konfirmasi tetap
+     `close()` + `SceneManager.change_scene(main menu)`.
+
+VERIFIKASI
+- Import headless `--import` → OK tanpa parse error; `UIConfirmPopup` terdaftar.
+- Probe windowed `qa_tmp/probe_confirm68.tscn`:
+    overwrite open=true pending='slot1'; cancel → pending=''
+    ESC → popup tutup, panel simpan tetap terbuka
+    mainmenu popup open=true; ESC → tutup, pause tetap terbuka
+    screenshot 68_overwrite, 68_mainmenu_confirm
+- Probe windowed `qa_tmp/probe_pause68.tscn` → screenshot 68_pause_menu (font
+  "Simpan" kini hand-drawn, sama dengan tombol lain).
+- Probe headless `qa_tmp/probe_prolog2_save68.tscn`:
+    lvl_prolog2  can_save_now=true, simpan → save_menu visible=true
+    lvl_pre_l1   can_save_now=true, simpan → save_menu visible=true
+    lvl_village  can_save_now=true, simpan → save_menu visible=true
+- Probe lama tetap lulus: `probe_confirm_flow67` (Batal/Lanjut/ESC) &
+  `probe_fix67` (popup + bar status) tanpa error.
+- Headless `ui_main_menu`/`ui_pause`/`ui_save_menu`/`lvl_prolog2`/`lvl_pre_l1`/
+  `lvl_village` (--quit-after 120) → tanpa SCRIPT/Parse Error.
+
+CATATAN
+- Semua box konfirmasi game kini memakai desain yang sama (tidak ada lagi
+  `ConfirmationDialog` bawaan).
+- Font: satu-satunya font hand-drawn di proyek = Architects Daughter; tombol
+  ber-aset memang teksnya menyatu di gambar, jadi "Simpan" (tanpa aset khusus)
+  memakai font ini agar seragam. Target final: aset tombol "Simpan" khusus.

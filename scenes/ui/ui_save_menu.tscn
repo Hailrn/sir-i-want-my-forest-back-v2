@@ -81,11 +81,6 @@ custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "Kembali"
 
-[node name="OverwriteConfirm" type="ConfirmationDialog" parent="."]
-process_mode = 3
-title = "Timpa Simpanan?"
-dialog_text = "Slot ini sudah berisi simpanan. Timpa dengan kondisi sekarang?"
-ok_button_text = "Ya, timpa"
-cancel_button_text = "Batal"
+[node name="OverwriteConfirm" parent="." instance=ExtResource("3_popup")]
 
 [node name="LoadConfirm" parent="." instance=ExtResource("3_popup")]

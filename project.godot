@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Sir I Want My Forest Back V 22"
+config/name="Sir I want my forest back"
 run/main_scene="res://scenes/ui/ui_main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 

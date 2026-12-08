@@ -610,14 +610,14 @@ _(bug lama: tidak ada)_
 - Perlu keputusan user? tidak (user memilih "Berkeliling di peta").
 
 ### BUG-032 — "Muat game dari menu utama gagal" (tidak dapat direproduksi; mitigasi)
-- Status: 🟡 Investigating (mitigasi terpasang, Prompt 44i, 2026-12-08)
+- Status: 🟡 Investigating → ✅ Akar masalah ditemukan (Prompt 44i, 2026-12-08)
 - Severity: Major (bila benar terjadi, memblokir lanjut main)
 - Ditemukan di prompt: 44i   Branch/commit: `feat/lvl1-uses-level1-map`
 - Langkah reproduksi:
   1. Menu utama → "Lanjutkan" → popup konfirmasi → konfirmasi.
-- Hasil aktual: **tidak dapat direproduksi** — dengan klik nyata, keempat slot (`auto`, `slot1`, `slot2`, `slot3`) termuat ke scene masing-masing (`lvl_1`/`lvl_pre_l1`/`lvl_village`) dan `transitioning=false`. Berkas simpan valid di `user://saves/`.
-- Hasil diharapkan: memuat selalu masuk ke scene level yang disimpan.
-- Perbaikan/mitigasi: `autoload/scene_manager.gd` menambah pengawas transisi (`TRANSITION_WATCHDOG_SEC`=12 dtk) yang memulihkan `_is_transitioning` + menyembunyikan overlay/loading bila transisi macet, sehingga percobaan muat berikutnya tidak terblokir; `scripts/ui_main_menu.gd` `await` hasil `load_from_slot` dan `push_warning` bila gagal (memudahkan diagnosis bila user menemui lagi).
+- Hasil aktual: pada branch fitur (nama aplikasi `Sir I want my forest back`) semua slot termuat normal. **Akar masalah ditemukan saat merge `main`:** commit `cdb5288` di `main` mengubah `project.godot` `config/name` menjadi `"Sir I Want My Forest Back V 22"`. Godot memakai `config/name` untuk `user://`, jadi folder simpanan berpindah ke `.../app_userdata/Sir I Want My Forest Back V 22/` (kosong) sementara simpanan lama ada di `.../app_userdata/Sir I want my forest back/saves/` → "Muat" tampak gagal.
+- Hasil diharapkan: memuat selalu menemukan simpanan yang benar.
+- Perbaikan/mitigasi: (1) saat merge `main`, `config/name` **dikembalikan** ke `"Sir I want my forest back"` agar `user://` lama tetap terbaca; (2) pengawas transisi `SceneManager` (`TRANSITION_WATCHDOG_SEC`=12 dtk) memulihkan state bila transisi macet; (3) `scripts/ui_main_menu.gd` `await` hasil `load_from_slot` + `push_warning` bila gagal.
 - Log/screenshot: docs/logs/70_round2_fixes.txt
-- Dugaan penyebab / yang sudah dicoba: transisi macet / korut tertinggal (overlay tak memudar) menjadi dugaan utama; butuh laporan user dengan log console bila terulang.
-- Perlu keputusan user? tidak (perlu laporan ulang bila masih terjadi).
+- Dugaan penyebab / yang sudah dicoba: nama aplikasi (`config/name`) = penentu folder `user://`; jangan diubah tanpa migrasi simpanan.
+- Perlu keputusan user? tidak (nama lama dipertahankan agar simpanan tidak hilang).

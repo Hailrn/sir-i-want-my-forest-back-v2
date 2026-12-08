@@ -1,30 +1,30 @@
-[gd_scene format=4 uid="uid://cl5tsuv3qiv5i"]
+[gd_scene format=4 uid="uid://ivbb3klq1oh6"]
 
-[ext_resource type="Script" uid="uid://bof7qhaajse58" path="res://scripts/level_1_setup.gd" id="1_qbo81"]
-[ext_resource type="TileSet" uid="uid://is2su4ned7ii" path="res://assets/isometric_tiles/grass/grass_tileset.tres" id="2_uqjis"]
-[ext_resource type="PackedScene" path="res://scenes/environment/env_tree.tscn" id="3_hxnrm"]
-[ext_resource type="PackedScene" path="res://scenes/environment/env_dry_tree.tscn" id="4_qg63e"]
-[ext_resource type="PackedScene" uid="uid://bax62of14x8nd" path="res://scenes/environment/env_bench_2.tscn" id="6_6odon"]
-[ext_resource type="PackedScene" uid="uid://c685ir1q6d220" path="res://scenes/environment/env_campfire_animated.tscn" id="8_gc7jc"]
-[ext_resource type="PackedScene" path="res://scenes/environment/env_palm_oil.tscn" id="9_i7oev"]
-[ext_resource type="PackedScene" path="res://scenes/environment/env_bush_forest.tscn" id="10_cw130"]
-[ext_resource type="PackedScene" uid="uid://4xxrhhr3ix8k" path="res://scenes/environment/env_park_lamp.tscn" id="12_t6waw"]
-[ext_resource type="PackedScene" uid="uid://du0x7b8t8uv4m" path="res://scenes/characters/player.tscn" id="13_fyjnt"]
-[ext_resource type="Script" uid="uid://di0fvwge6obq0" path="res://scripts/nav_region_builder.gd" id="14_u2hia"]
-[ext_resource type="PackedScene" path="res://scenes/items/env_camera_spot.tscn" id="15_k3uwh"]
-[ext_resource type="PackedScene" path="res://scenes/items/env_evidence.tscn" id="16_gjrgv"]
-[ext_resource type="PackedScene" uid="uid://4yj2k1oi3q8e" path="res://scenes/enemies/enemy_patrol.tscn" id="17_d32is"]
-[ext_resource type="Script" uid="uid://b63py5uhcwjeg" path="res://scripts/interactable.gd" id="18_mll63"]
-[ext_resource type="Script" uid="uid://bh87baxqa6gmf" path="res://scripts/level_objectives.gd" id="19_t6tu4"]
-[ext_resource type="PackedScene" path="res://scenes/hud/ui_objectives.tscn" id="20_ruue3"]
-[ext_resource type="Script" uid="uid://badou331hpynk" path="res://scripts/objective_hint.gd" id="21_fa2mx"]
-[ext_resource type="PackedScene" path="res://scenes/hud/ui_hud.tscn" id="22_p3i7p"]
-[ext_resource type="PackedScene" path="res://scenes/hud/ui_forest_health_bar.tscn" id="23_ht20w"]
-[ext_resource type="PackedScene" path="res://scenes/ui/ui_inventory.tscn" id="24_hieoq"]
-[ext_resource type="PackedScene" path="res://scenes/system/env_darkness.tscn" id="25_hyp3b"]
-[ext_resource type="PackedScene" path="res://scenes/hud/ui_phase_overlay.tscn" id="26_g8ujx"]
-[ext_resource type="PackedScene" path="res://scenes/hud/ui_tutorial_hint.tscn" id="27_nr86l"]
-[ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="28_a28jh"]
+[ext_resource type="Script" uid="uid://bof7qhaajse58" path="res://scripts/level_1_setup.gd" id="1_psgvq"]
+[ext_resource type="TileSet" uid="uid://is2su4ned7ii" path="res://assets/isometric_tiles/grass/grass_tileset.tres" id="2_rmnwb"]
+[ext_resource type="PackedScene" path="res://scenes/environment/env_dry_tree.tscn" id="3_bwkbd"]
+[ext_resource type="PackedScene" path="res://scenes/environment/env_bush_forest.tscn" id="4_al4wb"]
+[ext_resource type="PackedScene" uid="uid://c685ir1q6d220" path="res://scenes/environment/env_campfire_animated.tscn" id="5_v0ap6"]
+[ext_resource type="PackedScene" path="res://scenes/environment/env_tree.tscn" id="6_ykj8s"]
+[ext_resource type="PackedScene" path="res://scenes/environment/env_palm_oil.tscn" id="7_4av7i"]
+[ext_resource type="PackedScene" uid="uid://bax62of14x8nd" path="res://scenes/environment/env_bench_2.tscn" id="8_g8g1b"]
+[ext_resource type="PackedScene" uid="uid://du0x7b8t8uv4m" path="res://scenes/characters/player.tscn" id="9_n5kur"]
+[ext_resource type="Script" uid="uid://di0fvwge6obq0" path="res://scripts/nav_region_builder.gd" id="10_h8jxf"]
+[ext_resource type="PackedScene" path="res://scenes/items/env_camera_spot.tscn" id="11_hw1gm"]
+[ext_resource type="PackedScene" path="res://scenes/items/env_evidence.tscn" id="12_b0uuo"]
+[ext_resource type="PackedScene" uid="uid://4yj2k1oi3q8e" path="res://scenes/enemies/enemy_patrol.tscn" id="13_2631r"]
+[ext_resource type="Script" uid="uid://b63py5uhcwjeg" path="res://scripts/interactable.gd" id="14_dat16"]
+[ext_resource type="Script" uid="uid://bh87baxqa6gmf" path="res://scripts/level_objectives.gd" id="15_dqop5"]
+[ext_resource type="PackedScene" path="res://scenes/hud/ui_objectives.tscn" id="16_rfuoh"]
+[ext_resource type="Script" uid="uid://badou331hpynk" path="res://scripts/objective_hint.gd" id="17_btms5"]
+[ext_resource type="PackedScene" path="res://scenes/hud/ui_hud.tscn" id="18_e6jcx"]
+[ext_resource type="PackedScene" path="res://scenes/hud/ui_forest_health_bar.tscn" id="19_pp18i"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ui_inventory.tscn" id="20_kap3o"]
+[ext_resource type="PackedScene" path="res://scenes/system/env_darkness.tscn" id="21_bsect"]
+[ext_resource type="PackedScene" path="res://scenes/hud/ui_phase_overlay.tscn" id="22_jtv3y"]
+[ext_resource type="PackedScene" path="res://scenes/hud/ui_tutorial_hint.tscn" id="23_nln4y"]
+[ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="24_i4xsl"]
+[ext_resource type="PackedScene" uid="uid://4xxrhhr3ix8k" path="res://scenes/environment/env_park_lamp.tscn" id="25_qcaqn"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
 size = Vector2(44, 40)
@@ -33,989 +33,989 @@ size = Vector2(44, 40)
 position = Vector2(-174, 21)
 
 [node name="LevelStartSetup" type="Node" parent="." unique_id=549553244]
-script = ExtResource("1_qbo81")
+script = ExtResource("1_psgvq")
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=2036407031]
 z_index = -5
 tile_map_data = PackedByteArray("AAD/////AAAAAAAAAAD//wAAAAAAAAAAAAD+/wEAAAAAAAAAAAD//wIAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAEAAAAAAAAAAAD//wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AAAAAAAAAAAAAP7/AAAAAAAAAAD+/wMAAAAAAAAAAAD+/wIAAAAAAAAAAAD//wQAAAAAAAAAAAD//wUAAAAAAAAAAAAAAAQAAAAAAAAAAAD//wMAAAAAAAAAAAD+/wUAAAAAAAAAAAAAAP3/AAAAAAAAAAAAAPz/AAAAAAAAAAD///3/AAAAAAAAAAD///7/AAAAAAAAAAD+////AAAAAAAAAAD+/wAAAAAAAAAAAAD///v/AAAAAAAAAAD///z/AAAAAAAAAAD+//3/AAAAAAAAAAD+//7/AAAAAAAAAAD9////AAAAAAAAAAD9/wAAAAAAAAAAAAD9/wEAAAAAAAAAAAD9/wMAAAAAAAAAAAD+/wQAAAAAAAAAAAD//wYAAAAAAAAAAAAAAAMAAAAAAAAAAAABAAAAAAAAAAAAAAABAP7/AAAAAAAAAAABAP3/AQAAAAAAAAABAPz/AQAAAAAAAAABAP//AAAAAAAAAAAAAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAABAAYAAAAAAAAAAAABAAUAAAAAAAAAAAABAAQAAAAAAAAAAAABAAMAAAAAAAAAAAABAAIAAAAAAAAAAAABAAEAAAAAAAAAAAACAP7/AQAAAAAAAAAAAAUAAAAAAAAAAAACAAQAAAAAAAAAAAACAAIAAAAAAAAAAAACAAEAAAAAAAAAAAACAAAAAAAAAAAAAAACAP//AQAAAAAAAAAAAPv/AQAAAAAAAAAAAPr/AQAAAAAAAAAAAPn/AQAAAAAAAAD///n/AQAAAAAAAAD///r/AwAAAAAAAAD+//n/AwAAAAAAAAD+//r/AwAAAAAAAAD+//v/AwAAAAAAAAD+//z/AwAAAAAAAAD9//3/AwAAAAAAAAD9//7/AwAAAAAAAAD8////AwAAAAAAAAD8/wEAAAAAAAAAAAD8/wIAAAAAAAAAAAD8/wMAAAAAAAAAAAD8/wQAAAAAAAAAAAD8/wUAAAAAAAAAAAD8/wYAAAAAAAAAAAD8/wcAAAAAAAAAAAD9/wgAAAAAAAAAAAD9/wkAAAAAAAAAAAD+/wgAAAAAAAAAAAD+/wcAAAAAAAAAAAD+/wYAAAAAAAAAAAD///j/AQAAAAAAAAD9/wYAAAAAAAAAAAD9/wcAAAAAAAAAAAD9/wIAAAAAAAAAAAD9/wQAAAAAAAAAAAD9/wUAAAAAAAAAAAD+/wkAAAAAAAAAAAD//woAAAAAAAAAAAD//wsAAAAAAAAAAAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAABAAoAAAAAAAAAAAABAAkAAAAAAAAAAAABAAgAAAAAAAAAAAABAAcAAAAAAAAAAAD//wcAAAAAAAAAAAD//wgAAAAAAAAAAAAAAAoAAAAAAAAAAAD//wkAAAAAAAAAAAD+/wsAAAAAAAAAAAD//wwAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAAgAAAAAAAAAAAACAAgAAAAAAAAAAAACAAcAAAAAAAAAAAACAAYAAAAAAAAAAAACAAUAAAAAAAAAAAACAAMAAAAAAAAAAAADAAIAAAAAAAAAAAADAAEAAQAAAAAAAAADAAAAAQAAAAAAAAADAP//AQAAAAAAAAADAP7/AQAAAAAAAAADAP3/AAAAAAAAAAADAPz/AAAAAAAAAAACAPv/AAAAAAAAAAACAPz/AQAAAAAAAAACAP3/AQAAAAAAAAADAPv/AAAAAAAAAAADAPr/AAAAAAAAAAADAPn/AAAAAAAAAAADAPj/AAAAAAAAAAADAPb/BQAAAAAAAAACAPX/AgAAAAAAAAACAPb/AgAAAAAAAAABAPf/AAAAAAAAAAABAPj/AAAAAAAAAAABAPn/AAAAAAAAAAABAPr/AQAAAAAAAAABAPv/AQAAAAAAAAACAPr/AAAAAAAAAAACAPj/AAAAAAAAAAABAPb/AwAAAAAAAAAAAPf/AwAAAAAAAAABAPX/AwAAAAAAAAACAPf/BAAAAAAAAAACAPn/AAAAAAAAAAD///f/AQAAAAAAAAAAAPj/AQAAAAAAAAD///b/AQAAAAAAAAD+//f/AQAAAAAAAAD+//j/AAAAAAAAAAD9//n/AAAAAAAAAAD9//r/AAAAAAAAAAD8//v/AAAAAAAAAAD9//z/AwAAAAAAAAD8//3/AwAAAAAAAAD8//7/AwAAAAAAAAD8/wAAAwAAAAAAAAD7/wEAAwAAAAAAAAD7/wIAAwAAAAAAAAD7/wMAAAAAAAAAAAD9//v/AwAAAAAAAAD7/wUAAAAAAAAAAAD7/wYAAAAAAAAAAAD7/wcAAAAAAAAAAAD7/wgAAQAAAAAAAAD6/wkAAQAAAAAAAAD7/woAAQAAAAAAAAD6/wsAAAAAAAAAAAD8/w4AAAAAAAAAAAD8/w0AAQAAAAAAAAD8/wwAAQAAAAAAAAD8/wsAAQAAAAAAAAD9/woAAAAAAAAAAAD8/wkAAAAAAAAAAAD9/wsAAAAAAAAAAAD+/woAAAAAAAAAAAD+/wwAAAAAAAAAAAD9/w0AAQAAAAAAAAD+/w4AAQAAAAAAAAD//w4AAAAAAAAAAAD//w0AAAAAAAAAAAAAAA0AAAAAAAAAAAABAAwAAAAAAAAAAAACAAoAAAAAAAAAAAACAAkAAAAAAAAAAAADAAYAAAAAAAAAAAADAAQAAAAAAAAAAAADAAMAAAAAAAAAAAAEAAAAAQAAAAAAAAAEAAIAAQAAAAAAAAAEAAEAAQAAAAAAAAAEAP//AwAAAAAAAAAEAP7/AAAAAAAAAAAEAP3/AAAAAAAAAAAEAPz/AAAAAAAAAAAEAPv/AAAAAAAAAAAEAPr/AAAAAAAAAAD9/wwAAQAAAAAAAAD+/w0AAAAAAAAAAAD7/wsAAQAAAAAAAAD7/wwAAAAAAAAAAAD7/wkAAQAAAAAAAAD8/wgAAAAAAAAAAAD8/woAAQAAAAAAAAD7/w0AAAAAAAAAAAADAAgAAAAAAAAAAAADAAcAAAAAAAAAAAADAAUAAAAAAAAAAAAEAAMAAgAAAAAAAAAEAAQAAAAAAAAAAAAEAAUAAAAAAAAAAAAEAAYAAAAAAAAAAAADAAkAAwAAAAAAAAAEAAgAAwAAAAAAAAAEAAcAAwAAAAAAAAAFAAQAAgAAAAAAAAAFAAMAAgAAAAAAAAAGAAIAAAAAAAAAAAAFAAEAAAAAAAAAAAAGAAAAAAAAAAAAAAAFAP//AwAAAAAAAAAGAP7/AwAAAAAAAAAFAP3/AwAAAAAAAAAFAPz/AAAAAAAAAAAFAAAAAwAAAAAAAAAFAP7/AwAAAAAAAAAFAAIAAQAAAAAAAAADAAoAAwAAAAAAAAACAAsAAwAAAAAAAAACAAwAAwAAAAAAAAABAA0AAwAAAAAAAAABAA4AAwAAAAAAAAAAAA4AAAAAAAAAAAD///X/AAAAAAAAAAAAAPT/AAAAAAAAAAAAAPP/AAAAAAAAAAABAPL/AAAAAAAAAAAAAPX/AwAAAAAAAAAAAPb/AwAAAAAAAAABAPT/AwAAAAAAAAABAPP/AwAAAAAAAAACAPT/AwAAAAAAAAAEAPn/AAAAAAAAAAAFAPr/AAAAAAAAAAAFAPv/AAAAAAAAAAAGAPz/AwAAAAAAAAAGAP3/AwAAAAAAAAAGAP//AAAAAAAAAAAGAAEAAAAAAAAAAAAHAAAAAAAAAAAAAAAHAP//AAAAAAAAAAAHAP7/AAAAAAAAAAAEAPj/AAAAAAAAAAD8//r/AAAAAAAAAAD8//z/AAAAAAAAAAD7//3/AAAAAAAAAAD7//7/AAAAAAAAAAD7////AwAAAAAAAAD7/wAAAwAAAAAAAAD6/wEAAwAAAAAAAAD6/wIAAwAAAAAAAAD5/wMAAwAAAAAAAAD6/wMAAwAAAAAAAAD6/wQAAwAAAAAAAAD6/wUAAAAAAAAAAAD6/wYAAQAAAAAAAAD5/wcAAQAAAAAAAAD5/wgAAAAAAAAAAAD7/wQAAAAAAAAAAAD6/wcAAQAAAAAAAAD6/wgAAQAAAAAAAAD6/woAAAAAAAAAAAD5/wkAAAAAAAAAAAD5/wUAAwAAAAAAAAD5/wYAAwAAAAAAAAD4/wcAAwAAAAAAAAD4/wYAAwAAAAAAAAD4/wUAAwAAAAAAAAD5/wQAAwAAAAAAAAD5/wIAAAAAAAAAAAD5/wEAAAAAAAAAAAD6/wAAAAAAAAAAAAD4/wMAAAAAAAAAAAD4/wQAAAAAAAAAAAD5/wAAAAAAAAAAAAD5////AAAAAAAAAAD6//7/AAAAAAAAAAD5//3/AAAAAAAAAAD6//z/AAAAAAAAAAD6//v/AAAAAAAAAAD7//r/AAAAAAAAAAD7//n/AAAAAAAAAAD7//j/AAAAAAAAAAD6//n/AAAAAAAAAAD6//3/AAAAAAAAAAD6////AAAAAAAAAAD7//z/AAAAAAAAAAD7//v/AAAAAAAAAAD8//n/AAAAAAAAAAD8//j/AAAAAAAAAAD9//j/AAAAAAAAAAD8//f/AAAAAAAAAAD9//X/AQAAAAAAAAD+//T/AQAAAAAAAAD9//P/AQAAAAAAAAD9//f/AAAAAAAAAAD+//b/AQAAAAAAAAD+//X/AQAAAAAAAAD///T/AAAAAAAAAAD///P/AAAAAAAAAAAAAPL/AAAAAAAAAAAAAPH/AAAAAAAAAAACAPL/AwAAAAAAAAACAPP/AwAAAAAAAAD//w8AAAAAAAAAAAD//xAAAQAAAAAAAAACAA0AAwAAAAAAAAADAAwAAwAAAAAAAAADAAsAAwAAAAAAAAAFAAYAAwAAAAAAAAAFAAUABQAAAAAAAAAGAAQAAgAAAAAAAAAGAAYAAwAAAAAAAAAFAAcAAwAAAAAAAAAFAAgAAwAAAAAAAAAEAAkAAwAAAAAAAAAFAAoAAwAAAAAAAAAEAAsAAwAAAAAAAAAEAAwAAwAAAAAAAAADAA0ABAAAAAAAAAADAA4AAAAAAAAAAAACAA8AAAAAAAAAAAACABAAAAAAAAAAAAAEAAoAAwAAAAAAAAAGAAUABQAAAAAAAAAHAAQAAAAAAAAAAAAHAAMAAAAAAAAAAAAIAAIAAAAAAAAAAAAGAAMAAAAAAAAAAAAFAAkABQAAAAAAAAAHAAEAAAAAAAAAAAAHAAIAAAAAAAAAAAACAA4AAwAAAAAAAAABAA8AAwAAAAAAAAABABAAAwAAAAAAAAAAABEAAwAAAAAAAAAAABIAAwAAAAAAAAD//xMABAAAAAAAAAD//xIAAQAAAAAAAAD//xEABAAAAAAAAAAAABAAAwAAAAAAAAD+/xEAAQAAAAAAAAD+/xIAAAAAAAAAAAD+/xAAAQAAAAAAAAD9/xEAAAAAAAAAAAD9/xAAAAAAAAAAAAD9/w8AAQAAAAAAAAD9/w4AAQAAAAAAAAD8/w8AAAAAAAAAAAD+/w8AAQAAAAAAAAAAAA8AAwAAAAAAAAADAPT/AAAAAAAAAAADAPX/AAAAAAAAAAAEAPb/AAAAAAAAAAAEAPf/AAAAAAAAAAAFAPb/AAAAAAAAAAAFAPj/AAAAAAAAAAAEAPX/AAAAAAAAAAAFAPT/AAAAAAAAAAAEAPP/AAAAAAAAAAAFAPL/AAAAAAAAAAAFAPH/AAAAAAAAAAAGAPL/AAAAAAAAAAAGAPH/AAAAAAAAAAAFAPP/AAAAAAAAAAAFAPX/AAAAAAAAAAAEAPT/AAAAAAAAAAAGAPT/AAAAAAAAAAAGAPP/AAAAAAAAAAAHAPL/AAAAAAAAAAAGAPD/AAAAAAAAAAAFAPn/AAAAAAAAAAAGAPr/AAAAAAAAAAAGAPv/AwAAAAAAAAAHAPz/AwAAAAAAAAAHAP3/AAAAAAAAAAAIAAAAAAAAAAAAAAAIAAEAAAAAAAAAAAAIAAMAAAAAAAAAAAAIAAQAAAAAAAAAAAAHAAUAAAAAAAAAAAAHAAYAAAAAAAAAAAAGAAcAAAAAAAAAAAAGAAgAAAAAAAAAAAABABEAAAAAAAAAAAABABIAAgAAAAAAAAD+/xMAAAAAAAAAAAAAABMABAAAAAAAAAAIAP7/AAAAAAAAAAAIAP//AAAAAAAAAAABAPD/AAAAAAAAAAABAPH/AAAAAAAAAAAAAO//AAAAAAAAAAAAAPD/AAAAAAAAAAD///H/AAAAAAAAAAD+//P/AAAAAAAAAAD///L/AAAAAAAAAAD+//H/AAAAAAAAAAD+//L/AAAAAAAAAAD9//T/AQAAAAAAAAD5//v/AAAAAAAAAAD5//z/AAAAAAAAAAD4//3/AAAAAAAAAAD5//7/AAAAAAAAAAD4////AAAAAAAAAAD4/wAAAAAAAAAAAAD4/wEAAAAAAAAAAAD4/wIAAAAAAAAAAAD3/wMAAAAAAAAAAAD3/wQAAAAAAAAAAAD3/wIAAAAAAAAAAAD2/wEAAAAAAAAAAAD2/wAAAAAAAAAAAAD2////AAAAAAAAAAD3//7/AAAAAAAAAAD3//3/AAAAAAAAAAD3////AAAAAAAAAAD4//7/AAAAAAAAAAD4//z/AAAAAAAAAAD4//v/AAAAAAAAAAD6//j/AAAAAAAAAAD6//f/AAAAAAAAAAD7//f/AAAAAAAAAAD8//b/AAAAAAAAAAD8//X/AAAAAAAAAAD///D/AAAAAAAAAAD//+//AAAAAAAAAAD//+7/AAAAAAAAAAD+/+//AAAAAAAAAAD+//D/AAAAAAAAAAD9//H/AAAAAAAAAAD9//L/AQAAAAAAAAD8//P/AQAAAAAAAAD8//T/AAAAAAAAAAD6//r/AAAAAAAAAAD5//n/AAAAAAAAAAD//+3/AAAAAAAAAAAAAO7/AAAAAAAAAAD7//X/AAAAAAAAAAD7//b/AAAAAAAAAAD5//r/AAAAAAAAAAD3/wAAAAAAAAAAAAD3/wEAAAAAAAAAAAAJAAAAAAAAAAAAAAAJAAEAAAAAAAAAAAAJAAIAAAAAAAAAAAD1/wEAAAAAAAAAAAD2/wIAAAAAAAAAAAD3/wUAAAAAAAAAAAD//xQAAwAAAAAAAAD//xUAAwAAAAAAAAAAABQAAgAAAAAAAAD2/wMAAAAAAAAAAAD//+z/AAAAAAAAAAD+/+3/AAAAAAAAAAD+/+7/AAAAAAAAAAD9/+//AAAAAAAAAAD9//D/AAAAAAAAAAD8//H/AQAAAAAAAAD8//L/AQAAAAAAAAD7//P/AAAAAAAAAAD7//T/AAAAAAAAAAD6//X/AAAAAAAAAAD6//b/AAAAAAAAAAD5//f/AAAAAAAAAAD5//j/AAAAAAAAAAD4//n/AAAAAAAAAAD4//r/AAAAAAAAAAD3//v/AAAAAAAAAAD3//z/AAAAAAAAAAD2//3/AAAAAAAAAAD2//7/AAAAAAAAAAD1/wIAAAAAAAAAAAD1////AAAAAAAAAAD1/wAAAAAAAAAAAAD0/wEAAAAAAAAAAAD1/wMAAAAAAAAAAAD2/wQAAAAAAAAAAAD2/wUAAAAAAAAAAAD3/wYAAAAAAAAAAAD3/wcAAwAAAAAAAAD4/wgAAwAAAAAAAAD4/wkAAAAAAAAAAAD5/woAAAAAAAAAAAD5/wsAAAAAAAAAAAD6/wwAAAAAAAAAAAD6/w0AAAAAAAAAAAD7/w4AAAAAAAAAAAD7/w8AAAAAAAAAAAD8/xEAAAAAAAAAAAD9/xIAAAAAAAAAAAD9/xMAAAAAAAAAAAD+/xQAAAAAAAAAAAD+/xUABgAAAAAAAAD8/xAAAAAAAAAAAAD//xYAAgAAAAAAAAAAABYAAwAAAAAAAAABABYAAwAAAAAAAAAAABUABAAAAAAAAAD//xcABAAAAAAAAAAAABgABAAAAAAAAAAAABcAAwAAAAAAAAABABQAAwAAAAAAAAABABMABQAAAAAAAAACABIAAAAAAAAAAAACABEAAAAAAAAAAAADABAAAAAAAAAAAAADAA8AAAAAAAAAAAAEAA4AAAAAAAAAAAAGAAoAAAAAAAAAAAAGAAkAAAAAAAAAAAAHAAgAAAAAAAAAAAAHAAcAAAAAAAAAAAAIAAYAAAAAAAAAAAAIAAUAAAAAAAAAAAAJAAQAAAAAAAAAAAAJAAMAAAAAAAAAAAAKAAAAAAAAAAAAAAAKAP//AAAAAAAAAAAKAP7/AAAAAAAAAAAKAP3/AAAAAAAAAAAKAPz/AAAAAAAAAAAJAPv/AAAAAAAAAAAJAPr/AAAAAAAAAAAIAPv/AAAAAAAAAAAIAPr/AwAAAAAAAAAHAPn/AwAAAAAAAAAHAPj/AAAAAAAAAAAGAPj/AAAAAAAAAAAFAPf/AAAAAAAAAAAGAPb/AAAAAAAAAAAGAPf/AAAAAAAAAAAHAPv/AwAAAAAAAAAHAPr/AwAAAAAAAAAIAPz/AAAAAAAAAAAIAP3/AAAAAAAAAAAJAP7/AAAAAAAAAAAJAP//AAAAAAAAAAAJAP3/AAAAAAAAAAAJAPz/AAAAAAAAAAAGAPn/AAAAAAAAAAALAAAAAAAAAAAAAAALAP7/AAAAAAAAAAAKAAIAAAAAAAAAAAAKAAEAAAAAAAAAAAAKAAMAAAAAAAAAAAAKAAQAAAAAAAAAAAAJAAUAAAAAAAAAAAAJAAYAAAAAAAAAAAAIAAcAAAAAAAAAAAAIAAgAAAAAAAAAAAAHAAkAAAAAAAAAAAAHAAoAAAAAAAAAAAAGAAsAAAAAAAAAAAAGAAwAAAAAAAAAAAAFAA0AAAAAAAAAAAAFAA4AAAAAAAAAAAAEAA8AAAAAAAAAAAAEABAAAAAAAAAAAAADABEAAAAAAAAAAAADABIAAAAAAAAAAAACABMAAAAAAAAAAAACABQABQAAAAAAAAACABUAAAAAAAAAAAACABYAAAAAAAAAAAABABUAAwAAAAAAAAAEAA0AAAAAAAAAAAAFAAwAAAAAAAAAAAAFAAsAAAAAAAAAAAABABgAAAAAAAAAAAAAABkAAAAAAAAAAAABABcAAAAAAAAAAAADABQAAAAAAAAAAAADABMAAAAAAAAAAAAEABIAAAAAAAAAAAAEABEAAAAAAAAAAAAFABAAAAAAAAAAAAAFAA8AAAAAAAAAAAAGAA4AAAAAAAAAAAAGAA0AAAAAAAAAAAAHAAwAAAAAAAAAAAAHAAsAAAAAAAAAAAALAAIAAAAAAAAAAAALAAEAAAAAAAAAAAAMAAAAAAAAAAAAAAALAP//AAAAAAAAAAAMAAEAAAAAAAAAAAAMAAIAAAAAAAAAAAALAAMAAAAAAAAAAAALAAQAAAAAAAAAAAAKAAUAAAAAAAAAAAAKAAYAAAAAAAAAAAAJAAcAAAAAAAAAAAAJAAgAAAAAAAAAAAAIAAkAAAAAAAAAAAAIAAoAAAAAAAAAAAAIAPT/AAAAAAAAAAAHAPP/AAAAAAAAAAAHAPT/AAAAAAAAAAAHAPX/AAAAAAAAAAAHAPb/AAAAAAAAAAAGAPX/AAAAAAAAAAAIAPX/AAAAAAAAAAAIAPb/AAAAAAAAAAAIAPf/AAAAAAAAAAAJAPj/AAAAAAAAAAAJAPf/AAAAAAAAAAAJAPb/AAAAAAAAAAAIAPj/AwAAAAAAAAAIAPn/AwAAAAAAAAAJAPn/AAAAAAAAAAAKAPr/AAAAAAAAAAAKAPn/AAAAAAAAAAAKAPj/AAAAAAAAAAAKAPv/AAAAAAAAAAALAPz/AAAAAAAAAAALAP3/AAAAAAAAAAAMAP7/AAAAAAAAAAAMAP//AAAAAAAAAAANAP7/AAAAAAAAAAANAP//AAAAAAAAAAANAAAAAAAAAAAAAAAMAP3/AAAAAAAAAAAMAPz/AAAAAAAAAAALAPv/AAAAAAAAAAALAPr/AAAAAAAAAAAHAPf/AAAAAAAAAAD+/+v/AAAAAAAAAAD+/+r/AAAAAAAAAAD9/+v/AAAAAAAAAAD9/+z/AAAAAAAAAAD9/+3/AAAAAAAAAAD8/+3/AAAAAAAAAAD9/+7/AAAAAAAAAAD8/+7/AAAAAAAAAAD8/+//AAAAAAAAAAD7/+//AQAAAAAAAAD7//D/AQAAAAAAAAD6//H/AAAAAAAAAAD6//L/AAAAAAAAAAD6//P/AAAAAAAAAAD7//L/AAAAAAAAAAD7//H/AQAAAAAAAAD8//D/AQAAAAAAAAD5//H/AAAAAAAAAAD5//D/AAAAAAAAAAD5/+//AAAAAAAAAAD6/+7/AQAAAAAAAAD7/+7/AQAAAAAAAAD7/+3/AAAAAAAAAAD6/+//AQAAAAAAAAD6/+3/AQAAAAAAAAD6//D/AAAAAAAAAAD8/+z/AAAAAAAAAAD7/+v/AAAAAAAAAAD7/+z/AAAAAAAAAAD8/+r/AAAAAAAAAAD8/+n/AAAAAAAAAAD9/+j/AAAAAAAAAAD9/+n/AAAAAAAAAAD9/+r/AAAAAAAAAAD+/+z/AAAAAAAAAAD8/+v/AAAAAAAAAAABAO7/AAAAAAAAAAABAO3/AAAAAAAAAAACAOz/AAAAAAAAAAACAO3/AAAAAAAAAAADAO7/AAAAAAAAAAACAO7/AAAAAAAAAAACAO//AAAAAAAAAAABAO//AAAAAAAAAAACAPD/AAAAAAAAAAADAPD/AwAAAAAAAAADAPH/AwAAAAAAAAAEAPD/AAAAAAAAAAADAO//AAAAAAAAAAADAPL/AwAAAAAAAAADAPP/AAAAAAAAAAAEAPL/AAAAAAAAAAAEAPH/AAAAAAAAAAACAPH/AwAAAAAAAAABAOv/AAAAAAAAAAABAOz/AAAAAAAAAAAAAOv/AAAAAAAAAAAAAOr/AAAAAAAAAAD//+n/AAAAAAAAAAD//+j/AAAAAAAAAAD+/+n/AAAAAAAAAAD+/+j/AAAAAAAAAAD9/+f/AAAAAAAAAAD+/+f/AAAAAAAAAAAAAO3/AAAAAAAAAAAAAOz/AAAAAAAAAAD//+v/AAAAAAAAAAD//+r/AAAAAAAAAAABAOr/AAAAAAAAAAAAAOn/AAAAAAAAAAAAAOj/AAAAAAAAAAD//+f/AAAAAAAAAAD//+b/AAAAAAAAAAD+/+X/AAAAAAAAAAD+/+b/AAAAAAAAAAAGAO//AAAAAAAAAAAHAO7/AAAAAAAAAAALAPb/AAAAAAAAAAAKAPX/AAAAAAAAAAAIAPH/AAAAAAAAAAAIAPD/AAAAAAAAAAAHAO//AAAAAAAAAAAHAPD/AAAAAAAAAAAHAPH/AAAAAAAAAAAIAPL/AAAAAAAAAAAIAPP/AAAAAAAAAAAJAPT/AAAAAAAAAAAJAPX/AAAAAAAAAAAKAPb/AAAAAAAAAAAKAPf/AAAAAAAAAAALAPf/AAAAAAAAAAAMAPj/AAAAAAAAAAAMAPn/AAAAAAAAAAAMAPr/AAAAAAAAAAALAPn/AAAAAAAAAAALAPj/AAAAAAAAAAANAPr/AAAAAAAAAAAMAPv/AAAAAAAAAAAOAPz/AAAAAAAAAAANAP3/AAAAAAAAAAANAPz/AAAAAAAAAAANAPv/AAAAAAAAAAAOAP7/AAAAAAAAAAAOAP3/AAAAAAAAAAAPAP//AAAAAAAAAAAPAAAAAAAAAAAAAAAOAAEAAAAAAAAAAAAOAAIAAAAAAAAAAAANAAMAAAAAAAAAAAANAAQAAAAAAAAAAAAMAAUAAAAAAAAAAAALAAcAAAAAAAAAAAALAAgAAAAAAAAAAAAKAAkAAAAAAAAAAAAKAAoAAAAAAAAAAAAJAAsAAAAAAAAAAAAJAAwAAAAAAAAAAAAIAA0AAAAAAAAAAAAIAA4AAAAAAAAAAAAHAA8AAAAAAAAAAAAHABAAAAAAAAAAAAAGABEAAAAAAAAAAAAGABIAAAAAAAAAAAAFABMAAAAAAAAAAAAFABQAAAAAAAAAAAAEABUAAAAAAAAAAAAEABYAAAAAAAAAAAADABcAAAAAAAAAAAADABgAAAAAAAAAAAACABkAAAAAAAAAAAACABoAAAAAAAAAAAABABsAAAAAAAAAAAABABoAAAAAAAAAAAABABkAAAAAAAAAAAACABgAAAAAAAAAAAACABcAAAAAAAAAAAAEABMAAAAAAAAAAAAEABQAAAAAAAAAAAADABUAAAAAAAAAAAADABYAAAAAAAAAAAAFABIAAAAAAAAAAAAFABEAAAAAAAAAAAAGABAAAAAAAAAAAAAIAAwAAAAAAAAAAAAIAAsAAAAAAAAAAAAKAAcAAAAAAAAAAAAKAAgAAAAAAAAAAAAJAAkAAAAAAAAAAAAJAAoAAAAAAAAAAAAHAA0AAAAAAAAAAAAHAA4AAAAAAAAAAAAGAA8AAAAAAAAAAAAMAAYAAAAAAAAAAAANAAIAAAAAAAAAAAANAAEAAAAAAAAAAAAOAP//AAAAAAAAAAAPAP7/AAAAAAAAAAAOAAAAAAAAAAAAAAAMAAMAAAAAAAAAAAALAAUAAAAAAAAAAAALAAYAAAAAAAAAAAAMAAQAAAAAAAAAAAD0/wIAAAAAAAAAAAD0/wMAAAAAAAAAAAD1/wQAAAAAAAAAAAD1/wUAAAAAAAAAAAD2/wYAAAAAAAAAAAD4/woAAAAAAAAAAAD3/wkAAwAAAAAAAAD3/wgAAwAAAAAAAAD2/wcAAAAAAAAAAAD4/wsAAAAAAAAAAAD4/wwAAAAAAAAAAAD4/w0AAAAAAAAAAAD5/w4AAAAAAAAAAAD5/w8AAAAAAAAAAAD6/xAAAAAAAAAAAAD6/xEAAAAAAAAAAAD7/xIAAAAAAAAAAAD7/xAAAAAAAAAAAAD6/w8AAAAAAAAAAAD6/w4AAAAAAAAAAAD5/w0AAAAAAAAAAAD5/wwAAAAAAAAAAAD7/xEAAAAAAAAAAAD8/xIAAAAAAAAAAAD8/xMAAAAAAAAAAAD9/xQAAAAAAAAAAAD9/xUAAAAAAAAAAAD+/xYAAAAAAAAAAAAAABsAAAAAAAAAAAAAABoAAAAAAAAAAAABABwAAAAAAAAAAAD//xgAAAAAAAAAAAD+/xcAAAAAAAAAAAD+/xgAAAAAAAAAAAD//xkAAAAAAAAAAAD3/wsAAAAAAAAAAAD3/woAAwAAAAAAAAD2/wkAAwAAAAAAAAD2/wgAAAAAAAAAAAD1/wYAAAAAAAAAAAD0/wUAAAAAAAAAAAD0/wQAAAAAAAAAAAD1/wcAAAAAAAAAAAD7/xMAAAAAAAAAAAD8/xQAAAAAAAAAAAD8/xUAAAAAAAAAAAD9/xYAAAAAAAAAAAD9/xcAAAAAAAAAAAD+/xkAAAAAAAAAAAD//xoAAAAAAAAAAAD//xsAAAAAAAAAAAAAABwAAAAAAAAAAAAAAB0AAAAAAAAAAADz/wMAAAAAAAAAAAD8/xcAAAAAAAAAAAD9/xgAAAAAAAAAAAD8/xgAAAAAAAAAAAD8/xkAAAAAAAAAAAD9/xoAAAAAAAAAAAD9/xsAAAAAAAAAAAD+/xwAAAAAAAAAAAD+/xsAAAAAAAAAAAD+/xoAAAAAAAAAAAD9/xkAAAAAAAAAAAD7/xkAAAAAAAAAAAD8/xoAAAAAAAAAAAD8/xsAAAAAAAAAAAD9/x0AAAAAAAAAAAD9/xwAAAAAAAAAAAADAPf/AAAAAAAAAAD9//b/AAAAAAAAAAAKAPT/AAAAAAAAAAAJAPP/AAAAAAAAAAAJAPL/AAAAAAAAAAA=")
-tile_set = ExtResource("2_uqjis")
+tile_set = ExtResource("2_rmnwb")
 
-[node name="pohon gosong" parent="TileMapLayer" unique_id=1858647397 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong" parent="TileMapLayer" unique_id=1858647397 instance=ExtResource("3_bwkbd")]
 position = Vector2(728, -31.000002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong2" parent="TileMapLayer" unique_id=1207676968 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong2" parent="TileMapLayer" unique_id=1207676968 instance=ExtResource("3_bwkbd")]
 position = Vector2(703, -21.000002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong3" parent="TileMapLayer" unique_id=1501740958 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong3" parent="TileMapLayer" unique_id=1501740958 instance=ExtResource("3_bwkbd")]
 position = Vector2(777, -17.00001)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong4" parent="TileMapLayer" unique_id=828958045 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong4" parent="TileMapLayer" unique_id=828958045 instance=ExtResource("3_bwkbd")]
 position = Vector2(764, 5.9999905)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong5" parent="TileMapLayer" unique_id=1697734023 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong5" parent="TileMapLayer" unique_id=1697734023 instance=ExtResource("3_bwkbd")]
 position = Vector2(826.00006, 7.999997)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong6" parent="TileMapLayer" unique_id=1795933236 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong6" parent="TileMapLayer" unique_id=1795933236 instance=ExtResource("3_bwkbd")]
 position = Vector2(794, 27.999996)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong7" parent="TileMapLayer" unique_id=351255161 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong7" parent="TileMapLayer" unique_id=351255161 instance=ExtResource("3_bwkbd")]
 position = Vector2(699, 15.000002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong8" parent="TileMapLayer" unique_id=1825458608 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong8" parent="TileMapLayer" unique_id=1825458608 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(-406, -221)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong9" parent="TileMapLayer" unique_id=1797953665 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong9" parent="TileMapLayer" unique_id=1797953665 instance=ExtResource("3_bwkbd")]
 position = Vector2(-360, -199.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong10" parent="TileMapLayer" unique_id=991828734 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong10" parent="TileMapLayer" unique_id=991828734 instance=ExtResource("3_bwkbd")]
 position = Vector2(-328, -183)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong11" parent="TileMapLayer" unique_id=1545517689 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong11" parent="TileMapLayer" unique_id=1545517689 instance=ExtResource("3_bwkbd")]
 position = Vector2(-285, -162)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong12" parent="TileMapLayer" unique_id=1848070096 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong12" parent="TileMapLayer" unique_id=1848070096 instance=ExtResource("3_bwkbd")]
 position = Vector2(-251, -178)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong13" parent="TileMapLayer" unique_id=1224576815 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong13" parent="TileMapLayer" unique_id=1224576815 instance=ExtResource("3_bwkbd")]
 position = Vector2(-194, -153.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong14" parent="TileMapLayer" unique_id=272019356 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong14" parent="TileMapLayer" unique_id=272019356 instance=ExtResource("3_bwkbd")]
 position = Vector2(-226, -130)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong74" parent="TileMapLayer" unique_id=1582493564 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong74" parent="TileMapLayer" unique_id=1582493564 instance=ExtResource("3_bwkbd")]
 position = Vector2(-193, -86.000015)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong70" parent="TileMapLayer" unique_id=2111746787 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong70" parent="TileMapLayer" unique_id=2111746787 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(-264.00003, -85)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong73" parent="TileMapLayer" unique_id=2011805435 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong73" parent="TileMapLayer" unique_id=2011805435 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(-256, -49.000004)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong71" parent="TileMapLayer" unique_id=578298874 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong71" parent="TileMapLayer" unique_id=578298874 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(-287.00003, -5.0000076)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong78" parent="TileMapLayer" unique_id=419615526 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong78" parent="TileMapLayer" unique_id=419615526 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(-161, 33.000008)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong80" parent="TileMapLayer" unique_id=1327603271 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong80" parent="TileMapLayer" unique_id=1327603271 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(-193, 49)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong81" parent="TileMapLayer" unique_id=35040955 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong81" parent="TileMapLayer" unique_id=35040955 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(-193, 80)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong82" parent="TileMapLayer" unique_id=1829150142 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong82" parent="TileMapLayer" unique_id=1829150142 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(-260, 83.00001)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong83" parent="TileMapLayer" unique_id=1360238545 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong83" parent="TileMapLayer" unique_id=1360238545 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(-260, 106)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong84" parent="TileMapLayer" unique_id=307505435 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong84" parent="TileMapLayer" unique_id=307505435 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(-227, 129)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong85" parent="TileMapLayer" unique_id=350874320 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong85" parent="TileMapLayer" unique_id=350874320 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(-138, 109)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong86" parent="TileMapLayer" unique_id=895748674 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong86" parent="TileMapLayer" unique_id=895748674 instance=ExtResource("3_bwkbd")]
 z_index = 2
 position = Vector2(-102.00001, 65)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong87" parent="TileMapLayer" unique_id=1207987520 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong87" parent="TileMapLayer" unique_id=1207987520 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(-158, 160)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong95" parent="TileMapLayer" unique_id=585512111 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong95" parent="TileMapLayer" unique_id=585512111 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(94.999985, 191.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="Bush2" parent="TileMapLayer/pohon gosong95" unique_id=1722079319 instance=ExtResource("10_cw130")]
+[node name="Bush2" parent="TileMapLayer/pohon gosong95" unique_id=1722079319 instance=ExtResource("4_al4wb")]
 z_index = -1
 position = Vector2(109.86334, -110.84098)
 scale = Vector2(0.29375, 0.303721)
 
-[node name="Bush3" parent="TileMapLayer/pohon gosong95" unique_id=247898364 instance=ExtResource("10_cw130")]
+[node name="Bush3" parent="TileMapLayer/pohon gosong95" unique_id=247898364 instance=ExtResource("4_al4wb")]
 z_index = -1
 position = Vector2(38.452194, -148.38388)
 scale = Vector2(0.29375, 0.303721)
 
-[node name="Bush4" parent="TileMapLayer/pohon gosong95" unique_id=1574208394 instance=ExtResource("10_cw130")]
+[node name="Bush4" parent="TileMapLayer/pohon gosong95" unique_id=1574208394 instance=ExtResource("4_al4wb")]
 z_index = -1
 position = Vector2(-342.4073, -527.3884)
 scale = Vector2(0.29375, 0.303721)
 
-[node name="Bush5" parent="TileMapLayer/pohon gosong95" unique_id=2008089697 instance=ExtResource("10_cw130")]
+[node name="Bush5" parent="TileMapLayer/pohon gosong95" unique_id=2008089697 instance=ExtResource("4_al4wb")]
 z_index = -1
 position = Vector2(-477.90536, -459.45367)
 scale = Vector2(0.29375, 0.303721)
 
-[node name="Bush6" parent="TileMapLayer/pohon gosong95" unique_id=749836679 instance=ExtResource("10_cw130")]
+[node name="Bush6" parent="TileMapLayer/pohon gosong95" unique_id=749836679 instance=ExtResource("4_al4wb")]
 z_index = -1
 position = Vector2(-1047.3635, -180.56345)
 scale = Vector2(0.29375, 0.303721)
 
-[node name="Bush7" parent="TileMapLayer/pohon gosong95" unique_id=1521295509 instance=ExtResource("10_cw130")]
+[node name="Bush7" parent="TileMapLayer/pohon gosong95" unique_id=1521295509 instance=ExtResource("4_al4wb")]
 z_index = -1
 position = Vector2(-639.0383, 69.722534)
 scale = Vector2(0.29375, 0.303721)
 
-[node name="Bush8" parent="TileMapLayer/pohon gosong95" unique_id=1893243835 instance=ExtResource("10_cw130")]
+[node name="Bush8" parent="TileMapLayer/pohon gosong95" unique_id=1893243835 instance=ExtResource("4_al4wb")]
 z_index = -1
 position = Vector2(122.680725, 169.83691)
 scale = Vector2(0.29375, 0.303721)
 
-[node name="Bush9" parent="TileMapLayer/pohon gosong95" unique_id=1105699942 instance=ExtResource("10_cw130")]
+[node name="Bush9" parent="TileMapLayer/pohon gosong95" unique_id=1105699942 instance=ExtResource("4_al4wb")]
 z_index = -1
 position = Vector2(119.018616, 223.46964)
 scale = Vector2(0.29375, 0.303721)
 
-[node name="Bush10" parent="TileMapLayer/pohon gosong95" unique_id=765933912 instance=ExtResource("10_cw130")]
+[node name="Bush10" parent="TileMapLayer/pohon gosong95" unique_id=765933912 instance=ExtResource("4_al4wb")]
 z_index = -1
 position = Vector2(959.47296, -125.14307)
 scale = Vector2(0.29375, 0.303721)
 
-[node name="pohon gosong93" parent="TileMapLayer" unique_id=1182427024 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong93" parent="TileMapLayer" unique_id=1182427024 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(60.999985, 167.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong94" parent="TileMapLayer" unique_id=1767529891 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong94" parent="TileMapLayer" unique_id=1767529891 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(60.999985, 167.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong88" parent="TileMapLayer" unique_id=68478873 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong88" parent="TileMapLayer" unique_id=68478873 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(-101, 131.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong89" parent="TileMapLayer" unique_id=971090422 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong89" parent="TileMapLayer" unique_id=971090422 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(14.999992, 142.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong90" parent="TileMapLayer" unique_id=2001843619 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong90" parent="TileMapLayer" unique_id=2001843619 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(14.999992, 142.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong79" parent="TileMapLayer" unique_id=1440986004 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong79" parent="TileMapLayer" unique_id=1440986004 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(-103.00001, 30.000008)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong91" parent="TileMapLayer" unique_id=2099829609 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong91" parent="TileMapLayer" unique_id=2099829609 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(-72.00001, 43)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong92" parent="TileMapLayer" unique_id=1895825016 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong92" parent="TileMapLayer" unique_id=1895825016 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(-63.000008, 78)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong72" parent="TileMapLayer" unique_id=1612406304 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong72" parent="TileMapLayer" unique_id=1612406304 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(-350, 26.999996)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong15" parent="TileMapLayer" unique_id=1266486652 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong15" parent="TileMapLayer" unique_id=1266486652 instance=ExtResource("3_bwkbd")]
 position = Vector2(-321, -144.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong16" parent="TileMapLayer" unique_id=1053733047 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong16" parent="TileMapLayer" unique_id=1053733047 instance=ExtResource("3_bwkbd")]
 position = Vector2(-356.00003, -128.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong17" parent="TileMapLayer" unique_id=1566605244 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong17" parent="TileMapLayer" unique_id=1566605244 instance=ExtResource("3_bwkbd")]
 position = Vector2(-385.00003, -114.000015)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong18" parent="TileMapLayer" unique_id=463945955 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong18" parent="TileMapLayer" unique_id=463945955 instance=ExtResource("3_bwkbd")]
 position = Vector2(-417.00003, -103)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong19" parent="TileMapLayer" unique_id=1179172898 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong19" parent="TileMapLayer" unique_id=1179172898 instance=ExtResource("3_bwkbd")]
 position = Vector2(-449.00003, -84)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong20" parent="TileMapLayer" unique_id=1782491211 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong20" parent="TileMapLayer" unique_id=1782491211 instance=ExtResource("3_bwkbd")]
 position = Vector2(-481.00003, -71.00001)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong21" parent="TileMapLayer" unique_id=540748604 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong21" parent="TileMapLayer" unique_id=540748604 instance=ExtResource("3_bwkbd")]
 position = Vector2(-510.00003, -52)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong22" parent="TileMapLayer" unique_id=1308118859 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong22" parent="TileMapLayer" unique_id=1308118859 instance=ExtResource("3_bwkbd")]
 position = Vector2(-510.00003, -52)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong23" parent="TileMapLayer" unique_id=700567693 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong23" parent="TileMapLayer" unique_id=700567693 instance=ExtResource("3_bwkbd")]
 position = Vector2(-545, -34.000008)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong76" parent="TileMapLayer" unique_id=1115752241 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong76" parent="TileMapLayer" unique_id=1115752241 instance=ExtResource("3_bwkbd")]
 position = Vector2(-549, -3.8146973e-06)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong77" parent="TileMapLayer" unique_id=1561647738 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong77" parent="TileMapLayer" unique_id=1561647738 instance=ExtResource("3_bwkbd")]
 position = Vector2(-543, 25.999998)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong24" parent="TileMapLayer" unique_id=1331591967 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong24" parent="TileMapLayer" unique_id=1331591967 instance=ExtResource("3_bwkbd")]
 position = Vector2(-576, -18.000002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong25" parent="TileMapLayer" unique_id=579843232 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong25" parent="TileMapLayer" unique_id=579843232 instance=ExtResource("3_bwkbd")]
 position = Vector2(-606, -6.999999)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong26" parent="TileMapLayer" unique_id=1438805430 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong26" parent="TileMapLayer" unique_id=1438805430 instance=ExtResource("3_bwkbd")]
 position = Vector2(-640.00006, 8.999999)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong27" parent="TileMapLayer" unique_id=1860792148 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong27" parent="TileMapLayer" unique_id=1860792148 instance=ExtResource("3_bwkbd")]
 position = Vector2(-671, 26.999996)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong28" parent="TileMapLayer" unique_id=549664143 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong28" parent="TileMapLayer" unique_id=549664143 instance=ExtResource("3_bwkbd")]
 position = Vector2(-705.00006, 43)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong29" parent="TileMapLayer" unique_id=1138686254 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong29" parent="TileMapLayer" unique_id=1138686254 instance=ExtResource("3_bwkbd")]
 position = Vector2(-736.00006, 59)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong30" parent="TileMapLayer" unique_id=870541319 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong30" parent="TileMapLayer" unique_id=870541319 instance=ExtResource("3_bwkbd")]
 position = Vector2(-768.00006, 78)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong31" parent="TileMapLayer" unique_id=102766126 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong31" parent="TileMapLayer" unique_id=102766126 instance=ExtResource("3_bwkbd")]
 position = Vector2(-578, 52.000008)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong32" parent="TileMapLayer" unique_id=180121071 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong32" parent="TileMapLayer" unique_id=180121071 instance=ExtResource("3_bwkbd")]
 position = Vector2(-604, 66.00001)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong33" parent="TileMapLayer" unique_id=1905458176 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong33" parent="TileMapLayer" unique_id=1905458176 instance=ExtResource("3_bwkbd")]
 position = Vector2(-675, 98.00001)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong34" parent="TileMapLayer" unique_id=1305958408 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong34" parent="TileMapLayer" unique_id=1305958408 instance=ExtResource("3_bwkbd")]
 position = Vector2(-543, 96)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong75" parent="TileMapLayer" unique_id=1790082023 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong75" parent="TileMapLayer" unique_id=1790082023 instance=ExtResource("3_bwkbd")]
 position = Vector2(-482, 61.000004)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong38" parent="TileMapLayer" unique_id=1945350952 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong38" parent="TileMapLayer" unique_id=1945350952 instance=ExtResource("3_bwkbd")]
 position = Vector2(-575, 135)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong39" parent="TileMapLayer" unique_id=361649518 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong39" parent="TileMapLayer" unique_id=361649518 instance=ExtResource("3_bwkbd")]
 position = Vector2(-522, 203)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong40" parent="TileMapLayer" unique_id=1865344548 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong40" parent="TileMapLayer" unique_id=1865344548 instance=ExtResource("3_bwkbd")]
 position = Vector2(-522, 203)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong41" parent="TileMapLayer" unique_id=1703890127 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong41" parent="TileMapLayer" unique_id=1703890127 instance=ExtResource("3_bwkbd")]
 position = Vector2(-453, 172.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong47" parent="TileMapLayer" unique_id=1625452135 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong47" parent="TileMapLayer" unique_id=1625452135 instance=ExtResource("3_bwkbd")]
 position = Vector2(-416, 184.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong50" parent="TileMapLayer" unique_id=1175095904 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong50" parent="TileMapLayer" unique_id=1175095904 instance=ExtResource("3_bwkbd")]
 position = Vector2(-358, 187)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong42" parent="TileMapLayer" unique_id=1544293429 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong42" parent="TileMapLayer" unique_id=1544293429 instance=ExtResource("3_bwkbd")]
 position = Vector2(-472, 220.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong43" parent="TileMapLayer" unique_id=706182212 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong43" parent="TileMapLayer" unique_id=706182212 instance=ExtResource("3_bwkbd")]
 position = Vector2(-443, 236.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong44" parent="TileMapLayer" unique_id=130481113 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong44" parent="TileMapLayer" unique_id=130481113 instance=ExtResource("3_bwkbd")]
 position = Vector2(-390, 237.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong46" parent="TileMapLayer" unique_id=1264227820 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong46" parent="TileMapLayer" unique_id=1264227820 instance=ExtResource("3_bwkbd")]
 position = Vector2(-325, 237.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong51" parent="TileMapLayer" unique_id=591346525 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong51" parent="TileMapLayer" unique_id=591346525 instance=ExtResource("3_bwkbd")]
 position = Vector2(-286.00003, 249.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong52" parent="TileMapLayer" unique_id=1810737807 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong52" parent="TileMapLayer" unique_id=1810737807 instance=ExtResource("3_bwkbd")]
 position = Vector2(-226, 247.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong63" parent="TileMapLayer" unique_id=309715773 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong63" parent="TileMapLayer" unique_id=309715773 instance=ExtResource("3_bwkbd")]
 position = Vector2(-131, 302)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong45" parent="TileMapLayer" unique_id=89966417 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong45" parent="TileMapLayer" unique_id=89966417 instance=ExtResource("3_bwkbd")]
 position = Vector2(-351, 284.00003)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong48" parent="TileMapLayer" unique_id=450639225 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong48" parent="TileMapLayer" unique_id=450639225 instance=ExtResource("3_bwkbd")]
 position = Vector2(-320, 299)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong49" parent="TileMapLayer" unique_id=6371373 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong49" parent="TileMapLayer" unique_id=6371373 instance=ExtResource("3_bwkbd")]
 position = Vector2(-263, 331.00003)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong53" parent="TileMapLayer" unique_id=1994914546 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong53" parent="TileMapLayer" unique_id=1994914546 instance=ExtResource("3_bwkbd")]
 position = Vector2(-228, 288.00003)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong54" parent="TileMapLayer" unique_id=2086760055 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong54" parent="TileMapLayer" unique_id=2086760055 instance=ExtResource("3_bwkbd")]
 position = Vector2(-198, 330.00003)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong55" parent="TileMapLayer" unique_id=1662146080 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong55" parent="TileMapLayer" unique_id=1662146080 instance=ExtResource("3_bwkbd")]
 position = Vector2(-195, 367.00003)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong56" parent="TileMapLayer" unique_id=1626133961 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong56" parent="TileMapLayer" unique_id=1626133961 instance=ExtResource("3_bwkbd")]
 position = Vector2(-221, 410.00003)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong57" parent="TileMapLayer" unique_id=1200802911 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong57" parent="TileMapLayer" unique_id=1200802911 instance=ExtResource("3_bwkbd")]
 position = Vector2(-226, 441)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong58" parent="TileMapLayer" unique_id=1365354969 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong58" parent="TileMapLayer" unique_id=1365354969 instance=ExtResource("3_bwkbd")]
 position = Vector2(-194, 461)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong59" parent="TileMapLayer" unique_id=662592149 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong59" parent="TileMapLayer" unique_id=662592149 instance=ExtResource("3_bwkbd")]
 position = Vector2(-99.00001, 479.00003)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong61" parent="TileMapLayer" unique_id=152618303 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong61" parent="TileMapLayer" unique_id=152618303 instance=ExtResource("3_bwkbd")]
 position = Vector2(-34.000015, 444.00003)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong62" parent="TileMapLayer" unique_id=108041349 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong62" parent="TileMapLayer" unique_id=108041349 instance=ExtResource("3_bwkbd")]
 position = Vector2(31.999992, 477)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong64" parent="TileMapLayer" unique_id=389875419 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong64" parent="TileMapLayer" unique_id=389875419 instance=ExtResource("3_bwkbd")]
 position = Vector2(95.999985, 444)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong67" parent="TileMapLayer" unique_id=811440926 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong67" parent="TileMapLayer" unique_id=811440926 instance=ExtResource("3_bwkbd")]
 position = Vector2(133, 404)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong69" parent="TileMapLayer" unique_id=1359127691 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong69" parent="TileMapLayer" unique_id=1359127691 instance=ExtResource("3_bwkbd")]
 position = Vector2(667.00006, 163.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong101" parent="TileMapLayer" unique_id=1368714102 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong101" parent="TileMapLayer" unique_id=1368714102 instance=ExtResource("3_bwkbd")]
 position = Vector2(638, 202.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong102" parent="TileMapLayer" unique_id=572150206 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong102" parent="TileMapLayer" unique_id=572150206 instance=ExtResource("3_bwkbd")]
 position = Vector2(638, 202.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong103" parent="TileMapLayer" unique_id=1453408491 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong103" parent="TileMapLayer" unique_id=1453408491 instance=ExtResource("3_bwkbd")]
 position = Vector2(479, 288)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong104" parent="TileMapLayer" unique_id=1082633544 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong104" parent="TileMapLayer" unique_id=1082633544 instance=ExtResource("3_bwkbd")]
 position = Vector2(455, 298)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong105" parent="TileMapLayer" unique_id=317043896 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong105" parent="TileMapLayer" unique_id=317043896 instance=ExtResource("3_bwkbd")]
 position = Vector2(421.00003, 314)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong106" parent="TileMapLayer" unique_id=178316293 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong106" parent="TileMapLayer" unique_id=178316293 instance=ExtResource("3_bwkbd")]
 position = Vector2(382, 332)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong107" parent="TileMapLayer" unique_id=802189746 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong107" parent="TileMapLayer" unique_id=802189746 instance=ExtResource("3_bwkbd")]
 position = Vector2(382, 332)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong114" parent="TileMapLayer" unique_id=1819091928 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong114" parent="TileMapLayer" unique_id=1819091928 instance=ExtResource("3_bwkbd")]
 position = Vector2(322, 339)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong115" parent="TileMapLayer" unique_id=1837055766 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong115" parent="TileMapLayer" unique_id=1837055766 instance=ExtResource("3_bwkbd")]
 position = Vector2(318.00003, 360.00003)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong116" parent="TileMapLayer" unique_id=1821701581 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong116" parent="TileMapLayer" unique_id=1821701581 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(254, 367)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong118" parent="TileMapLayer" unique_id=118027124 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong118" parent="TileMapLayer" unique_id=118027124 instance=ExtResource("3_bwkbd")]
 z_index = 1
 position = Vector2(253, 402.00003)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong117" parent="TileMapLayer" unique_id=340643766 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong117" parent="TileMapLayer" unique_id=340643766 instance=ExtResource("3_bwkbd")]
 position = Vector2(249, 326.00003)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong108" parent="TileMapLayer" unique_id=1347714268 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong108" parent="TileMapLayer" unique_id=1347714268 instance=ExtResource("3_bwkbd")]
 position = Vector2(373.00003, 205.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong111" parent="TileMapLayer" unique_id=384651688 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong111" parent="TileMapLayer" unique_id=384651688 instance=ExtResource("3_bwkbd")]
 position = Vector2(346.00003, 224)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong112" parent="TileMapLayer" unique_id=319357800 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong112" parent="TileMapLayer" unique_id=319357800 instance=ExtResource("3_bwkbd")]
 position = Vector2(369.00003, 243.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong113" parent="TileMapLayer" unique_id=1825224272 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong113" parent="TileMapLayer" unique_id=1825224272 instance=ExtResource("3_bwkbd")]
 position = Vector2(341.00003, 266)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong109" parent="TileMapLayer" unique_id=593227824 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong109" parent="TileMapLayer" unique_id=593227824 instance=ExtResource("3_bwkbd")]
 position = Vector2(318.00003, 242.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong110" parent="TileMapLayer" unique_id=594689514 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong110" parent="TileMapLayer" unique_id=594689514 instance=ExtResource("3_bwkbd")]
 position = Vector2(318.00003, 242.00002)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="campfire3" parent="TileMapLayer" unique_id=1258852406 instance=ExtResource("8_gc7jc")]
+[node name="campfire3" parent="TileMapLayer" unique_id=1258852406 instance=ExtResource("5_v0ap6")]
 position = Vector2(192.99994, -142)
 scale = Vector2(0.13726129, 0.14207745)
 base_energy = 0.0
 
-[node name="pohon gosong68" parent="TileMapLayer" unique_id=605462264 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong68" parent="TileMapLayer" unique_id=605462264 instance=ExtResource("3_bwkbd")]
 position = Vector2(159, 450.00003)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong99" parent="TileMapLayer" unique_id=194232640 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong99" parent="TileMapLayer" unique_id=194232640 instance=ExtResource("3_bwkbd")]
 position = Vector2(190, 429.00003)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong100" parent="TileMapLayer" unique_id=798147798 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong100" parent="TileMapLayer" unique_id=798147798 instance=ExtResource("3_bwkbd")]
 position = Vector2(190, 429.00003)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong96" parent="TileMapLayer" unique_id=1518706915 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong96" parent="TileMapLayer" unique_id=1518706915 instance=ExtResource("3_bwkbd")]
 position = Vector2(124, 299.00006)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong97" parent="TileMapLayer" unique_id=32156421 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong97" parent="TileMapLayer" unique_id=32156421 instance=ExtResource("3_bwkbd")]
 position = Vector2(124, 299.00006)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong98" parent="TileMapLayer" unique_id=768122012 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong98" parent="TileMapLayer" unique_id=768122012 instance=ExtResource("3_bwkbd")]
 position = Vector2(192, 300.00003)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong65" parent="TileMapLayer" unique_id=819206460 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong65" parent="TileMapLayer" unique_id=819206460 instance=ExtResource("3_bwkbd")]
 position = Vector2(121.00001, 459)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong66" parent="TileMapLayer" unique_id=699368709 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong66" parent="TileMapLayer" unique_id=699368709 instance=ExtResource("3_bwkbd")]
 position = Vector2(73.000015, 493)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong60" parent="TileMapLayer" unique_id=1388993826 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong60" parent="TileMapLayer" unique_id=1388993826 instance=ExtResource("3_bwkbd")]
 position = Vector2(-157, 482.00003)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong35" parent="TileMapLayer" unique_id=1664162261 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong35" parent="TileMapLayer" unique_id=1664162261 instance=ExtResource("3_bwkbd")]
 position = Vector2(-640, 133)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong36" parent="TileMapLayer" unique_id=1359263288 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong36" parent="TileMapLayer" unique_id=1359263288 instance=ExtResource("3_bwkbd")]
 position = Vector2(-706, 106)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="pohon gosong37" parent="TileMapLayer" unique_id=152975321 instance=ExtResource("4_qg63e")]
+[node name="pohon gosong37" parent="TileMapLayer" unique_id=152975321 instance=ExtResource("3_bwkbd")]
 position = Vector2(-706, 106)
 scale = Vector2(0.54613316, 0.55936)
 
-[node name="tree1" parent="TileMapLayer" unique_id=1233305543 instance=ExtResource("3_hxnrm")]
+[node name="tree1" parent="TileMapLayer" unique_id=1233305543 instance=ExtResource("6_ykj8s")]
 position = Vector2(480, -267)
 scale = Vector2(0.64, 0.64)
 variant = 4
 
-[node name="tree2" parent="TileMapLayer" unique_id=518735858 instance=ExtResource("3_hxnrm")]
+[node name="tree2" parent="TileMapLayer" unique_id=518735858 instance=ExtResource("6_ykj8s")]
 position = Vector2(446, -244)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree33" parent="TileMapLayer" unique_id=1725799439 instance=ExtResource("3_hxnrm")]
+[node name="tree33" parent="TileMapLayer" unique_id=1725799439 instance=ExtResource("6_ykj8s")]
 position = Vector2(412, -226)
 scale = Vector2(0.64, 0.64)
 variant = 2
 
-[node name="tree34" parent="TileMapLayer" unique_id=2073999421 instance=ExtResource("3_hxnrm")]
+[node name="tree34" parent="TileMapLayer" unique_id=2073999421 instance=ExtResource("6_ykj8s")]
 position = Vector2(383, -220)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree35" parent="TileMapLayer" unique_id=1818328941 instance=ExtResource("3_hxnrm")]
+[node name="tree35" parent="TileMapLayer" unique_id=1818328941 instance=ExtResource("6_ykj8s")]
 position = Vector2(-66, -410)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree43" parent="TileMapLayer" unique_id=786652771 instance=ExtResource("3_hxnrm")]
+[node name="tree43" parent="TileMapLayer" unique_id=786652771 instance=ExtResource("6_ykj8s")]
 position = Vector2(-32, -396)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree44" parent="TileMapLayer" unique_id=37051290 instance=ExtResource("3_hxnrm")]
+[node name="tree44" parent="TileMapLayer" unique_id=37051290 instance=ExtResource("6_ykj8s")]
 position = Vector2(-2, -374)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree46" parent="TileMapLayer" unique_id=1770865898 instance=ExtResource("3_hxnrm")]
+[node name="tree46" parent="TileMapLayer" unique_id=1770865898 instance=ExtResource("6_ykj8s")]
 position = Vector2(24, -361)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree47" parent="TileMapLayer" unique_id=1179050478 instance=ExtResource("3_hxnrm")]
+[node name="tree47" parent="TileMapLayer" unique_id=1179050478 instance=ExtResource("6_ykj8s")]
 position = Vector2(63, -347)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree57" parent="TileMapLayer" unique_id=907630035 instance=ExtResource("3_hxnrm")]
+[node name="tree57" parent="TileMapLayer" unique_id=907630035 instance=ExtResource("6_ykj8s")]
 position = Vector2(53, -313)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree61" parent="TileMapLayer" unique_id=1646030796 instance=ExtResource("3_hxnrm")]
+[node name="tree61" parent="TileMapLayer" unique_id=1646030796 instance=ExtResource("6_ykj8s")]
 position = Vector2(-9, -246)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree48" parent="TileMapLayer" unique_id=137602889 instance=ExtResource("3_hxnrm")]
+[node name="tree48" parent="TileMapLayer" unique_id=137602889 instance=ExtResource("6_ykj8s")]
 position = Vector2(98, -332)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree49" parent="TileMapLayer" unique_id=1409123614 instance=ExtResource("3_hxnrm")]
+[node name="tree49" parent="TileMapLayer" unique_id=1409123614 instance=ExtResource("6_ykj8s")]
 position = Vector2(124, -319)
 scale = Vector2(0.64, 0.64)
 variant = 2
 
-[node name="tree50" parent="TileMapLayer" unique_id=1998874124 instance=ExtResource("3_hxnrm")]
+[node name="tree50" parent="TileMapLayer" unique_id=1998874124 instance=ExtResource("6_ykj8s")]
 position = Vector2(156, -299)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree51" parent="TileMapLayer" unique_id=1978151681 instance=ExtResource("3_hxnrm")]
+[node name="tree51" parent="TileMapLayer" unique_id=1978151681 instance=ExtResource("6_ykj8s")]
 position = Vector2(187, -281)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree52" parent="TileMapLayer" unique_id=2073264060 instance=ExtResource("3_hxnrm")]
+[node name="tree52" parent="TileMapLayer" unique_id=2073264060 instance=ExtResource("6_ykj8s")]
 position = Vector2(224, -270)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree53" parent="TileMapLayer" unique_id=261566604 instance=ExtResource("3_hxnrm")]
+[node name="tree53" parent="TileMapLayer" unique_id=261566604 instance=ExtResource("6_ykj8s")]
 position = Vector2(258, -252)
 scale = Vector2(0.64, 0.64)
 variant = 2
 
-[node name="tree54" parent="TileMapLayer" unique_id=1835140757 instance=ExtResource("3_hxnrm")]
+[node name="tree54" parent="TileMapLayer" unique_id=1835140757 instance=ExtResource("6_ykj8s")]
 position = Vector2(287, -234)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree55" parent="TileMapLayer" unique_id=1654598954 instance=ExtResource("3_hxnrm")]
+[node name="tree55" parent="TileMapLayer" unique_id=1654598954 instance=ExtResource("6_ykj8s")]
 position = Vector2(315, -221)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree56" parent="TileMapLayer" unique_id=1081926668 instance=ExtResource("3_hxnrm")]
+[node name="tree56" parent="TileMapLayer" unique_id=1081926668 instance=ExtResource("6_ykj8s")]
 position = Vector2(354, -203)
 scale = Vector2(0.64, 0.64)
 variant = 2
 
-[node name="tree45" parent="TileMapLayer" unique_id=25147778 instance=ExtResource("3_hxnrm")]
+[node name="tree45" parent="TileMapLayer" unique_id=25147778 instance=ExtResource("6_ykj8s")]
 position = Vector2(-34, -359)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree58" parent="TileMapLayer" unique_id=883386417 instance=ExtResource("3_hxnrm")]
+[node name="tree58" parent="TileMapLayer" unique_id=883386417 instance=ExtResource("6_ykj8s")]
 position = Vector2(-100, -360)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree59" parent="TileMapLayer" unique_id=607842405 instance=ExtResource("3_hxnrm")]
+[node name="tree59" parent="TileMapLayer" unique_id=607842405 instance=ExtResource("6_ykj8s")]
 position = Vector2(-105, -264)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree60" parent="TileMapLayer" unique_id=1324885475 instance=ExtResource("3_hxnrm")]
+[node name="tree60" parent="TileMapLayer" unique_id=1324885475 instance=ExtResource("6_ykj8s")]
 position = Vector2(-105, -264)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree36" parent="TileMapLayer" unique_id=314204830 instance=ExtResource("3_hxnrm")]
+[node name="tree36" parent="TileMapLayer" unique_id=314204830 instance=ExtResource("6_ykj8s")]
 position = Vector2(-99, -394)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree37" parent="TileMapLayer" unique_id=1994910168 instance=ExtResource("3_hxnrm")]
+[node name="tree37" parent="TileMapLayer" unique_id=1994910168 instance=ExtResource("6_ykj8s")]
 position = Vector2(-128, -380)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree38" parent="TileMapLayer" unique_id=1017884328 instance=ExtResource("3_hxnrm")]
+[node name="tree38" parent="TileMapLayer" unique_id=1017884328 instance=ExtResource("6_ykj8s")]
 position = Vector2(-163, -361)
 scale = Vector2(0.64, 0.64)
 variant = 2
 
-[node name="tree39" parent="TileMapLayer" unique_id=1517243940 instance=ExtResource("3_hxnrm")]
+[node name="tree39" parent="TileMapLayer" unique_id=1517243940 instance=ExtResource("6_ykj8s")]
 position = Vector2(-194, -350)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree40" parent="TileMapLayer" unique_id=1811583873 instance=ExtResource("3_hxnrm")]
+[node name="tree40" parent="TileMapLayer" unique_id=1811583873 instance=ExtResource("6_ykj8s")]
 position = Vector2(-229, -327)
 scale = Vector2(0.64, 0.64)
 variant = 2
 
-[node name="tree41" parent="TileMapLayer" unique_id=540091089 instance=ExtResource("3_hxnrm")]
+[node name="tree41" parent="TileMapLayer" unique_id=540091089 instance=ExtResource("6_ykj8s")]
 position = Vector2(-260, -317)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree42" parent="TileMapLayer" unique_id=1855885952 instance=ExtResource("3_hxnrm")]
+[node name="tree42" parent="TileMapLayer" unique_id=1855885952 instance=ExtResource("6_ykj8s")]
 position = Vector2(-292, -296)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree3" parent="TileMapLayer" unique_id=482774897 instance=ExtResource("3_hxnrm")]
+[node name="tree3" parent="TileMapLayer" unique_id=482774897 instance=ExtResource("6_ykj8s")]
 position = Vector2(509, -247)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree4" parent="TileMapLayer" unique_id=671933409 instance=ExtResource("3_hxnrm")]
+[node name="tree4" parent="TileMapLayer" unique_id=671933409 instance=ExtResource("6_ykj8s")]
 position = Vector2(549, -236)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree5" parent="TileMapLayer" unique_id=1755035809 instance=ExtResource("3_hxnrm")]
+[node name="tree5" parent="TileMapLayer" unique_id=1755035809 instance=ExtResource("6_ykj8s")]
 position = Vector2(580, -216)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree6" parent="TileMapLayer" unique_id=854755587 instance=ExtResource("3_hxnrm")]
+[node name="tree6" parent="TileMapLayer" unique_id=854755587 instance=ExtResource("6_ykj8s")]
 position = Vector2(611, -196)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree30" parent="TileMapLayer" unique_id=899138010 instance=ExtResource("3_hxnrm")]
+[node name="tree30" parent="TileMapLayer" unique_id=899138010 instance=ExtResource("6_ykj8s")]
 position = Vector2(581, -186)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree7" parent="TileMapLayer" unique_id=313126748 instance=ExtResource("3_hxnrm")]
+[node name="tree7" parent="TileMapLayer" unique_id=313126748 instance=ExtResource("6_ykj8s")]
 position = Vector2(640, -182)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree31" parent="TileMapLayer" unique_id=1675512173 instance=ExtResource("3_hxnrm")]
+[node name="tree31" parent="TileMapLayer" unique_id=1675512173 instance=ExtResource("6_ykj8s")]
 position = Vector2(640, -182)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree32" parent="TileMapLayer" unique_id=1271276785 instance=ExtResource("3_hxnrm")]
+[node name="tree32" parent="TileMapLayer" unique_id=1271276785 instance=ExtResource("6_ykj8s")]
 position = Vector2(617, -167)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree8" parent="TileMapLayer" unique_id=1025609076 instance=ExtResource("3_hxnrm")]
+[node name="tree8" parent="TileMapLayer" unique_id=1025609076 instance=ExtResource("6_ykj8s")]
 position = Vector2(675, -166)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree9" parent="TileMapLayer" unique_id=1716190725 instance=ExtResource("3_hxnrm")]
+[node name="tree9" parent="TileMapLayer" unique_id=1716190725 instance=ExtResource("6_ykj8s")]
 position = Vector2(707, -155)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree10" parent="TileMapLayer" unique_id=2055357642 instance=ExtResource("3_hxnrm")]
+[node name="tree10" parent="TileMapLayer" unique_id=2055357642 instance=ExtResource("6_ykj8s")]
 position = Vector2(733, -141)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree11" parent="TileMapLayer" unique_id=550893993 instance=ExtResource("3_hxnrm")]
+[node name="tree11" parent="TileMapLayer" unique_id=550893993 instance=ExtResource("6_ykj8s")]
 position = Vector2(765, -125)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree12" parent="TileMapLayer" unique_id=445298343 instance=ExtResource("3_hxnrm")]
+[node name="tree12" parent="TileMapLayer" unique_id=445298343 instance=ExtResource("6_ykj8s")]
 position = Vector2(796, -108)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree13" parent="TileMapLayer" unique_id=1322940702 instance=ExtResource("3_hxnrm")]
+[node name="tree13" parent="TileMapLayer" unique_id=1322940702 instance=ExtResource("6_ykj8s")]
 position = Vector2(827, -93)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree14" parent="TileMapLayer" unique_id=2120991096 instance=ExtResource("3_hxnrm")]
+[node name="tree14" parent="TileMapLayer" unique_id=2120991096 instance=ExtResource("6_ykj8s")]
 position = Vector2(859, -76)
 scale = Vector2(0.64, 0.64)
 variant = 2
 
-[node name="tree15" parent="TileMapLayer" unique_id=2058861587 instance=ExtResource("3_hxnrm")]
+[node name="tree15" parent="TileMapLayer" unique_id=2058861587 instance=ExtResource("6_ykj8s")]
 position = Vector2(895, -60)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree16" parent="TileMapLayer" unique_id=515436175 instance=ExtResource("3_hxnrm")]
+[node name="tree16" parent="TileMapLayer" unique_id=515436175 instance=ExtResource("6_ykj8s")]
 position = Vector2(921, -43)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree17" parent="TileMapLayer" unique_id=1156374558 instance=ExtResource("3_hxnrm")]
+[node name="tree17" parent="TileMapLayer" unique_id=1156374558 instance=ExtResource("6_ykj8s")]
 position = Vector2(954, -27)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree18" parent="TileMapLayer" unique_id=1413462167 instance=ExtResource("3_hxnrm")]
+[node name="tree18" parent="TileMapLayer" unique_id=1413462167 instance=ExtResource("6_ykj8s")]
 position = Vector2(988, -11)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree19" parent="TileMapLayer" unique_id=1157696049 instance=ExtResource("3_hxnrm")]
+[node name="tree19" parent="TileMapLayer" unique_id=1157696049 instance=ExtResource("6_ykj8s")]
 position = Vector2(1019, 4)
 scale = Vector2(0.64, 0.64)
 variant = 4
 
-[node name="tree20" parent="TileMapLayer" unique_id=534866840 instance=ExtResource("3_hxnrm")]
+[node name="tree20" parent="TileMapLayer" unique_id=534866840 instance=ExtResource("6_ykj8s")]
 position = Vector2(1019, 4)
 scale = Vector2(0.64, 0.64)
 variant = 4
 
-[node name="tree21" parent="TileMapLayer" unique_id=1705131609 instance=ExtResource("3_hxnrm")]
+[node name="tree21" parent="TileMapLayer" unique_id=1705131609 instance=ExtResource("6_ykj8s")]
 position = Vector2(987, 20)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree22" parent="TileMapLayer" unique_id=456330326 instance=ExtResource("3_hxnrm")]
+[node name="tree22" parent="TileMapLayer" unique_id=456330326 instance=ExtResource("6_ykj8s")]
 position = Vector2(962, 36)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree23" parent="TileMapLayer" unique_id=1967989949 instance=ExtResource("3_hxnrm")]
+[node name="tree23" parent="TileMapLayer" unique_id=1967989949 instance=ExtResource("6_ykj8s")]
 position = Vector2(927, 54)
 scale = Vector2(0.64, 0.64)
 variant = 2
 
-[node name="tree24" parent="TileMapLayer" unique_id=11599665 instance=ExtResource("3_hxnrm")]
+[node name="tree24" parent="TileMapLayer" unique_id=11599665 instance=ExtResource("6_ykj8s")]
 position = Vector2(892, 74)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree25" parent="TileMapLayer" unique_id=392425295 instance=ExtResource("3_hxnrm")]
+[node name="tree25" parent="TileMapLayer" unique_id=392425295 instance=ExtResource("6_ykj8s")]
 position = Vector2(861, 83)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree26" parent="TileMapLayer" unique_id=1057198817 instance=ExtResource("3_hxnrm")]
+[node name="tree26" parent="TileMapLayer" unique_id=1057198817 instance=ExtResource("6_ykj8s")]
 position = Vector2(830, 101)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree27" parent="TileMapLayer" unique_id=1539624960 instance=ExtResource("3_hxnrm")]
+[node name="tree27" parent="TileMapLayer" unique_id=1539624960 instance=ExtResource("6_ykj8s")]
 position = Vector2(801, 119)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree28" parent="TileMapLayer" unique_id=163327766 instance=ExtResource("3_hxnrm")]
+[node name="tree28" parent="TileMapLayer" unique_id=163327766 instance=ExtResource("6_ykj8s")]
 position = Vector2(772, 132)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="tree29" parent="TileMapLayer" unique_id=1544936365 instance=ExtResource("3_hxnrm")]
+[node name="tree29" parent="TileMapLayer" unique_id=1544936365 instance=ExtResource("6_ykj8s")]
 position = Vector2(737, 152)
 scale = Vector2(0.64, 0.64)
 variant = 1
 
-[node name="sawit7" parent="TileMapLayer" unique_id=2110109288 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit7" parent="TileMapLayer" unique_id=2110109288 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 position = Vector2(-21, 186)
 
-[node name="sawit8" parent="TileMapLayer" unique_id=2069917435 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit8" parent="TileMapLayer" unique_id=2069917435 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 position = Vector2(-58, 200)
 
-[node name="sawit31" parent="TileMapLayer" unique_id=1261305307 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit31" parent="TileMapLayer" unique_id=1261305307 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 position = Vector2(-354, -60)
 
-[node name="sawit32" parent="TileMapLayer" unique_id=696345949 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit32" parent="TileMapLayer" unique_id=696345949 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 position = Vector2(-389, -49)
 
-[node name="sawit33" parent="TileMapLayer" unique_id=29891124 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit33" parent="TileMapLayer" unique_id=29891124 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 position = Vector2(-420, -33)
 
-[node name="sawit34" parent="TileMapLayer" unique_id=2004194776 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit34" parent="TileMapLayer" unique_id=2004194776 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 position = Vector2(-330, -44)
 
-[node name="sawit35" parent="TileMapLayer" unique_id=644614370 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit35" parent="TileMapLayer" unique_id=644614370 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 position = Vector2(-330, -44)
 
-[node name="sawit36" parent="TileMapLayer" unique_id=482825874 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit36" parent="TileMapLayer" unique_id=482825874 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 position = Vector2(-367, -28)
 
-[node name="sawit37" parent="TileMapLayer" unique_id=818708655 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit37" parent="TileMapLayer" unique_id=818708655 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 position = Vector2(-391, -7)
 
-[node name="sawit38" parent="TileMapLayer" unique_id=902240004 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit38" parent="TileMapLayer" unique_id=902240004 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 position = Vector2(-452, -10)
 
-[node name="sawit39" parent="TileMapLayer" unique_id=138923825 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit39" parent="TileMapLayer" unique_id=138923825 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 position = Vector2(-423, 9)
 
-[node name="sawit9" parent="TileMapLayer" unique_id=143325275 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit9" parent="TileMapLayer" unique_id=143325275 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 position = Vector2(-4, 200)
 
-[node name="sawit10" parent="TileMapLayer" unique_id=1360707115 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit10" parent="TileMapLayer" unique_id=1360707115 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 position = Vector2(-30, 217)
 
-[node name="sawit11" parent="TileMapLayer" unique_id=760988533 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit11" parent="TileMapLayer" unique_id=760988533 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 5
 position = Vector2(289, -7)
 
-[node name="sawit19" parent="TileMapLayer" unique_id=1206990012 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit19" parent="TileMapLayer" unique_id=1206990012 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 5
 position = Vector2(544, -5)
 
-[node name="sawit20" parent="TileMapLayer" unique_id=198817132 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit20" parent="TileMapLayer" unique_id=198817132 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 5
 position = Vector2(512, 12)
 
-[node name="sawit21" parent="TileMapLayer" unique_id=1973932354 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit21" parent="TileMapLayer" unique_id=1973932354 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 5
 position = Vector2(478, 26)
 
-[node name="sawit22" parent="TileMapLayer" unique_id=907995544 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit22" parent="TileMapLayer" unique_id=907995544 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 5
 position = Vector2(446, 42)
 
-[node name="sawit23" parent="TileMapLayer" unique_id=756253878 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit23" parent="TileMapLayer" unique_id=756253878 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 5
 position = Vector2(571, 12)
 
-[node name="sawit24" parent="TileMapLayer" unique_id=163022261 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit24" parent="TileMapLayer" unique_id=163022261 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 5
 position = Vector2(542, 24)
 
-[node name="sawit25" parent="TileMapLayer" unique_id=897324353 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit25" parent="TileMapLayer" unique_id=897324353 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 5
 position = Vector2(506, 38)
 
-[node name="sawit26" parent="TileMapLayer" unique_id=2047497618 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit26" parent="TileMapLayer" unique_id=2047497618 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 5
 position = Vector2(476, 56)
 
-[node name="sawit27" parent="TileMapLayer" unique_id=1773899986 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit27" parent="TileMapLayer" unique_id=1773899986 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 5
 position = Vector2(603, 26)
 
-[node name="sawit28" parent="TileMapLayer" unique_id=1286385585 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit28" parent="TileMapLayer" unique_id=1286385585 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 5
 position = Vector2(573, 43)
 
-[node name="sawit29" parent="TileMapLayer" unique_id=249803287 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit29" parent="TileMapLayer" unique_id=249803287 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 5
 position = Vector2(541, 60)
 
-[node name="sawit30" parent="TileMapLayer" unique_id=473029830 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit30" parent="TileMapLayer" unique_id=473029830 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 5
 position = Vector2(511, 75)
 
-[node name="sawit14" parent="TileMapLayer" unique_id=1974844197 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit14" parent="TileMapLayer" unique_id=1974844197 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 4
 position = Vector2(318, -26)
 
-[node name="sawit15" parent="TileMapLayer" unique_id=1900757470 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit15" parent="TileMapLayer" unique_id=1900757470 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 3
 position = Vector2(349, -43)
 
-[node name="sawit16" parent="TileMapLayer" unique_id=1598553536 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit16" parent="TileMapLayer" unique_id=1598553536 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 2
 position = Vector2(380, -60)
 
-[node name="sawit17" parent="TileMapLayer" unique_id=1811347691 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit17" parent="TileMapLayer" unique_id=1811347691 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 1
 position = Vector2(411, -76)
 
-[node name="sawit18" parent="TileMapLayer" unique_id=2019639201 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit18" parent="TileMapLayer" unique_id=2019639201 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 position = Vector2(444, -87)
 
-[node name="sawit12" parent="TileMapLayer" unique_id=1263160330 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit12" parent="TileMapLayer" unique_id=1263160330 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 z_index = 1
 position = Vector2(-4, 229)
 
-[node name="sawit13" parent="TileMapLayer" unique_id=1456586854 groups=["l1_palm"] instance=ExtResource("9_i7oev")]
+[node name="sawit13" parent="TileMapLayer" unique_id=1456586854 groups=["l1_palm"] instance=ExtResource("7_4av7i")]
 position = Vector2(29, 217)
 
-[node name="bangku2" parent="." unique_id=932896390 instance=ExtResource("6_6odon")]
+[node name="bangku2" parent="." unique_id=932896390 instance=ExtResource("8_g8g1b")]
 position = Vector2(291, 130)
 scale = Vector2(0.277, 0.289)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=728564219]
 
-[node name="Player" parent="." unique_id=816418994 instance=ExtResource("13_fyjnt")]
+[node name="Player" parent="." unique_id=816418994 instance=ExtResource("9_n5kur")]
 visible = false
 z_index = -2
 position = Vector2(285, -141)
@@ -1026,26 +1026,26 @@ position = Vector2(-160, 190)
 
 [node name="NavRegion" type="NavigationRegion2D" parent="." unique_id=723578102]
 visible = false
-script = ExtResource("14_u2hia")
+script = ExtResource("10_h8jxf")
 bounds_node_path = NodePath("../TileMapLayer")
 
-[node name="Camera1" parent="." unique_id=263259937 groups=["l1_camera"] instance=ExtResource("15_k3uwh")]
+[node name="Camera1" parent="." unique_id=263259937 groups=["l1_camera"] instance=ExtResource("11_hw1gm")]
 visible = false
 position = Vector2(100, -20)
 
-[node name="Camera2" parent="." unique_id=1537094826 groups=["l1_camera"] instance=ExtResource("15_k3uwh")]
+[node name="Camera2" parent="." unique_id=1537094826 groups=["l1_camera"] instance=ExtResource("11_hw1gm")]
 visible = false
 position = Vector2(340, 60)
 
-[node name="Evidence1" parent="." unique_id=1804411836 groups=["l1_evidence"] instance=ExtResource("16_gjrgv")]
+[node name="Evidence1" parent="." unique_id=1804411836 groups=["l1_evidence"] instance=ExtResource("12_b0uuo")]
 visible = false
 position = Vector2(260, -100)
 
-[node name="Evidence2" parent="." unique_id=645749672 groups=["l1_evidence"] instance=ExtResource("16_gjrgv")]
+[node name="Evidence2" parent="." unique_id=645749672 groups=["l1_evidence"] instance=ExtResource("12_b0uuo")]
 visible = false
 position = Vector2(-340, 60)
 
-[node name="EnemyPatrol1" parent="." unique_id=545274206 instance=ExtResource("17_d32is")]
+[node name="EnemyPatrol1" parent="." unique_id=545274206 instance=ExtResource("13_2631r")]
 visible = false
 z_index = 1
 position = Vector2(20, -20)
@@ -1054,7 +1054,7 @@ waypoints = Array[Vector2]([Vector2(-160, 0), Vector2(80, 0)])
 [node name="ExitDoor" type="Area2D" parent="." unique_id=1345946990]
 visible = false
 position = Vector2(-100, 240)
-script = ExtResource("18_mll63")
+script = ExtResource("14_dat16")
 prompt_text = "[PLACEHOLDER — Game Research] Pulang ke desa (pagi)"
 enabled = false
 
@@ -1083,71 +1083,71 @@ shape = SubResource("RectangleShape2D_exit")
 
 [node name="LevelObjectives" type="Node2D" parent="." unique_id=581645153]
 visible = false
-script = ExtResource("19_t6tu4")
+script = ExtResource("15_dqop5")
 
-[node name="UIObjectives" parent="LevelObjectives" unique_id=1115574901 instance=ExtResource("20_ruue3")]
+[node name="UIObjectives" parent="LevelObjectives" unique_id=1115574901 instance=ExtResource("16_rfuoh")]
 visible = false
 
 [node name="ObjectiveHint" type="Node2D" parent="LevelObjectives" unique_id=1922211897]
 visible = false
-script = ExtResource("21_fa2mx")
+script = ExtResource("17_btms5")
 
-[node name="HUD" parent="." unique_id=1133981078 instance=ExtResource("22_p3i7p")]
+[node name="HUD" parent="." unique_id=1133981078 instance=ExtResource("18_e6jcx")]
 visible = false
 
-[node name="ForestHealthBar" parent="." unique_id=88763045 instance=ExtResource("23_ht20w")]
+[node name="ForestHealthBar" parent="." unique_id=88763045 instance=ExtResource("19_pp18i")]
 visible = false
 
-[node name="InventoryUI" parent="." unique_id=11345255 instance=ExtResource("24_hieoq")]
+[node name="InventoryUI" parent="." unique_id=11345255 instance=ExtResource("20_kap3o")]
 visible = false
 
-[node name="EnvDarkness" parent="." unique_id=182448367 instance=ExtResource("25_hyp3b")]
+[node name="EnvDarkness" parent="." unique_id=182448367 instance=ExtResource("21_bsect")]
 visible = false
 
-[node name="PhaseOverlay" parent="." unique_id=2122481414 instance=ExtResource("26_g8ujx")]
+[node name="PhaseOverlay" parent="." unique_id=2122481414 instance=ExtResource("22_jtv3y")]
 visible = false
 
-[node name="TutorialHint" parent="." unique_id=239788961 instance=ExtResource("27_nr86l")]
+[node name="TutorialHint" parent="." unique_id=239788961 instance=ExtResource("23_nln4y")]
 visible = false
 
-[node name="AudioCues" parent="." unique_id=946664058 instance=ExtResource("28_a28jh")]
+[node name="AudioCues" parent="." unique_id=946664058 instance=ExtResource("24_i4xsl")]
 
-[node name="Lampu" parent="." unique_id=1987487773 instance=ExtResource("12_t6waw")]
+[node name="Lampu" parent="." unique_id=1987487773 instance=ExtResource("25_qcaqn")]
 z_index = 1
 position = Vector2(-165, -143)
 scale = Vector2(0.469, 0.482)
 
-[node name="Lampu2" parent="." unique_id=1263894750 instance=ExtResource("12_t6waw")]
+[node name="Lampu2" parent="." unique_id=1263894750 instance=ExtResource("25_qcaqn")]
 z_index = 1
 position = Vector2(222, -173)
 scale = Vector2(0.469, 0.482)
 
-[node name="Lampu4" parent="." unique_id=1368210576 instance=ExtResource("12_t6waw")]
+[node name="Lampu4" parent="." unique_id=1368210576 instance=ExtResource("25_qcaqn")]
 z_index = 1
 position = Vector2(122, -123)
 scale = Vector2(0.469, 0.482)
 
-[node name="Lampu5" parent="." unique_id=1025100500 instance=ExtResource("12_t6waw")]
+[node name="Lampu5" parent="." unique_id=1025100500 instance=ExtResource("25_qcaqn")]
 z_index = 1
 position = Vector2(3, -159)
 scale = Vector2(0.469, 0.482)
 
-[node name="Lampu6" parent="." unique_id=666562361 instance=ExtResource("12_t6waw")]
+[node name="Lampu6" parent="." unique_id=666562361 instance=ExtResource("25_qcaqn")]
 z_index = 1
 position = Vector2(278, -133)
 scale = Vector2(0.469, 0.482)
 
-[node name="Lampu7" parent="." unique_id=109505402 instance=ExtResource("12_t6waw")]
+[node name="Lampu7" parent="." unique_id=109505402 instance=ExtResource("25_qcaqn")]
 z_index = 1
 position = Vector2(192.00002, -98.00001)
 scale = Vector2(0.469, 0.482)
 
-[node name="Lampu8" parent="." unique_id=183723345 instance=ExtResource("12_t6waw")]
+[node name="Lampu8" parent="." unique_id=183723345 instance=ExtResource("25_qcaqn")]
 z_index = 1
 position = Vector2(-83, 368)
 scale = Vector2(0.469, 0.482)
 
-[node name="Lampu3" parent="." unique_id=102834667 instance=ExtResource("12_t6waw")]
+[node name="Lampu3" parent="." unique_id=102834667 instance=ExtResource("25_qcaqn")]
 z_index = -5
 position = Vector2(-385, -252)
 scale = Vector2(0.469, 0.482)

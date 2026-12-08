@@ -18,7 +18,7 @@ const FACT_DATA_PATH := "res://data/facts/karhutla.json"
 const FACT_CARD_SCENE_PATH := "res://scenes/ui/ui_fact_card.tscn"
 const FOREST_RECOVERY_SCENE_PATH := "res://scenes/system/forest_recovery.tscn"
 const FOREST_RECOVERY_GROUP := &"forest_recovery"
-const FACT_INDEX_BY_LEVEL := {"lvl_1": 0, "lvl_2": 1}
+const FACT_INDEX_BY_LEVEL := {"lvl_1": 0, "lvl_2": 1, "lvl_3": 2}
 
 @export var objectives_list: NodePath = ^"UIObjectives/Panel/List"
 @export var exit_door_path: NodePath = ^"../ExitDoor"

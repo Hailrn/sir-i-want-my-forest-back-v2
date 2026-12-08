@@ -170,6 +170,9 @@ func _process_hidden() -> void:
 	if _cooldown > 0.0:
 		return
 	if GameState.recklessness < sign_threshold:
+		# Hybrid Level 3: kembali berkeliaran (tampil terus) saat pemain tenang.
+		if roam_enabled:
+			_enter_roam()
 		return
 	if attack_enabled and GameState.recklessness >= attack_threshold:
 		_enter_attack()
@@ -235,6 +238,15 @@ func _enter_roam() -> void:
 
 
 func _process_roam(delta: float) -> void:
+	# Hybrid Level 3: saat pemain ceroboh, hantu berhenti berkeliaran lalu beralih
+	# ke fase tanda/serang (roam + attack dalam satu varian penjaga hutan).
+	if attack_enabled and _cooldown <= 0.0:
+		if GameState.recklessness >= attack_threshold:
+			_enter_attack()
+			return
+		if GameState.recklessness >= sign_threshold:
+			_enter_sign()
+			return
 	if _roam_wait > 0.0:
 		_roam_wait = maxf(_roam_wait - delta, 0.0)
 		return

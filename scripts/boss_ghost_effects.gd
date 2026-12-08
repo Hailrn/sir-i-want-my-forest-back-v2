@@ -33,8 +33,12 @@ const DEFAULT_RITUAL_CIRCLE_RADIUS: float = 150.0
 
 ## Boss yang diganggu (NodePath ke `boss_makelar` di level).
 @export var boss_path: NodePath
-## Altar sesajen (pusat lingkaran hantu). Diisi di `lvl_3.tscn` (Prompt 21).
+## Altar/situs sesajen (pusat lingkaran hantu & titik simpan). Diisi di `lvl_3.tscn`.
 @export var altar_path: NodePath
+## Bila true (ritual altar lama), keberanian boss hanya turun saat boss berada di
+## dalam lingkaran hantu. Level 3 tanpa altar memakai `false`: hantu yang menempel
+## langsung menguras keberanian hingga `boss_defeated` (permintaan user 2026-12-08).
+@export var require_circle: bool = true
 ## Scene lingkaran hantu; bila kosong dimuat dari RITUAL_CIRCLE_SCENE_PATH.
 @export var ritual_circle_scene: PackedScene
 ## Varian hantu di `data/guardians.json` (D-014: varian boss placeholder).
@@ -117,16 +121,24 @@ func _process(delta: float) -> void:
 			_boss.stun(frighten_duration)
 		_frighten_timer = frighten_interval
 
-	# Keberanian boss hanya turun bila boss berada DI DALAM lingkaran hantu.
-	if _boss.has_method("drain_courage") and _circle != null and is_instance_valid(_circle):
-		if _circle.contains_point(boss_position):
-			_drain_accum += ghost_drain_per_sec * delta
-			var whole: int = int(floor(_drain_accum))
-			if whole > 0:
-				_drain_accum -= float(whole)
-				_boss.drain_courage(whole)
-		else:
-			_drain_accum = 0.0
+	# Keberanian boss turun bila boss di dalam lingkaran hantu. Bila `require_circle`
+	# dimatikan (Level 3 tanpa altar), hantu yang menempel pada boss langsung
+	# menguras keberanian dengan laju `courage_drain_per_sec`.
+	var draining: bool = not require_circle or (_circle != null and is_instance_valid(_circle) and _circle.contains_point(boss_position))
+	if _boss.has_method("drain_courage") and draining:
+		_drain_accum += _courage_drain_rate() * delta
+		var whole: int = int(floor(_drain_accum))
+		if whole > 0:
+			_drain_accum -= float(whole)
+			_boss.drain_courage(whole)
+	else:
+		_drain_accum = 0.0
+
+
+## Laju kuras keberanian per detik: `ghost_drain_per_sec` di dalam lingkaran,
+## `courage_drain_per_sec` bila lingkaran tidak diperlukan (Level 3 tanpa altar).
+func _courage_drain_rate() -> float:
+	return courage_drain_per_sec if not require_circle else ghost_drain_per_sec
 
 
 # ---------------------------------------------------------------------------
@@ -136,7 +148,8 @@ func _process(delta: float) -> void:
 func _on_ritual_completed() -> void:
 	if _active:
 		return
-	_spawn_circle()
+	if require_circle:
+		_spawn_circle()
 	_spawn_ghost()
 	if _ghost == null:
 		return

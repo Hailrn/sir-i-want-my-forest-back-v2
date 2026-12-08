@@ -1,0 +1,30 @@
+{
+	"level": "lvl_3",
+	"objectives": [
+		{
+			"id": "camera",
+			"label": "Pasang kamera",
+			"group": "l1_camera",
+			"balance_key": "cameras_required"
+		},
+		{
+			"id": "evidence",
+			"label": "Kumpulkan bukti",
+			"group": "l1_evidence",
+			"balance_key": "evidence_required",
+			"fact_on_collect": true
+		},
+		{
+			"id": "palm",
+			"label": "Cabut sawit",
+			"group": "l1_palm",
+			"balance_key": "palm_required"
+		},
+		{
+			"id": "sapling",
+			"label": "Tanam bibit",
+			"source": "sapling_node",
+			"balance_key": "saplings_required"
+		}
+	]
+}

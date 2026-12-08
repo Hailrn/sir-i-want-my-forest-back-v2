@@ -182,17 +182,27 @@
 		"confuse_interval": 2.0,
 		"confuse_duration": 1.0,
 		"frighten_interval": 4.0,
-		"frighten_duration": 1.2
+		"frighten_duration": 1.2,
+		"sesajen_ram_radius": 90.0
 	},
 	"levels": {
 		"lvl_2": {
-			"gudang_evidence_required": 2,
-			"truck_evidence_required": 1,
-			"aparat_evidence_required": 2,
+			"cameras_required": 2,
+			"evidence_required": 2,
 			"palm_required": 6,
 			"saplings_required": 6,
-			"start_bibit": 0,
-			"start_currency": 0
+			"start_bibit": 6,
+			"start_currency": 20,
+			"start_tablet": 1
+		},
+		"lvl_3": {
+			"cameras_required": 2,
+			"evidence_required": 2,
+			"palm_required": 6,
+			"saplings_required": 6,
+			"start_bibit": 6,
+			"start_currency": 0,
+			"start_tablet": 1
 		}
 	}
 }

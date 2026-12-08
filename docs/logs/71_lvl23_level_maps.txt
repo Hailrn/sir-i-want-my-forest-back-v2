@@ -1,0 +1,40 @@
+[71] Level 2 & Level 3 memakai peta LEVEL_2/LEVEL_3 + mekanik Level 1 + bos sesajen
+Tanggal: 2026-12-08
+Branch: feat/lvl1-uses-level1-map
+Prasyarat: peta `scenes/maps/LEVEL_2.tscn` & `scenes/maps/LEVEL_3.tscn` (dari main, HEAD `cd59574`) sudah ada.
+
+TUJUAN
+- `scenes/levels/lvl_2.tscn` & `lvl_3.tscn` menjadi scene TURUNAN dari peta LEVEL_2/LEVEL_3 (pola `lvl_1` -> `LEVEL_1`).
+- Mekanik Level 1 dipindah ke L2/L3: hantu penjaga hutan (roam + serang saat ceroboh), survival, halusinasi, kamera/bukti/sawit/bibit.
+- Level 3 tanpa altar: pemain menabrakkan `sesajen` ke penjaga hutan -> hantu mengganggu makelar -> keberanian makelar terkuras -> makelar tumbang -> pintu epilog terbuka. Makelar hanya muncul setelah objektif selesai (timer mulai di finale).
+
+PERUBAHAN BERKAS
+- `data/balance.json`: `levels.lvl_2` diganti pola L1 (cameras 2, evidence 2, palm 6, saplings 6, start_bibit 6, start_currency 20, start_tablet 1); tambah `levels.lvl_3`; tambah `boss.sesajen_ram_radius=90`.
+- `data/levels/lvl_2_objectives.json`: ditulis ulang (camera/evidence/palm/sapling; grup `l1_camera`/`l1_evidence`/`l1_palm`; evidence `fact_on_collect`).
+- `data/levels/lvl_3_objectives.json`: BARU (pola sama).
+- `scripts/level_objectives.gd`: `FACT_INDEX_BY_LEVEL` + `"lvl_3": 2`.
+- `scripts/boss_ghost_effects.gd`: `@export require_circle` (false = kuras langsung tanpa lingkaran altar); `_courage_drain_rate()`.
+- `scripts/enemy_guardian.gd`: hybrid roam+attack (roam kembali saat tenang; dari roam beralih ke tanda/serang saat ceroboh).
+- `scripts/sesajen_ram_site.gd`: BARU (tabrak sesajen ke grup `enemy_guardian` dalam radius; konsumsi sesajen; `SignalBus.ritual_completed`; `ensure_ritual_supply` jaring pengaman; `armed` diaktifkan director).
+- `scripts/boss_encounter_director.gd`: BARU (makelar non-aktif awal; muncul saat `level_objectives_complete`; pintu terkunci sampai `boss_defeated`; pulihkan alur save/load).
+- `scenes/levels/lvl_2.tscn` & `lvl_3.tscn`: ditulis ulang sebagai scene turunan (un-hide node peta, config LevelObjectives, reintroduksi NpcBriefing/Survival/Halusinasi/GuardianSpawner, boss+sesajen+director di L3). Pintu keluar memakai `ExitDoor` peta (pola `lvl_1`, latar `forest_recovery` otomatis dari level_objectives).
+
+VERIFIKASI
+1. Import headless: `flatpak run org.godotengine.Godot --headless --path . --import` -> exit 0, tanpa error script/parse.
+2. Smoke: `... --headless --quit-after 3000 -- --smoke` -> `[SMOKE] OK` (debug_build=true json=9 dialogue=25 levels=8). Warning "Concave polygon..." = aset rumah user (sudah ada sebelumnya), bukan regresi.
+3. Probe headless `qa_tmp/probe_lvl23.tscn` (driver `qa_tmp/lvl23_driver.gd`) -> tanpa SCRIPT/Parse Error:
+   L2: scene=Lvl2; player visible; grup camera=2 evidence=2 palm=33 guardian=1;
+       hantu `state=3` (ROAM) attack=true roam=true; objektif camera 0/2,evidence 0/2,palm 0/6,sapling 0/6;
+       pintu `enabled=false` awal -> `enabled=true` setelah semua objektif selesai.
+   L3: scene=Lvl3; grup camera=2 evidence=2 palm=33 guardian=1;
+       makelar `visible=false process_mode=4` (DISABLED) + bar hidden; pintu `enabled=false`; ram `armed=false` awal;
+       setelah objektif selesai -> makelar muncul (`visible=true process_mode=0`), pintu TETAP terkunci, ram `armed=true`;
+       `_ram()` -> sesajen berkurang (2->1), `ritual_completed`, hantu boss_placeholder muncul (guardians=2),
+       8 detik kuras -> `courage=0 defeated=true` -> `[BossEncounter] ... pintu keluar terbuka` (`enabled=true`).
+4. Catatan: probe-only `ERROR: Parameter "data.tree" is null` (korut menunggu melewati pergantian scene) & kebocoran ObjectDB saat `quit()` = artefak probe, bukan runtime error.
+
+CATATAN/ASUMSI
+- Grup peta `l1_camera`/`l1_evidence`/`l1_palm` dipakai ulang untuk L2/L3 (override grup pada scene turunan MENAMBAH, bukan mengganti; hanya satu level dimuat sekaligus) sehingga 33 sawit tak perlu ditimpa.
+- Level 2 & 3 kini memakai pola objektif Level 1 (kamera/bukti/sawit/bibit); konten lama standalone lvl_2 (gudang/truk/aparat + geometri placeholder) digantikan layout peta LEVEL_2. NpcBriefing + `lvl2_intro.dialogue` dipertahankan.
+- `ExitDoor` peta dipakai ulang (bukan tambah pintu baru) agar konsisten dengan `lvl_1`; `exit_scene_path` menangani transisi (lvl_3 / epilog).
+- Boss timer (`level_time_limit`) baru berjalan setelah makelar diaktifkan karena `process_mode=DISABLED`.

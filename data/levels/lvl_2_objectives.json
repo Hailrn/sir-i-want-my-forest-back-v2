@@ -2,27 +2,22 @@
 	"level": "lvl_2",
 	"objectives": [
 		{
-			"id": "gudang",
-			"label": "Cari gudang bibit",
-			"group": "l2_evidence_gudang",
-			"balance_key": "gudang_evidence_required"
+			"id": "camera",
+			"label": "Pasang kamera",
+			"group": "l1_camera",
+			"balance_key": "cameras_required"
 		},
 		{
-			"id": "truck",
-			"label": "Temukan jalur truk",
-			"group": "l2_evidence_truck",
-			"balance_key": "truck_evidence_required"
-		},
-		{
-			"id": "aparat",
-			"label": "Kumpulkan bukti aparat",
-			"group": "l2_evidence_aparat",
-			"balance_key": "aparat_evidence_required"
+			"id": "evidence",
+			"label": "Kumpulkan bukti",
+			"group": "l1_evidence",
+			"balance_key": "evidence_required",
+			"fact_on_collect": true
 		},
 		{
 			"id": "palm",
 			"label": "Cabut sawit",
-			"group": "l2_palm",
+			"group": "l1_palm",
 			"balance_key": "palm_required"
 		},
 		{

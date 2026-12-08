@@ -18,6 +18,7 @@ position = Vector2(-60, 60)
 script = ExtResource("4_guardian")
 variant_id = "kuntilanak"
 guardian_attack_enabled = false
+roam_enabled = true
 
 [node name="SurvivalNeeds" parent="." instance=ExtResource("2_survival")]
 

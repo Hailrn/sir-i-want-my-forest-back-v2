@@ -15,6 +15,9 @@ const GUARDIAN_SCENE_PATH: String = "res://scenes/enemies/enemy_guardian.tscn"
 @export var variant_id: String = "kuntilanak"
 ## Flag per level: aktifkan fase serang (Level 2+). Level 1 dibiarkan false.
 @export var guardian_attack_enabled: bool = false
+## Mode berkeliaran (Level 1): hantu tampil terus dan berjalan mengelilingi
+## pemain tanpa menyerang (permintaan user 2026-12-08).
+@export var roam_enabled: bool = false
 
 var _variant_data: Dictionary = {}
 var _guardian: Node = null
@@ -63,13 +66,13 @@ func _spawn() -> void:
 		push_error("[GuardianSpawner] gagal instansiasi scene guardian")
 		return
 	if guardian.has_method("configure"):
-		guardian.configure(variant_id, _variant_data, guardian_attack_enabled)
+		guardian.configure(variant_id, _variant_data, guardian_attack_enabled, roam_enabled)
 	# Ditempatkan sebagai saudara (bukan anak spawner) agar Y-sort mengikuti
 	# posisi guardian yang bergerak, bukan posisi spawner.
 	get_parent().add_child(guardian)
 	if guardian is Node2D:
 		(guardian as Node2D).global_position = global_position
 	_guardian = guardian
-	print("[GuardianSpawner] spawn '%s' (attack_enabled=%s) di %s" % [
-		variant_id, guardian_attack_enabled, global_position
+	print("[GuardianSpawner] spawn '%s' (attack_enabled=%s, roam=%s) di %s" % [
+		variant_id, guardian_attack_enabled, roam_enabled, global_position
 	])

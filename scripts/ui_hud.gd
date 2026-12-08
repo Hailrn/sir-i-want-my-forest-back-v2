@@ -21,6 +21,8 @@ extends CanvasLayer
 const BALANCE_PATH: String = "res://data/balance.json"
 const TUTORIAL_PATH: String = "res://data/tutorial.json"
 const ITEMS_PATH: String = "res://data/items/items.json"
+## Skrip layar pemantau kamera (dibuka saat memakai item tablet dari hotbar).
+const CAMERA_MONITOR_SCRIPT := preload("res://scripts/ui_camera_monitor.gd")
 ## Item yang bisa dipakai langsung dari hotbar.
 const ITEM_MEDICINE: String = "obat"
 const ITEM_SUPPLIES: String = "perbekalan"
@@ -123,6 +125,7 @@ func _ready() -> void:
 	SignalBus.stats_changed.connect(_refresh)
 	SignalBus.objective_completed.connect(_on_objective_completed)
 	SignalBus.guardian_jumpscare.connect(_on_jumpscare)
+	SignalBus.item_feedback.connect(_on_item_feedback)
 	SignalBus.dialog_started.connect(_on_dialog_changed.bind(true))
 	SignalBus.dialog_ended.connect(_on_dialog_changed.bind(false))
 	GameState.inventory_changed.connect(_refresh_hotbar)
@@ -170,17 +173,23 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Memakai item pada slot hotbar terpilih (R). Baterai ditangani tahan di `_process`.
+## Aksi pakai terpusat di `GameState.use_item` (semua item berfungsi).
 func _use_selected_item() -> void:
 	var proto: String = _selected_prototype()
 	if proto == "":
 		return
-	if proto == ITEM_MEDICINE:
-		_use_medicine()
-	elif proto == ITEM_SUPPLIES:
-		if GameState.use_supplies():
-			print("[UIHud] perbekalan dipakai -> sanity %d/%d" % [GameState.sanity, GameState.sanity_max])
-		else:
-			print("[UIHud] tidak ada perbekalan untuk dipakai")
+	var result: Dictionary = GameState.use_item(proto)
+	if String(result.get("action", "")) == "tablet":
+		_open_tablet_monitor()
+	var message: String = String(result.get("message", ""))
+	if message != "":
+		show_toast(message)
+
+
+## Membuka layar monitor kamera tablet bila item tablet dipakai dari hotbar.
+func _open_tablet_monitor() -> void:
+	if CAMERA_MONITOR_SCRIPT.open(get_tree().current_scene) == null:
+		show_toast("Monitor kamera sudah terbuka.")
 
 
 func _use_medicine() -> void:
@@ -233,7 +242,19 @@ func _update_vignette(sanity: int) -> void:
 func _on_objective_completed(objective_label: String) -> void:
 	if _dialog_active:
 		return
-	toast_label.text = "%s — selesai" % objective_label
+	show_toast("%s — selesai" % objective_label)
+
+
+## Umpan balik singkat saat item dipakai dari inventory/hotbar.
+func _on_item_feedback(message: String) -> void:
+	if _dialog_active or message.is_empty():
+		return
+	show_toast(message)
+
+
+## Menampilkan toast singkat di HUD (dipakai objektif & umpan balik item).
+func show_toast(message: String) -> void:
+	toast_label.text = message
 	if _toast_tween != null and _toast_tween.is_valid():
 		_toast_tween.kill()
 	toast.modulate.a = 0.0

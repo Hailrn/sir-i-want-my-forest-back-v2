@@ -66,6 +66,17 @@ signal guardian_attack_phase
 ## penjaga hutan (lvl_1/2) yang memicunya.
 @warning_ignore("unused_signal")
 signal guardian_jumpscare
+## Dipancarkan `env_evidence` saat bukti ditemukan; `level_objectives` menampilkan
+## kartu fakta karhutla (bisa ditutup) dari `data/facts/karhutla.json` sesuai
+## `index`. Terpisah dari kartu fakta akhir level (yang muncul saat semua objektif
+## selesai).
+@warning_ignore("unused_signal")
+signal fact_card_requested(index: int)
+## Dipancarkan saat pemain memakai item dari inventory/hotbar dan ingin memberi
+## umpan balik singkat (mis. "Bibit harus ditanam di titik tanam"). `ui_hud`
+## menampilkannya sebagai toast (permintaan user 2026-12-08).
+@warning_ignore("unused_signal")
+signal item_feedback(message: String)
 ## Dipancarkan `env_altar` saat ritual sesajen selesai (Prompt 13).
 ## `boss_ghost_effects` memakainya untuk memunculkan hantu pengganggu boss.
 @warning_ignore("unused_signal")

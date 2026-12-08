@@ -29,8 +29,13 @@ extends CanvasLayer
 const BOX_SIZE: float = 104.0
 const QTY_HEIGHT: float = 18.0
 
-## Item yang bisa dipakai langsung dari layar inventory (R/hotbar juga bisa).
-const USABLE_ITEMS: Array[String] = ["obat", "perbekalan", "baterai"]
+## Skrip layar pemantau kamera (dibuka saat memakai item tablet).
+const CAMERA_MONITOR_SCRIPT := preload("res://scripts/ui_camera_monitor.gd")
+
+## Item yang bisa dipakai langsung dari layar inventory sebelumnya dipatok manual;
+## sekarang bentuk pemakaian dibaca dari `use` di `data/items/items.json` lewat
+## `GameState.is_item_usable()` sehingga SEMUA item berfungsi
+## (permintaan user 2026-12-08).
 
 ## Menu pause global (Prompt 14 bag. A). `ui_inventory` adalah satu-satunya UI
 ## yang hadir di SEMUA scene gameplay (desa + level), sehingga di sinilah menu
@@ -289,21 +294,32 @@ func _update_actions() -> void:
 	var has_selection: bool = _selected_proto != ""
 	# Baris aksi selalu tampil supaya pemain tahu slot hotbar bisa diatur; tombol
 	# urut dimatikan (bukan disembunyikan) saat belum ada item terpilih.
+	# Tombol "Pakai" tampil untuk SEMUA item yang punya aksi pakai (data-driven).
 	actions.visible = true
-	use_button.visible = has_selection and USABLE_ITEMS.has(_selected_proto)
+	use_button.visible = has_selection and GameState.is_item_usable(_selected_proto)
 	up_button.disabled = not has_selection
 	down_button.disabled = not has_selection
 
 
-## "Pakai" langsung dari inventory (obat/perbekalan/baterai).
+## "Pakai" langsung dari inventory. Menjalankan aksi pakai terpusat
+## (`GameState.use_item`) dan menangani tablet (buka monitor kamera).
 func _on_use_pressed() -> void:
-	if _selected_proto == "obat":
-		GameState.use_medicine()
-	elif _selected_proto == "perbekalan":
-		GameState.use_supplies()
-	elif _selected_proto == "baterai":
-		GameState.use_battery()
+	if _selected_proto == "":
+		return
+	var result: Dictionary = GameState.use_item(_selected_proto)
+	if String(result.get("action", "")) == "tablet":
+		_open_tablet_monitor()
+	var message: String = String(result.get("message", ""))
+	if message != "":
+		SignalBus.item_feedback.emit(message)
 	refresh()
+
+
+## Membuka layar monitor kamera tablet bila item tablet dipakai.
+func _open_tablet_monitor() -> void:
+	if CAMERA_MONITOR_SCRIPT.open(get_tree().current_scene) == null:
+		# Sudah terbuka atau scene tidak siap: beri tahu pemain.
+		SignalBus.item_feedback.emit("Monitor kamera sudah terbuka.")
 
 
 ## Menggeser slot hotbar item terpilih searah `direction` (-1 naik / +1 turun).

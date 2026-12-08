@@ -29,9 +29,20 @@ var _toast_timer: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(&"camera_spots")
 	if toast_label != null:
 		toast_label.visible = false
 	_apply_persisted.call_deferred()
+
+
+## True bila kamera di titik ini sudah dipasang (dipakai monitor tablet).
+func is_installed() -> bool:
+	return _installed
+
+
+## Posisi pandang kamera untuk umpan monitor tablet (sedikit ke atas dari tiang).
+func get_view_position() -> Vector2:
+	return global_position + Vector2(0.0, -120.0)
 
 
 func _process(delta: float) -> void:

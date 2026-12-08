@@ -4,40 +4,54 @@
 		"description": "Bibit pohon asli untuk ditanam di petak bekas sawit.",
 		"max_stack_size": 5,
 		"price": 10,
-		"image": "res://assets/items/bibit_icon.tres"
+		"image": "res://assets/items/bibit_icon.tres",
+		"use": "plant"
 	},
 	"obat": {
 		"name": "Obat",
 		"description": "Memulihkan sanity saat tertekan di hutan.",
 		"max_stack_size": 3,
 		"price": 15,
-		"image": "res://assets/items/MEDKIT.png"
+		"image": "res://assets/items/MEDKIT.png",
+		"use": "medicine"
 	},
 	"perbekalan": {
 		"name": "Perbekalan",
 		"description": "Bekal untuk sesi penyelidikan malam; memulihkan sedikit sanity.",
 		"max_stack_size": 3,
 		"price": 8,
-		"image": "res://assets/items/MAKANAN.png"
+		"image": "res://assets/items/MAKANAN.png",
+		"use": "supplies"
 	},
 	"sesajen": {
 		"name": "Sesajen",
 		"description": "Perlengkapan ritual untuk Level 3.",
 		"max_stack_size": 2,
 		"price": 25,
-		"image": "res://assets/items/SAJEN.png"
+		"image": "res://assets/items/SAJEN.png",
+		"use": "ritual"
 	},
 	"senter": {
 		"name": "Senter",
 		"description": "Senter tua pemberian Rasman; menyala dengan tombol F.",
 		"max_stack_size": 1,
-		"image": "res://assets/items/Flashlight.png"
+		"image": "res://assets/items/Flashlight.png",
+		"use": "flashlight"
 	},
 	"baterai": {
 		"name": "Baterai",
 		"description": "Mengisi ulang daya senter (tahan R saat slot terpilih).",
 		"max_stack_size": 5,
 		"price": 12,
-		"image": "res://assets/items/Baterai.png"
+		"image": "res://assets/items/Baterai.png",
+		"use": "battery"
+	},
+	"tablet": {
+		"name": "Tablet",
+		"description": "Tablet pemantau: pakai untuk melihat siaran kamera pengintai yang sudah dipasang.",
+		"max_stack_size": 1,
+		"price": 30,
+		"image": "res://assets/items/TABLET.png",
+		"use": "tablet"
 	}
 }

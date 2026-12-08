@@ -11,7 +11,8 @@
 			"id": "evidence",
 			"label": "Kumpulkan bukti",
 			"group": "l1_evidence",
-			"balance_key": "evidence_required"
+			"balance_key": "evidence_required",
+			"fact_on_collect": true
 		},
 		{
 			"id": "palm",

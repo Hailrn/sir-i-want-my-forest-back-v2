@@ -1,0 +1,55 @@
+# Log 70 — Perbaikan lanjutan `lvl_1` (ronde permintaan user 2026-12-08)
+
+Branch: `feat/lvl1-uses-level1-map`
+Engine: Godot 4.7.2 stable (flatpak)
+
+## Permintaan user (dari laporan)
+1. Muat game dari menu utama gagal padahal popup konfirmasi muncul.
+2. Hantu harus terlihat **berkeliiling di peta** (Level 1, tanpa damage).
+3. Titik pasang kamera dipindah **ke tiang listrik**.
+4. Mengambil bukti membuka jendela fakta karhutla yang **bisa ditutup**.
+5. Tombol **"Pakai"** tidak muncul untuk sebagian item → pastikan **semua item berfungsi**.
+6. **Tablet** (`assets/items/TABLET.png`) → memakai tablet membuka **siaran kamera nyata** (SubViewport) dari lokasi kamera yang sudah dipasang.
+
+## Perubahan
+- **Hantu berkeliaran** `scripts/enemy_guardian.gd`: state baru `ROAM` + parameter `roam_*` dari `data/balance.json`
+  §`guardian.roam_*`; `scripts/guardian_spawner.gd` + `scenes/levels/lvl_1.tscn` mengaktifkan `roam_enabled=true`
+  (attack tetap `false`). Visual: `Body` (ColorRect placeholder) + `NameLabel` tampil di ROAM.
+- **Titik kamera** `scenes/maps/LEVEL_1.tscn`: `Camera1` (122,-178) = posisi `TiangListrik2`, `Camera2` (91,184) =
+  `TiangListrik`; `scenes/items/env_camera_spot.tscn` sprite camera `offset` dinaikkan (`0,-150`) agar tampak
+  terpasang di tiang. `scripts/env_camera_spot.gd`: `is_installed()` + `get_view_position()` (titik pandang umpan).
+- **Tablet** `data/items/items.json` (prototipe `tablet` + `image TABLET.png`); `data/balance.json`
+  §`level_1.start_tablet`=1 → `scripts/level_objectives.gd._grant_supplies()` memberi tablet sekali per run.
+  `scenes/ui/ui_camera_monitor.tscn` + `scripts/ui_camera_monitor.gd`: layar `CanvasLayer` (layer 25) yang
+  membangun satu `SubViewport` per kamera terpasang (berbagi `world_2d` dunia permainan + `Camera2D` di
+  `get_view_position()`); jeda tree saat terbuka, tutup via tombol/Esc/Tab.
+- **Semua item berfungsi** `data/items/items.json`: field baru `use` per item (plant/medicine/supplies/ritual/
+  flashlight/battery/tablet). `autoload/game_state.gd`: `_load_item_uses`, `get_item_use`, `is_item_usable`,
+  `use_item()` (terpusat, mengembalikan `{ok,message,action}`). `scripts/ui_inventory.gd` & `scripts/ui_hud.gd`
+  memakai `use_item()`; tombol "Pakai" tampil untuk **semua** item ber-`use`. Sinyal baru
+  `SignalBus.item_feedback` → toast HUD.
+- **Kartu fakta dari bukti**: `data/levels/lvl_1_objectives.json` objektif `evidence` diberi
+  `fact_on_collect: true`; `scripts/level_objectives.gd` menampilkan kartu fakta (indeks bergilir) dengan tombol
+  "Tutup"; `scripts/ui_fact_card.gd` `show_fact(fact, next_text)` + Esc menutup.
+- **Muat menu utama**: `autoload/scene_manager.gd` pengawas transisi (`TRANSITION_WATCHDOG_SEC`=12 dtk) yang
+  memulihkan `_is_transitioning`/overlay bila transisi macet (`_start_watchdog`/`_end_transition`/
+  `_on_watchdog_timeout`); `scripts/ui_main_menu.gd` `await` + peringatan bila `load_from_slot` gagal.
+
+## Verifikasi
+- Import headless: `exit 0`, tanpa Parse/Script Error.
+- `--smoke`: `[SMOKE] OK`.
+- Probe windowed `qa_tmp/probe_round2.tscn` (lvl_1):
+  - `spot Camera1 pos=(122.0,-178.0)`, `Camera2 pos=(91.0,184.0)`.
+  - guardian `state=3 (ROAM)`, bergerak `132.1 px` dalam ~1,5 dtk, `body_visible=true`.
+  - `tablet_count=1`; `usable tablet/senter/bibit/sesajen=true`.
+  - `use bibit -> ok:false "Bibit: dekatkan ke titik tanam lalu tekan E."`; `use senter -> ok:true "Senter menyala."`;
+    `use tablet -> action:"tablet"`.
+  - monitor: `feeds=1`, `paused=true`, feed image 468×268 `nonblack_frac=0.867` (siaran nyata), `paused_after_close=false`.
+  - bukti: kartu fakta tampil (`factcard_btn=Tutup`), lalu tertutup.
+- Probe muat `qa_tmp/probe_loadslots.tscn`: 4 slot (`auto`,`slot1`,`slot2`,`slot3`) termuat,
+  `transitioning=false` setelah tiap muat (tidak ada regresi).
+
+## Catatan
+- Aset `assets/items/TABLET.png` (+`.import`) ditambahkan user dan kini dilacak (item `tablet`).
+- Hantu masih tampil sebagai `ColorRect` placeholder (belum ada sprite final); ganti lewat `@export texture`
+  di `enemy_guardian.tscn` (lihat ASSETS.md).

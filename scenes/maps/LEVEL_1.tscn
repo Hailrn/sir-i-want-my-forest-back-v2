@@ -871,10 +871,10 @@ script = ExtResource("102_nav")
 bounds_node_path = NodePath("../TileMapLayer")
 
 [node name="Camera1" parent="." unique_id=263259937 groups=["l1_camera"] instance=ExtResource("81_camera")]
-position = Vector2(100, -20)
+position = Vector2(122, -178)
 
 [node name="Camera2" parent="." unique_id=1537094826 groups=["l1_camera"] instance=ExtResource("81_camera")]
-position = Vector2(340, 60)
+position = Vector2(91, 184)
 
 [node name="Evidence1" parent="." unique_id=1804411836 groups=["l1_evidence"] instance=ExtResource("82_evidence")]
 position = Vector2(260, -100)

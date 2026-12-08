@@ -13,6 +13,10 @@ extends Node
 const LEVELS_PATH: String = "res://data/levels.json"
 const DEFAULT_SPAWN_ID: StringName = &"default"
 const SPAWN_GROUP: StringName = &"spawn_points"
+## Batas aman transisi (detik). Bila transisi tidak selesai (mis. korut tertinggal
+## karena pergantian scene), state dipulihkan agar pemain tidak terjebak
+## "gagal memuat" (perbaikan muat dari menu utama, permintaan user 2026-12-08).
+const TRANSITION_WATCHDOG_SEC: float = 12.0
 
 ## Durasi tiap fase fade (detik). 0 = tanpa animasi.
 @export_range(0.0, 3.0, 0.05) var fade_duration: float = 0.35
@@ -28,6 +32,8 @@ var _fade_rect: ColorRect = null
 ## ditahan (`change_scene(..., fade_in=false)` sampai `fade_in()` dipanggil).
 var _loading_label: Label = null
 var _is_transitioning: bool = false
+## Pengawas transisi: memulihkan state bila transisi macet.
+var _watchdog: Timer = null
 
 
 func _ready() -> void:
@@ -40,6 +46,18 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_load_levels()
 	_setup_fade_overlay()
+	_setup_watchdog()
+
+
+## Menyiapkan pengawas transisi (lihat TRANSITION_WATCHDOG_SEC).
+func _setup_watchdog() -> void:
+	_watchdog = Timer.new()
+	_watchdog.name = "TransitionWatchdog"
+	_watchdog.one_shot = true
+	_watchdog.wait_time = TRANSITION_WATCHDOG_SEC
+	_watchdog.process_mode = Node.PROCESS_MODE_ALWAYS
+	_watchdog.timeout.connect(_on_watchdog_timeout)
+	add_child(_watchdog)
 
 
 ## Aksi input global `fullscreen` (F11), tersedia di semua scene (Prompt 20).
@@ -89,6 +107,7 @@ func change_scene(path: String, spawn_id: StringName = DEFAULT_SPAWN_ID, fade_in
 		return
 
 	_is_transitioning = true
+	_start_watchdog()
 	await _fade_to(1.0)
 	if not fade_in and _loading_label != null:
 		_loading_label.visible = true
@@ -99,7 +118,7 @@ func change_scene(path: String, spawn_id: StringName = DEFAULT_SPAWN_ID, fade_in
 		await _fade_to(0.0)
 		if _loading_label != null:
 			_loading_label.visible = false
-		_is_transitioning = false
+		_end_transition()
 		return
 
 	# change_scene_to_file bersifat tertunda: tunggu scene baru terpasang
@@ -113,7 +132,7 @@ func change_scene(path: String, spawn_id: StringName = DEFAULT_SPAWN_ID, fade_in
 		return
 
 	await _fade_to(0.0)
-	_is_transitioning = false
+	_end_transition()
 
 
 ## Memudarkan layar masuk setelah transisi yang ditahan (`change_scene` dengan
@@ -122,6 +141,32 @@ func fade_in() -> void:
 	if _loading_label != null:
 		_loading_label.visible = false
 	await _fade_to(0.0)
+	_end_transition()
+
+
+## Menyalakan pengawas transisi.
+func _start_watchdog() -> void:
+	if _watchdog != null:
+		_watchdog.start()
+
+
+## Mengakhiri transisi: hentikan pengawas & tandai selesai.
+func _end_transition() -> void:
+	if _watchdog != null:
+		_watchdog.stop()
+	_is_transitioning = false
+
+
+## Pengawas: bila transisi tak kunjung selesai, pulihkan state agar muat
+## berikutnya tidak diblokir selamanya.
+func _on_watchdog_timeout() -> void:
+	if not _is_transitioning:
+		return
+	push_warning("[SceneManager] transisi macet >%.0f dtk; memulihkan state" % TRANSITION_WATCHDOG_SEC)
+	if _loading_label != null:
+		_loading_label.visible = false
+	if _fade_rect != null:
+		_fade_rect.color.a = 0.0
 	_is_transitioning = false
 
 

@@ -47,6 +47,8 @@ const ITEM_SESAJEN: String = "sesajen"
 ## Id prototipe senter (equipment permanen, pemberian Rasman) & baterai.
 const ITEM_FLASHLIGHT: String = "senter"
 const ITEM_BATTERY: String = "baterai"
+## Id prototipe tablet pemantau kamera (permintaan user 2026-12-08).
+const ITEM_TABLET: String = "tablet"
 ## Nilai cadangan senter/baterai bila `data/balance.json` tidak lengkap.
 const DEFAULT_FLASHLIGHT_CHARGE_MAX: float = 100.0
 const DEFAULT_FLASHLIGHT_DRAIN_PER_SEC: float = 1.5
@@ -185,6 +187,10 @@ var battery_restore: float = DEFAULT_BATTERY_RESTORE
 var flashlight_recharge_duration: float = DEFAULT_FLASHLIGHT_RECHARGE_DURATION
 ## Urutan slot hotbar HUD (id prototipe, maks 6); dapat diubah di inventory.
 var hotbar_order: Array[String] = []
+## Bentuk pemakaian tiap prototipe (id -> nilai `use` di `data/items/items.json`).
+## Dipakai `use_item()` & UI inventory/hotbar untuk menampilkan tombol "Pakai"
+## pada semua item yang berfungsi (permintaan user 2026-12-08).
+var _item_uses: Dictionary = {}
 
 ## Kericuhan pemain 0..`recklessness_max` (Prompt 11; GDD §2.2 pilar 4, §4.2).
 ## Naik dari suara (terutama mencabut tanpa jongkok) dan bibit terinjak; turun
@@ -468,6 +474,7 @@ func _setup_inventory() -> void:
 	inventory.name = "PlayerInventory"
 	inventory.protoset = protoset
 	_init_hotbar_order(protoset)
+	_load_item_uses(protoset)
 	var constraint: ItemCountConstraint = ItemCountConstraint.new()
 	constraint.name = "CapacityConstraint"
 	constraint.capacity = inventory_capacity
@@ -488,6 +495,74 @@ func _init_hotbar_order(protoset: JSON) -> void:
 			if hotbar_order.size() >= HOTBAR_SLOT_COUNT:
 				break
 			hotbar_order.append(id)
+
+
+## Mengisi peta bentuk pemakaian item dari field `use` di `data/items/items.json`.
+func _load_item_uses(protoset: JSON) -> void:
+	_item_uses.clear()
+	var data: Variant = protoset.data
+	if not (data is Dictionary):
+		return
+	for id: String in (data as Dictionary).keys():
+		var entry: Variant = (data as Dictionary)[id]
+		if entry is Dictionary and (entry as Dictionary).has("use"):
+			var use_kind: String = String((entry as Dictionary)["use"]).strip_edges()
+			if use_kind != "":
+				_item_uses[id] = use_kind
+
+
+## Bentuk pemakaian sebuah prototipe ("" bila item tidak punya aksi pakai).
+func get_item_use(prototype_id: String) -> String:
+	return String(_item_uses.get(prototype_id, ""))
+
+
+## True bila item punya aksi pakai (dipakai UI untuk menampilkan tombol "Pakai").
+func is_item_usable(prototype_id: String) -> bool:
+	return get_item_use(prototype_id) != ""
+
+
+## Memakai satu item berdasarkan bentuk pemakaiannya (`use` di items.json).
+## Mengembalikan `{ "ok": bool, "message": String, "action": String }`.
+## `action` diisi "tablet" bila pemanggil harus membuka layar monitor kamera.
+## Semua item punya respons agar tombol "Pakai" selalu berfungsi
+## (permintaan user 2026-12-08).
+func use_item(prototype_id: String) -> Dictionary:
+	if get_item_count(prototype_id) <= 0:
+		return {"ok": false, "message": "Item tidak ada di inventory.", "action": ""}
+	var use_kind: String = get_item_use(prototype_id)
+	match use_kind:
+		"medicine":
+			if use_medicine():
+				return {"ok": true, "message": "Obat dipakai.", "action": ""}
+			return {"ok": false, "message": "Tidak bisa memakai obat.", "action": ""}
+		"supplies":
+			if use_supplies():
+				return {"ok": true, "message": "Perbekalan dipakai.", "action": ""}
+			return {"ok": false, "message": "Tidak bisa memakai perbekalan.", "action": ""}
+		"battery":
+			if not has_flashlight():
+				return {"ok": false, "message": "Senter belum dimiliki.", "action": ""}
+			if flashlight_charge >= flashlight_charge_max:
+				return {"ok": false, "message": "Daya senter sudah penuh.", "action": ""}
+			if use_battery():
+				return {"ok": true, "message": "Baterai dipakai, daya senter terisi.", "action": ""}
+			return {"ok": false, "message": "Tidak bisa memakai baterai.", "action": ""}
+		"flashlight":
+			if not has_flashlight():
+				return {"ok": false, "message": "Senter belum dimiliki.", "action": ""}
+			if not can_use_flashlight() and not flashlight_on:
+				return {"ok": false, "message": "Daya senter habis; isi dengan baterai.", "action": ""}
+			var on: bool = toggle_flashlight()
+			return {"ok": true, "message": "Senter %s." % ("menyala" if on else "mati"), "action": ""}
+		"tablet":
+			# UI pemanggil yang membuka layar monitor (butuh host scene).
+			return {"ok": true, "message": "", "action": "tablet"}
+		"plant":
+			return {"ok": false, "message": "Bibit: dekatkan ke titik tanam lalu tekan E.", "action": ""}
+		"ritual":
+			return {"ok": false, "message": "Sesajen: dipakai di ritual Level 3.", "action": ""}
+		_:
+			return {"ok": false, "message": "Item ini belum bisa dipakai.", "action": ""}
 
 
 ## Jumlah total satu prototipe, menjumlahkan seluruh stack (mis. "bibit").

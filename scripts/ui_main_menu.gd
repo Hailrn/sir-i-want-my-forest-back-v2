@@ -122,7 +122,9 @@ func _on_continue_confirmed() -> void:
 	var slot_id: String = _pending_continue_slot
 	_pending_continue_slot = ""
 	print("[MainMenu] lanjutkan -> slot '%s'" % slot_id)
-	SaveManager.load_from_slot(slot_id)
+	var ok: bool = await SaveManager.load_from_slot(slot_id)
+	if not ok:
+		push_warning("[MainMenu] gagal memuat slot '%s' (berkas rusak atau transisi tertahan)" % slot_id)
 
 
 ## Tombol "Muat": buka daftar slot (otomatis + manual) agar pemain memilih
@@ -134,7 +136,9 @@ func _on_load_pressed() -> void:
 ## Panel slot meminta memuat slot tertentu (sudah dikonfirmasi di dalam panel).
 func _on_load_requested(slot_id: String) -> void:
 	print("[MainMenu] muat -> slot '%s'" % slot_id)
-	SaveManager.load_from_slot(slot_id)
+	var ok: bool = await SaveManager.load_from_slot(slot_id)
+	if not ok:
+		push_warning("[MainMenu] gagal memuat slot '%s' (berkas rusak atau transisi tertahan)" % slot_id)
 
 
 ## Panel slot ditutup: kembalikan fokus ke tombol "Muat".

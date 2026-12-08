@@ -11,13 +11,14 @@ region = Rect2(224, 176, 832, 827)
 size = Vector2(34, 30)
 
 [node name="CameraSpot" type="Area2D"]
+z_index = 2
 script = ExtResource("1_spot")
 prompt_text = "Pasang kamera"
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = SubResource("AtlasTexture_camera")
 scale = Vector2(0.048, 0.048)
-offset = Vector2(0, -19.85)
+offset = Vector2(0, -150)
 
 [node name="Body" type="ColorRect" parent="."]
 visible = false

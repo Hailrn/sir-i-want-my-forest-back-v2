@@ -23,10 +23,21 @@ func _ready() -> void:
 
 
 ## Mengisi kartu dengan satu entri dari `data/facts/karhutla.json`.
-func show_fact(fact: Dictionary) -> void:
+## `next_text` opsional untuk mengganti label tombol (mis. "Tutup" saat kartu
+## dipicu oleh pengambilan bukti; permintaan user 2026-12-08).
+func show_fact(fact: Dictionary, next_text: String = "") -> void:
 	title_label.text = String(fact.get("title", "Kartu fakta karhutla"))
 	body_label.text = String(fact.get("body", ""))
 	source_label.text = String(fact.get("source", ""))
+	if not next_text.is_empty():
+		next_button.text = next_text
+
+
+## Esc/Pause menutup kartu (memancarkan `advanced` yang sama).
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_on_next_pressed()
 
 
 func _on_next_pressed() -> void:

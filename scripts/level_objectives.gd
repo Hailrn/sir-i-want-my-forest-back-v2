@@ -113,6 +113,8 @@ func _on_objective(_player: Node, objective_id: String, node: Node) -> void:
 	_increment(objective_id)
 	if node is Interactable:
 		node.set("enabled", false)
+	if _objective_has_flag(objective_id, "fact_on_collect"):
+		_show_evidence_fact_card(objective_id)
 
 func _on_node_added(node: Node) -> void:
 	# Saat memuat save, pohon hasil pemulihan tidak boleh menambah progres lagi.
@@ -197,10 +199,38 @@ func _show_level_fact_card() -> void:
 	var fact: Variant = (cards as Array)[index]
 	if not (fact is Dictionary):
 		return
+	GameState.mark_fact_card_seen(index)
+	if _show_fact_card(fact, "Lanjut"):
+		print("[LevelObjectives] kartu fakta %d tampil setelah %s" % [index + 1, _level_id])
+
+
+## Menampilkan kartu fakta karhutla (bisa ditutup) saat objektif bertanda
+## `fact_on_collect` dikumpulkan (mis. bukti). Indeks kartu bergilir agar tiap
+## bukti menampilkan fakta berbeda; teks tetap placeholder (AGENTS.md §4.7,
+## permintaan user 2026-12-08).
+func _show_evidence_fact_card(objective_id: String) -> void:
+	var cards: Variant = _read_json(FACT_DATA_PATH).get("cards", [])
+	if not (cards is Array) or (cards as Array).is_empty():
+		return
+	var total: int = (cards as Array).size()
+	var base: int = maxi(0, get_level_fact_index(_level_id))
+	var collected: int = int(_counts.get(objective_id, 1))
+	var index: int = (base + collected - 1) % total
+	var fact: Variant = (cards as Array)[index]
+	if not (fact is Dictionary):
+		return
+	if _show_fact_card(fact, "Tutup"):
+		print("[LevelObjectives] kartu fakta bukti %d tampil (%s)" % [index + 1, objective_id])
+
+
+## Membangun overlay kartu fakta dan mengisinya. Mengembalikan true bila tampil.
+## Mengabaikan permintaan bila sebuah kartu sedang terbuka (tidak menumpuk).
+func _show_fact_card(fact: Dictionary, next_text: String) -> bool:
+	if _fact_card != null and is_instance_valid(_fact_card):
+		return false
 	var scene: PackedScene = load(FACT_CARD_SCENE_PATH) as PackedScene
 	if scene == null:
-		return
-	GameState.mark_fact_card_seen(index)
+		return false
 	_fact_card = scene.instantiate()
 	var host: Node = get_tree().current_scene
 	if host == null:
@@ -209,8 +239,16 @@ func _show_level_fact_card() -> void:
 	if _fact_card.has_signal("advanced"):
 		_fact_card.connect(&"advanced", _on_fact_card_advanced)
 	if _fact_card.has_method("show_fact"):
-		_fact_card.call("show_fact", fact)
-	print("[LevelObjectives] kartu fakta %d tampil setelah %s" % [index + 1, _level_id])
+		_fact_card.call("show_fact", fact, next_text)
+	return true
+
+
+## True bila objektif `objective_id` punya flag `flag` di daftar objektif.
+func _objective_has_flag(objective_id: String, flag: String) -> bool:
+	for obj: Dictionary in _objectives:
+		if String(obj.get("id", "")) == objective_id:
+			return bool(obj.get(flag, false))
+	return false
 
 func _on_fact_card_advanced() -> void:
 	if _fact_card != null and is_instance_valid(_fact_card):
@@ -281,6 +319,10 @@ func _grant_supplies() -> void:
 		_add_bibit(bibit)
 		if money > 0:
 			GameState.add_currency(money)
+		# Tablet pemantau kamera (Level 1; permintaan user 2026-12-08).
+		var tablet := int(_level.get("start_tablet", 0))
+		if tablet > 0:
+			GameState.add_item(GameState.ITEM_TABLET, tablet)
 	var missing := int(_level.get("saplings_required", 5)) - GameState.get_item_count("bibit")
 	_add_bibit(missing)
 

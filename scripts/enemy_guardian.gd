@@ -39,6 +39,12 @@ const DEFAULT_ATTACK_DAMAGE: int = 8
 ## Interval efek kaget (jumpscare) layar penuh, dipakai bila `balance.json`
 ## tidak menyediakan `guardian.jumpscare_interval` (permintaan user 2026-12-08).
 const DEFAULT_JUMPSCARE_INTERVAL: float = 300.0
+## Nilai cadangan untuk mode berkeliaran (Level 1, permintaan user 2026-12-08).
+const DEFAULT_ROAM_SPEED: float = 60.0
+const DEFAULT_ROAM_MIN_DISTANCE: float = 240.0
+const DEFAULT_ROAM_MAX_DISTANCE: float = 440.0
+const DEFAULT_ROAM_PAUSE: float = 1.5
+const DEFAULT_ROAM_REACHED_RADIUS: float = 10.0
 
 ## Tekstur final hantu (opsional). Bila diisi, `Sprite2D` dipakai saat serang.
 @export var texture: Texture2D:
@@ -49,7 +55,7 @@ const DEFAULT_JUMPSCARE_INTERVAL: float = 300.0
 ## SFX tanda placeholder (opsional). Bila kosong, hanya log yang dicetak.
 @export var sign_sfx: AudioStream
 
-enum State { HIDDEN, SIGN, ATTACK }
+enum State { HIDDEN, SIGN, ATTACK, ROAM }
 
 ## Identitas varian (diisi `guardian_spawner` dari `data/guardians.json`).
 var variant_id: String = "kuntilanak"
@@ -60,6 +66,9 @@ var move_speed: float = DEFAULT_MOVE_SPEED
 var attack_damage: int = DEFAULT_ATTACK_DAMAGE
 ## Flag per level: Level 1 false (hanya tanda), Level 2+ true (bisa menyerang).
 var attack_enabled: bool = false
+## Mode berkeliaran (Level 1): hantu tampil terus dan berjalan mengelilingi
+## pemain tanpa menyerang. Diaktifkan `guardian_spawner.roam_enabled`.
+var roam_enabled: bool = false
 
 ## Parameter umum dari `data/balance.json` bagian `guardian`.
 var sign_threshold: int = DEFAULT_SIGN_THRESHOLD
@@ -75,6 +84,12 @@ var near_radius: float = DEFAULT_NEAR_RADIUS
 var near_sanity_dps: float = DEFAULT_NEAR_SANITY_DPS
 ## Interval efek kaget layar penuh (detik); lihat `guardian.jumpscare_interval`.
 var jumpscare_interval: float = DEFAULT_JUMPSCARE_INTERVAL
+## Parameter mode berkeliaran (dari `data/balance.json` §`guardian.roam_*`).
+var roam_speed: float = DEFAULT_ROAM_SPEED
+var roam_min_distance: float = DEFAULT_ROAM_MIN_DISTANCE
+var roam_max_distance: float = DEFAULT_ROAM_MAX_DISTANCE
+var roam_pause: float = DEFAULT_ROAM_PAUSE
+var roam_reached_radius: float = DEFAULT_ROAM_REACHED_RADIUS
 
 var _state: State = State.HIDDEN
 var _timer: float = 0.0
@@ -84,6 +99,9 @@ var _hit_timer: float = 0.0
 var _near_accum: float = 0.0
 var _dialog_active: bool = false
 var _player: Node2D = null
+## Mode berkeliaran: target & jeda.
+var _roam_target: Vector2 = Vector2.ZERO
+var _roam_wait: float = 0.0
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var placeholder: Node2D = $Placeholder
@@ -101,16 +119,21 @@ func _ready() -> void:
 	add_to_group(&"enemy_guardian")
 	_update_variant_visual()
 	_apply_state_visual()
-	print("[Guardian] %s siap (attack_enabled=%s, speed=%.1f, damage=%d)" % [
-		variant_id, attack_enabled, move_speed, attack_damage
+	# `_ready` berjalan saat spawner masih memosisikan node; masuk mode
+	# berkeliaran ditunda satu idle agar posisi awal sudah benar.
+	if roam_enabled:
+		_enter_roam.call_deferred()
+	print("[Guardian] %s siap (attack_enabled=%s, roam=%s, speed=%.1f, damage=%d)" % [
+		variant_id, attack_enabled, roam_enabled, move_speed, attack_damage
 	])
 
 
 ## Dipanggil `guardian_spawner` sebelum node masuk tree. Aman dipanggil
 ## sebelum `_ready` karena hanya mengisi variabel.
-func configure(id: String, data: Dictionary, can_attack: bool) -> void:
+func configure(id: String, data: Dictionary, can_attack: bool, roam: bool = false) -> void:
 	variant_id = id
 	attack_enabled = can_attack
+	roam_enabled = roam
 	variant_name = String(data.get("name", id))
 	variant_color = Color.from_string(String(data.get("color", "")), variant_color)
 	move_speed = maxf(1.0, float(data.get("speed", DEFAULT_MOVE_SPEED)))
@@ -135,6 +158,8 @@ func _process(delta: float) -> void:
 			_process_sign(delta)
 		State.ATTACK:
 			_process_attack(delta)
+		State.ROAM:
+			_process_roam(delta)
 
 
 # ---------------------------------------------------------------------------
@@ -194,6 +219,43 @@ func _process_attack(delta: float) -> void:
 	if distance <= attack_hit_radius and _hit_timer <= 0.0:
 		GameState.apply_sanity_damage(attack_damage, "guardian_serang")
 		_hit_timer = attack_interval
+
+
+# ---------------------------------------------------------------------------
+# Mode berkeliaran (Level 1) — hantu tampil terus, jalan mengelilingi pemain,
+# tanpa menyerang/menguras sanity (permintaan user 2026-12-08).
+# ---------------------------------------------------------------------------
+
+func _enter_roam() -> void:
+	_state = State.ROAM
+	_roam_wait = 0.0
+	_apply_state_visual()
+	_roam_pick_target()
+	print("[Guardian] %s mode berkeliaran (roam)" % variant_id)
+
+
+func _process_roam(delta: float) -> void:
+	if _roam_wait > 0.0:
+		_roam_wait = maxf(_roam_wait - delta, 0.0)
+		return
+	var to_target: Vector2 = _roam_target - global_position
+	var distance: float = to_target.length()
+	if distance <= roam_reached_radius:
+		_roam_wait = roam_pause
+		_roam_pick_target()
+		return
+	var speed: float = roam_speed * GameState.hallucination_enemy_speed_multiplier()
+	global_position += to_target.normalized() * speed * delta
+
+
+## Memilih titik berkeliaran di sekitar pemain (dalam cincin min..maks). Bila
+## pemain belum ada, memakai posisi sekarang.
+func _roam_pick_target() -> void:
+	var player: Node2D = _get_player()
+	var origin: Vector2 = player.global_position if player != null else global_position
+	var angle: float = randf() * TAU
+	var radius: float = randf_range(roam_min_distance, maxf(roam_min_distance, roam_max_distance))
+	_roam_target = origin + Vector2(cos(angle), sin(angle) * 0.6) * radius
 
 
 func _enter_sign() -> void:
@@ -293,9 +355,9 @@ func _update_variant_visual() -> void:
 func _apply_state_visual() -> void:
 	if not is_node_ready():
 		return
-	# Fase TANDA kini menampilkan wujud hantu (bukan hanya bayangan) agar pesan
-	# "hantu muncul" terbaca; serang tetap menyembunyikan/ menampilkan sama.
-	var showing: bool = _state == State.ATTACK or _state == State.SIGN
+	# Fase TANDA & mode berkeliaran menampilkan wujud hantu (bukan hanya
+	# bayangan) agar pesan "hantu muncul" terbaca.
+	var showing: bool = _state == State.ATTACK or _state == State.SIGN or _state == State.ROAM
 	sprite.texture = texture
 	sprite.visible = showing and texture != null
 	body_rect.visible = showing and texture == null
@@ -316,6 +378,11 @@ func _load_balance() -> void:
 	near_radius = DEFAULT_NEAR_RADIUS
 	near_sanity_dps = DEFAULT_NEAR_SANITY_DPS
 	jumpscare_interval = DEFAULT_JUMPSCARE_INTERVAL
+	roam_speed = DEFAULT_ROAM_SPEED
+	roam_min_distance = DEFAULT_ROAM_MIN_DISTANCE
+	roam_max_distance = DEFAULT_ROAM_MAX_DISTANCE
+	roam_pause = DEFAULT_ROAM_PAUSE
+	roam_reached_radius = DEFAULT_ROAM_REACHED_RADIUS
 	if not FileAccess.file_exists(BALANCE_PATH):
 		push_warning("[Guardian] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
 		return
@@ -348,3 +415,13 @@ func _load_balance() -> void:
 		near_sanity_dps = maxf(0.0, float(data["near_sanity_dps"]))
 	if data.has("jumpscare_interval"):
 		jumpscare_interval = maxf(10.0, float(data["jumpscare_interval"]))
+	if data.has("roam_speed"):
+		roam_speed = maxf(1.0, float(data["roam_speed"]))
+	if data.has("roam_min_distance"):
+		roam_min_distance = maxf(0.0, float(data["roam_min_distance"]))
+	if data.has("roam_max_distance"):
+		roam_max_distance = maxf(roam_min_distance, float(data["roam_max_distance"]))
+	if data.has("roam_pause"):
+		roam_pause = maxf(0.0, float(data["roam_pause"]))
+	if data.has("roam_reached_radius"):
+		roam_reached_radius = maxf(1.0, float(data["roam_reached_radius"]))

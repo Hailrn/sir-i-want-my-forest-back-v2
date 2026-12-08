@@ -133,7 +133,8 @@
 		"palm_required": 5,
 		"saplings_required": 5,
 		"start_bibit": 5,
-		"start_currency": 20
+		"start_currency": 20,
+		"start_tablet": 1
 	},
 	"guardian": {
 		"recklessness_max": 100,
@@ -153,7 +154,12 @@
 		"attack_interval": 1.5,
 		"near_radius": 180.0,
 		"near_sanity_dps": 1.5,
-		"jumpscare_interval": 300.0
+		"jumpscare_interval": 300.0,
+		"roam_speed": 60.0,
+		"roam_min_distance": 240.0,
+		"roam_max_distance": 440.0,
+		"roam_pause": 1.5,
+		"roam_reached_radius": 10.0
 	},
 	"boss": {
 		"free_sesajen_if_missing": true,

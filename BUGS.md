@@ -560,3 +560,64 @@ _(bug lama: tidak ada)_
 - Perbaikan: baris aksi **selalu** tampil; ▲/▼ tampil tapi `disabled` saat belum memilih; hint "▲/▼ atur urutan hotbar".
 - Verifikasi: probe `probe_inv70` → `actions_vis=true`, `up_vis=true`, `up_down disabled=true` (belum memilih).
 - Perlu keputusan user? tidak (diminta langsung).
+
+### BUG-028 — Tombol "Pakai" tidak muncul untuk sebagian item
+- Status: ✅ Fixed (Prompt 44i, 2026-12-08)
+- Severity: Major (item tidak bisa dipakai dari inventory)
+- Ditemukan di prompt: 44i   Branch/commit: `feat/lvl1-uses-level1-map`
+- Langkah reproduksi:
+  1. Buka inventory (Tab) dan pilih item selain `obat`/`perbekalan`/`baterai` (mis. `senter`, `sesajen`, atau `tablet`).
+- Hasil aktual: `scripts/ui_inventory.gd` memakai daftar tetap `USABLE_ITEMS = ["obat", "perbekalan", "baterai"]` → tombol "Pakai" disembunyikan untuk item lain; item `tablet` bahkan belum terdaftar sama sekali.
+- Hasil diharapkan: **semua** item punya aksi "Pakai" (permintaan user: "pastikan semua item bisa berfungsi").
+- Perbaikan: bentuk pakai dipindah ke data — field `use` per item di `data/items/items.json`→`GameState._load_item_uses()/get_item_use()/is_item_usable()`; aksi terpusat `GameState.use_item()` (mengembalikan `{ok,message,action}`); `ui_inventory`/`ui_hud` memakai `is_item_usable()`/`use_item()`. Item yang belum punya aksi di tempat (bibit→tanam, sesajen→ritual) memberi **pesan** alih-alih tombol mati.
+- Verifikasi: probe `probe_round2` → `usable tablet/senter/bibit/sesajen=true`; `use senter` ok, `use bibit` pesan tanam, `use tablet` → action `tablet`.
+- Perlu keputusan user? tidak (diminta langsung).
+
+### BUG-029 — Titik pasang kamera mengapung, tidak di tiang listrik
+- Status: ✅ Fixed (Prompt 44i, 2026-12-08)
+- Severity: Minor (tata letak; kamera tampak melayang)
+- Ditemukan di prompt: 44i   Branch/commit: `feat/lvl1-uses-level1-map`
+- Langkah reproduksi:
+  1. Jalankan `lvl_1` dan lihat dua titik pasang kamera (`l1_camera`).
+- Hasil aktual: `Camera1` di `(100,-20)` & `Camera2` di `(340,60)` — tidak berada di tiang `TiangListrik` (`(91,184)`)/`TiangListrik2` `(122,-178)`; sprite camera `offset (0,-19.85)` sehingga tampak mengapung.
+- Hasil diharapkan: titik pasang di **tiang listrik** (pilihan user).
+- Perbaikan: `scenes/maps/LEVEL_1.tscn` `Camera1`→`(122,-178)`, `Camera2`→`(91,184)`; `scenes/items/env_camera_spot.tscn` sprite `offset (0,-150)` + `z_index=2`.
+- Verifikasi: probe `probe_round2` → `spot Camera1 pos=(122,-178)`, `Camera2 pos=(91,184)`.
+- Perlu keputusan user? tidak (user memilih "Pindah ke tiang listrik").
+
+### BUG-030 — Mengambil bukti tidak membuka jendela fakta karhutla
+- Status: ✅ Fixed (Prompt 44i, 2026-12-08)
+- Severity: Minor (konten fakta tidak tersampaikan)
+- Ditemukan di prompt: 44i   Branch/commit: `feat/lvl1-uses-level1-map`
+- Langkah reproduksi:
+  1. Interaksi dengan `Evidence1`/`Evidence2` di `lvl_1`.
+- Hasil aktual: kartu fakta hanya tampil setelah **semua** objektif selesai (`level_objectives._show_level_fact_card`), bukan saat bukti diambil; tidak ada jalur yang bisa dibuka/ditutup per bukti.
+- Hasil diharapkan: mengambil bukti membuka jendela fakta karhutla yang **bisa ditutup**.
+- Perbaikan: `data/levels/lvl_1_objectives.json` objektif `evidence` diberi `fact_on_collect: true`; `scripts/level_objectives.gd` `_show_evidence_fact_card()` (indeks kartu bergilir) + `_show_fact_card()`; `scripts/ui_fact_card.gd` `show_fact(fact, next_text)` (tombol "Tutup") + Esc menutup.
+- Verifikasi: probe `probe_round2` → kartu tampil (`factcard_btn=Tutup`) lalu tertutup.
+- Perlu keputusan user? tidak (diminta langsung).
+
+### BUG-031 — Hantu Level 1 tidak terlihat berkeliaran di peta
+- Status: ✅ Fixed (Prompt 44i, 2026-12-08)
+- Severity: Major (hantu tak terlihat kecuali fase TANDA/jumpscare)
+- Ditemukan di prompt: 44i   Branch/commit: `feat/lvl1-uses-level1-map`
+- Langkah reproduksi:
+  1. Jalankan `lvl_1` dan amati penjaga hutan.
+- Hasil aktual: hantu hanya tampil sesaat di fase TANDA (`recklessness` rendah) dan jumpscare; tidak ada mode berkeliaran yang terlihat terus.
+- Hasil diharapkan: hantu **berkeliaran di peta** tanpa menyerang (pilihan user "Berkeliling di peta").
+- Perbaikan: state `ROAM` di `scripts/enemy_guardian.gd` + parameter `guardian.roam_*` (`data/balance.json`); `scripts/guardian_spawner.gd` `@export roam_enabled`; `scenes/levels/lvl_1.tscn` `roam_enabled=true`, `guardian_attack_enabled=false` (tanpa damage).
+- Verifikasi: probe `probe_round2` → guardian `state=3 (ROAM)`, bergerak `132,1 px` dalam ~1,5 dtk, `body_visible=true`.
+- Perlu keputusan user? tidak (user memilih "Berkeliling di peta").
+
+### BUG-032 — "Muat game dari menu utama gagal" (tidak dapat direproduksi; mitigasi)
+- Status: 🟡 Investigating (mitigasi terpasang, Prompt 44i, 2026-12-08)
+- Severity: Major (bila benar terjadi, memblokir lanjut main)
+- Ditemukan di prompt: 44i   Branch/commit: `feat/lvl1-uses-level1-map`
+- Langkah reproduksi:
+  1. Menu utama → "Lanjutkan" → popup konfirmasi → konfirmasi.
+- Hasil aktual: **tidak dapat direproduksi** — dengan klik nyata, keempat slot (`auto`, `slot1`, `slot2`, `slot3`) termuat ke scene masing-masing (`lvl_1`/`lvl_pre_l1`/`lvl_village`) dan `transitioning=false`. Berkas simpan valid di `user://saves/`.
+- Hasil diharapkan: memuat selalu masuk ke scene level yang disimpan.
+- Perbaikan/mitigasi: `autoload/scene_manager.gd` menambah pengawas transisi (`TRANSITION_WATCHDOG_SEC`=12 dtk) yang memulihkan `_is_transitioning` + menyembunyikan overlay/loading bila transisi macet, sehingga percobaan muat berikutnya tidak terblokir; `scripts/ui_main_menu.gd` `await` hasil `load_from_slot` dan `push_warning` bila gagal (memudahkan diagnosis bila user menemui lagi).
+- Log/screenshot: docs/logs/70_round2_fixes.txt
+- Dugaan penyebab / yang sudah dicoba: transisi macet / korut tertinggal (overlay tak memudar) menjadi dugaan utama; butuh laporan user dengan log console bila terulang.
+- Perlu keputusan user? tidak (perlu laporan ulang bila masih terjadi).

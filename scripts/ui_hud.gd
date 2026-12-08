@@ -452,6 +452,7 @@ func _build_survival_indicator() -> void:
 	_hunger_bar.min_value = 0.0
 	_hunger_bar.texture_under = hunger_bar_empty
 	_hunger_bar.texture_progress = hunger_bar_progress
+	_hunger_bar.texture_over = hunger_bar_empty
 	_hunger_bar.nine_patch_stretch = true
 	panel.add_child(_hunger_bar)
 	_stamina_title = Label.new()
@@ -467,6 +468,7 @@ func _build_survival_indicator() -> void:
 	_stamina_bar.min_value = 0.0
 	_stamina_bar.texture_under = stamina_bar_empty
 	_stamina_bar.texture_progress = stamina_bar_progress
+	_stamina_bar.texture_over = stamina_bar_empty
 	_stamina_bar.nine_patch_stretch = true
 	panel.add_child(_stamina_bar)
 

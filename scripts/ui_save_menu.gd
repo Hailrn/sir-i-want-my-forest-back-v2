@@ -29,11 +29,9 @@ signal load_requested(slot_id: String)
 @onready var status_label: Label = $Center/Panel/VBox/Status
 @onready var back_button: Button = $Center/Panel/VBox/BackButton
 @onready var overwrite_confirm: ConfirmationDialog = $OverwriteConfirm
-## Popup konfirmasi muat kustom (latar `lanjutkan-popup-{outter,inner}-box.png`);
-## mengikuti API ConfirmationDialog secara garis besar (`visible`), bukan subclass.
-@onready var load_confirm: Control = $LoadConfirm
-@onready var load_confirm_button: Button = $LoadConfirm/Center/Frame/Content/Buttons/ConfirmButton
-@onready var load_confirm_cancel: Button = $LoadConfirm/Center/Frame/Content/Buttons/CancelButton
+## Popup konfirmasi muat (scene mandiri `ui_confirm_popup`, aset
+## `lanjutkan-popup-{outter,inner}-box.png`).
+@onready var load_confirm: UIConfirmPopup = $LoadConfirm
 
 ## Mode aktif saat panel terbuka.
 var _mode: Mode = Mode.SAVE
@@ -48,8 +46,8 @@ func _ready() -> void:
 	visible = false
 	back_button.pressed.connect(_on_back_pressed)
 	overwrite_confirm.confirmed.connect(_on_overwrite_confirmed)
-	load_confirm_button.pressed.connect(_on_load_confirmed)
-	load_confirm_cancel.pressed.connect(_on_load_cancelled)
+	load_confirm.confirmed.connect(_on_load_confirmed)
+	load_confirm.cancelled.connect(_on_load_cancelled)
 	SaveManager.slots_changed.connect(_on_slots_changed)
 
 
@@ -79,7 +77,7 @@ func close_menu() -> void:
 	_pending_slot = ""
 	_pending_load_slot = ""
 	overwrite_confirm.hide()
-	load_confirm.visible = false
+	load_confirm.close()
 	print("[UISaveMenu] tutup")
 	closed.emit()
 
@@ -88,7 +86,7 @@ func _open(title: String, hint: String) -> void:
 	title_label.text = title
 	hint_label.text = hint
 	status_label.text = ""
-	load_confirm.visible = false
+	load_confirm.close()
 	_rebuild_slots()
 	visible = true
 	var first: Button = _first_focusable()
@@ -105,10 +103,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if overwrite_confirm.visible:
 		return
 	# Popup konfirmasi muat terbuka: ESC membatalkannya, bukan menutup panel.
-	if load_confirm.visible:
+	if load_confirm.is_open():
 		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 			get_viewport().set_input_as_handled()
-			_on_load_cancelled()
+			load_confirm.cancel()
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
@@ -207,12 +205,11 @@ func _on_load_slot_pressed(slot_id: String) -> void:
 		return
 	# Konfirmasi dulu: memuat akan membuang progres run yang belum disimpan.
 	_pending_load_slot = slot_id
-	load_confirm.visible = true
-	load_confirm_button.grab_focus()
+	load_confirm.open("Muat Simpanan?",
+		"Muat simpanan ini? Progres yang belum disimpan akan hilang.", "Lanjut", "Batal")
 
 
 func _on_load_confirmed() -> void:
-	load_confirm.visible = false
 	if _pending_load_slot == "":
 		return
 	var slot_id: String = _pending_load_slot
@@ -224,7 +221,6 @@ func _on_load_confirmed() -> void:
 ## Membatalkan popup konfirmasi muat (tombol "Batal" / ESC).
 func _on_load_cancelled() -> void:
 	_pending_load_slot = ""
-	load_confirm.visible = false
 
 
 func _on_delete_slot_pressed(slot_id: String) -> void:

@@ -23,6 +23,7 @@
 [ext_resource type="Texture2D" uid="uid://cuyx13tf54js6" path="res://assets/HUD/Button-Keluar-hover.png" id="13_qr86p"]
 [ext_resource type="Texture2D" uid="uid://cmoe8q3qy83ks" path="res://assets/HUD/MainTitle.png" id="19_h3ji8"]
 [ext_resource type="PackedScene" uid="uid://bd80ge7v6toa2" path="res://scenes/levels/lvl_prolog.tscn" id="20_prolog"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ui_confirm_popup.tscn" id="21_confirm"]
 
 [sub_resource type="Gradient" id="Gradient_shadow"]
 offsets = PackedFloat32Array(0, 0.6, 1)
@@ -157,8 +158,7 @@ music_stream = ExtResource("20_bgm")
 
 [node name="SaveMenu" parent="." unique_id=2074260821 instance=ExtResource("4_savemenu")]
 
-[node name="ContinueConfirm" type="ConfirmationDialog" parent="." unique_id=1951866323]
-title = "Lanjutkan Permainan?"
-ok_button_text = "Ya, lanjutkan"
-dialog_text = "Muat simpanan terakhir? Progres yang belum disimpan akan hilang."
-cancel_button_text = "Batal"
+[node name="ConfirmLayer" type="CanvasLayer" parent="."]
+layer = 100
+
+[node name="ContinueConfirm" parent="ConfirmLayer" instance=ExtResource("21_confirm")]

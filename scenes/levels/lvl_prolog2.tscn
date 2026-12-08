@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://data/dialog/warga_cewe_2.dialogue" id="11_cewe2"]
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="12_audio"]
 [ext_resource type="Resource" path="res://data/dialog/prolog2_ibu_after.dialogue" id="13_ibu_after"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ui_inventory.tscn" id="14_inventory"]
 
 [node name="LvlProlog2" unique_id=1964572070 instance=ExtResource("1_map")]
 
@@ -88,3 +89,5 @@ gate_message = "Aku masih belum mau ke sini."
 gate_requires_meta = true
 
 [node name="AudioCues" parent="." instance=ExtResource("12_audio")]
+
+[node name="InventoryUI" parent="." instance=ExtResource("14_inventory")]

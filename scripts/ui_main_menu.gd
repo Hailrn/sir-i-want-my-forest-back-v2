@@ -47,7 +47,7 @@ const DEV_ONLY_FILES: Array[String] = [
 @onready var prolog: Node = $World/SubViewport/Prolog
 @onready var options_menu: CanvasLayer = $UIOptions
 @onready var save_menu: CanvasLayer = $SaveMenu
-@onready var continue_confirm: ConfirmationDialog = $ContinueConfirm
+@onready var continue_confirm: UIConfirmPopup = $ConfirmLayer/ContinueConfirm
 
 @export_group("Menu Transition")
 ## Sejauh mana HUD menu digeser (px) saat "Mulai" ditekan (negatif = ke atas).
@@ -69,6 +69,7 @@ func _ready() -> void:
 	options_button.pressed.connect(_on_options_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	continue_confirm.confirmed.connect(_on_continue_confirmed)
+	continue_confirm.cancelled.connect(_on_continue_cancelled)
 	save_menu.load_requested.connect(_on_load_requested)
 	save_menu.closed.connect(_on_save_menu_closed)
 	start_button.grab_focus()
@@ -96,7 +97,23 @@ func _on_continue_pressed() -> void:
 	if slot_id == "":
 		return
 	_pending_continue_slot = slot_id
-	continue_confirm.popup_centered()
+	continue_confirm.open("Lanjutkan Permainan?",
+		"Muat simpanan terakhir? Progres yang belum disimpan akan hilang.", "Lanjutkan", "Batal")
+
+
+## Popup konfirmasi terbuka: ESC membatalkannya (bukan menutup game).
+func _unhandled_input(event: InputEvent) -> void:
+	if continue_confirm == null or not continue_confirm.is_open():
+		return
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()
+		continue_confirm.cancel()
+
+
+func _on_continue_cancelled() -> void:
+	_pending_continue_slot = ""
+	if continue_button != null and not continue_button.disabled:
+		continue_button.grab_focus()
 
 
 func _on_continue_confirmed() -> void:

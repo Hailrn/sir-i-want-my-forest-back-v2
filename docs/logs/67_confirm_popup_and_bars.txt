@@ -1,0 +1,69 @@
+Prompt 44f — Popup konfirmasi mandiri, urutan bar status, inventory/pause Prolog 2
+Branch: feat/lvl1-uses-level1-map
+Tanggal: 2026-12-08
+
+PERMINTAAN USER
+1. Popup konfirmasi "Lanjutkan" di menu utama belum memakai aset terbaru; jadikan
+   scene mandiri agar konsisten. Tombol "Lanjutkan" **tidak boleh melar** —
+   diskalakan utuh bila terlalu kecil.
+2. Urutan bar status vs progress terbalik: progress harus tampil **di belakang**
+   bar status (bingkai/ikon di atas).
+3. `lvl_prolog2` tidak bisa membuka inventory (Tab) dan menu pause (ESC).
+
+PERUBAHAN
+- Baru `scripts/ui_confirm_popup.gd` (`class_name UIConfirmPopup`) +
+  `scenes/ui/ui_confirm_popup.tscn`: popup modal dengan aset
+  `lanjutkan-popup-outter-box/inner-box/btn.png`. API `open(title, question,
+  confirm_text, cancel_text)`, `close()`, `cancel()`, `is_open()`; sinyal
+  `confirmed` / `cancelled`; ESC ditangani pemanggil.
+  Tombol konfirmasi `TextureButton` 220x63 asli (aspek tetap) + Label teks di
+  atasnya → tidak ada peregangan; `stretch_mode=KEEP_ASPECT_CENTERED`.
+- `scenes/ui/ui_save_menu.tscn`: subtree `LoadConfirm` inline dihapus, diganti
+  instance `ui_confirm_popup.tscn` (node tetap bernama `LoadConfirm`).
+  `scripts/ui_save_menu.gd`: sambungan ke sinyal `confirmed`/`cancelled`,
+  `open()/close()/is_open()/cancel()`; alur `load_requested`/`closed` sama.
+- `scenes/ui/ui_main_menu.tscn`: `ContinueConfirm` (dulu `ConfirmationDialog`
+  bawaan) diganti instance `ui_confirm_popup.tscn` di dalam `ConfirmLayer`
+  (CanvasLayer 100) agar tampil **di atas** `MenuHUD` dan meredupkan seluruh layar.
+  `scripts/ui_main_menu.gd`: buka popup lewat `open(...)`, ESC membatalkan lewat
+  `_unhandled_input`, fokus kembali ke tombol "Lanjutkan".
+- `scenes/levels/lvl_prolog2.tscn`: tambah instance `InventoryUI`
+  (`scenes/ui/ui_inventory.tscn`) — sebelumnya satu-satunya scene gameplay tanpa
+  inventory; `ui_inventory` juga yang meng-instansiasi menu pause, jadi Tab & ESC
+  kini berfungsi.
+- Bar status: `texture_over = <bar-empty>` pada `SanityBar`/`HpBar`
+  (`ui_hud.tscn`), `Bar` (`ui_forest_health_bar.tscn`), dan bar hunger/stamina
+  runtime (`ui_hud.gd`). Urutan gambar `TextureProgressBar`: under → progress →
+  over, sehingga bingkai + ikon (otak/jantung/lambung) tampil di atas isi bar.
+  Efek samping positif: ikon sekarang selalu terlihat, bukan hanya saat 0%.
+
+VERIFIKASI
+- Import: `flatpak run org.godotengine.Godot --headless --path . --import` → OK,
+  `UIConfirmPopup` terdaftar sebagai global class.
+- Probe windowed `qa_tmp/probe_fix67.tscn`:
+    main popup rect=(0,0,1280,720), frame=(200,254,880,212),
+    confirm button size=(220,63) = native (tidak melar)
+    cancel → visible=false
+    save popup tampil benar
+    sanity/hp/forest `texture_over` terisi
+- Probe headless `qa_tmp/probe_confirm_flow67.tscn`:
+    save Batal  → popup=false, panel=true, pending='', tanpa load
+    save Lanjut → popup=false, panel=false, load_requested='slot2'
+    main ESC    → popup=false, pending=''
+    main Lanjut → popup=false
+- Probe headless `qa_tmp/probe_prolog2_ui.tscn`:
+    InventoryUI ada=true; Tab buka=true, Tab kedua tutup=false
+    pause_menu ada=true; ESC buka (paused=true), ESC kedua tutup (paused=false)
+- Run headless `ui_main_menu`, `lvl_prolog2`, `lvl_village` (--quit-after 150)
+  → tanpa SCRIPT/Parse Error (warning lama: Concave polygon, resource at exit).
+- `--smoke` → `[SMOKE] OK`.
+- Screenshot: `docs/logs/67_main_confirm.png`, `67_save_confirm.png`,
+  `67_hud_bars.png`, `67_forest_bar.png`.
+
+CATATAN
+- `OverwriteConfirm` (Timpa Simpanan, `ui_save_menu`) dan `MainMenuConfirm`
+  (Kembali ke Menu Utama, `ui_pause`) masih `ConfirmationDialog` bawaan; tidak
+  diminta di prompt ini. Bisa dimigrasikan ke `ui_confirm_popup` bila user mau.
+- Bar di screenshot memakai nilai 55%/45% untuk membuktikan isi bar berada di
+  belakang bingkai; label angka belum ikut karena probe mengubah node bar
+  langsung (bukan lewat `SignalBus.stats_changed`).

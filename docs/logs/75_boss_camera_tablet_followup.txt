@@ -1,0 +1,39 @@
+Log ringkas — Prompt 48b (2026-12-09): Kamera bos — tuning umpan + tombol tutup inventory
+Branch: feat/boss-camera-tablet
+Engine: Godot 4.7.2.stable (headless, D:\Godot_v4.7.2-stable_win64.exe)
+
+PERMINTAAN USER
+1. PoV kamera terlalu wide -> zoom-in di sekitar tiang listrik.
+2. Aset kamera di tiang listrik hanya muncul setelah kamera dipasang + perkecil scale aset.
+3. Sediakan tombol close/silang di inventory.
+
+PERUBAHAN
+- scripts/ui_camera_monitor.gd: @export feed_zoom (default 3.0) -> Camera2D zoom (3,3).
+- scripts/env_camera_spot.gd:
+    get_view_position() offset -120 -> -48 (agar tiang tetap di tengah saat zoom).
+    _ready(): sprite kamera disembunyikan (visible=false) sebelum dipasang.
+    _set_installed_visual(): sprite.visible=true saat dipasang.
+- scenes/items/env_camera_spot.tscn: Sprite `visible=false` default + scale 0.048 -> 0.03.
+- scenes/ui/ui_inventory.tscn: node baru `Panel/CloseButton` (Button "✕", kanan-atas, tooltip "Tutup (Tab)").
+- scripts/ui_inventory.gd: @onready close_button + connect ke `_on_close_pressed()` (sembunyikan inventory).
+
+VERIFIKASI (headless)
+Probe qa_tmp/probe_followup.tscn (memuat lvl_3, dihapus sebelum commit):
+  [PROBE] sprite awal visible=false scale=(0.03, 0.03)
+  [PROBE] spot is_installed awal=false
+  [CameraSpot] Camera1 dipasang (memakai 1 kamera) -> run_stats.cameras_placed=1
+  [PROBE] setelah pasang: is_installed=true sprite visible=true
+  [PROBE] feed_zoom export=3.0
+  [PROBE] camera zoom=(3.0, 3.0)
+  [PROBE] InventoryUI=true
+  [PROBE] CloseButton ada=true text=✕
+  [PROBE] setelah tombol tutup, inventory visible=false
+
+Scene parse/runtime: lvl_1 / lvl_2 / lvl_3 / lvl_village / ui_main_menu -> SCRIPT/Parse Error = 0.
+
+CATATAN
+- Zoom 3.0 menyamai zoom kamera pemain; mudah disetel lewat Inspector (`feed_zoom`).
+- Offset pandang dikecilkan (-48) supaya tiang tidak keluar frame saat zoom.
+- Sprite kamera masih diberi `modulate` hijau (installed_color) sebagai penanda aktif --
+  kini warnanya hanya terlihat saat terpasang. Bila ingin warna asli, tinggal ubah/hapus.
+- Screenshot tidak tersedia (headless).

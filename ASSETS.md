@@ -324,3 +324,8 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 - **Tiang listrik + titik kamera**: `scenes/environment/env_camera_pole.tscn` (baru) menggabungkan `env_power_pole.tscn` (`assets/buildings/TiangListrik.png`) dengan titik kamera; ditempatkan di `scenes/maps/LEVEL_2.tscn` & `LEVEL_3.tscn` (L3 sengaja lebih banyak tiang daripada kamera). Tanpa aset baru (memakai tiang & kamera yang sudah tercatat).
 - **Umpan tablet**: gambar umpan = render langsung dunia (`SubViewport` berbagi `world_2d`), bukan aset statis; bingkai + tombol/label UI memakai aset/teks. Noise TV saat ganti channel = shader runtime (tanpa berkas aset).
 - **Tidak ada aset final baru** pada prompt 48 selain mendaftarkan `assets/items/Frame-tablet.png` (bingkai tablet) yang diimpor Godot.
+
+### Pembaruan 2026-12-09 (Prompt 48b — tuning kamera & inventory)
+- **Titik kamera** `scenes/items/env_camera_spot.tscn`: `Sprite` kamera (`assets/items/Kamera.png`) **disembunyikan default** (`visible=false`) dan hanya tampil saat kamera terpasang (`scripts/env_camera_spot.gd` `_set_installed_visual()`). Skala diperkecil `0.048`→**`0.03`**. `modulate` hijau (`installed_color`) tetap sebagai penanda aktif (tampak hanya saat terpasang).
+- **Umpan tablet**: pembesaran kamera lewat `@export feed_zoom` (default 3.0) di `scripts/ui_camera_monitor.gd`; offset pandang `env_camera_spot.get_view_position()` `-120`→`-48`. Tanpa aset baru.
+- **Inventory**: tombol tutup (`Panel/CloseButton`, teks "✕") di `scenes/ui/ui_inventory.tscn` memakai font tema default (belum ada aset tombol khusus) — target final skin UI inventory. Tanpa berkas aset baru.

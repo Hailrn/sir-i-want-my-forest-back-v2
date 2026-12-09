@@ -32,6 +32,9 @@ const DEFAULT_FRAME_SIZE: Vector2 = Vector2(1354, 804)
 @export_range(0.0, 0.5) var margin_bottom: float = 0.10
 ## Lama animasi noise TV saat ganti channel (detik).
 @export var static_duration: float = 0.35
+## Pembesaran umpan kamera (semakin besar = makin zoom-in di sekitar tiang).
+## Permintaan user 2026-12-09: umpan semula terlalu lebar.
+@export_range(1.0, 8.0, 0.5) var feed_zoom: float = 3.0
 
 var _spots: Array[Node] = []
 var _index: int = 0
@@ -173,6 +176,7 @@ func _build_ui() -> void:
 	_camera = Camera2D.new()
 	_camera.name = "FeedCamera"
 	_camera.enabled = true
+	_camera.zoom = Vector2(feed_zoom, feed_zoom)
 	_viewport.add_child(_camera)
 
 	# Noise TV jadul saat ganti channel.

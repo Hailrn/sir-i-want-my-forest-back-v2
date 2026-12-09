@@ -41,6 +41,10 @@ func _ready() -> void:
 	add_to_group(&"camera_spots")
 	if toast_label != null:
 		toast_label.visible = false
+	# Aset kamera hanya tampil setelah kamera dipasang (permintaan user
+	# 2026-12-09): sebelum dipasang, yang terlihat hanya tiang listrik.
+	if sprite != null:
+		sprite.visible = false
 	_apply_persisted.call_deferred()
 	_update_prompt()
 
@@ -51,8 +55,10 @@ func is_installed() -> bool:
 
 
 ## Posisi pandang kamera untuk umpan monitor tablet (sedikit ke atas dari tiang).
+## Offset dikecilkan + umpan dizoom (`ui_camera_monitor.feed_zoom`) agar pandangan
+## fokus di sekitar tiang (permintaan user 2026-12-09: umpan semula terlalu lebar).
 func get_view_position() -> Vector2:
-	return global_position + Vector2(0.0, -120.0)
+	return global_position + Vector2(0.0, -48.0)
 
 
 func _process(delta: float) -> void:
@@ -99,6 +105,7 @@ func _set_installed_visual() -> void:
 	if body != null:
 		body.color = installed_color
 	if sprite != null:
+		sprite.visible = true
 		sprite.modulate = installed_color
 	if name_label != null:
 		name_label.text = "Terpasang"

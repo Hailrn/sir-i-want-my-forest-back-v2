@@ -8,6 +8,8 @@
 [ext_resource type="Texture2D" uid="uid://b7mmgxkr77l00" path="res://assets/buildings/HalteBus.png" id="6_q6cq4"]
 [ext_resource type="Texture2D" uid="uid://djtpvj1b5jodu" path="res://assets/bus/Bus1.png" id="7_bus1"]
 [ext_resource type="Texture2D" uid="uid://b74e5r6rvlxh6" path="res://assets/bus/Bus2.png" id="8_bus2"]
+[ext_resource type="PackedScene" uid="uid://0sx2wmytxke8" path="res://scenes/environment/env_tree.tscn" id="8_egjut"]
+[ext_resource type="PackedScene" uid="uid://6lnc40xyvm3o" path="res://scenes/environment/env_dry_tree.tscn" id="9_issl7"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_pfgwt"]
 blend_mode = 3
@@ -122,6 +124,7 @@ offset = Vector2(550.73724, -262.4401)
 polygon = PackedVector2Array(-413.31866, 138.47989, -536.90704, 82.87987, 122.23126, -234.04019, 239.93457, -184.00015)
 
 [node name="Bus" type="Node2D" parent="." unique_id=1339968311]
+y_sort_enabled = true
 position = Vector2(-193, 28)
 
 [node name="Sprite" type="AnimatedSprite2D" parent="Bus" unique_id=1253395605]
@@ -137,6 +140,7 @@ position = Vector2(660, -168)
 enabled = false
 
 [node name="Player" parent="." unique_id=1862847683 instance=ExtResource("2_player")]
+y_sort_enabled = true
 position = Vector2(-184, -32)
 
 [node name="CutsceneCamera" type="Camera2D" parent="Player" unique_id=520993239]
@@ -183,7 +187,56 @@ theme_override_colors/font_color = Color(0.9, 0.85, 0.75, 0.9)
 theme_override_font_sizes/font_size = 22
 text = "PROLOG"
 
+[node name="Tree" parent="." unique_id=261272082 instance=ExtResource("8_egjut")]
+position = Vector2(-351, 40)
+
+[node name="Tree2" parent="." unique_id=643431139 instance=ExtResource("8_egjut")]
+position = Vector2(91, 29)
+
+[node name="Tree3" parent="." unique_id=1162717870 instance=ExtResource("8_egjut")]
+position = Vector2(-207, 219)
+
+[node name="Tree4" parent="." unique_id=490122694 instance=ExtResource("8_egjut")]
+position = Vector2(-59, 222)
+
+[node name="Tree5" parent="." unique_id=1018343187 instance=ExtResource("8_egjut")]
+position = Vector2(-117, 177)
+
+[node name="Tree6" parent="." unique_id=1780625076 instance=ExtResource("8_egjut")]
+position = Vector2(195, 17)
+
+[node name="DryTree" parent="." unique_id=1122064491 instance=ExtResource("9_issl7")]
+position = Vector2(-297, 30)
+
+[node name="DryTree6" parent="." unique_id=1524811407 instance=ExtResource("9_issl7")]
+position = Vector2(12, 190)
+
+[node name="DryTree8" parent="." unique_id=1079583330 instance=ExtResource("9_issl7")]
+position = Vector2(180, 120)
+
+[node name="DryTree9" parent="." unique_id=1353103980 instance=ExtResource("9_issl7")]
+position = Vector2(93, 225)
+
+[node name="DryTree7" parent="." unique_id=1864972521 instance=ExtResource("9_issl7")]
+position = Vector2(135, 78)
+
+[node name="DryTree2" parent="." unique_id=1948053688 instance=ExtResource("9_issl7")]
+position = Vector2(-109, -65)
+
+[node name="DryTree3" parent="." unique_id=1448116223 instance=ExtResource("9_issl7")]
+position = Vector2(-55, -85)
+
+[node name="DryTree4" parent="." unique_id=85400043 instance=ExtResource("9_issl7")]
+position = Vector2(-424, 92)
+
+[node name="DryTree5" parent="." unique_id=696867302 instance=ExtResource("9_issl7")]
+position = Vector2(-424, 92)
+
+[node name="DryTree10" parent="." unique_id=1550430234 instance=ExtResource("9_issl7")]
+position = Vector2(-278, -55)
+
 [node name="BusStation" type="Sprite2D" parent="." unique_id=1095782957]
+y_sort_enabled = true
 position = Vector2(-194.00003, -74)
 scale = Vector2(0.12, 0.12)
 texture = ExtResource("6_q6cq4")

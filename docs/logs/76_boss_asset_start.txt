@@ -1,0 +1,46 @@
+Log ringkas — Prompt 48c (2026-12-09): Aset boss dipakai + makelar muncul sejak awal Level 3
+Branch: feat/boss-camera-tablet
+Engine: Godot 4.7.2.stable (headless, D:\Godot_v4.7.2-stable_win64.exe)
+
+PERMINTAAN USER
+1. Boss muncul langsung di awal permainan tanpa menyelesaikan task dulu.
+2. Gunakan aset boss-nya.
+
+PERUBAHAN
+- scenes/enemies/boss_makelar.tscn:
+    + ext_resource Texture2D `assets/NPC/boss/Idle-down.png` (uid://d1y3ipnl8slor).
+    + sub_resource AtlasTexture `AtlasTexture_boss` region Rect2(172, 28, 1702, 1881)
+      (memotong padding transparan; bbox alpha dari `Image.get_used_rect()`).
+    + root `texture = SubResource("AtlasTexture_boss")` (lewat @export `texture`, bukan
+      hardcode di logika; `boss_makelar._apply_visual()` menampilkan Sprite & menyembunyikan
+      placeholder ColorRect otomatis).
+    + `Sprite` posisi (0,-24) -> (0,-42) + scale 0.045 (tinggi render ~85 px, kaki di y=0;
+      pembanding NPC/penjaga ~53-55 px).
+- scenes/levels/lvl_3.tscn: `BossEncounterDirector.deactivate_boss_on_start` true -> false.
+- scripts/boss_encounter_director.gd: bila `deactivate_boss_on_start == false` ->
+  `_activated = true`, arm `SesajenRamSite.armed = true`, `_set_boss_active(true)`,
+  cetak "[BossEncounter] makelar aktif sejak awal level". Jadi makelar tidak dipindah ulang
+  saat objektif selesai (tetap di posisi arena). Pintu keluar tetap terkunci sampai boss tumbang.
+
+VERIFIKASI (headless)
+1) Aset: `Image.get_used_rect()` = P(172,28) S(1702,1881); 0 kolom kosong -> single frame.
+2) Probe qa_tmp/probe_boss_start.tscn (memuat lvl_3, dihapus sebelum commit):
+   [Boss] makelar siap (speed=95.0, damage=12, keberanian=100, waktu=180 dtk)
+   [BossEncounter] makelar aktif sejak awal level
+   [PROBE] boss visible=true process_mode=0 is_physics_processing=true
+   [PROBE] sprite visible=true tex=...AtlasTexture_boss scale=(0.045, 0.045) pos=(0.0, -42.0)
+   [PROBE] placeholder visible=false
+   [PROBE] bar visible=true
+   [PROBE] courage=100/100
+   [PROBE] drain_courage 100->85
+   [PROBE] ram site armed=true
+   [PROBE] director _activated=true
+   [PROBE] ExitDoor enabled=false
+3) Scene parse/runtime: lvl_1 / lvl_2 / lvl_3 / lvl_boss_defeat -> SCRIPT/Parse Error = 0.
+
+CATATAN
+- Karena makelar aktif sejak awal, timer `level_time_limit` (180 dtk) juga jalan sejak awal;
+  makelar mengejar & menyerang kapan saja. Bila ingin makelar hanya muncul di puncak (perilaku
+  lama), cukup set `deactivate_boss_on_start = true` lagi di `lvl_3.tscn`.
+- Posisi makelar tetap di `Boss.position` arena (285,-400); pemain spawn di marker (285,-141).
+- Screenshot tidak tersedia (headless).

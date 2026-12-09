@@ -12,6 +12,10 @@ extends Node
 ##
 ## Node ini juga memulihkan alur saat memuat save: bila objektif sudah selesai,
 ## makelar langsung diaktifkan; bila makelar sudah tumbang, pintu langsung dibuka.
+##
+## Bila `deactivate_boss_on_start = false`, makelar **aktif sejak awal level**
+## (tidak menunggu objektif) dan situs sesajen langsung di-arm
+## (permintaan user 2026-12-09; Level 3 di setel demikian).
 
 @export var boss_path: NodePath
 @export var exit_door_path: NodePath
@@ -19,7 +23,8 @@ extends Node
 @export var objectives_path: NodePath
 ## Node situs sesajen yang di-arm saat makelar muncul.
 @export var ram_site_path: NodePath
-## Bila true, makelar dinonaktifkan sampai objektif selesai.
+## Bila true, makelar dinonaktifkan sampai objektif selesai. Bila false, makelar
+## sudah aktif sejak awal level (situs sesajen ikut di-arm).
 @export var deactivate_boss_on_start: bool = true
 ## Bila true, makelar muncul di dekat pemain (offset `boss_spawn_offset`) saat
 ## objektif selesai; bila false, memakai `boss_start_position`.
@@ -59,8 +64,17 @@ func _ready() -> void:
 		return
 	if deactivate_boss_on_start:
 		_set_boss_active(false)
-	if _objectives_complete():
-		_activate_boss()
+		if _objectives_complete():
+			_activate_boss()
+	else:
+		# Makelar tampil sejak awal level (permintaan user 2026-12-09): tandai
+		# sudah aktif agar tidak dipindah ulang saat objektif selesai, dan arm
+		# situs sesajen supaya ritual bisa dilakukan kapan saja.
+		_activated = true
+		if _ram_site != null:
+			_ram_site.set("armed", true)
+		_set_boss_active(true)
+		print("[BossEncounter] makelar aktif sejak awal level")
 
 
 ## True bila makelar sudah tumbang (save/load).

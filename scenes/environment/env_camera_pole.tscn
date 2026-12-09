@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/env_power_pole.tscn" id="1_pole"]
+[ext_resource type="PackedScene" path="res://scenes/items/env_camera_spot.tscn" id="2_spot"]
+
+[node name="CameraPole" type="Node2D"]
+
+[node name="Pole" parent="." instance=ExtResource("1_pole")]
+
+[node name="CameraSpot" parent="." groups=["l1_camera"] instance=ExtResource("2_spot")]

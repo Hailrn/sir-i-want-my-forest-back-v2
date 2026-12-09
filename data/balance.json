@@ -183,7 +183,9 @@
 		"confuse_duration": 1.0,
 		"frighten_interval": 4.0,
 		"frighten_duration": 1.2,
-		"sesajen_ram_radius": 90.0
+		"sesajen_ram_radius": 90.0,
+		"camera_capture_drain": 15,
+		"camera_capture_cooldown": 3.0
 	},
 	"levels": {
 		"lvl_2": {

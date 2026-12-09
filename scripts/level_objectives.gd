@@ -78,6 +78,7 @@ func _ready() -> void:
 		_door.interacted.connect(_on_exit)
 	_restore_checkpoint()
 	_restore_progress()
+	_ensure_cameras()
 	_ensure_forest_recovery()
 	_refresh_ui()
 	_check_complete()
@@ -306,6 +307,21 @@ func _on_exit(_player: Node) -> void:
 		GameState.set_phase(_phase_from_index(exit_phase))
 	if exit_scene_path != "":
 		SceneManager.change_scene(exit_scene_path)
+
+## Memberi item kamera sejumlah tugas level (`cameras_required`) agar bisa
+## dipasang bebas di tiang listrik (permintaan user 2026-12-09). Menghitung
+## kamera yang sudah terpasang (progres/checkpoint) & yang masih di inventory
+## agar tidak terjadi duplikasi saat save/load atau retry.
+func _ensure_cameras() -> void:
+	var required := int(_level.get("cameras_required", 0))
+	if required <= 0:
+		return
+	var placed := int(_counts.get("camera", 0))
+	var have := GameState.get_item_count(GameState.ITEM_CAMERA)
+	var missing := required - placed - have
+	for _i: int in range(maxi(missing, 0)):
+		if not GameState.add_item(GameState.ITEM_CAMERA, 1):
+			break
 
 func _grant_supplies() -> void:
 	# Saat memuat save, inventory & meta sudah dipulihkan; jangan beri bibit awal

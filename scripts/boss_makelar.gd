@@ -104,6 +104,7 @@ func _ready() -> void:
 	_load_balance()
 	courage = courage_max
 	time_remaining = level_time_limit
+	add_to_group(&"boss")
 	_apply_persisted()
 	# Snapshot aman Level 3 (D-012): item/currency yang dibawa pemain (termasuk
 	# sesajen) dipertahankan saat gagal, sehingga ritual bisa dicoba ulang.
@@ -376,6 +377,10 @@ func is_defeated() -> bool:
 
 func get_courage() -> int:
 	return courage
+
+
+func get_courage_max() -> int:
+	return courage_max
 
 
 func get_time_remaining() -> float:

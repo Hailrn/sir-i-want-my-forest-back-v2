@@ -317,3 +317,10 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 - **Portrait Kuntilanak**: `assets/NPC/kunti/Portrait.png` (4 ekspresi, grid 2×2, sel 768×512) didaftarkan di `data/portraits.tres` sebagai `Kuntilanak/{flat,happy,angry,confused}` (untuk balloon dialog); ekspresi **marah** (kuadran kiri-bawah) dipakai sebagai foto **jumpscare** di `scenes/hud/ui_hud.tscn`.
 - **Catatan nama berkas**: `assets/NPC/kunti/Move-idle._` (unduhan Google Drive, ekstensi rusak) di-rename ke `Move-idle.png` agar Godot mengimpornya. `assets/musuh/` berisi duplikat (zip + `Idle-down.png` = bos) — tidak dipakai ulang.
 - **Tidak ada aset final baru**: semua masih memakai aset yang di-upload user; target final tetap `assets/final/enemies/guardian_*.png`.
+
+## Catatan 2026-12-09 (kamera bos: tablet live, ikon kamera, tiang listrik)
+- **Bingkai tablet**: `assets/items/Frame-tablet.png` (aset user, 1354×804) dipakai sebagai `frame_texture` (kolom `@export`, bukan hardcode path) di `scenes/ui/ui_camera_monitor.tscn` — bingkai tablet terpusat, layar umpan di dalamnya. Status ✅ (aset final dari user).
+- **Ikon item kamera**: `assets/items/Kamera.png` dipakai sebagai sprite titik kamera (`env_camera_spot`) **dan** ikon item `kamera` lewat kolom `image` `data/items/items.json` — bukan hardcode di logika. Status ✅.
+- **Tiang listrik + titik kamera**: `scenes/environment/env_camera_pole.tscn` (baru) menggabungkan `env_power_pole.tscn` (`assets/buildings/TiangListrik.png`) dengan titik kamera; ditempatkan di `scenes/maps/LEVEL_2.tscn` & `LEVEL_3.tscn` (L3 sengaja lebih banyak tiang daripada kamera). Tanpa aset baru (memakai tiang & kamera yang sudah tercatat).
+- **Umpan tablet**: gambar umpan = render langsung dunia (`SubViewport` berbagi `world_2d`), bukan aset statis; bingkai + tombol/label UI memakai aset/teks. Noise TV saat ganti channel = shader runtime (tanpa berkas aset).
+- **Tidak ada aset final baru** pada prompt 48 selain mendaftarkan `assets/items/Frame-tablet.png` (bingkai tablet) yang diimpor Godot.

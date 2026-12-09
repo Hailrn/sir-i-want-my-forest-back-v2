@@ -95,6 +95,9 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _dialog_active or get_tree().paused:
 		return
+	# Tablet kamera terbuka: biarkan tablet yang menangani Tab/Esc.
+	if get_tree().get_first_node_in_group(&"camera_monitor") != null:
+		return
 	if event.is_action_pressed("inventory"):
 		visible = not visible
 		if not visible:

@@ -621,3 +621,16 @@ _(bug lama: tidak ada)_
 - Log/screenshot: docs/logs/70_round2_fixes.txt
 - Dugaan penyebab / yang sudah dicoba: nama aplikasi (`config/name`) = penentu folder `user://`; jangan diubah tanpa migrasi simpanan.
 - Perlu keputusan user? tidak (nama lama dipertahankan agar simpanan tidak hilang).
+
+### BUG-033 — Warning engine saat membuka tablet kamera (`SubViewport` size dengan container `stretch`)
+- Status: ✅ Fixed (Prompt 48, 2026-12-09)
+- Severity: Minor (warning, bukan crash; umpan tetap tampil)
+- Ditemukan di prompt: 48   Branch/commit: `feat/boss-camera-tablet`
+- Langkah reproduksi:
+  1. Buka tablet kamera (`ui_camera_monitor`) yang berisi `SubViewportContainer(stretch=true)` + `SubViewport`.
+  2. `_layout()` menetapkan `_viewport.size` manual.
+- Hasil aktual: `WARNING: Can't change the size of a SubViewport with a SubViewportContainer parent that has stretch enabled.` (dari `scripts/ui_camera_monitor.gd`).
+- Hasil diharapkan: tanpa warning; ukuran umpan mengikuti container.
+- Perbaikan: jangan menetapkan `_viewport.size` manual — `SubViewportContainer.stretch=true` sudah mengurus ukuran `SubViewport`.
+- Verifikasi: probe headless `qa_tmp/probe_camera.tscn` (dihapus) → warning hilang; umpan & capture tetap bekerja.
+- Perlu keputusan user? tidak.

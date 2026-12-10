@@ -67,7 +67,6 @@
 		"max_stack_size": 1,
 		"price": 30,
 		"image": "res://assets/items/SESAJEN_ULTRA_PRO_MAX.png",
-		"use": "ritual",
-		"requires_meta": "l2_completed"
+		"use": "ritual"
 	}
 }

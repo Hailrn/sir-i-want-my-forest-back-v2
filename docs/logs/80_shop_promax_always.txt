@@ -1,0 +1,30 @@
+# Log 80 — Sesajen Ultra Pro Max selalu tersedia di toko Rasman
+Tanggal: 2026-12-10 · Branch: feat/boss-camera-tablet · Prompt: 48g
+
+Permintaan user (verbatim):
+"sesajen pro max belum tersedia di shop"
+
+Tindak lanjut: user memilih opsi **"Munculkan selalu, tanpa syarat tamat L2"**
+(sebelumnya item digating meta `l2_completed`, lihat AS-153 / log 78).
+
+## Diagnosa
+Mekanisme gating memang bekerja sesuai desain lama (item baru muncul setelah tamat
+Level 2). Probe instansiasi `scenes/ui/ui_shop.tscn`:
+- tanpa `l2_completed` → 6 baris (Bibit, Obat, Perbekalan, Sesajen, Baterai, Tablet);
+- dengan `l2_completed` → 7 baris (+ "Sesajen Ultra Pro Max").
+Jadi penyebabnya bukan bug render/urutan, melainkan **sengaja terkunci** sampai
+tamat Level 2. Karena user ingin item selalu ada, gating dihapus.
+
+## Perubahan
+- `data/items/items.json`: kolom `"requires_meta": "l2_completed"` **dihapus** dari
+  entri `sesajen_ultra_pro_max` (field lain tidak berubah: `price 30`,
+  `max_stack_size 1`, `use "ritual"`, `image` aset user). Karena tidak ada lagi
+  item yang memakai `requires_meta`, item ini selalu lolos `_is_unlocked()`.
+- **Tidak ada perubahan kode.** Helper generik `ui_shop.gd._is_unlocked()` tetap
+  ada (inert tanpa kolom `requires_meta`) agar mekanisme data-driven tetap tersedia
+  bila nanti ada item yang perlu digating.
+
+## Verifikasi (headless, Godot 4.7.2)
+Probe sementara tanpa meta apa pun (`l2_completed`/`l1_completed` dihapus) →
+toko menampilkan **7 baris** termasuk **"Sesajen Ultra Pro Max"**: **LULUS**.
+JSON tetap valid (tidak ada Parse Error saat dimuat `ui_shop`).

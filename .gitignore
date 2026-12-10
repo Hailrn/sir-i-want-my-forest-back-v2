@@ -2,6 +2,8 @@
 builds/
 *.tmp
 export_credentials.cfg
+# Hasil export/build (jangan di-commit; lihat export_presets.cfg)
+*.exe
 .mcp/
 # Scratch QA (probe/screenshot/backup sementara) — jangan di-commit
 qa_tmp/

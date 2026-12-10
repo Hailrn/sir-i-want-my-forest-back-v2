@@ -339,3 +339,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 ### Pembaruan 2026-12-10 (Prompt 48e — altar sesajen ultra pro max)
 - **Ikon item** `assets/items/SESAJEN_ULTRA_PRO_MAX.png` (aset user, 3690×2540) kini dipakai item baru `sesajen_ultra_pro_max` lewat kolom `image` di `data/items/items.json`; baris tabel baru ditambahkan (✅).
 - **Altar sesajen Level 3** `scenes/levels/lvl_3.tscn` (node `SesajenRamSite`): placeholder `ColorRect` + `Label` "ALTAR" inline (belum ada aset altar final) — baris tabel baru (⬜), target final `assets/final/env/altar.png` (sama seperti `env_altar.tscn`). Tidak ada berkas aset baru lain.
+
+### Pembaruan 2026-12-10 (Prompt 48f — hantu Level 3 = Kuntilanak)
+- **Hantu Level 3** kini seragam varian **kuntilanak** (permintaan user): `GuardianSpawner.variant_id` `"genderuwo"`→`"kuntilanak"` dan `BossGhostEffects.variant_id="kuntilanak"` di `scenes/levels/lvl_3.tscn`. **Tidak ada berkas aset baru** — memakai `assets/NPC/kunti/kuntilanak_frames.tres` (baris tabel "Penjaga hutan (varian hantu)" di atas sudah ✅). Baris tabel tidak berubah; hanya varian yang dipasang berbeda.
+- **Catatan visual:** `scripts/boss_ghost_effects.gd` `_force_ghost_visible()` sekarang menampilkan `AnimatedSprite2D` untuk varian ber-animasi (kuntilanak) dan menyembunyikan placeholder `ColorRect`; varian tanpa aset (genderuwo/pocong) tetap `ColorRect`.

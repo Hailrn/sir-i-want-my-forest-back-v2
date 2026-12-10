@@ -3,7 +3,8 @@ extends Node2D
 ## Prompt 13 bagian C; GDD §3 poin 5, §4.3).
 ##
 ## Dipicu `SignalBus.ritual_completed` (altar sesajen selesai). Memunculkan satu
-## `enemy_guardian` varian `boss_placeholder` dari `data/guardians.json`, lalu
+## `enemy_guardian` sesuai `variant_id` dari `data/guardians.json` (Level 3
+## memakai `kuntilanak`, permintaan user 2026-12-10), lalu
 ## **mengendalikan** hantu itu untuk terus mengerubungi boss:
 ##   - memperlambat (speed multiplier boss),
 ##   - mengacaukan arah (dorongan arah acak berkala),
@@ -253,15 +254,25 @@ func _spawn_ghost() -> void:
 func _force_ghost_visible() -> void:
 	if _ghost == null:
 		return
+	# Varian ber-animasi (mis. kuntilanak, permintaan user 2026-12-10) memakai
+	# `AnimatedSprite2D` `Anim`; tampilkan itu dan JANGAN paksa placeholder
+	# `ColorRect` (kotak warna akan menutupi sprite). Varian tanpa animasi tetap
+	# memakai placeholder `Body` + `NameLabel`.
+	var anim: AnimatedSprite2D = _ghost.get_node_or_null("Anim") as AnimatedSprite2D
+	var animated: bool = anim != null and anim.sprite_frames != null
 	var shadow: ColorRect = _ghost.get_node_or_null("Placeholder/Shadow") as ColorRect
 	if shadow != null:
 		shadow.visible = false
 	var body: ColorRect = _ghost.get_node_or_null("Placeholder/Body") as ColorRect
 	if body != null:
-		body.visible = true
+		body.visible = not animated
 	var name_label: Label = _ghost.get_node_or_null("Placeholder/NameLabel") as Label
 	if name_label != null:
 		name_label.visible = true
+	if animated:
+		anim.visible = true
+		if not anim.is_playing():
+			anim.play()
 
 
 func _on_boss_ended() -> void:

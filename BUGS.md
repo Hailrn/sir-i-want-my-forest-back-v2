@@ -634,3 +634,14 @@ _(bug lama: tidak ada)_
 - Perbaikan: jangan menetapkan `_viewport.size` manual — `SubViewportContainer.stretch=true` sudah mengurus ukuran `SubViewport`.
 - Verifikasi: probe headless `qa_tmp/probe_camera.tscn` (dihapus) → warning hilang; umpan & capture tetap bekerja.
 - Perlu keputusan user? tidak.
+
+### BUG-034 — Warning UID kedaluwarsa pada `npc_ibu.tscn` di scene desa
+- Status: ⬜ Open (pre-existing; ditemukan saat Prompt 48d, tidak diperbaiki di prompt ini)
+- Severity: Minor (warning; Godot otomatis memakai path teks, scene tetap normal)
+- Ditemukan di prompt: 48d   Branch: `feat/boss-camera-tablet`
+- Langkah reproduksi:
+  1. Muat `res://scenes/levels/lvl_village.tscn`.
+- Hasil aktual: `WARNING: res://scenes/levels/lvl_village.tscn:5 - ext_resource, invalid UID: uid://dtqjxid7878s4 - using text path instead: res://scenes/characters/npc_ibu.tscn`.
+- Hasil diharapkan: tanpa warning (UID di ext_resource cocok dengan `npc_ibu.tscn.uid`).
+- Catatan: bukan akibat perubahan 48d; perlu re-save scene di editor atau samakan UID.
+- Perlu keputusan user? tidak.

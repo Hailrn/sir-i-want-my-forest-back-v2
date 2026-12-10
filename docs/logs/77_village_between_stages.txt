@@ -1,0 +1,48 @@
+Log ringkas — Prompt 48d (2026-12-10): Kembali ke desa antar-stage + pulih status otomatis
+Branch: feat/boss-camera-tablet
+Engine: Godot 4.7.2.stable (headless, D:\Godot_v4.7.2-stable_win64.exe)
+
+PERMINTAAN USER
+"Setelah menyelesaikan stage 2 kembali ke desa dulu, jadi setiap menyelesaikan stage
+player bisa beristirahat, beli item, dan mengembalikan status HP, MENTAL, dll."
+Klarifikasi (dijawab user):
+  - Mekanisme istirahat: "Otomatis penuh saat tiba di desa".
+  - Level 3 (bos): "Tetap langsung ke epilog" (tidak lewat desa dulu).
+
+PERUBAHAN
+- scenes/levels/lvl_2.tscn:
+    LevelObjectives.exit_scene_path "res://scenes/levels/lvl_3.tscn" -> "res://scenes/levels/lvl_village.tscn".
+    exit_meta tetap "l2_completed" -> gerbang Level 3 di desa otomatis terbuka setelah L2.
+- scripts/village_rest.gd (BARU):
+    Node `VillageRest` memulihkan status saat desa dimuat (deferred):
+    `GameState.restore_stats_full()` (sanity/mental + HP) + `GameState.reset_survival()`
+    (stamina penuh, kelaparan 0, sprint tidak terkunci). Cetak
+    "[VillageRest] status dipulihkan penuh di desa (HP/mental/stamina/kelaparan)".
+- scenes/levels/lvl_village.tscn:
+    + ext_resource Script res://scripts/village_rest.gd (id 13_rest) + UID scripts/village_rest.gd.uid.
+    + node `VillageRest` (Node) index 109.
+- Shop NPC di desa sudah ada (npc_shop/ui_shop) sehingga "beli item" tetap tersedia antar-stage.
+
+ALUR SEKARANG
+  L1 selesai -> DESA (istirahat/belanja, status penuh) -> gerbang L2 -> L2
+  L2 selesai -> DESA (istirahat/belanja, status penuh) -> gerbang L3 (butuh l2_completed) -> L3
+  L3/bos tumbang -> EPILOG (langsung, tanpa lewat desa).
+
+VERIFIKASI (headless)
+Probe qa_tmp/probe_village_rest.tscn (dihapus sebelum commit):
+  [PROBE] lvl_2 exit_scene_path=res://scenes/levels/lvl_village.tscn
+  [PROBE] lvl_2 exit_meta=l2_completed
+  [PROBE] Level3Door gate_meta=l2_completed gate_requires_meta=true target=lvl_3
+  [PROBE] sebelum desa sanity=10 hp=20 stamina=5 hunger=90
+  [VillageRest] status dipulihkan penuh di desa (HP/mental/stamina/kelaparan)
+  [PROBE] sesudah desa sanity=100 hp=100 stamina=100 hunger=0
+
+Scene parse/runtime: lvl_1 / lvl_2 / lvl_3 / lvl_village -> SCRIPT/Parse Error = 0.
+
+CATATAN
+- Pemulihan dilakukan setiap desa dimuat (hub aman). Pada alur gagal, `fail_handler`
+  sudah memanggil `restore_stats_full()`; pemulihan desa bersifat idempoten (tidak berbahaya).
+- Warning lama saat memuat lvl_village: "ext_resource, invalid UID: uid://dtqjxid7878s4
+  - using text path instead: res://scenes/characters/npc_ibu.tscn" (tidak terkait prompt
+  ini; Godot otomatis memakai path teks). Dicatat sebagai BUG-034 (Open, minor).
+- Screenshot tidak tersedia (headless).

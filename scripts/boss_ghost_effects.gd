@@ -3,7 +3,8 @@ extends Node2D
 ## Prompt 13 bagian C; GDD §3 poin 5, §4.3).
 ##
 ## Dipicu `SignalBus.ritual_completed` (altar sesajen selesai). Memunculkan satu
-## `enemy_guardian` varian `boss_placeholder` dari `data/guardians.json`, lalu
+## `enemy_guardian` sesuai `variant_id` dari `data/guardians.json` (Level 3
+## memakai `kuntilanak`, permintaan user 2026-12-10), lalu
 ## **mengendalikan** hantu itu untuk terus mengerubungi boss:
 ##   - memperlambat (speed multiplier boss),
 ##   - mengacaukan arah (dorongan arah acak berkala),
@@ -28,6 +29,9 @@ const DEFAULT_CONFUSE_DURATION: float = 1.0
 const DEFAULT_FRIGHTEN_INTERVAL: float = 4.0
 const DEFAULT_FRIGHTEN_DURATION: float = 1.2
 const DEFAULT_COURAGE_DRAIN_PER_SEC: float = 16.0
+## Laju kuras keberanian **setelah** sesajen ultra pro max ditaruh di altar
+## (permintaan user 2026-12-10: drain diperlambat supaya pertarungan ~30 detik).
+const DEFAULT_COURAGE_DRAIN_AFTER_RITUAL: float = 3.0
 const DEFAULT_GHOST_DRAIN_PER_SEC: float = 4.0
 const DEFAULT_RITUAL_CIRCLE_RADIUS: float = 150.0
 
@@ -57,6 +61,9 @@ var confuse_duration: float = DEFAULT_CONFUSE_DURATION
 var frighten_interval: float = DEFAULT_FRIGHTEN_INTERVAL
 var frighten_duration: float = DEFAULT_FRIGHTEN_DURATION
 var courage_drain_per_sec: float = DEFAULT_COURAGE_DRAIN_PER_SEC
+## Laju kuras keberanian setelah sesajen ultra pro max ditaruh di altar
+## (permintaan user 2026-12-10). Dipakai bila `require_circle` false.
+var courage_drain_per_sec_after_ritual: float = DEFAULT_COURAGE_DRAIN_AFTER_RITUAL
 ## Keberanian boss hanya turun saat boss di dalam lingkaran hantu (Prompt 21).
 var ghost_drain_per_sec: float = DEFAULT_GHOST_DRAIN_PER_SEC
 var ritual_circle_radius: float = DEFAULT_RITUAL_CIRCLE_RADIUS
@@ -65,6 +72,8 @@ var _boss = null
 var _ghost: Node2D = null
 var _circle = null
 var _active: bool = false
+## True setelah sesajen ultra pro max ditaruh di altar (ritual selesai).
+var _ritual_done: bool = false
 var _orbit_angle: float = 0.0
 var _confuse_timer: float = 0.0
 var _frighten_timer: float = 0.0
@@ -137,7 +146,11 @@ func _process(delta: float) -> void:
 
 ## Laju kuras keberanian per detik: `ghost_drain_per_sec` di dalam lingkaran,
 ## `courage_drain_per_sec` bila lingkaran tidak diperlukan (Level 3 tanpa altar).
+## Setelah sesajen ultra pro max ditaruh di altar, laju diperlambat jadi
+## `courage_drain_per_sec_after_ritual` (permintaan user 2026-12-10).
 func _courage_drain_rate() -> float:
+	if not require_circle and _ritual_done:
+		return courage_drain_per_sec_after_ritual
 	return courage_drain_per_sec if not require_circle else ghost_drain_per_sec
 
 
@@ -153,6 +166,7 @@ func _on_ritual_completed() -> void:
 	_spawn_ghost()
 	if _ghost == null:
 		return
+	_ritual_done = true
 	_active = true
 	_confuse_timer = confuse_interval
 	_frighten_timer = frighten_interval
@@ -240,15 +254,25 @@ func _spawn_ghost() -> void:
 func _force_ghost_visible() -> void:
 	if _ghost == null:
 		return
+	# Varian ber-animasi (mis. kuntilanak, permintaan user 2026-12-10) memakai
+	# `AnimatedSprite2D` `Anim`; tampilkan itu dan JANGAN paksa placeholder
+	# `ColorRect` (kotak warna akan menutupi sprite). Varian tanpa animasi tetap
+	# memakai placeholder `Body` + `NameLabel`.
+	var anim: AnimatedSprite2D = _ghost.get_node_or_null("Anim") as AnimatedSprite2D
+	var animated: bool = anim != null and anim.sprite_frames != null
 	var shadow: ColorRect = _ghost.get_node_or_null("Placeholder/Shadow") as ColorRect
 	if shadow != null:
 		shadow.visible = false
 	var body: ColorRect = _ghost.get_node_or_null("Placeholder/Body") as ColorRect
 	if body != null:
-		body.visible = true
+		body.visible = not animated
 	var name_label: Label = _ghost.get_node_or_null("Placeholder/NameLabel") as Label
 	if name_label != null:
 		name_label.visible = true
+	if animated:
+		anim.visible = true
+		if not anim.is_playing():
+			anim.play()
 
 
 func _on_boss_ended() -> void:
@@ -301,6 +325,7 @@ func _load_balance() -> void:
 	frighten_interval = DEFAULT_FRIGHTEN_INTERVAL
 	frighten_duration = DEFAULT_FRIGHTEN_DURATION
 	courage_drain_per_sec = DEFAULT_COURAGE_DRAIN_PER_SEC
+	courage_drain_per_sec_after_ritual = DEFAULT_COURAGE_DRAIN_AFTER_RITUAL
 	ghost_drain_per_sec = DEFAULT_GHOST_DRAIN_PER_SEC
 	ritual_circle_radius = DEFAULT_RITUAL_CIRCLE_RADIUS
 	if not FileAccess.file_exists(BALANCE_PATH):
@@ -325,6 +350,8 @@ func _load_balance() -> void:
 		frighten_duration = maxf(0.1, float(data["frighten_duration"]))
 	if data.has("courage_drain_per_sec"):
 		courage_drain_per_sec = maxf(0.1, float(data["courage_drain_per_sec"]))
+	if data.has("courage_drain_per_sec_after_ritual"):
+		courage_drain_per_sec_after_ritual = maxf(0.1, float(data["courage_drain_per_sec_after_ritual"]))
 	if data.has("ghost_drain_per_sec"):
 		ghost_drain_per_sec = maxf(0.1, float(data["ghost_drain_per_sec"]))
 	if data.has("ritual_circle_radius"):

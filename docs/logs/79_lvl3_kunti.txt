@@ -1,0 +1,45 @@
+# Log 79 — Level 3 memakai hantu Kuntilanak (kunti) saja
+Tanggal: 2026-12-10 · Branch: feat/boss-camera-tablet · Prompt: 48f
+
+Permintaan user (verbatim):
+"ganti hantu di level 3 dengan kunti saja, asetnya juga sudah ada soalnya"
+
+## Perubahan
+Level 3 punya dua sumber hantu: `GuardianSpawner` (berkeliaran/menyerang) dan
+`BossGhostEffects` (mengganggu makelar setelah sesajen ultra pro max ditaruh).
+Keduanya kini memakai varian **kuntilanak**.
+
+- `scenes/levels/lvl_3.tscn`:
+  - `GuardianSpawner.variant_id` `"genderuwo"` → **`"kuntilanak"`**
+    (`guardian_attack_enabled=true`, `roam_enabled=true` tetap).
+  - `BossGhostEffects` diberi override **`variant_id = "kuntilanak"`**
+    (sebelumnya memakai default skrip `"boss_placeholder"`).
+- `scripts/boss_ghost_effects.gd` `_force_ghost_visible()` dibuat sadar-varian:
+  - varian ber-animasi (`Anim.sprite_frames != null`, mis. kuntilanak) → tampilkan
+    `AnimatedSprite2D` `Anim` (play) + `NameLabel`, sembunyikan placeholder
+    `ColorRect` `Body`/`Shadow` (dulu kotak warna dipaksa tampil dan menutupi sprite);
+  - varian tanpa animasi → perilaku lama (placeholder `Body` + `NameLabel`).
+  - Docstring header diperbarui (varian dari `variant_id`; Level 3 = kuntilanak).
+- **Aset:** tidak ada berkas baru. Memakai `assets/NPC/kunti/kuntilanak_frames.tres`
+  yang sudah terdaftar di `data/guardians.json` (`frames`, 8 arah, `AnimatedSprite2D`).
+
+## Catatan keseimbangan (data-driven, dari `data/guardians.json`)
+- Hantu berkeliaran L3 kini memakai statistik kuntilanak: **speed 70** (dulu genderuwo
+  55), **damage 8** (dulu 12). Damage boss-harasser tidak relevan (attack dimatikan).
+- Ingin nilai lain? Ubah `data/guardians.json` §`kuntilanak` (tanpa menyentuh kode).
+
+## Catatan scene
+`scenes/levels/lvl_3.tscn` juga memuat churn re-save editor Godot (uid/index/unique_id)
+dan tweak posisi dari sisi user (mis. posisi Boss). Sifatnya netral: properti yang
+hilang (`exit_door_path`, `start_phase`, `exit_phase`, `spawn_near_player`,
+`boss_spawn_offset`) semuanya sama dengan nilai default skrip, dan posisi Boss
+di-override saat runtime oleh `spawn_near_player=true`. Tidak diubah balik.
+
+## Verifikasi (headless, Godot 4.7.2)
+Probe instansiasi `lvl_3` → **9/9 PASS**:
+- hantu berkeliaran: `variant=kuntilanak`, `has_anim=true`, `frames=true`,
+  `anim_visible=true`, `playing=true`, `body_visible=false`;
+- setelah altar (sesajen ultra pro max ditaruh): hantu pengganggu boss ada,
+  `variant=kuntilanak`, `Anim` punya `SpriteFrames`, `Anim` tampil+playing,
+  placeholder `Body` tersembunyi.
+HASIL: LULUS (gagal=0). Tidak ada SCRIPT/Parse Error.

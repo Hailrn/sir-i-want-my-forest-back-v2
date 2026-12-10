@@ -1,126 +1,143 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3 uid="uid://75rh4518w48n"]
 
-[ext_resource type="PackedScene" path="res://scenes/maps/LEVEL_3.tscn" id="1_map"]
+[ext_resource type="PackedScene" uid="uid://cl5tsuv3qiv5i" path="res://scenes/maps/LEVEL_3.tscn" id="1_map"]
 [ext_resource type="PackedScene" path="res://scenes/system/survival_needs.tscn" id="2_survival"]
 [ext_resource type="PackedScene" path="res://scenes/system/hallucination_director.tscn" id="3_director"]
-[ext_resource type="Script" path="res://scripts/guardian_spawner.gd" id="4_guardian"]
+[ext_resource type="Script" uid="uid://c1y1y4dnrl3ax" path="res://scripts/guardian_spawner.gd" id="4_guardian"]
 [ext_resource type="PackedScene" path="res://scenes/system/occluder_fade.tscn" id="5_occluder"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/boss_makelar.tscn" id="6_boss"]
-[ext_resource type="Script" path="res://scripts/boss_ghost_effects.gd" id="7_ghost"]
-[ext_resource type="Script" path="res://scripts/boss_encounter_director.gd" id="8_encounter"]
-[ext_resource type="Script" path="res://scripts/sesajen_ram_site.gd" id="9_ram"]
+[ext_resource type="Script" uid="uid://bcij6agwvsxyx" path="res://scripts/boss_ghost_effects.gd" id="7_ghost"]
+[ext_resource type="Script" uid="uid://c177tk3y0hkcb" path="res://scripts/boss_encounter_director.gd" id="8_encounter"]
+[ext_resource type="Script" uid="uid://buxhai7f8foh3" path="res://scripts/sesajen_ram_site.gd" id="9_ram"]
 
-[node name="Lvl3" instance=ExtResource("1_map")]
+[sub_resource type="CircleShape2D" id="CircleShape2D_altar"]
+radius = 60.0
+
+[node name="Lvl3" unique_id=1860294803 instance=ExtResource("1_map")]
 y_sort_enabled = true
 
-[node name="Player" parent="."]
+[node name="OccluderFade" parent="TileMapLayer/sawit7" parent_id_path=PackedInt32Array(2110109288) index="4" unique_id=1179821478 instance=ExtResource("5_occluder")]
+
+[node name="OccluderFade" parent="TileMapLayer/sawit8" parent_id_path=PackedInt32Array(2069917435) index="4" unique_id=1193399735 instance=ExtResource("5_occluder")]
+
+[node name="OccluderFade" parent="TileMapLayer/sawit9" parent_id_path=PackedInt32Array(143325275) index="4" unique_id=791754659 instance=ExtResource("5_occluder")]
+
+[node name="OccluderFade" parent="TileMapLayer/sawit10" parent_id_path=PackedInt32Array(1360707115) index="4" unique_id=643033404 instance=ExtResource("5_occluder")]
+
+[node name="Player" parent="." index="4" unique_id=816418994]
 visible = true
 z_index = 0
-position = Vector2(285, -141)
 
-[node name="default" parent="."]
+[node name="default" parent="." index="5" unique_id=753107812]
 visible = true
 position = Vector2(285, -141)
 
-[node name="Camera1" parent="."]
+[node name="Camera1" parent="." index="7" unique_id=263259937]
 visible = true
 
-[node name="Camera2" parent="."]
+[node name="Camera2" parent="." index="8" unique_id=1537094826]
 visible = true
 
-[node name="Evidence1" parent="."]
+[node name="Evidence1" parent="." index="13" unique_id=1804411836]
 visible = true
 
-[node name="Evidence2" parent="."]
+[node name="Evidence2" parent="." index="14" unique_id=645749672]
 visible = true
 
-[node name="EnemyPatrol1" parent="."]
+[node name="EnemyPatrol1" parent="." index="15" unique_id=545274206]
 visible = true
 
-[node name="ExitDoor" parent="."]
+[node name="ExitDoor" parent="." index="16" unique_id=1345946990]
 visible = true
 prompt_text = "Akhiri penyelidikan"
 
-[node name="Body" parent="ExitDoor"]
+[node name="Body" parent="ExitDoor" index="0" unique_id=233296177]
 visible = true
 
-[node name="Label" parent="ExitDoor"]
+[node name="Label" parent="ExitDoor" index="1" unique_id=1646262057]
 visible = true
 text = "PINTU KELUAR"
 
-[node name="LevelObjectives" parent="."]
+[node name="LevelObjectives" parent="." index="17" unique_id=581645153]
 visible = true
 objectives_path = "res://data/levels/lvl_3_objectives.json"
 balance_section = "levels.lvl_3"
-start_phase = 1
 supplies_meta = &"l3_supplies_given"
-exit_door_path = NodePath("../ExitDoor")
 exit_meta = &"l3_completed"
-exit_phase = 2
 exit_scene_path = "res://scenes/levels/lvl_epilog.tscn"
 
-[node name="UIObjectives" parent="LevelObjectives"]
+[node name="UIObjectives" parent="LevelObjectives" index="0" unique_id=1115574901]
 visible = true
 
-[node name="ObjectiveHint" parent="LevelObjectives"]
+[node name="ObjectiveHint" parent="LevelObjectives" index="1" unique_id=1922211897]
 visible = true
 
-[node name="HUD" parent="."]
+[node name="HUD" parent="." index="18" unique_id=1133981078]
 visible = true
 
-[node name="ForestHealthBar" parent="."]
+[node name="ForestHealthBar" parent="." index="19" unique_id=88763045]
 visible = true
 
-[node name="InventoryUI" parent="."]
+[node name="InventoryUI" parent="." index="20" unique_id=11345255]
 visible = true
 
-[node name="EnvDarkness" parent="."]
+[node name="EnvDarkness" parent="." index="21" unique_id=182448367]
 visible = true
 
-[node name="PhaseOverlay" parent="."]
+[node name="PhaseOverlay" parent="." index="22" unique_id=2122481414]
 visible = true
 
-[node name="TutorialHint" parent="."]
+[node name="TutorialHint" parent="." index="23" unique_id=239788961]
 visible = true
 
-[node name="GuardianSpawner" type="Node2D" parent="."]
+[node name="GuardianSpawner" type="Node2D" parent="." index="25" unique_id=632543525]
 position = Vector2(0, 40)
 script = ExtResource("4_guardian")
-variant_id = "genderuwo"
+variant_id = "kuntilanak"
 guardian_attack_enabled = true
 roam_enabled = true
 
-[node name="Boss" parent="." instance=ExtResource("6_boss")]
-position = Vector2(285, -400)
+[node name="Boss" parent="." index="26" unique_id=603917808 instance=ExtResource("6_boss")]
+position = Vector2(228, -154)
 
-[node name="SesajenRamSite" type="Node2D" parent="."]
+[node name="SesajenRamSite" type="Area2D" parent="." index="27" unique_id=1262368883]
 position = Vector2(-300, 160)
 script = ExtResource("9_ram")
+prompt_text = "Taruh Sesajen Ultra Pro Max"
 
-[node name="BossGhostEffects" type="Node2D" parent="."]
+[node name="Body" type="ColorRect" parent="SesajenRamSite" index="0" unique_id=770895063]
+offset_left = -26.0
+offset_top = -56.0
+offset_right = 26.0
+color = Color(0.313726, 0.290196, 0.254902, 1)
+
+[node name="Label" type="Label" parent="SesajenRamSite" index="1" unique_id=79500490]
+offset_left = -90.0
+offset_top = -76.0
+offset_right = 90.0
+offset_bottom = -56.0
+text = "ALTAR"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SesajenRamSite" index="2" unique_id=367106112]
+position = Vector2(0, -20)
+shape = SubResource("CircleShape2D_altar")
+
+[node name="BossGhostEffects" type="Node2D" parent="." index="28" unique_id=811148783]
 script = ExtResource("7_ghost")
 boss_path = NodePath("../Boss")
 altar_path = NodePath("../SesajenRamSite")
+variant_id = "kuntilanak"
 require_circle = false
 
-[node name="BossEncounterDirector" type="Node" parent="."]
+[node name="BossEncounterDirector" type="Node" parent="." index="29" unique_id=879305523]
 script = ExtResource("8_encounter")
 boss_path = NodePath("../Boss")
 exit_door_path = NodePath("../ExitDoor")
 objectives_path = NodePath("../LevelObjectives")
 ram_site_path = NodePath("../SesajenRamSite")
 deactivate_boss_on_start = false
-spawn_near_player = true
-boss_spawn_offset = Vector2(340, -260)
 
-[node name="OccluderFade" parent="TileMapLayer/sawit7" instance=ExtResource("5_occluder")]
+[node name="SurvivalNeeds" parent="." index="30" unique_id=701466950 instance=ExtResource("2_survival")]
 
-[node name="OccluderFade" parent="TileMapLayer/sawit8" instance=ExtResource("5_occluder")]
-
-[node name="OccluderFade" parent="TileMapLayer/sawit9" instance=ExtResource("5_occluder")]
-
-[node name="OccluderFade" parent="TileMapLayer/sawit10" instance=ExtResource("5_occluder")]
-
-[node name="SurvivalNeeds" parent="." instance=ExtResource("2_survival")]
-
-[node name="HallucinationDirector" parent="." instance=ExtResource("3_director")]
+[node name="HallucinationDirector" parent="." index="31" unique_id=1494744502 instance=ExtResource("3_director")]

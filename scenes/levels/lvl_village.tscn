@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://nogxfttv15xv" path="res://scenes/environment/env_level_gate.tscn" id="10_gate"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ui_inventory.tscn" id="11_inventory"]
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="12_audio"]
+[ext_resource type="Script" path="res://scripts/village_rest.gd" id="13_rest"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_village_npc"]
 radius = 40.0
@@ -137,3 +138,6 @@ debug_bypass_gate = true
 [node name="InventoryUI" parent="." index="107" unique_id=1390400298 instance=ExtResource("11_inventory")]
 
 [node name="AudioCues" parent="." index="108" unique_id=215951342 instance=ExtResource("12_audio")]
+
+[node name="VillageRest" type="Node" parent="." index="109"]
+script = ExtResource("13_rest")

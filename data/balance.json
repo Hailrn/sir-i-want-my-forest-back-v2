@@ -175,6 +175,7 @@
 		"level_time_limit": 180.0,
 		"courage_max": 100,
 		"courage_drain_per_sec": 16.0,
+		"courage_drain_per_sec_after_ritual": 3.0,
 		"ghost_drain_per_sec": 4.0,
 		"ritual_circle_radius": 150.0,
 		"harass_radius": 280.0,

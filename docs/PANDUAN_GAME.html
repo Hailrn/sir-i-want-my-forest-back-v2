@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Panduan Bermain — Sir I want my forest back</title>
+<!--
+  Sumber HTML untuk docs/PANDUAN_GAME.pdf (panduan bermain, gaya hitam-putih).
+  Regenerasi PDF (Windows, memakai Edge):
+    msedge --headless=new --disable-gpu --no-pdf-header-footer \
+      --print-to-pdf="docs\PANDUAN_GAME.pdf" "file:///<path>/docs/PANDUAN_GAME.html"
+  Isi bersumber dari docs/GDD.md, data/balance.json, data/items/items.json,
+  data/levels/*.json, dan kode skrip; teks cerita sebagian masih [PLACEHOLDER — Game Research].
+-->
+
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: "Segoe UI", "Calibri", Arial, sans-serif;
+    font-size: 10.5pt; line-height: 1.5; color: #000000; margin: 0;
+  }
+  h1, h2, h3 { font-family: "Segoe UI Semibold", "Segoe UI", Arial, sans-serif; }
+  h1 { color: #000000; }
+  h2 {
+    color: #000000; background: none;
+    border-bottom: 2px solid #000000;
+    padding: 0 0 5px; font-size: 15pt;
+    margin: 26px 0 12px; page-break-after: avoid;
+  }
+  h3 { color: #000000; font-size: 12pt; margin: 16px 0 6px; page-break-after: avoid; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0 6px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+  code, .kbd {
+    font-family: "Consolas", "Courier New", monospace;
+    background: #f0f0f0; border: 1px solid #999999; border-radius: 4px;
+    padding: 0 5px; font-size: 9.5pt; color: #000000;
+  }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 9.8pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #808080; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #e0e0e0; color: #000000; }
+  tr:nth-child(even) td { background: #f5f5f5; }
+  .tip {
+    background: #f5f5f5; border-left: 4px solid #000000; padding: 8px 12px;
+    border-radius: 0; margin: 10px 0; page-break-inside: avoid;
+  }
+  .warn {
+    background: #ffffff; border: 1px solid #000000; border-left: 4px solid #000000;
+    padding: 8px 12px; border-radius: 0; margin: 10px 0; page-break-inside: avoid;
+  }
+  .note { font-size: 9pt; color: #333333; font-style: italic; }
+  .cover { text-align: center; padding-top: 70mm; page-break-after: always; }
+  .cover h1 { font-size: 30pt; margin: 0 0 6px; line-height: 1.15; }
+  .cover .sub { font-size: 13pt; color: #000000; margin-bottom: 40px; }
+  .cover .meta { margin-top: 50px; font-size: 10pt; color: #000000; line-height: 1.8; }
+  .pagebreak { page-break-before: always; }
+  .toc ol { list-style: none; padding-left: 0; counter-reset: item; }
+  .toc ol li { counter-increment: item; margin: 5px 0; font-size: 11pt; }
+  .toc ol li::before { content: counter(item) ". "; color: #000000; font-weight: 600; }
+  .small { font-size: 9.3pt; }
+</style>
+</head>
+<body>
+
+<!-- ===== COVER ===== -->
+<div class="cover">
+  <h1>Sir I want my forest back</h1>
+  <div class="sub">Panduan Bermain Resmi</div>
+  <p style="max-width:110mm;margin:0 auto;color:#000000;">
+    Game stealth-survival isometrik 2D tentang Disa yang pulang kampung
+    dan menemukan hutan masa kecilnya dibakar untuk kebun sawit ilegal.
+  </p>
+  <div class="meta">
+    <strong>Versi:</strong> sesuai build 2026-12-10 (Godot 4.7.2)<br>
+    <strong>Platform:</strong> Windows (juga direncanakan Linux)<br>
+    <strong>Mode:</strong> Single-player · ±30 menit<br>
+    <strong>Genre:</strong> Stealth · Survival · Cerita
+  </div>
+</div>
+
+<!-- ===== DAFTAR ISI ===== -->
+<h2>Daftar Isi</h2>
+<div class="toc">
+<ol>
+  <li>Menjalankan Game</li>
+  <li>Kontrol</li>
+  <li>Layar HUD &amp; Statistik</li>
+  <li>Fase Hari (Siang → Malam → Pagi)</li>
+  <li>Mekanik Inti</li>
+  <li>Inventory, Hotbar &amp; Item</li>
+  <li>Toko &amp; Ekonomi</li>
+  <li>Alur Cerita &amp; Level</li>
+  <li>Objektif per Level</li>
+  <li>Boss Level 3 — Ritual Sesajen</li>
+  <li>Gagal &amp; Mengulang</li>
+  <li>Ending</li>
+  <li>Tips &amp; Strategi</li>
+  <li>Pemecahan Masalah</li>
+</ol>
+</div>
+
+<!-- ===== 1 ===== -->
+<div class="pagebreak"></div>
+<h2>1. Menjalankan Game</h2>
+<p>
+  Game dikemas sebagai <strong>satu file mandiri</strong> (<em>PCK</em> tertanam),
+  jadi tidak ada file pendamping yang perlu disalin.
+</p>
+<ol>
+  <li>Buka folder hasil build, lalu klik dua kali
+      <code>sir_i_want_my_forest_back.exe</code>.</li>
+  <li>Jendela default 1280×720. Tekan <span class="kbd">F11</span> untuk
+      layar penuh.</li>
+  <li>Dari <strong>Menu Utama</strong>, pilih <em>Mulai / New Game</em> untuk
+      memulai dari Prolog.</li>
+</ol>
+<div class="tip">
+  <strong>Belum punya file .exe-nya?</strong> Buat dengan perintah (dari folder proyek):
+  <br><code>godot --headless --path . --export-release "Windows Desktop" ".\sir_i_want_my_forest_back.exe"</code>
+  <br><span class="note">Butuh Godot 4.7.2 + template export 4.7.2 terpasang.</span>
+</div>
+
+<!-- ===== 2 ===== -->
+<h2>2. Kontrol</h2>
+<p>Semua kontrol keyboard. Gerak memakai 8 arah (kombinasi dua tombol).</p>
+<table>
+  <thead><tr><th>Tombol</th><th>Aksi</th><th>Catatan</th></tr></thead>
+  <tbody>
+    <tr><td><span class="kbd">W A S D</span> / <span class="kbd">↑ ← ↓ →</span></td><td>Gerak 8 arah</td><td>Gerak diagonal pakai dua tombol</td></tr>
+    <tr><td><span class="kbd">Shift</span> / <span class="kbd">Ctrl</span> (tahan)</td><td><strong>Sprint</strong></td><td>Lebih cepat, <strong>jauh lebih berisik</strong> &amp; mudah terdeteksi</td></tr>
+    <tr><td><span class="kbd">E</span></td><td>Interaksi</td><td>Cabut sawit, tanam bibit, pasang kamera, bicara NPC, altar</td></tr>
+    <tr><td><span class="kbd">F</span></td><td>Nyalakan/matikan senter</td><td>Menghabiskan daya baterai</td></tr>
+    <tr><td><span class="kbd">R</span></td><td>Pakai item slot terpilih</td><td>Tahan <span class="kbd">R</span> saat slot baterai = isi ulang senter</td></tr>
+    <tr><td><span class="kbd">1</span>–<span class="kbd">6</span></td><td>Pilih slot hotbar</td><td>6 slot di bawah-tengah</td></tr>
+    <tr><td><span class="kbd">Q</span></td><td>Pakai obat cepat</td><td>Pulihkan sanity</td></tr>
+    <tr><td><span class="kbd">Tab</span></td><td>Buka/tutup inventory</td><td>Urutkan &amp; pakai item</td></tr>
+    <tr><td><span class="kbd">X</span></td><td>Lewati dialog</td><td>Percepat teks</td></tr>
+    <tr><td><span class="kbd">Esc</span></td><td>Jeda</td><td>Menu jeda</td></tr>
+    <tr><td><span class="kbd">F11</span></td><td>Layar penuh</td><td>—</td></tr>
+  </tbody>
+</table>
+<p class="note">Tombol debug <span class="kbd">F9</span> (kurangi sanity) hanya aktif di
+build <em>debug</em>; tidak berfungsi di build rilis.</p>
+
+<!-- ===== 3 ===== -->
+<h2>3. Layar HUD &amp; Statistik</h2>
+<p>Di layar ada beberapa indikator yang harus terus diperhatikan:</p>
+<table>
+  <thead><tr><th>Indikator</th><th>Maksud</th><th>Habis →</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Sanity</strong> (nyali)</td><td>Turun saat terlihat musuh, diserang, atau dekat penjaga hutan</td><td>Pemain kalah</td></tr>
+    <tr><td><strong>HP</strong></td><td>Turun saat diterkam patroli / boss</td><td>Pemain kalah</td></tr>
+    <tr><td><strong>Rasa lapar</strong></td><td>Turun perlahan sepanjang waktu; lapar → HP terkuras &amp; gerak lambat</td><td>Bukan langsung mati, tapi melemahkan</td></tr>
+    <tr><td><strong>Stamina</strong></td><td>Dipakai saat sprint; pulih saat tidak sprint</td><td>Tak bisa sprint sementara</td></tr>
+    <tr><td><strong>Daya senter</strong></td><td>Terkuras saat senter menyala</td><td>Senter mati (kegelapan)</td></tr>
+    <tr><td><strong>Deteksi</strong></td><td>Lingkaran/ikon tanda musuh mulai curiga</td><td>Bila penuh → dikejar</td></tr>
+    <tr><td><strong>Forest Health</strong></td><td>Naik tiap pohon asli yang berhasil ditanam</td><td>—</td></tr>
+  </tbody>
+</table>
+<div class="warn">
+  Jangan biarkan <strong>sanity</strong> atau <strong>HP</strong> menyentuh nol.
+  Bila salah satunya habis, Disa "keluar dari hutan": kamu bicara lagi dengan NPC
+  desa lalu mengulang stage (lihat Bab 11).
+</div>
+
+<!-- ===== 4 ===== -->
+<div class="pagebreak"></div>
+<h2>4. Fase Hari (Siang → Malam → Pagi)</h2>
+<p>Kamu berpindah fase lewat pilihan pemain, bukan timer otomatis. Tiap fase punya warna
+layar (tint) dan kegunaannya sendiri.</p>
+<table>
+  <thead><tr><th>Fase</th><th>Warna suasana</th><th>Yang dilakukan</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Siang</strong></td><td>Terang</td><td>Bicara NPC, ambil misi, belanja di toko, pasang kamera pengintai</td></tr>
+    <tr><td><strong>Petang–tengah malam</strong></td><td>Biru gelap (malam)</td><td>Sesi penyelidikan: stealth, kumpulkan bukti, cabut sawit, tanam bibit, selesaikan objektif</td></tr>
+    <tr><td><strong>Pagi</strong></td><td>Keemasan</td><td>Kembali ke NPC, terima upah, belanja, lanjut ke level berikutnya</td></tr>
+  </tbody>
+</table>
+<div class="tip">
+  Pasang kamera dan belanja <strong>saat siang</strong>. Saat malam, fokus pada
+  bukti dan pemulihan hutan; jangan kehabisan baterai/obat di tengah hutan.
+</div>
+
+<!-- ===== 5 ===== -->
+<h2>5. Mekanik Inti</h2>
+
+<h3>5.1 Gerak &amp; Sprint</h3>
+<p>
+  Disa bergerak 8 arah di peta isometrik. <strong>Sprint</strong> (tahan
+  <span class="kbd">Shift</span>/<span class="kbd">Ctrl</span>) membuatmu lebih cepat,
+  tetapi jejak suaranya sangat besar — patroli jauh lebih mudah mendengarmu.
+  Gunakan sprint hanya untuk kabur, bukan untuk mendekat.
+</p>
+
+<h3>5.2 Stealth (Sembunyi-sembunyian)</h3>
+<ul>
+  <li><strong>Kerucut pandang:</strong> setiap patroli/bos melihat dalam sudut ±70° sejauh
+      ±220 px. Hindari berada di depan mereka.</li>
+  <li><strong>Suara:</strong> berjalan hampir senyap, tetapi <em>sprint</em> sangat berisik
+      (±120 px radius suara). Duduk diam/berhenti saat musuh mendekat.</li>
+  <li><strong>Deteksi terkumpul:</strong> bila kamu terlihat, meter deteksi naik; setelah
+      penuh, musuh mengejar. Di sinilah sprint dipakai untuk melepas kejaran.</li>
+  <li><strong>Endpoint:</strong> bila tersentuh musuh, HP dan sanity terkuras.</li>
+</ul>
+
+<h3>5.3 Cabut Sawit (tahan E)</h3>
+<ul>
+  <li>Dekati pohon sawit lalu tahan <span class="kbd">E</span> (±1,5 detik, ada progress bar).</li>
+  <li>Mencabut menimbulkan <strong>suara</strong> (radius ±140 px) yang bisa memanggil patroli.</li>
+  <li>Cabut sesuai yang diminta objektif — mencabut sembarangan menaikkan
+      "kecerobohan" dan membuat <strong>penjaga hutan</strong> marah (lihat 5.6).</li>
+</ul>
+
+<h3>5.4 Tanam Bibit (naikkan Forest Health)</h3>
+<ul>
+  <li>Pakai <strong>bibit</strong> dari inventory pada <strong>petak bekas sawit</strong>
+      (interaksi <span class="kbd">E</span>).</li>
+  <li>Setiap pohon yang berhasil ditanam menaikkan <strong>Forest Health</strong>
+      (+10 per pohon) dan memicu efek pemulihan di ambang 25 / 50 / 75.</li>
+  <li>Menginjak tanaman bibit = ceroboh → memicu penjaga hutan.</li>
+</ul>
+
+<h3>5.5 Kamera Pengintai &amp; Tablet</h3>
+<ul>
+  <li><strong>Pasang kamera</strong> di tiang (siang hari, dekat tiang tekan
+      <span class="kbd">E</span>). Kamera memantau area dari jauh.</li>
+  <li>Pakai <strong>Tablet</strong> (item, pakai lewat hotbar) untuk melihat siaran kamera
+      yang sudah terpasang.</li>
+  <li>Menangkap momen penting lewat tablet bisa menambah bukti, tetapi
+      <strong>menguras daya</strong> dan punya jeda — hemat penggunaannya.</li>
+</ul>
+
+<h3>5.6 Penjaga Hutan (hantu) &amp; "Kecerobohan"</h3>
+<p>
+  Penjaga hutan bukan sekadar ancaman biasa: ia <em>tidak memihak</em>. Jika Disa
+  merusak hutan atau ceroboh (ribut, mencabut/menginjak sembarangan), ia juga akan
+  menghantui Disa.
+</p>
+<ul>
+  <li>Kadar kecerobohan naik dari suara, sprint, dan menginjak bibit. Jika melewati
+      ambang, penjaga hutan mulai <strong>menampakkan tanda</strong> lalu
+      <strong>menyerang</strong>.</li>
+  <li>Diam &amp; menjauh selama beberapa detik menurunkan kecerobohan (efek "tenang").</li>
+  <li>Berada dekat penjaga hutan yang marah terus menguras <strong>sanity</strong>.</li>
+</ul>
+<div class="tip">
+  Aturan emas: <strong>tenang dan rapi</strong>. Cabut hanya sawit yang jadi target,
+  tanam di petaknya, dan hindari sprint di dekat sarang/penjaga.
+</div>
+
+<!-- ===== 6 ===== -->
+<div class="pagebreak"></div>
+<h2>6. Inventory, Hotbar &amp; Item</h2>
+<p>
+  Inventory berkapasitas <strong>8</strong> slot. <strong>Hotbar 6 slot</strong> di
+  bawah-tengah: pilih dengan <span class="kbd">1</span>–<span class="kbd">6</span>,
+  pakai item terpilih dengan <span class="kbd">R</span>. Urutan slot bisa diatur dari
+  layar inventory.
+</p>
+<table>
+  <thead><tr><th>Item</th><th>Harga</th><th>Kegunaan</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Bibit</strong></td><td>10</td><td>Ditanam di petak bekas sawit; menaikkan Forest Health</td></tr>
+    <tr><td><strong>Obat</strong></td><td>15</td><td>Memulihkan sanity (juga tombol cepat <span class="kbd">Q</span>)</td></tr>
+    <tr><td><strong>Perbekalan</strong></td><td>8</td><td>Memulihkan sedikit sanity &amp; mengisi rasa lapar</td></tr>
+    <tr><td><strong>Baterai</strong></td><td>12</td><td>Isi ulang daya senter (tahan <span class="kbd">R</span> saat slot terpilih)</td></tr>
+    <tr><td><strong>Kamera</strong></td><td>—</td><td>Dipasang di tiang untuk memantau area</td></tr>
+    <tr><td><strong>Tablet</strong></td><td>30</td><td>Melihat siaran kamera yang terpasang</td></tr>
+    <tr><td><strong>Sesajen</strong></td><td>25</td><td>Perlengkapan ritual (Level 3)</td></tr>
+    <tr><td><strong>Sesajen Ultra Pro Max</strong></td><td>30</td><td>Sesajen istimewa; ditaruh di altar Level 3 untuk memanggil hantu penjaga</td></tr>
+    <tr><td><strong>Senter</strong></td><td>—</td><td>Pemberian Rasman; menyala dengan <span class="kbd">F</span></td></tr>
+  </tbody>
+</table>
+<p class="note">
+  Batas tumpukan: bibit/kamera/baterai sampai 5, obat/perbekalan sampai 3,
+  sesajen sampai 2. Item yang dibeli tetap ada meski kamu gagal (lihat Bab 11).
+</p>
+
+<!-- ===== 7 ===== -->
+<h2>7. Toko &amp; Ekonomi</h2>
+<p>
+  Toko dijalankan NPC desa (mis. <strong>Pak/Bu Rasman</strong>). Belanja saat
+  <strong>siang</strong> atau <strong>pagi</strong> sebelum masuk hutan.
+</p>
+<table>
+  <thead><tr><th>Uang masuk</th><th>Jumlah</th><th>Kapan</th></tr></thead>
+  <tbody>
+    <tr><td>Modal awal Level 1</td><td>20</td><td>Awal Level 1 (sekali, jika perbekalan belum pernah diberikan)</td></tr>
+    <tr><td>Upah pagi dari NPC</td><td>30</td><td>Setelah Level 1 selesai (sekali; dijaga status <code>l1_wage_paid</code>)</td></tr>
+  </tbody>
+</table>
+<div class="warn">
+  <strong>Hemat uang!</strong> Setelah upah pertama, pemasukan berhenti. Level 2 dan
+  Level 3 <em>tidak</em> memberi uang. Sisakan cukup untuk membeli
+  <strong>Sesajen Ultra Pro Max</strong> (30) sebelum Level 3, atau kamu akan bergantung
+  pada jaring pengaman (sesajen gratis — lihat Bab 10).
+</div>
+
+<!-- ===== 8 ===== -->
+<div class="pagebreak"></div>
+<h2>8. Alur Cerita &amp; Level</h2>
+<p>Total pengalaman ±30 menit, terdiri dari Prolog + 3 level + Epilog:</p>
+<table>
+  <thead><tr><th>Babak</th><th>Durasi</th><th>Inti</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Prolog</strong></td><td>3–4 mnt</td><td>Disa tiba, melihat asap, bicara dengan Ibu, melihat orang-orang yang hanya menonton saat hutan terbakar</td></tr>
+    <tr><td><strong>Bertemu NPC</strong></td><td>—</td><td>NPC sependapat memberimu perlengkapan &amp; upah; ia menyebut hutan mencekam "mungkin penjaga hutan sudah marah"</td></tr>
+    <tr><td><strong>Level 1</strong></td><td>7–8 mnt</td><td>Awal penyelidikan; pengenalan penjaga hutan lewat suara/bayangan</td></tr>
+    <tr><td><strong>Desa (hub)</strong></td><td>—</td><td>Kembali ke desa; antara level jadi tempat bicara NPC &amp; belanja</td></tr>
+    <tr><td><strong>Level 2</strong></td><td>8–9 mnt</td><td>Area lebih luas, patroli anak buah, bukti mengarah ke oknum aparat; penjaga hutan aktif</td></tr>
+    <tr><td><strong>Level 3</strong></td><td>6–7 mnt</td><td>Konfrontasi makelar; ritual sesajen memanggil penjaga hutan</td></tr>
+    <tr><td><strong>Epilog</strong></td><td>1–2 mnt</td><td>Bukti diserahkan, hutan mulai pulih, pesan edukasi</td></tr>
+  </tbody>
+</table>
+<p class="note">
+  Alur pintu: Prolog → Desa → Level 1 → Desa → Level 2 → Desa → Level 3 → Epilog.
+  Pintu ke level berikutnya terbuka setelah level sebelumnya selesai.
+</p>
+
+<!-- ===== 9 ===== -->
+<h2>9. Objektif per Level</h2>
+<p>
+  Setiap level memakai pola objektif yang sama (angka berbeda per level):
+  pasang kamera, kumpulkan bukti, cabut sawit, dan tanam bibit pohon asli.
+</p>
+<table>
+  <thead><tr><th>Level</th><th>Kamera</th><th>Bukti</th><th>Cabut sawit</th><th>Tanam bibit</th><th>Modal awal</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Level 1</strong></td><td>2</td><td>2</td><td>5</td><td>5</td><td>Uang 20 · Bibit 5 · Tablet 1</td></tr>
+    <tr><td><strong>Level 2</strong></td><td>2</td><td>2</td><td>6</td><td>6</td><td>Uang 20 · Bibit 6 · Tablet 1</td></tr>
+    <tr><td><strong>Level 3</strong></td><td>2</td><td>2</td><td>6</td><td>6</td><td>Uang 0 · Bibit 6 · Tablet 1</td></tr>
+  </tbody>
+</table>
+<div class="tip">
+  Selesaikan semua objektif level untuk membuka pintu ke babak berikutnya. Karena
+  kamu tidak punya uang baru di Level 2–3, manfaatkan bibit awal yang sudah diberikan
+  di setiap level.
+</div>
+
+<!-- ===== 10 ===== -->
+<div class="pagebreak"></div>
+<h2>10. Boss Level 3 — Ritual Sesajen</h2>
+<p>
+  Level 3 adalah arena konfrontasi dengan <strong>Makelar</strong>. Ia mengejar dan
+  menyerang secara aktif, dan level punya <strong>batas waktu 180 detik</strong>
+  (habis waktu = Disa kalah).
+</p>
+<h3>Cara mengalahkan boss</h3>
+<ol>
+  <li>Ambil <strong>Sesajen Ultra Pro Max</strong> (beli di toko, atau otomatis
+      diberikan bila kamu belum punya — jaring pengaman <code>free_sesajen_if_missing</code>).</li>
+  <li>Bawa sesajen ke <strong>altar</strong> di arena, lalu tekan
+      <span class="kbd">E</span> untuk menaruhnya. Ini memulai <strong>ritual</strong>
+      (durasi ±6 detik).</li>
+  <li>Selama ritual, <strong>kabur dan bertahan</strong> dari makelar. Ritual bisa
+      gagal bila Disa terlalu dekat dengan boss (jarak ganggu ±110 px).</li>
+  <li>Setelah ritual selesai, <strong>hantu penjaga muncul</strong> dan terus mengganggu
+      makelar — memperlambat, mengacaukan arah, dan menakut-nakuti.</li>
+  <li>Hantu menggerus <strong>Keberanian</strong> (courage) makelar. Keberanian boss
+      terkuras jauh lebih lambat setelah ritual, jadi <strong>bantu serang</strong>
+      dengan cara bertahan di dekat arena agar waktunya cukup.</li>
+</ol>
+<h3>Angka penting</h3>
+<table>
+  <thead><tr><th>Hal</th><th>Nilai</th></tr></thead>
+  <tbody>
+    <tr><td>Batas waktu level</td><td>180 detik</td></tr>
+    <tr><td>Keberanian (courage) maks</td><td>100</td></tr>
+    <tr><td>Kuras keberanian (ritual belum)</td><td>16/detik</td></tr>
+    <tr><td>Kuras keberanian (setelah ritual oleh hantu)</td><td>3/detik</td></tr>
+    <tr><td>Sesajen biasa / Ultra Pro Max</td><td>25 / 30</td></tr>
+  </tbody>
+</table>
+<div class="tip">
+  <strong>Strategi:</strong> taruh sesajen lebih dulu, lalu berlari menjauh dengan pola
+  memutar. Setelah hantu muncul, jangan kabur dari arena — putar-putar di dekat altar
+  agar keberanian boss terus terkuras sampai habis sebelum 180 detik.
+</div>
+
+<!-- ===== 11 ===== -->
+<h2>11. Gagal &amp; Mengulang</h2>
+<ul>
+  <li><strong>Kapan gagal:</strong> sanity habis, HP habis, atau (di Level 3) waktu ritual
+      habis. Disa "tersadar" keluar dari hutan.</li>
+  <li><strong>Yang tidak hilang:</strong> uang (<em>currency</em>) tetap dan item yang
+      terakhir kamu beli tetap di inventory. Jadi belanja tetap berguna.</li>
+  <li><strong>Yang terjadi:</strong> kamu bicara lagi dengan NPC desa, lalu mengulang stage
+      yang sama. Setiap gagal ke-N, dialog yang muncul bisa berbeda.</li>
+</ul>
+
+<!-- ===== 12 ===== -->
+<h2>12. Ending</h2>
+<p>
+  Ada <strong>satu ending utama</strong> (pelaku terungkap, hutan mulai pulih), tetapi
+  isi epilog menyesuaikan berapa <strong>banyak bukti/fakta</strong> yang kamu kumpulkan:
+</p>
+<table>
+  <thead><tr><th>Variasi</th><th>Syarat (jumlah fakta)</th><th>Nuansa</th></tr></thead>
+  <tbody>
+    <tr><td>Epilog A</td><td>Di bawah 6</td><td>Penutup dasar</td></tr>
+    <tr><td>Epilog B</td><td>6 – 9</td><td>Pengungkapan lebih lengkap</td></tr>
+    <tr><td>Epilog C</td><td>10 atau lebih</td><td>Penutup terbaik / paling lengkap</td></tr>
+  </tbody>
+</table>
+<div class="tip">
+  Kumpulkan <strong>banyak bukti</strong> di setiap level (kamera, tanda kegiatan ilegal,
+  fakta dari NPC) untuk mendapat epilog terbaik.
+</div>
+<p class="note">
+  Bila Disa mati di Level 3: ditampilkan scene khusus "oknum menang", lalu stage diulang
+  dengan aturan gagal biasa.
+</p>
+
+<!-- ===== 13 ===== -->
+<div class="pagebreak"></div>
+<h2>13. Tips &amp; Strategi</h2>
+<ol>
+  <li><strong>Berjalan, jangan berlari.</strong> Sprint hampir selalu membocorkan posisimu
+      ke patroli.</li>
+  <li><strong>Manfaatkan sudut pandang.</strong> Selalu lewati patroli dari
+      <em>belakang</em> atau dari luar kerucut ±70°.</li>
+  <li><strong>Berhenti &amp; diam</strong> saat musuh curiga — deteksi akan menurun
+      kembali bila kamu tidak terlihat.</li>
+  <li><strong>Atur urutan hotbar</strong> sebelum masuk hutan: taruh obat dan perbekalan
+      di slot yang mudah dijangkau.</li>
+  <li><strong>Hemat baterai senter.</strong> Nyalakan hanya saat benar-benar gelap;
+      bawa cadangan baterai.</li>
+  <li><strong>Jangan serakah mencabut sawit.</strong> Cabut sesuai target agar penjaga
+      hutan tetap tenang.</li>
+  <li><strong>Belanja di awal.</strong> Setelah upah pertama, uangmu tidak bertambah —
+      rencanakan pembelian Sesajen untuk Level 3.</li>
+  <li><strong>Latih lari memutar</strong> di Level 3 supaya keberanian boss habis sebelum
+      batas 180 detik.</li>
+</ol>
+
+<!-- ===== 14 ===== -->
+<h2>14. Pemecahan Masalah</h2>
+<table>
+  <thead><tr><th>Gejala</th><th>Solusi</th></tr></thead>
+  <tbody>
+    <tr><td>Game tidak mau jalan / layar hitam</td><td>Pastikan menjalankan file <code>.exe</code> (bukan file lain). Perbarui driver GPU. Game memakai renderer <em>Compatibility</em>, jadi GPU lama pun bisa.</td></tr>
+    <tr><td>Jendela kekecilan</td><td>Tekan <span class="kbd">F11</span> untuk layar penuh.</td></tr>
+    <tr><td>Tidak bisa buka pintu level berikutnya</td><td>Selesaikan semua objektif level saat ini (kamera, bukti, sawit, bibit).</td></tr>
+    <tr><td>Bingung arah di peta isometrik</td><td>Ikuti kerucut pandang musuh; gunakan kamera &amp; tablet untuk orientasi.</td></tr>
+    <tr><td>Kehabisan uang sebelum Level 3</td><td>Sistem memberi sesajen gratis bila kamu benar-benar tidak punya. Tetap lebih aman beli lebih awal.</td></tr>
+  </tbody>
+</table>
+
+<div class="warn" style="margin-top:18px;">
+  <strong>Catatan konten:</strong> Teks cerita, dialog, dan fakta edukasi karhutla
+  saat ini sebagian masih bertanda <code>[PLACEHOLDER — Game Research]</code> dan
+  menunggu verifikasi tim Game Research. Mekanik &amp; angka di panduan ini
+  mencerminkan build 2026-12-10 dan dapat berubah.
+</div>
+
+<p class="note" style="margin-top:24px;text-align:center;">
+  Panduan Bermain — <strong>Sir I want my forest back</strong> · Godot 4.7.2 · build 2026-12-10
+</p>
+
+</body>
+</html>

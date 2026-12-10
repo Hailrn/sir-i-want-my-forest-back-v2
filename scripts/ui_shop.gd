@@ -68,7 +68,20 @@ func _build_rows() -> void:
 		var prototype: Variant = data[prototype_id]
 		if not (prototype is Dictionary) or not prototype.has("price"):
 			continue
+		# Item yang terkunci meta (mis. `sesajen_ultra_pro_max` butuh
+		# `l2_completed`) baru muncul setelah meta terpenuhi (permintaan user
+		# 2026-12-10). Meta dibaca dari `GameState` (data-driven, AGENTS.md §2).
+		if not _is_unlocked(prototype):
+			continue
 		items_list.add_child(_build_row(prototype_id, int(prototype["price"])))
+
+
+## True bila item tidak dibatasi meta, atau meta yang diminta sudah terpenuhi.
+func _is_unlocked(prototype: Dictionary) -> bool:
+	var meta_key: String = String(prototype.get("requires_meta", "")).strip_edges()
+	if meta_key.is_empty():
+		return true
+	return bool(GameState.get_meta(StringName(meta_key), false))
 
 
 func _build_row(prototype_id: String, price: int) -> HBoxContainer:

@@ -60,5 +60,14 @@
 		"max_stack_size": 5,
 		"image": "res://assets/items/Kamera.png",
 		"use": "camera"
+	},
+	"sesajen_ultra_pro_max": {
+		"name": "Sesajen Ultra Pro Max",
+		"description": "Sesajen sakral istimewa. Taruh di altar Level 3 (tekan E) untuk memanggil hantu penjaga.",
+		"max_stack_size": 1,
+		"price": 30,
+		"image": "res://assets/items/SESAJEN_ULTRA_PRO_MAX.png",
+		"use": "ritual",
+		"requires_meta": "l2_completed"
 	}
 }

@@ -44,6 +44,10 @@ const ITEM_MEDICINE: String = "obat"
 const ITEM_SUPPLIES: String = "perbekalan"
 ## Id prototipe sesajen (ritual Level 3; jaring pengaman Prompt 18).
 const ITEM_SESAJEN: String = "sesajen"
+## Id prototipe sesajen ultra pro max: item ritual Level 3 yang ditaruh di altar
+## untuk memanggil hantu penjaga (permintaan user 2026-12-10). Dibeli dari
+## Rasman setelah `l2_completed`.
+const ITEM_SESAJEN_PRO_MAX: String = "sesajen_ultra_pro_max"
 ## Id prototipe senter (equipment permanen, pemberian Rasman) & baterai.
 const ITEM_FLASHLIGHT: String = "senter"
 const ITEM_BATTERY: String = "baterai"
@@ -867,18 +871,19 @@ func use_supplies() -> bool:
 
 
 ## Jaring pengaman ritual Level 3 (Prompt 18): bila pemain tiba di altar tanpa
-## sesajen, beri 1 sesajen gratis agar stage tidak pernah buntu. Dikendalikan
-## `data/balance.json` bagian `boss.free_sesajen_if_missing` (default true).
-## Mengembalikan true bila sesajen diberikan.
+## sesajen ultra pro max (item ritual yang sekarang dipakai), beri 1 gratis agar
+## stage tidak pernah buntu. Dikendalikan `data/balance.json` bagian
+## `boss.free_sesajen_if_missing` (default true).
+## Mengembalikan true bila sesajen pro max diberikan.
 func ensure_ritual_supply() -> bool:
 	if not free_sesajen_if_missing:
 		return false
-	if get_item_count(ITEM_SESAJEN) > 0:
+	if get_item_count(ITEM_SESAJEN_PRO_MAX) > 0:
 		return false
-	if not add_item(ITEM_SESAJEN, 1):
-		push_warning("[GameState] jaring pengaman sesajen gagal (inventory penuh?)")
+	if not add_item(ITEM_SESAJEN_PRO_MAX, 1):
+		push_warning("[GameState] jaring pengaman sesajen pro max gagal (inventory penuh?)")
 		return false
-	print("[GameState] jaring pengaman: sesajen gratis diberikan karena pemain tidak punya sesajen")
+	print("[GameState] jaring pengaman: sesajen ultra pro max gratis diberikan karena pemain tidak punya")
 	return true
 
 

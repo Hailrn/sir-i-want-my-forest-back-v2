@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/maps/LEVEL_3.tscn" id="1_map"]
 [ext_resource type="PackedScene" path="res://scenes/system/survival_needs.tscn" id="2_survival"]
@@ -9,6 +9,9 @@
 [ext_resource type="Script" path="res://scripts/boss_ghost_effects.gd" id="7_ghost"]
 [ext_resource type="Script" path="res://scripts/boss_encounter_director.gd" id="8_encounter"]
 [ext_resource type="Script" path="res://scripts/sesajen_ram_site.gd" id="9_ram"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_altar"]
+radius = 60.0
 
 [node name="Lvl3" instance=ExtResource("1_map")]
 y_sort_enabled = true
@@ -93,9 +96,29 @@ roam_enabled = true
 [node name="Boss" parent="." instance=ExtResource("6_boss")]
 position = Vector2(285, -400)
 
-[node name="SesajenRamSite" type="Node2D" parent="."]
+[node name="SesajenRamSite" type="Area2D" parent="."]
 position = Vector2(-300, 160)
 script = ExtResource("9_ram")
+prompt_text = "Taruh Sesajen Ultra Pro Max"
+
+[node name="Body" type="ColorRect" parent="SesajenRamSite"]
+offset_left = -26.0
+offset_top = -56.0
+offset_right = 26.0
+offset_bottom = 0.0
+color = Color(0.313726, 0.290196, 0.254902, 1)
+
+[node name="Label" type="Label" parent="SesajenRamSite"]
+offset_left = -90.0
+offset_top = -76.0
+offset_right = 90.0
+offset_bottom = -56.0
+text = "ALTAR"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SesajenRamSite"]
+position = Vector2(0, -20)
+shape = SubResource("CircleShape2D_altar")
 
 [node name="BossGhostEffects" type="Node2D" parent="."]
 script = ExtResource("7_ghost")

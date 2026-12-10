@@ -1,105 +1,95 @@
-extends Node2D
-## sesajen_ram_site — Level 3: pemain memegang sesajen lalu menabrakkannya ke
-## penjaga hutan (permintaan user 2026-12-08; menggantikan ritual altar).
+extends Interactable
+## sesajen_ram_site — altar sesajen Level 3 (permintaan user 2026-12-10;
+## menggantikan aksi "tabrakkan sesajen ke hantu").
 ##
-## Situs ini mengawasi pemain: bila pemain memegang item `sesajen` dan menyentuh
-## hantu (`enemy_guardian`) dalam radius `ram_radius`, satu sesajen dikonsumsi dan
-## `SignalBus.ritual_completed` dipancarkan. `scripts/boss_ghost_effects.gd`
-## menanggapinya dengan memunculkan hantu yang menguras keberanian makelar.
+## Pemain mendekat lalu **menekan E** sambil membawa item `sesajen_ultra_pro_max`:
+## satu item dikonsumsi (ditaruh di altar) dan `SignalBus.ritual_completed`
+## dipancarkan. `scripts/boss_ghost_effects.gd` menanggapinya dengan memunculkan
+## hantu yang menguras keberanian makelar — jadi hantu **hanya** menyerang boss
+## setelah sesajen ultra pro max ditaruh di altar ini.
 ##
 ## `armed` diaktifkan `scripts/boss_encounter_director.gd` setelah semua objektif
-## selesai (makelar muncul), sehingga tabrakan tidak "membuang" sesajen sebelum
-## finale. Radius dibaca dari `data/balance.json` bagian `boss.sesajen_ram_radius`
-## (data-driven, AGENTS.md §2).
+## selesai (makelar muncul), sehingga altar tidak "membuang" sesajen sebelum
+## finale. Radius interaksi dibaca dari `data/balance.json` bagian
+## `boss.sesajen_ram_radius` (data-driven, AGENTS.md §2).
+##
+## Mewarisi `Interactable` (Area2D): `InteractionArea` milik pemain mendeteksi
+## area ini dan menampilkan prompt "[E] <prompt_text>".
 
 const BALANCE_PATH: String = "res://data/balance.json"
-const ITEM_SESAJEN: String = "sesajen"
-const DEFAULT_RAM_RADIUS: float = 90.0
+const ITEM_SESAJEN_PRO_MAX: String = "sesajen_ultra_pro_max"
+const DEFAULT_RAM_RADIUS: float = 60.0
+const DEFAULT_PROMPT: String = "Taruh Sesajen Ultra Pro Max"
 
-## Grup node hantu (diisi `enemy_guardian.gd`).
-@export var guardian_group: StringName = &"enemy_guardian"
-## Radius tabrakan (px); nilai default ditimpa dari balance.json.
+## Radius interaksi (px); nilai default ditimpa dari balance.json.
 @export var ram_radius: float = DEFAULT_RAM_RADIUS
 ## Hanya aktif setelah di-arm oleh director (makelar sudah muncul).
 @export var armed: bool = false
 
 var _used: bool = false
-var _player: Node2D = null
+
+@onready var _shape: CollisionShape2D = get_node_or_null("CollisionShape2D") as CollisionShape2D
 
 
 func _ready() -> void:
 	_load_balance()
-	# Jaring pengaman: pastikan pemain selalu punya sesajen (pengganti altar).
+	if prompt_text.strip_edges().is_empty():
+		prompt_text = DEFAULT_PROMPT
+	_apply_radius()
+	# Jaring pengaman: pastikan pemain selalu punya sesajen ultra pro max agar
+	# stage tidak pernah buntu (permintaan user tetap terjaga).
 	GameState.ensure_ritual_supply()
 	var state: Dictionary = GameState.get_world_state(
 		GameState.current_scene_path(), GameState.persist_id(self)
 	)
 	if bool(state.get("completed", false)):
 		_used = true
+		enabled = false
 
 
-func _process(_delta: float) -> void:
-	if _used or not armed:
+## Menaruh sesajen ultra pro max di altar (satu tekan E).
+func interact(player: Node) -> void:
+	if not enabled or _used:
 		return
-	var player: Node2D = _get_player()
-	if player == null:
+	if not armed:
+		SignalBus.item_feedback.emit("Makelar belum muncul; selesaikan objektif dulu.")
 		return
-	if GameState.get_item_count(ITEM_SESAJEN) <= 0:
+	if GameState.get_item_count(ITEM_SESAJEN_PRO_MAX) <= 0:
+		SignalBus.item_feedback.emit("Butuh Sesajen Ultra Pro Max untuk ritual ini.")
 		return
-	var guardian: Node2D = _nearest_guardian(player.global_position)
-	if guardian == null:
-		return
-	if player.global_position.distance_to(guardian.global_position) <= ram_radius:
-		_ram()
+	_place()
 
 
-## Mengonsumsi satu sesajen dan memicu gangguan hantu ke makelar.
-func _ram() -> void:
-	if not GameState.remove_item(ITEM_SESAJEN, 1):
+## Mengonsumsi satu sesajen ultra pro max dan memicu gangguan hantu ke makelar.
+func _place() -> void:
+	if not GameState.remove_item(ITEM_SESAJEN_PRO_MAX, 1):
 		return
 	_used = true
+	enabled = false
 	GameState.set_world_state(GameState.current_scene_path(), GameState.persist_id(self), {
 		"type": "sesajen_site",
 		"completed": true,
 	})
-	print("[SesajenRam] sesajen ditabrakkan ke penjaga hutan -> ritual_completed")
-	SignalBus.item_feedback.emit("Sesajen ditabrakkan ke penjaga hutan")
+	print("[SesajenAltar] sesajen ultra pro max ditaruh di altar -> ritual_completed")
+	SignalBus.item_feedback.emit("Sesajen Ultra Pro Max ditaruh di altar")
 	SignalBus.ritual_completed.emit()
 
 
-func _get_player() -> Node2D:
-	if is_instance_valid(_player):
-		return _player
-	var scene: Node = get_tree().current_scene
-	if scene == null:
-		return null
-	_player = scene.find_child("Player", true, false) as Node2D
-	return _player
-
-
-## Hantu terdekat dari suatu titik (null bila tidak ada).
-func _nearest_guardian(from: Vector2) -> Node2D:
-	var best: Node2D = null
-	var best_distance: float = INF
-	for node: Node in get_tree().get_nodes_in_group(guardian_group):
-		var guardian: Node2D = node as Node2D
-		if guardian == null:
-			continue
-		var distance: float = from.distance_to(guardian.global_position)
-		if distance < best_distance:
-			best_distance = distance
-			best = guardian
-	return best
+## Menyamakan radius CollisionShape2D altar dengan `ram_radius` dari balance.
+func _apply_radius() -> void:
+	if _shape == null or not (_shape.shape is CircleShape2D):
+		return
+	(_shape.shape as CircleShape2D).radius = maxf(1.0, ram_radius)
 
 
 func _load_balance() -> void:
 	ram_radius = DEFAULT_RAM_RADIUS
 	if not FileAccess.file_exists(BALANCE_PATH):
-		push_warning("[SesajenRam] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
+		push_warning("[SesajenAltar] %s tidak ditemukan; pakai nilai default" % BALANCE_PATH)
 		return
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(BALANCE_PATH))
 	if not (parsed is Dictionary) or not parsed.has("boss"):
-		push_warning("[SesajenRam] bagian 'boss' tidak ada di %s" % BALANCE_PATH)
+		push_warning("[SesajenAltar] bagian 'boss' tidak ada di %s" % BALANCE_PATH)
 		return
 	var data: Dictionary = parsed["boss"]
 	if data.has("sesajen_ram_radius"):

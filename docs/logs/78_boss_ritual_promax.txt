@@ -1,0 +1,66 @@
+# Log 78 — Altar sesajen ultra pro max + drain keberanian boss diperlambat
+Tanggal: 2026-12-10 · Branch: feat/boss-camera-tablet · Prompt: 48e
+
+Permintaan user (verbatim):
+"aku mau darah boss (keberanian) itu dikuras dengan lambat SETELAH aku menaruh
+sesajen ultra pro max di altar. terus hantunya harus nyerang boss itu SETELAH
+aku naruh sesajen ultra pro max itu. sesajen ultra pro max itu nanti dibeli dari
+rasman setelah menyelesaikan stage 2. cek dulu mungkin asset sesajen ultra pro
+maxnya udah kamu tambahin."
+
+Klarifikasi (jawaban user):
+1. Cara menaruh = INTERAKSI di situs ritual Level 3 (`SesajenRamSite`): tekan E
+   di dekatnya sambil membawa `sesajen_ultra_pro_max` (menggantikan aksi tabrak
+   sesajen ke hantu).
+2. Laju drain setelah ditaruh = ~3/detik (~33 detik; dari 16/detik sebelumnya).
+3. Ketersediaan di toko Rasman = muncul hanya setelah tamat Level 2 (`l2_completed`).
+
+## Perubahan
+- `data/items/items.json`: item baru `sesajen_ultra_pro_max` (nama "Sesajen Ultra
+  Pro Max", `image=assets/items/SESAJEN_ULTRA_PRO_MAX.png`, `use=ritual`,
+  `requires_meta=l2_completed`, `price=30`, max_stack 1). Ditaruh di AKHIR berkas
+  agar urutan 6 slot hotbar (bibit/obat/perbekalan/sesajen/senter/baterai) tidak
+  berubah oleh `GameState._init_hotbar_order()`.
+- `scripts/ui_shop.gd`: `_build_rows()` melewatkan item yang punya `requires_meta`
+  selama meta-nya belum terpenuhi (`_is_unlocked()`), jadi pro max baru tampil di
+  toko setelah `l2_completed`.
+- `autoload/game_state.gd`: `ITEM_SESAJEN_PRO_MAX` + `ensure_ritual_supply()` kini
+  memberi sesajen ultra pro max (item ritual yang sebenarnya) agar stage tak buntu.
+- `scripts/sesajen_ram_site.gd`: dari "tabrak sesajen ke hantu" (Node2D + `_process`)
+  menjadi **altar interaktif** (`extends Interactable`/Area2D): tekan E → konsumsi
+  1 `sesajen_ultra_pro_max` → `SignalBus.ritual_completed`. Radius interaksi dari
+  `boss.sesajen_ram_radius`. Pesan bila belum armed atau item salah.
+- `scenes/levels/lvl_3.tscn`: node `SesajenRamSite` `Node2D`→`Area2D` +
+  `CollisionShape2D` (CircleShape2D r=60) + placeholder `ColorRect`/`Label`
+  "ALTAR"; `prompt_text="Taruh Sesajen Ultra Pro Max"`. `boss_ghost_effects.
+  altar_path`/`boss_encounter_director.ram_site_path` tetap menunjuk node ini.
+- `scripts/boss_ghost_effects.gd`: `_ritual_done` + `courage_drain_per_sec_after_ritual`
+  (default 3.0). Hantu tetap hanya muncul dari `ritual_completed` → karena
+  `ritual_completed` sekarang hanya keluar dari penempatan pro max, **hantu hanya
+  menyerang boss setelah sesajen ultra pro max ditaruh**. Laju drain setelah ritual
+  = 3/detik (Level 3 `require_circle=false`).
+- `data/balance.json` §`boss`: `courage_drain_per_sec_after_ritual = 3.0`
+  (nilai lain tidak diubah; `courage_drain_per_sec` tetap 16.0 sebagai nilai dasar).
+
+## Verifikasi (headless, Godot 4.7.2)
+1. Parse/run `res://scenes/levels/lvl_3.tscn` (`--quit-after 180`): tanpa SCRIPT/
+   Parse Error. Log: `[GameState] add_item sesajen_ultra_pro_max x1 -> total 1`
+   (jaring pengaman), `[Boss] makelar siap (...)`, `[BossEncounter] makelar aktif
+   sejak awal level`.
+2. Probe fungsional altar (`_tmp_probe.tscn`, dihapus setelah dipakai) — 16/16 PASS:
+   - site `Interactable`, `enabled+armed`, `prompt_text='Taruh Sesajen Ultra Pro Max'`,
+     punya `CollisionShape2D`;
+   - sebelum altar: `ghost._active=false` (hantu TIDAK menyerang boss);
+   - `site.interact(player)` → item pro max 1→0, `ghost._active=true`,
+     `_ritual_done=true`, `_courage_drain_rate()=3.00`, site nonaktif;
+   - drain nyata 2 detik: keberanian 100 → 94 (turun 6 ≈ 3/detik, bukan ~32).
+   HASIL: LULUS (gagal=0).
+3. Probe gating toko (`ui_shop.tscn`) — 3/3 PASS:
+   - tanpa `l2_completed`: "Sesajen Ultra Pro Max" tersembunyi; item lain
+     (Bibit/Obat/Perbekalan/Sesajen/Baterai/Tablet) tetap tampil;
+   - setelah `l2_completed`: item muncul.
+   HASIL: LULUS (gagal=0).
+
+Catatan: `--check-only --script` untuk skrip ber-autoload menampilkan
+"Identifier not found: GameState/SignalBus" (konteks kompilasi lepas tanpa
+autoload) — bukan error nyata; verifikasi dilakukan lewat run project.

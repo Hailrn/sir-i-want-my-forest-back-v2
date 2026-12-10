@@ -1,0 +1,52 @@
+# Log 81 — Export build Windows (.exe)
+Tanggal: 2026-12-10 · Branch: feat/boss-camera-tablet · Prompt: 17 (bagian build Windows)
+
+Permintaan user (verbatim):
+"Sudah cukup sepertinya, aku ingin export game nya ke exe windows"
+
+## Blocker & prasyarat
+`export_presets.cfg` sudah siap (preset "Windows Desktop", `embed_pck=true`,
+`x86_64`, `export_path=./sir_i_want_my_forest_back.exe`), tetapi template export
+**belum terpasang**:
+`%APPDATA%\Godot\export_templates\4.7.2.stable\` kosong (hanya 4.5.1.stable yang
+ada, tidak kompatibel). Export gagal:
+`No export template found at ... 4.7.2.stable/windows_release_x86_64.exe`.
+
+## Tindakan
+1. Unduh resmi `Godot_v4.7.2-stable_export_templates.tpz` (1.281.349.702 B,
+   658 s) dari GitHub ke `D:\godot_export_templates_tmp\` (drive D, agar C:
+   tidak penuh).
+2. Ekstrak **hanya** template Windows x86_64 + `version.txt` + `icudt_godot.dat`
+   ke `%APPDATA%\Godot\export_templates\4.7.2.stable\` (`version.txt` =
+   `4.7.2.stable`).
+3. Jalankan export:
+   `Godot_v4.7.2-stable_win64_console.exe --headless --path . --export-release "Windows Desktop" ".\sir_i_want_my_forest_back.exe"`
+
+## Hasil
+- **`sir_i_want_my_forest_back.exe`** (168,6 MB) di root proyek — PCK tertanam
+  (satu file mandiri). Tidak ada `.pck` terpisah.
+- `.console.exe` tidak dibuat: preset memakai `debug/export_console_wrapper=1`
+  = **"Debug Only"**, jadi build rilis memang tanpa console wrapper.
+- Packing 102 langkah `[ DONE ] savepack`; **tanpa ERROR/Parse Error**.
+  Warning (tidak fatal, sudah ada sebelumnya): `Concave polygon is assigned to
+  ConvexPolygonShape2D`, `Node 'TunasSawit/Body' was modified from inside an
+  instance, but it has vanished`.
+- Semua data terkemas: `data/*.json` (balance, items, guardians, levels),
+  `data/dialog/*.dialogue.import`, `data/portraits.tres`, aset & scene.
+- Tidak ada file build yang di-commit (AGENTS.md §4.8; `.exe` tidak masuk git).
+
+## Verifikasi TODO Prompt 17 (build rilis)
+1. **Smoke test** `sir_i_want_my_forest_back.exe --headless --quit-after 180`
+   → **exit 0**; log normal (`[GameState] inventory siap (kapasitas 8)`,
+   `[AudioCue] ambient scene kosong (placeholder) -> dilewati`). Hanya warning
+   saat keluar paksa (`14 ObjectDB instances were leaked at exit`,
+   `2 resources still in use at exit`) — khas `--quit-after`, tidak fatal.
+2. Tombol `[DEBUG] Terima upah` di shop TIDAK tampil → `ui_shop.gd:35`
+   `wage_button.visible = OS.is_debug_build()`; build rilis → false. ✅ (audit)
+3. F9 (`debug_sanity`) tidak berfungsi → `ui_hud.gd:171`
+   `if OS.is_debug_build() and ...`. ✅ (audit)
+4. Log `[CURRENCY]` tidak muncul → `game_state.gd:786`
+   `_log_currency_change()`: `if not OS.is_debug_build(): return`. ✅ (audit)
+
+Catatan: uji Windows **oleh manusia** (`docs/TEST_WINDOWS.md`) & build Linux
+belum dilakukan.

@@ -61,12 +61,12 @@ Legenda: ⬜ belum · 🚧 sedang dikerjakan · ✅ selesai (lolos DoD + dicommi
 - `data/levels.json`: `prolog` → `res://scenes/levels/lvl_prolog.tscn`, `epilog` → `res://scenes/levels/lvl_epilog.tscn` (Prompt 14). Id uji `lvl_test_a`/`lvl_test_b` **masih dibiarkan** sampai scene uji terkait dipensiunkan: `lvl_test_a.tscn`, `lvl_test_b.tscn`, dan `lvl_sprint1_demo.tscn` masih menunjuk id tersebut lewat `env_level_exit`; menghapus id akan memutus pintu uji itu. Hapus bersamaan saat scene uji dipensiunkan.
 
 ### TODO — verifikasi di Prompt 17
-- [ ] Build Windows rilis: tombol `[DEBUG] Terima upah` di shop harus TIDAK tampil
-- [ ] Build Windows rilis: F9 (debug_sanity) harus TIDAK berfungsi
-- [ ] Build Windows rilis: log `[CURRENCY]` tidak muncul di console
+- [x] Build Windows rilis: tombol `[DEBUG] Terima upah` di shop harus TIDAK tampil — **2026-12-10**: export rilis dibuat; gate `OS.is_debug_build()` di `ui_shop.gd:35` (false di build rilis)
+- [x] Build Windows rilis: F9 (debug_sanity) harus TIDAK berfungsi — gate `OS.is_debug_build()` di `ui_hud.gd:171`
+- [x] Build Windows rilis: log `[CURRENCY]` tidak muncul di console — gate `OS.is_debug_build()` di `game_state.gd:786` (`_log_currency_change`)
 - [x] Regresi penuh (harness 59/59 PASS) + `docs/QA_FINAL.md` (2026-11-30)
 - [x] `export_presets.cfg`, `icon.svg`, `docs/TEST_WINDOWS.md`, `docs/HANDOVER.md` (2026-11-30)
-- [ ] Export build Windows + Linux via CLI (ditunda: menunggu feature freeze dari manusia)
+- [x] Export build **Windows** via CLI (2026-12-10: template export 4.7.2 dipasang; `sir_i_want_my_forest_back.exe` 168,6 MB, PCK tertanam, smoke test `--headless` exit 0) — build **Linux belum**
 - [ ] Uji build Linux di mesin ini (setelah export) + simpan log `docs/logs/17_build.txt`
 - [ ] Uji build Windows oleh manusia (`docs/TEST_WINDOWS.md`)
 

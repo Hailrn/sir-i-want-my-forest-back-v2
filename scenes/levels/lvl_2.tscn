@@ -62,7 +62,7 @@ supplies_meta = &"l2_supplies_given"
 exit_door_path = NodePath("../ExitDoor")
 exit_meta = &"l2_completed"
 exit_phase = 2
-exit_scene_path = "res://scenes/levels/lvl_3.tscn"
+exit_scene_path = "res://scenes/levels/lvl_village.tscn"
 
 [node name="UIObjectives" parent="LevelObjectives"]
 visible = true

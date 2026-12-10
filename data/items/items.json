@@ -53,5 +53,12 @@
 		"price": 30,
 		"image": "res://assets/items/TABLET.png",
 		"use": "tablet"
+	},
+	"kamera": {
+		"name": "Kamera",
+		"description": "Kamera pengintai terbatas. Pasang di tiang listrik (dekat tiang, tekan E).",
+		"max_stack_size": 5,
+		"image": "res://assets/items/Kamera.png",
+		"use": "camera"
 	}
 }

@@ -16,8 +16,9 @@ script = ExtResource("1_spot")
 prompt_text = "Pasang kamera"
 
 [node name="Sprite" type="Sprite2D" parent="."]
+visible = false
 texture = SubResource("AtlasTexture_camera")
-scale = Vector2(0.048, 0.048)
+scale = Vector2(0.03, 0.03)
 offset = Vector2(0, -150)
 
 [node name="Body" type="ColorRect" parent="."]

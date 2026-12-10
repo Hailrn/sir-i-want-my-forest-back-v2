@@ -24,6 +24,8 @@
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="24_i4xsl"]
 [ext_resource type="AudioStream" uid="uid://b5qivobgi80k1" path="res://assets/bgm/BGM_STAGE.wav" id="200_bgm"]
 [ext_resource type="AudioStream" uid="uid://bmoc2y7fes3gf" path="res://assets/bgm/BGM_BOSS.wav" id="201_boss"]
+[ext_resource type="PackedScene" path="res://scenes/environment/env_power_pole.tscn" id="210_power_pole"]
+[ext_resource type="PackedScene" path="res://scenes/environment/env_camera_pole.tscn" id="211_camera_pole"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
 size = Vector2(44, 40)
@@ -991,6 +993,18 @@ position = Vector2(100, -20)
 [node name="Camera2" parent="." unique_id=1537094826 groups=["l1_camera"] instance=ExtResource("11_hw1gm")]
 visible = false
 position = Vector2(340, 60)
+
+[node name="PoleCamera1" parent="." instance=ExtResource("210_power_pole")]
+position = Vector2(100, -20)
+
+[node name="PoleCamera2" parent="." instance=ExtResource("210_power_pole")]
+position = Vector2(340, 60)
+
+[node name="CameraPole3" parent="." instance=ExtResource("211_camera_pole")]
+position = Vector2(40, 170)
+
+[node name="CameraPole4" parent="." instance=ExtResource("211_camera_pole")]
+position = Vector2(300, -160)
 
 [node name="Evidence1" parent="." unique_id=1804411836 groups=["l1_evidence"] instance=ExtResource("12_b0uuo")]
 visible = false

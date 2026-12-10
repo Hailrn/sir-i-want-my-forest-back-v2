@@ -109,6 +109,14 @@ theme_override_font_sizes/font_size = 13
 text = "Klik kotak untuk memilih item · Tab: tutup"
 horizontal_alignment = 1
 
+[node name="CloseButton" type="Button" parent="Panel"]
+offset_left = 574.0
+offset_top = 6.0
+offset_right = 614.0
+offset_bottom = 46.0
+tooltip_text = "Tutup (Tab)"
+text = "✕"
+
 [node name="ItemName" type="PanelContainer" parent="."]
 visible = false
 offset_left = 8.0

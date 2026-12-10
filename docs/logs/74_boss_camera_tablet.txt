@@ -1,0 +1,62 @@
+Log ringkas — Prompt 48 (2026-12-09): Kamera bos — tablet live, kamera terbatas di tiang, capture keberanian makelar
+Branch: feat/boss-camera-tablet
+Engine: Godot 4.7.2.stable (headless, D:\Godot_v4.7.2-stable_win64.exe)
+
+PERMINTAAN USER (ringkas)
+- Tablet pemantau kamera: umpan harus LIVE (NPC/hantu/makelar tetap bergerak), bukan membekukan game.
+- UI tablet: satu layar penuh, tombol kiri/kanan ganti channel, animasi noise TV jadul saat ganti channel, tombol Capture.
+- Tampilkan bar keberanian makelar (di HUD dan di dalam tablet).
+- Pakai aset bingkai assets/items/Frame-tablet.png.
+- Kamera jadi item terbatas (jumlah dari tugas level), dipasang di tiang listrik (pemain bebas memilih tiang).
+- Tambahkan tiang listrik di stage bos; tegakkan alur item terbatas di semua level hutan (L1/L2/L3).
+
+PERUBAHAN BERKAS
+- data/items/items.json      : item baru "kamera" (image Kamera.png, use "camera", max_stack 5).
+- data/balance.json          : boss.camera_capture_drain=15, boss.camera_capture_cooldown=3.0.
+- autoload/game_state.gd     : konstanta ITEM_CAMERA + aksi pakai "camera" (pesan dekat tiang).
+- scripts/level_objectives.gd: _ensure_cameras() memberi item kamera sejumlah cameras_required
+                               (memperhitungkan yang sudah terpasang + sisa inventory).
+- scripts/env_camera_spot.gd : konsumsi 1 kamera saat dipasang; prompt dinamis "Pasang kamera"/"Butuh kamera";
+                               toast + run_stats.cameras_placed; tetap menempel di tiang.
+- scripts/ui_camera_monitor.gd: TIDAK lagi get_tree().paused; hanya pemain dibekukan (process_mode DISABLED).
+                               Satu SubViewport penuh berbagi world_2d, Camera2D di get_view_position().
+                               Tombol < / > ganti channel + shader noise TV; tombol CAPTURE + cooldown;
+                               bar keberanian makelar; Esc/Tab/Tutup menutup; grup "camera_monitor".
+- scenes/ui/ui_camera_monitor.tscn: bingkai Frame-tablet.png terpusat (frame_texture export).
+- scripts/boss_makelar.gd    : add_to_group("boss") + get_courage_max().
+- scenes/environment/env_camera_pole.tscn (BARU): tiang listrik (env_power_pole) + titik kamera.
+- scenes/maps/LEVEL_1.tscn   : Camera3 di TiangListrik3 (-344,-69) -> total 3 titik kamera.
+- scenes/maps/LEVEL_2.tscn   : tiang di Camera1/2 + CameraPole3 -> total 3 titik.
+- scenes/maps/LEVEL_3.tscn   : tiang di Camera1/2 + CameraPole3/4 -> total 4 titik (lebih banyak daripada kamera).
+- scripts/ui_pause.gd        : can_pause() false saat tablet kamera terbuka.
+- scripts/ui_inventory.gd    : _unhandled_input abaikan Tab saat tablet kamera terbuka.
+- assets/items/Frame-tablet.png (+ .import): diimpor (Godot 1354x804).
+
+VERIFIKASI (headless)
+1) Import: godot --headless --import -> exit 0, Frame-tablet.png terimpor.
+2) Parse/runtime scene: lvl_1 / lvl_2 / lvl_3 -> SCRIPT/Parse Error = 0.
+3) Probe qa_tmp/probe_camera.tscn (dihapus sebelum commit), memuat lvl_3:
+   [PROBE] player=true
+   [PROBE] kamera inventory=2
+   [PROBE] titik kamera=4
+   [CameraSpot] Camera1 dipasang (memakai 1 kamera) -> run_stats.cameras_placed=1
+   [CameraSpot] Camera2 dipasang (memakai 1 kamera) -> run_stats.cameras_placed=2
+   [PROBE] terpasang=2 sisa=0
+   [PROBE] monitor=true
+   [PROBE] monitor grup camera_monitor=true
+   [PROBE] pause can_pause saat tablet=false
+   [PROBE] monitor lihat kamera=2
+   [PROBE] boss courage=100/100
+   [PROBE] boss in feed=true
+   [CameraMonitor] capture berhasil: keberanian -15
+   [PROBE] capture 100->85
+   [PROBE] monitor terhapus=true
+   (WARNING ObjectDB leaked at exit = artefak quit headless probe, bukan error runtime.)
+
+CATATAN
+- Sebelumnya `ui_camera_monitor` membekukan seluruh tree (get_tree().paused = true); itu penyebab umpan "beku".
+  Kini hanya pemain yang dibekukan sehingga dunia (NPC/hantu/makelar) tetap hidup.
+- Penyesuaian: warning engine "Can't change the size of a SubViewport with a SubViewportContainer parent that has
+  stretch enabled" dihilangkan dengan tidak mengatur `_viewport.size` manual (container yang mengurus).
+- Jumlah tiang sengaja lebih banyak daripada kamera (L1 3 / L2 3 / L3 4 titik vs 2 kamera) agar pemain memilih.
+- Screenshot tidak tersedia (headless).

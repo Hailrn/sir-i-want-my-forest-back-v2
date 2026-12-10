@@ -84,11 +84,14 @@ func is_save_menu_open() -> bool:
 	return save_menu != null and save_menu.visible
 
 
-## Pause diblokir selama dialog, toko terbuka, atau fade berjalan.
+## Pause diblokir selama dialog, toko terbuka, tablet kamera terbuka, atau fade
+## berjalan.
 func can_pause() -> bool:
 	if _dialog_active:
 		return false
 	if is_shop_open():
+		return false
+	if get_tree().get_first_node_in_group(&"camera_monitor") != null:
 		return false
 	if is_fading():
 		return false

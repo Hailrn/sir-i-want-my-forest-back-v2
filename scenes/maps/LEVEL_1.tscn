@@ -1,7 +1,7 @@
 [gd_scene format=4 uid="uid://b1ica1bq5jv56"]
 
 [ext_resource type="TileSet" uid="uid://is2su4ned7ii" path="res://assets/isometric_tiles/grass/grass_tileset.tres" id="1_jiqeh"]
-[ext_resource type="PackedScene" path="res://scenes/environment/env_tree.tscn" id="2_v4pgp"]
+[ext_resource type="PackedScene" uid="uid://0sx2wmytxke8" path="res://scenes/environment/env_tree.tscn" id="2_v4pgp"]
 [ext_resource type="Texture2D" uid="uid://bd1h8dr2tt5fs" path="res://assets/Plants/Pohon kering.png" id="3_7i2el"]
 [ext_resource type="PackedScene" uid="uid://du0x7b8t8uv4m" path="res://scenes/characters/player.tscn" id="80_player"]
 [ext_resource type="PackedScene" path="res://scenes/items/env_camera_spot.tscn" id="81_camera"]
@@ -24,11 +24,11 @@
 [ext_resource type="Script" uid="uid://b63py5uhcwjeg" path="res://scripts/interactable.gd" id="98_interactable"]
 [ext_resource type="PackedScene" path="res://scenes/hud/ui_tutorial_hint.tscn" id="99_tutorial"]
 [ext_resource type="PackedScene" path="res://scenes/system/audio_cues.tscn" id="100_audio"]
-[ext_resource type="AudioStream" uid="uid://b5qivobgi80k1" path="res://assets/bgm/BGM_STAGE.wav" id="200_bgm"]
 [ext_resource type="PackedScene" path="res://scenes/system/env_darkness.tscn" id="101_darkness"]
 [ext_resource type="Script" uid="uid://di0fvwge6obq0" path="res://scripts/nav_region_builder.gd" id="102_nav"]
 [ext_resource type="Script" uid="uid://badou331hpynk" path="res://scripts/objective_hint.gd" id="103_objective_hint"]
 [ext_resource type="Script" uid="uid://bof7qhaajse58" path="res://scripts/level_1_setup.gd" id="104_level_start"]
+[ext_resource type="AudioStream" uid="uid://b5qivobgi80k1" path="res://assets/bgm/BGM_STAGE.wav" id="200_bgm"]
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_b04av"]
 load_path = "res://.godot/imported/Pohon.png-056446adc6097cd108f25ad0335ad25d.ctex"
@@ -876,6 +876,9 @@ position = Vector2(122, -178)
 
 [node name="Camera2" parent="." unique_id=1537094826 groups=["l1_camera"] instance=ExtResource("81_camera")]
 position = Vector2(91, 184)
+
+[node name="Camera3" parent="." groups=["l1_camera"] instance=ExtResource("81_camera")]
+position = Vector2(-343.99994, -69)
 
 [node name="Evidence1" parent="." unique_id=1804411836 groups=["l1_evidence"] instance=ExtResource("82_evidence")]
 position = Vector2(260, -100)

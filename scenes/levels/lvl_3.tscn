@@ -109,7 +109,7 @@ boss_path = NodePath("../Boss")
 exit_door_path = NodePath("../ExitDoor")
 objectives_path = NodePath("../LevelObjectives")
 ram_site_path = NodePath("../SesajenRamSite")
-deactivate_boss_on_start = true
+deactivate_boss_on_start = false
 spawn_near_player = true
 boss_spawn_offset = Vector2(340, -260)
 

@@ -59,6 +59,7 @@ var _selected_proto: String = ""
 @onready var up_button: Button = $Panel/Actions/UpButton
 @onready var down_button: Button = $Panel/Actions/DownButton
 @onready var hint_label: Label = $Panel/Hint
+@onready var close_button: Button = $Panel/CloseButton
 @onready var item_name: PanelContainer = $ItemName
 @onready var item_name_label: Label = $ItemName/Label
 
@@ -70,6 +71,7 @@ func _ready() -> void:
 	use_button.pressed.connect(_on_use_pressed)
 	up_button.pressed.connect(_on_move_pressed.bind(-1))
 	down_button.pressed.connect(_on_move_pressed.bind(1))
+	close_button.pressed.connect(_on_close_pressed)
 	GameState.inventory_changed.connect(refresh)
 	GameState.currency_changed.connect(_on_currency_changed)
 	GameState.hotbar_changed.connect(refresh)
@@ -94,6 +96,9 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _dialog_active or get_tree().paused:
+		return
+	# Tablet kamera terbuka: biarkan tablet yang menangani Tab/Esc.
+	if get_tree().get_first_node_in_group(&"camera_monitor") != null:
 		return
 	if event.is_action_pressed("inventory"):
 		visible = not visible
@@ -337,3 +342,10 @@ func _on_currency_changed(_value: int) -> void:
 ## label supaya jumlah bibit berkurang tepat saat dipakai (BUG-006).
 func _on_item_property_changed(_item: InventoryItem, _property: String) -> void:
 	refresh()
+
+
+## Menutup layar inventory lewat tombol silang (✕) di kanan-atas (permintaan
+## user 2026-12-09; setara menekan Tab).
+func _on_close_pressed() -> void:
+	visible = false
+	item_name.visible = false

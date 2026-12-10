@@ -49,6 +49,9 @@ const ITEM_FLASHLIGHT: String = "senter"
 const ITEM_BATTERY: String = "baterai"
 ## Id prototipe tablet pemantau kamera (permintaan user 2026-12-08).
 const ITEM_TABLET: String = "tablet"
+## Id prototipe kamera pengintai (item terbatas, dipasang di tiang; permintaan
+## user 2026-12-09).
+const ITEM_CAMERA: String = "kamera"
 ## Nilai cadangan senter/baterai bila `data/balance.json` tidak lengkap.
 const DEFAULT_FLASHLIGHT_CHARGE_MAX: float = 100.0
 const DEFAULT_FLASHLIGHT_DRAIN_PER_SEC: float = 1.5
@@ -557,6 +560,9 @@ func use_item(prototype_id: String) -> Dictionary:
 		"tablet":
 			# UI pemanggil yang membuka layar monitor (butuh host scene).
 			return {"ok": true, "message": "", "action": "tablet"}
+		"camera":
+			# Pemasangan dilakukan lewat interaksi di tiang listrik, bukan dari sini.
+			return {"ok": false, "message": "Dekati tiang listrik, lalu tekan E untuk memasang kamera.", "action": ""}
 		"plant":
 			return {"ok": false, "message": "Bibit: dekatkan ke titik tanam lalu tekan E.", "action": ""}
 		"ritual":

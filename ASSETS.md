@@ -12,7 +12,7 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 | Musuh patroli (penjaga) | Sprite 8 arah | `assets/Penjaga/Move-idle.png` (8 arah, via `AnimatedSprite2D` di `enemy_patrol.tscn`) | ✅ |
 | Penjaga hutan (varian hantu) | Sprite 8 arah + portrait | Kuntilanak: `assets/NPC/kunti/Move-idle.png` (8 arah, `kuntilanak_frames.tres`) + `assets/NPC/kunti/Portrait.png` (4 ekspresi); varian lain (genderuwo/pocong) masih `ColorRect` placeholder → `assets/final/enemies/guardian_*.png` | ✅ |
 | Foto jumpscare hantu layar penuh (`JumpscareLayer/Jumpscare` di `scenes/hud/ui_hud.tscn`, `@export jumpscare_texture`) | Foto jumpscare final (wajah hantu, layar penuh) | `assets/NPC/kunti/Portrait.png` (ekspresi marah, `AtlasTexture` 768×512) → `assets/final/enemies/jumpscare.png` | ✅ |
-| Boss makelar | Sprite boss | `assets/placeholders/boss_makelar.svg` → `assets/final/enemies/boss_makelar.png` | ⬜ |
+| Boss makelar | Sprite boss | `assets/NPC/boss/Idle-down.png` (2048×2048, di-trim `AtlasTexture` 1702×1881) via `@export texture` di `scenes/enemies/boss_makelar.tscn` | ✅ |
 | Tileset hutan/tanah | Tileset isometrik | `assets/placeholders/tile_iso_64x32.png` → `assets/final/tiles/forest_tileset.png` | ⬜ |
 | Tileset sawit | Tileset/objek sawit | `assets/placeholders/env_palm_oil.svg` → `assets/final/env/palm_oil.png` | ⬜ |
 | Pohon asli (3 jenis) | Sprite pohon | `assets/placeholders/env_tree_*.svg` → `assets/final/env/tree_*.png` | ⬜ |
@@ -317,3 +317,19 @@ Status: ⬜ placeholder · 🚧 final dalam proses · ✅ sudah di-swap. **Cara 
 - **Portrait Kuntilanak**: `assets/NPC/kunti/Portrait.png` (4 ekspresi, grid 2×2, sel 768×512) didaftarkan di `data/portraits.tres` sebagai `Kuntilanak/{flat,happy,angry,confused}` (untuk balloon dialog); ekspresi **marah** (kuadran kiri-bawah) dipakai sebagai foto **jumpscare** di `scenes/hud/ui_hud.tscn`.
 - **Catatan nama berkas**: `assets/NPC/kunti/Move-idle._` (unduhan Google Drive, ekstensi rusak) di-rename ke `Move-idle.png` agar Godot mengimpornya. `assets/musuh/` berisi duplikat (zip + `Idle-down.png` = bos) — tidak dipakai ulang.
 - **Tidak ada aset final baru**: semua masih memakai aset yang di-upload user; target final tetap `assets/final/enemies/guardian_*.png`.
+
+## Catatan 2026-12-09 (kamera bos: tablet live, ikon kamera, tiang listrik)
+- **Bingkai tablet**: `assets/items/Frame-tablet.png` (aset user, 1354×804) dipakai sebagai `frame_texture` (kolom `@export`, bukan hardcode path) di `scenes/ui/ui_camera_monitor.tscn` — bingkai tablet terpusat, layar umpan di dalamnya. Status ✅ (aset final dari user).
+- **Ikon item kamera**: `assets/items/Kamera.png` dipakai sebagai sprite titik kamera (`env_camera_spot`) **dan** ikon item `kamera` lewat kolom `image` `data/items/items.json` — bukan hardcode di logika. Status ✅.
+- **Tiang listrik + titik kamera**: `scenes/environment/env_camera_pole.tscn` (baru) menggabungkan `env_power_pole.tscn` (`assets/buildings/TiangListrik.png`) dengan titik kamera; ditempatkan di `scenes/maps/LEVEL_2.tscn` & `LEVEL_3.tscn` (L3 sengaja lebih banyak tiang daripada kamera). Tanpa aset baru (memakai tiang & kamera yang sudah tercatat).
+- **Umpan tablet**: gambar umpan = render langsung dunia (`SubViewport` berbagi `world_2d`), bukan aset statis; bingkai + tombol/label UI memakai aset/teks. Noise TV saat ganti channel = shader runtime (tanpa berkas aset).
+- **Tidak ada aset final baru** pada prompt 48 selain mendaftarkan `assets/items/Frame-tablet.png` (bingkai tablet) yang diimpor Godot.
+
+### Pembaruan 2026-12-09 (Prompt 48b — tuning kamera & inventory)
+- **Titik kamera** `scenes/items/env_camera_spot.tscn`: `Sprite` kamera (`assets/items/Kamera.png`) **disembunyikan default** (`visible=false`) dan hanya tampil saat kamera terpasang (`scripts/env_camera_spot.gd` `_set_installed_visual()`). Skala diperkecil `0.048`→**`0.03`**. `modulate` hijau (`installed_color`) tetap sebagai penanda aktif (tampak hanya saat terpasang).
+- **Umpan tablet**: pembesaran kamera lewat `@export feed_zoom` (default 3.0) di `scripts/ui_camera_monitor.gd`; offset pandang `env_camera_spot.get_view_position()` `-120`→`-48`. Tanpa aset baru.
+- **Inventory**: tombol tutup (`Panel/CloseButton`, teks "✕") di `scenes/ui/ui_inventory.tscn` memakai font tema default (belum ada aset tombol khusus) — target final skin UI inventory. Tanpa berkas aset baru.
+
+### Pembaruan 2026-12-09 (Prompt 48c — aset boss makelar)
+- **Boss makelar** kini memakai aset user `assets/NPC/boss/Idle-down.png` (2048×2048, satu frame idle menghadap depan/bawah). Padding transparan dipangkas lewat `AtlasTexture` (`region = Rect2(172, 28, 1702, 1881)` = bbox alpha) di dalam `scenes/enemies/boss_makelar.tscn`, dipasang lewat `@export var texture` (bukan hardcode di logika). `Sprite` diskalakan `0.045` dan dinaikkan ke `(0,-42)` agar kaki menyentuh tanah; `ColorRect`/`Label` "MAKELAR" placeholder otomatis disembunyikan `boss_makelar._apply_visual()`.
+- **Baris tabel "Boss makelar"** di atas diperbarui ⬜ → ✅. Target final (bila ada versi 8 arah/beranimasi) tetap boleh menyusul.
